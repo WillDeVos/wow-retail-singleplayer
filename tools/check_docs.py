@@ -98,6 +98,8 @@ def check():
         "windows_r25_staged_matched_runtime_dlls",
         "windows_r25_false_failure_stale_lastexitcode",
         "windows_r26_stale_lastexitcode_wrapper_fixed_source",
+        "windows_r26_source_ci_temp_path_test_failure",
+        "r27_canonical_path_fix_source_defined",
         "windows_boost_bits_installer_verified_r22",
         "windows_boost_cmake_config_discovery_r22_failed",
         "windows_boost_exact_x64_config_discovery_source",
@@ -120,6 +122,7 @@ def check():
         "ubuntu_qa_archive_validator_hosted_verified",
         "ubuntu_qa_archive_staging_on_dell_verified",
         "windows_r26_real_server_smoke_verified",
+        "r27_canonical_path_fix_hosted_verified",
         "windows_boost_full_build_after_recovery_verified",
 
         "upstream_candidate_fixes_reviewed_and_adopted",

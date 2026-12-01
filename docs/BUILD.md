@@ -78,3 +78,7 @@ The experimental Ubuntu package created in R24 run 46737873545 is a real one-day
 
 
 **R26 Windows DLL wrapper fix:** The native PowerShell stage script succeeded and emitted a verified QA summary in run 46741829370. The following workflow line mistakenly tested unrelated stale LASTEXITCODE and failed before process startup. R26 removes the stale status check while continuing to fail closed on PowerShell terminating exceptions. This does not claim Windows worldserver --version passed.
+
+## R27 verification/staging tool cross-platform path safety
+
+R27 fixes hosted Windows CI source-only staging path comparison without altering the approved TrinityCore binary source SHA, Ubuntu server files or runtime. The verifier now checks original symlink parents before comparing normalized Path.resolve destination and home; rejects any existing target. Native Windows server runtime smoke, Ubuntu packaged archive acceptance and first client game login remain independently validated milestones.

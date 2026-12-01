@@ -7,7 +7,7 @@
     "retail-client",
     "customizations"
   ],
-  "latest_handover": "docs/handovers/2026-12-01-r26-ubuntu-qa-archive-safety-and-install-bridge.md",
+  "latest_handover": "docs/handovers/2026-12-01-r27-windows-hosted-qa-path-canonicalization.md",
   "topology_wizard": {
     "plan_generator_implemented": true,
     "supported_layouts": [
@@ -122,6 +122,10 @@
     "windows_r25_false_failure_stale_lastexitcode": true,
     "windows_r26_stale_lastexitcode_wrapper_fixed_source": true,
     "windows_r26_real_server_smoke_verified": false,
-    "windows_r25_staging_trial_run": "https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46741829370"
+    "windows_r25_staging_trial_run": "https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46741829370",
+    "windows_r26_source_ci_temp_path_test_failure": true,
+    "r27_canonical_path_fix_source_defined": true,
+    "r27_canonical_path_fix_hosted_verified": false,
+    "windows_r26_failed_ci_run": "https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46745863917"
   }
 }

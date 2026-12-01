@@ -82,3 +82,7 @@ R24 manual hosted trial 46737873545 SUCCESS: the first opt-in Ubuntu 26.04 actua
 
 
 **Updated R25 Windows hosted evidence:** Run 46741829370 actually staged all 41 matched Boost DLLs plus 2 matching OpenSSL DLLs successfully, after FULL native Windows binaries compiled. The wrapper then FAILED because it incorrectly inspected stale PowerShell LASTEXITCODE after a successful .ps1 script; it did NOT reach the Windows --version smoke. R26 removes the false wrapper check; script terminating exceptions still propagate. Windows runtime startup remains NOT VERIFIED pending a new hosted run.
+
+## R27 R26 Windows source-CI QA normalization recovery
+
+R26 public main source CI Windows Server 2025 job run 46745863917 failed only in tests.test_ubuntu_qa.test_stages_only_into_new_directory_in_user_home: the hosted Windows temporary folder absolute path and canonical home-directory form did not compare equal. Hosted Ubuntu source CI for R26 was green. R27 fixes tools/verify_ubuntu_qa.py by checking requested/ancestor symlinks FIRST, then resolving both destination and home consistently before containment check. This does not allow overwrites, system locations or arbitrary symlinks. A 12th regression enforces this structure, 79 total local Python tests. The concurrent R26 full native Windows/Ubuntu game server and Ubuntu package test run 46745907167 is a separate acceptance; do not report its outcome until complete. First live DELL realm and user retail client login remain the urgent P1 objective.

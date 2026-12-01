@@ -42,3 +42,7 @@ Run on a disposable, unprivileged Ubuntu 26.04 QA directory, not on production a
 Publishing a stable version for visitors is a separately approved step: both Windows and Ubuntu builds, legal corresponding GPL source and third-party notices, real database/realm startup and owner client authentication/login, tested rollback and dated public release notes are all mandatory. No stable downloadable Release is available today.
 
 See [Native builds](GITHUB-HOSTED-BUILDS.md), [TrinityCore fork policy](TRINITYCORE-FORK.md), [updates and backups](UPDATES.md), and [roadmap](ROADMAP.md).
+
+## R27 Windows CI regression keeps the Ubuntu staging boundary intact
+
+The QA archive verifier is primarily for owner-controlled Ubuntu 26.04, but its source tests also run on hosted Windows. R26 Windows synthetic safe-stage test failed on path canonicalization only; R27 normalizes both home and requested destination to the same canonical representation after rejecting requested parent symlinks. Extraction remains opt-in, private-home-only and never overwrites any existing installation. This change has not run on DELL yet and does not provide a playable realm.

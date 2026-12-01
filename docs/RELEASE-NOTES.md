@@ -2,6 +2,13 @@
 
 **There is no downloadable game-ready binary Release yet.** These are development changes, not claims that the retail client can log into a working worldserver. Versioned end-user Releases will be published only after both platform builds, licensing, data handling, real runtime QA and compatible-client acceptance.
 
+## 1 December 2026 — 22:13 CET — R27: Cross-platform QA archive path validation fix
+
+**Fixed:** GitHub Windows Server 2025 x64 source CI caught one issue in R26: Windows can represent a temporary folder differently when converted to an absolute path versus its resolved canonical path. Our otherwise safe archive-staging unit test was rejected by the validator on Windows, even though the same test passed on LENOVO and hosted Ubuntu.
+
+**Corrected safely:** Both the staging destination and the user home are now compared in their resolved canonical form, *after first refusing symlinks in the original requested path*. The rule remains unchanged: a new directory inside the current user home only; never overwrite an existing installation. Added a 12th archive regression, raising the total local Python suite to 79.
+
+**Build distinction:** This was a Windows CI test failure, not a TrinityCore compiler or retail client failure. R26 separate native dual-platform build/Ubuntu package trial (46745907167) was already running; its own results are tracked independently. No production player data or client files were changed.
 ## 1 December 2026 — 22:07 CET — R26: Verify, unpack and smoke-test the actual Ubuntu QA archive
 
 **Verified:** The first opt-in Ubuntu 26.04 server QA package completed its real GitHub-hosted run successfully (46737873545) and produced the one-day, 18 MB source-built game-server artifact, including pinned source and GPL provenance. It is not a playable public release.

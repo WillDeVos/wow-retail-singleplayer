@@ -40,3 +40,7 @@ Do not bypass Windows executable --version smoke after successful compiler build
 ## R26 mandatory QA artifact integrity and safe staging
 
 Any new TrinityCore QA executable archive must pass source pin, GPL/allowed file manifest, AMD64 ELF, SHA256 hash, archive traversal/link rejection and isolated extraction/startup checks before it may be uploaded by Actions. Do not copy directly over any existing server/data/installed client, and do not claim first gameplay from --version. Keep combined 78-case source suite, both hosted platforms, dated release notes, roadmap, status and immutable handover current. No suspicious external PowerShell download scripts or proprietary client distribution.
+
+## R27 avoid false Windows path comparison failures without weakening checks
+
+For cross-platform Python safe extraction tests, normalize both paths consistently and reject symlinks before resolving; a Windows temp directory can use multiple equivalent path forms. Do not remove private-home containment or existing-destination refusal to make a test green. Keep 79 Python cases, hosted Windows and Ubuntu source CI, dated release notes, roadmap, status and complete immutable handover in every push.

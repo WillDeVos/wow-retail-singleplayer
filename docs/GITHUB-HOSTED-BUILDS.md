@@ -115,3 +115,7 @@ R24 GitHub hosted run 46737873545 SUCCESS produced trinitycore-ubuntu26-sourcebu
 
 
 **R25 Windows result corrected:** Run 46741829370 verified Boost 1.84 VC143 x64 DLLs (41) and matching CMake-linked OpenSSL x64 DLLs (2) staged successfully on disposable Windows runner. The next line misclassified the success using a stale LASTEXITCODE from an earlier native executable. R26 removes only that erroneous check; script terminating errors still fail the job. Windows worldserver/bnetserver --version must be executed in a new R26 hosted trial.
+
+## R27 hosted Windows Python QA archive staging test fix
+
+R26 ordinary hosted CI run 46745863917: Ubuntu 26.04 source job PASS, Windows Server 2025 x64 source job failed its synthetic QA archive safe-staging positive case due to different absolute/canonical path forms on hosted Windows temp volumes. R27 now canonicalizes both requested destination and HOME with Path.resolve(strict=False), while prechecking original path parents for symlinks and still requiring a fresh target under user home. Includes 12 archive safety tests on BOTH hosted source CI platforms; full native server builds run separately and are not reclassified by this test.

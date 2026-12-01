@@ -139,14 +139,19 @@ def verify(archive):
 
 
 def stage(archive, dest, result):
-    dest = Path(dest).absolute()
-    home = Path.home().resolve()
-    if not dest.is_relative_to(home) or dest == home or dest.exists() or dest.is_symlink():
-        raise QAError("REFUSE_DESTINATION_NOT_NEW_WITHIN_USER_HOME")
-    if not dest.parent.is_dir() or dest.parent.is_symlink():
-        raise QAError("REFUSE_PARENT_DIRECTORY_MUST_EXIST")
-    if any(p.is_symlink() for p in (dest.parent, *dest.parent.parents)):
+    # Windows hosted temporary directories can have a different canonical
+    # representation from their lexical path; normalize both before comparison.
+    requested = Path(dest).absolute()
+    if requested.is_symlink() or any(
+        p.is_symlink() for p in (requested.parent, *requested.parent.parents)
+    ):
         raise QAError("REFUSE_PARENT_SYMLINK")
+    dest = requested.resolve(strict=False)
+    home = Path.home().resolve()
+    if not dest.is_relative_to(home) or dest == home or dest.exists():
+        raise QAError("REFUSE_DESTINATION_NOT_NEW_WITHIN_USER_HOME")
+    if not requested.parent.is_dir():
+        raise QAError("REFUSE_PARENT_DIRECTORY_MUST_EXIST")
     staging = Path(tempfile.mkdtemp(prefix=".trinitycore-qa-unpublished-", dir=dest.parent))
     try:
         os.chmod(staging, 0o700)

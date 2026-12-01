@@ -154,5 +154,15 @@ class UbuntuQASafetyTests(unittest.TestCase):
                 qa.stage(self.archive, self.root / "out-of-home", report)
 
 
+    def test_stage_uses_matching_canonical_paths_without_ignoring_symlinks(self):
+        import inspect
+        source = inspect.getsource(qa.stage)
+        self.assertIn("requested = Path(dest).absolute()", source)
+        self.assertIn("requested.is_symlink()", source)
+        self.assertIn("p.is_symlink()", source)
+        self.assertIn("dest = requested.resolve(strict=False)", source)
+        self.assertIn("home = Path.home().resolve()", source)
+        self.assertIn("dest.is_relative_to(home)", source)
+
 if __name__ == "__main__":
     unittest.main()
