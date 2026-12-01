@@ -12,6 +12,23 @@ In public single-player GitHub Actions, choose workflow **TrinityCore upstream m
 
 The resulting public Actions artifact is named trinitycore-ubuntu26-sourcebuilt-executables-QA-NOT-RELEASE, retained **one day**. Its compressed tar contains original GPL v2 COPYING, source revision provenance, executable binaries, source configuration templates worldserver.conf.dist and bnetserver.conf.dist, and SHA256SUMS for all included files. It contains NO runtime database or game data, and cannot alone host an actual world.
 
+## R26 — Verify the real archived package before extracting
+
+R24 actual hosted build [46737873545](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46737873545) completed SUCCESS and published the named **one-day experimental artifact**. Its open-source binary package is not a playable retail server. We now provide tools/verify_ubuntu_qa.py, a standard-library Python 3 validator that **never contacts the network, never starts a server, and never requires sudo**.
+
+The GitHub Actions artifact download contains a tar.gz file. On an authorized Ubuntu 26.04 owner QA environment (not production), download the exact artifact from the successful run using the GitHub UI or gh run download on Linux. Do not download binaries onto Windows except with BITS. With the repository checked out at the matching public revision, verify first:
+
+    python3 tools/verify_ubuntu_qa.py --archive /absolute/path/to/trinitycore-sourcebuilt-ubuntu26-QA-NOT-RELEASE.tar.gz
+
+This verifies the exact expected seven archive files; rejects extra files, symlinks, hardlinks, traversal, missing files, duplicate names, incorrect ELF AMD64 architecture, bad SHA256SUMS, inconsistent GPL notice, unapproved source URL or different immutable TrinityCore revision. It prints a JSON verification receipt and extracts **nothing**.
+
+When authorized for a disposable private instance, stage safely into an entirely new directory under the current user's home (example):
+
+    python3 tools/verify_ubuntu_qa.py --archive /absolute/path/to/trinitycore-sourcebuilt-ubuntu26-QA-NOT-RELEASE.tar.gz --dest "$HOME/trinitycore-qa-r26-isolated" --apply
+
+The destination must not exist, its parent must exist and must not be a symlink, and it must be beneath the current user's home. Files are copied privately, verified again and atomically moved into place; existing installations are never replaced. **The command does not start either server, initialize MySQL, extract Blizzard client data, alter game configuration or deploy any process/service.**
+
+A fresh standard GitHub-hosted Ubuntu build now runs the same archive validation, isolated extraction and both --version executable startup checks before permitting artifact upload. These **R26 source changes require their own successful hosted run**, and a DELL instance remains untested until separately verified. The one-day R24 artifact may expire; request a fresh pinned QA artifact if necessary, never substitute a different build SHA.
 ## Safe independent owner-side Ubuntu examination
 
 Run on a disposable, unprivileged Ubuntu 26.04 QA directory, not on production and not inside a Git checkout. Use GitHub official authenticated CLI or permitted Linux download tools ONLY on Ubuntu. **Windows file downloads still require BITS**; do not treat these Linux instructions as Windows download permission.

@@ -7,7 +7,7 @@
     "retail-client",
     "customizations"
   ],
-  "latest_handover": "docs/handovers/2026-12-01-r25-windows-server-runtime-dll-provenance-recovery.md",
+  "latest_handover": "docs/handovers/2026-12-01-r26-ubuntu-qa-archive-safety-and-install-bridge.md",
   "topology_wizard": {
     "plan_generator_implemented": true,
     "supported_layouts": [
@@ -104,14 +104,24 @@
     "windows_boost_full_build_after_recovery_verified": false,
     "r22_windows_boost_run": "https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46734682359",
     "ubuntu_qa_binary_packaging_source_defined": true,
-    "ubuntu_qa_binary_packaging_hosted_verified": false,
+    "ubuntu_qa_binary_packaging_hosted_verified": true,
     "ubuntu_qa_binary_owner_runtime_verified": false,
     "windows_full_binaries_compiled_r23": true,
     "windows_worldserver_version_startup_failure_r23": true,
     "windows_runtime_dll_provenance_stage_source_defined": true,
-    "windows_runtime_dll_provenance_stage_hosted_verified": false,
+    "windows_runtime_dll_provenance_stage_hosted_verified": true,
     "windows_r23_build_and_smoke_trial": "https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46736627327",
     "ubuntu_r23_full_binary_startup_success": true,
-    "r24_qa_package_run": "https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46737873545"
+    "r24_qa_package_run": "https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46737873545",
+    "ubuntu_qa_archive_validator_source_defined": true,
+    "ubuntu_qa_archive_validator_hosted_verified": false,
+    "ubuntu_qa_archive_staging_on_dell_verified": false,
+    "ubuntu_qa_package_actual_success_run": "https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46737873545",
+    "ubuntu_qa_one_day_artifact_name": "trinitycore-ubuntu26-sourcebuilt-executables-QA-NOT-RELEASE",
+    "windows_r25_staged_matched_runtime_dlls": true,
+    "windows_r25_false_failure_stale_lastexitcode": true,
+    "windows_r26_stale_lastexitcode_wrapper_fixed_source": true,
+    "windows_r26_real_server_smoke_verified": false,
+    "windows_r25_staging_trial_run": "https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46741829370"
   }
 }

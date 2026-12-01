@@ -36,3 +36,7 @@ Maintainer QA artifacts containing open-source server executables must be manual
 ## R25 diagnose DLL provenance before relaxing Windows native smoke
 
 Do not bypass Windows executable --version smoke after successful compiler build. Exact pinned Boost DLLs may be staged only from SHA-verified BITS-installed 1.84 MSVC14.3 x64 package, and OpenSSL DLLs only from path matching actual CMake linker libraries; never accept arbitrary inherited PATH or silently overwrite different hashes. Use host-only scripts and preserve exact exit diagnostics, dated release notes, roadmap, truthful status, full immutable handover and GitHub hosted CI evidence.
+
+## R26 mandatory QA artifact integrity and safe staging
+
+Any new TrinityCore QA executable archive must pass source pin, GPL/allowed file manifest, AMD64 ELF, SHA256 hash, archive traversal/link rejection and isolated extraction/startup checks before it may be uploaded by Actions. Do not copy directly over any existing server/data/installed client, and do not claim first gameplay from --version. Keep combined 78-case source suite, both hosted platforms, dated release notes, roadmap, status and immutable handover current. No suspicious external PowerShell download scripts or proprietary client distribution.

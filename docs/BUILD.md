@@ -71,3 +71,10 @@ Use only a trusted manual GitHub Actions dispatch with build_pinned=true and pac
 ## R25 real Windows build uses exact matched runtime DLL stage
 
 Windows full worldserver.exe and bnetserver.exe Release compilation now succeeds on standard GitHub-hosted Windows Server 2022 VS2022 from owner fork, verified in run 46736627327. The postcompile --version smoke failed worldserver.exe nonzero, likely missing matched runtime DLLs but cause not yet proven. R25 adds runner-only copied DLLs from SHA256-pinned official Boost 1.84 VC143 x64 and CMake-selected native OpenSSL 3 x64, checking source/hashes and rejecting collisions. No Windows downloads except BITS for Boost; no private machine/server runtime touched. Run trinitycore-upstream.yml manually with build_windows=true to verify the new smoke; do not mark client compatibility as accepted.
+
+## R26 verifying a full GPL source-built Ubuntu server QA artifact
+
+The experimental Ubuntu package created in R24 run 46737873545 is a real one-day GitHub Actions artifact, but not a playable installer. The new Python 3 standard-library tool tools/verify_ubuntu_qa.py requires an approved repository source pin in config/trinitycore-source.json and config/upstream.lock, exact files, GPL notice, provenance, AMD64 ELF and SHA256 checks, and refuses links/traversal or extra files. By default it verifies without extracting or running. --apply --dest ABSOLUTE_NEW_DIRECTORY_UNDER_HOME privately stages via atomic directory move without modifying databases/client files. The hosted build itself now validates and smoke tests the *unpacked* binaries before publishing the archive. Full DELL real realm/client login still pending.
+
+
+**R26 Windows DLL wrapper fix:** The native PowerShell stage script succeeded and emitted a verified QA summary in run 46741829370. The following workflow line mistakenly tested unrelated stale LASTEXITCODE and failed before process startup. R26 removes the stale status check while continuing to fail closed on PowerShell terminating exceptions. This does not claim Windows worldserver --version passed.

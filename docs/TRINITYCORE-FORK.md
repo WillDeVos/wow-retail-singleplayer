@@ -85,3 +85,10 @@ The owner fork master remains independent of the approved immutable source pin. 
 ## R25 full native fork source builds on both supported platforms
 
 Both Ubuntu 26.04 and native Windows Server 2022 x64 worldserver and bnetserver compiled successfully in hosted run 46736627327 from the same immutable owner fork master source. Ubuntu ELF SHA256 and --version binary startup PASS; Windows PE compiled and verified but --version startup FAILED for worldserver.exe, likely a native loader dependency but unproven until precise diagnostics. R25 source stages strictly verified Boost 1.84 VC143 x64 and matching native OpenSSL DLLs in disposable runner build directories. No fork fast-forward, source pin change, Windows customer package or real client login is accepted.
+
+## R26 immutable pinned source carried into real Ubuntu QA artifacts
+
+The real R24 source-built Ubuntu owner QA archive was produced successfully in run 46737873545 from pinned WillDeVos/TrinityCore master SHA 2ce3ec2216f642850f1aa6c9a7a93c99f07666e9. R26 adds exact content/GPL (COPYING)/provenance/ELF/SHA256 verification and optional atomic staging in a fresh user-home directory, plus hosted archive-and-unpacked binary QA before upload. Upstream fork master sync remains approval-gated and never automatically replaces the pinned source or visitor files.
+
+
+**R26 Windows source build continuation:** R25 hosted run 46741829370 staged 41 pinned Boost and 2 matching OpenSSL runtime DLLs successfully on the source-built Windows server executable directory; only the outer workflow last-exit-code check failed incorrectly. R26 removes that false guard. Both platforms full native binaries are compiled from the same owner fork immutable SHA, but Windows process startup and real client login remain unverified.

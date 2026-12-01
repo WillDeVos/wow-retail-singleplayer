@@ -49,3 +49,7 @@ CI now has a manually opted-in short-lived Ubuntu server QA package after verifi
 ## R25 Windows/Ubuntu actual native compile versus runtime state
 
 Source pin owner fork -> full native compile confirmed BOTH Ubuntu 26.04 and Windows VS2022 -> PE/ELF architecture/hash confirmed -> Ubuntu --version startup smoke VERIFIED; Windows --version FAILED only at worldserver.exe nonzero -> R25 adds deterministic copied runtime dependencies on disposable standard GitHub runner with strict OpenSSL/Boost source provenance and exit-code diagnostics -> still requires full isolated 4-DB realm and proprietary client protocol acceptance. Current Windows source is implemented but NOT hosted smoke accepted. Installer/account management and butler/controller still pending.
+
+## R26 source/GPL/ELF integrity bridge for native Ubuntu QA
+
+After pinned fork compile -> ELF hash/dynamic/version smoke -> source-matched QA tar, an additional R26 fail-closed archive verifier checks exact approved contents/provenance, corresponding GPL notice, no client/DB files, SHA256 and Linux AMD64 architecture; only then may a new directory under a user home receive binary/config files. CI performs archived/unpacked --version startup again, still without MySQL or game data. This bridges trusted build and owner staging but does not deploy or authenticate a realm; the Windows exact DLL startup gate and first personal retail-client login remain separate acceptance stages.

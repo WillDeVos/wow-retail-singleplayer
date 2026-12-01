@@ -2,6 +2,16 @@
 
 **There is no downloadable game-ready binary Release yet.** These are development changes, not claims that the retail client can log into a working worldserver. Versioned end-user Releases will be published only after both platform builds, licensing, data handling, real runtime QA and compatible-client acceptance.
 
+## 1 December 2026 — 22:07 CET — R26: Verify, unpack and smoke-test the actual Ubuntu QA archive
+
+**Verified:** The first opt-in Ubuntu 26.04 server QA package completed its real GitHub-hosted run successfully (46737873545) and produced the one-day, 18 MB source-built game-server artifact, including pinned source and GPL provenance. It is not a playable public release.
+
+**Safer next deployment step:** Added a standard-library Ubuntu QA package verifier with 11 tampering/rollback-safety tests. It checks every allowed archive file, actual SHA256 content, ELF x64 identity, original GPL notice and the exact approved TrinityCore fork revision. It refuses unexpected files, symlinks, archive traversal, mismatched source revisions, existing installation directories and destinations outside the current user's home.
+
+**Hosted QA improved:** Before uploading a newly built Ubuntu server QA artifact, GitHub Actions will now verify the complete tar archive, unpack it into an isolated runner directory and launch both unpacked real binaries with --version. The unchanged standalone Windows/Ubuntu CI also runs the 11 new source tests.
+
+**Windows fix clarified:** The R25 trial (46741829370) actually completed staging 41 pinned Boost DLLs and two matching OpenSSL DLLs successfully, but the workflow incorrectly interpreted a *stale PowerShell LASTEXITCODE* as failure. R26 removes that false guard while retaining terminating PowerShell exceptions and adds regression tests. The full Windows --version smoke still needs its own successful hosted run.
+**Still pending:** This new R26 end-to-end archive check requires a fresh hosted run. The temporary source-built package has not been installed or run on DELL. Client login, actual four-database runtime, updater-driven installation and a playable realm remain unverified. Windows R25 native executable-startup recovery is being tested separately.
 ## 1 December 2026 — 21:40 CET — R25: Windows server DLL startup recovery, both native builds verified
 
 **Verified full server compilation:** On free standard GitHub-hosted CI, run [46736627327](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46736627327) built BOTH actual worldserver and bnetserver binaries on Ubuntu 26.04 AND Windows x64, from our exact pinned TrinityCore fork. Ubuntu additionally passed real ELF/shared-library checks and both executable --version startup tests.

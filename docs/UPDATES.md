@@ -75,3 +75,7 @@ The release checker reports published compatible server packages only. A GitHub 
 ## R22 server source compilation is not an installable Release
 
 Ubuntu full worldserver/bnetserver compilation succeeded in GitHub CI, but those QA binary hashes are NOT a stable downloadable or accepted game server Release. The installed Blizzard client build 12.1.5.70961 matches upstream source branch advertised build, but handshake/character login remains unverified. The Windows version still needs a successful native full build after BITS-verified Boost setup. Existing safe GitHub update mechanism must continue to offer NO compatible server packages until legal/source/runtime/client DB backup review is accepted.
+
+## R26 QA artifact staging is not the visitor update mechanism
+
+The 18 MB R24 one-day Ubuntu server QA archive is source-matched and will receive R26 verifier/unpacked-startup enforcement. It must NEVER be offered to Windows visitors as a stable update, downloaded on Windows except through BITS, deployed to an existing server, or mistaken for a database rollback package. Its only supported destination is a brand-new isolated developer QA directory. Stable server/launcher update, four-DB backup/restore and real client login require separate acceptance.

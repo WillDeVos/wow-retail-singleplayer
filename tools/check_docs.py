@@ -20,7 +20,7 @@ REQUIRED = [
     "launcher/app.py", "launcher/admin.py", "launcher/portal.py",
     "launcher/versioning.py", "Launch-WoW-Singleplayer.pyw",
     "START-LAUNCHER-WINDOWS.cmd", "config/server-build.example.json",
-    "tests/test_launcher.py", "tests/test_updates.py", "tests/test_db_tools.py", "docs/UPDATES.md", "docs/RELEASE-NOTES.md", "launcher/update_feed.py", "launcher/update_install.py", "launcher/update_cli.py", "launcher/db_tools.py", "tools/Download-GitHubAssetBits.ps1", "config/trinitycore-source.json", "docs/TRINITYCORE-FORK.md", ".github/workflows/trinitycore-upstream.yml", "tools/trinitycore_source.py", "tools/Sync-TrinityCoreFork.ps1", "tests/test_trinitycore_source.py", "tools/build-linux.sh", "tools/Install-BoostHostedBits.ps1", "tools/Stage-WindowsServerRuntime.ps1", "docs/QA-UBUNTU-OWNER.md"
+    "tests/test_launcher.py", "tests/test_updates.py", "tests/test_db_tools.py", "docs/UPDATES.md", "docs/RELEASE-NOTES.md", "launcher/update_feed.py", "launcher/update_install.py", "launcher/update_cli.py", "launcher/db_tools.py", "tools/Download-GitHubAssetBits.ps1", "config/trinitycore-source.json", "docs/TRINITYCORE-FORK.md", ".github/workflows/trinitycore-upstream.yml", "tools/trinitycore_source.py", "tools/Sync-TrinityCoreFork.ps1", "tests/test_trinitycore_source.py", "tools/build-linux.sh", "tools/Install-BoostHostedBits.ps1", "tools/Stage-WindowsServerRuntime.ps1", "docs/QA-UBUNTU-OWNER.md", "tools/verify_ubuntu_qa.py", "tests/test_ubuntu_qa.py"
 ]
 
 def check():
@@ -92,6 +92,12 @@ def check():
         "windows_boost_dependency_failure_observed", "windows_verified_boost_bits_setup_source",
         "server_binary_version_smoke_source_defined",
         "ubuntu_qa_binary_packaging_source_defined",
+        "ubuntu_qa_binary_packaging_hosted_verified",
+        "ubuntu_qa_archive_validator_source_defined",
+        "windows_runtime_dll_provenance_stage_hosted_verified",
+        "windows_r25_staged_matched_runtime_dlls",
+        "windows_r25_false_failure_stale_lastexitcode",
+        "windows_r26_stale_lastexitcode_wrapper_fixed_source",
         "windows_boost_bits_installer_verified_r22",
         "windows_boost_cmake_config_discovery_r22_failed",
         "windows_boost_exact_x64_config_discovery_source",
@@ -109,10 +115,13 @@ def check():
 
 
         "windows_server_binary_startup_smoke_verified",
-        "ubuntu_qa_binary_packaging_hosted_verified",
+
         "ubuntu_qa_binary_owner_runtime_verified",
+        "ubuntu_qa_archive_validator_hosted_verified",
+        "ubuntu_qa_archive_staging_on_dell_verified",
+        "windows_r26_real_server_smoke_verified",
         "windows_boost_full_build_after_recovery_verified",
-        "windows_runtime_dll_provenance_stage_hosted_verified",
+
         "upstream_candidate_fixes_reviewed_and_adopted",
         "production_source_auto_upgrade", "client_login_verified"
     )):

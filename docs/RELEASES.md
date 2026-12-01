@@ -76,3 +76,7 @@ Source-built Ubuntu binaries can be assembled into a one-day GitHub Actions QA a
 ## R25 compiling both platforms still does not establish a playable Release
 
 Source-matched Ubuntu AND Windows full TrinityCore server binaries now both compiled in GitHub CI, but a separate Windows native executable --version smoke failed after compilation. Windows R25 runner-only dependency stage is unverified until a green hosted retry; Ubuntu native smoke passed. Stable release artifacts remain blocked until both native processes start cleanly, real isolated databases and client login are demonstrated, GPL corresponding source/third-party licenses reviewed and rollback tested. R24 Ubuntu artifact remains labeled one-day QA-NOT-RELEASE, never offered as a launcher stable update.
+
+## R26 only verified source-built developer packages may be staged
+
+R24 verified an opt-in one-day GPL/source-matched Ubuntu game-server binary QA tar, not a Release. The new R26 archive validator enforces exact source pin, COPYING, approved files, ELF x86_64, SHA256SUMS and no traversal/links/secret/client/game database file paths. The actual generated package must pass this test and unpacked --version smoke in hosted Ubuntu prior to upload. A visitor-stable Windows/Ubuntu Release is still blocked until both native runtime startup, real SQL, client protocol and first personal login plus safe backup/recovery acceptance.
