@@ -8,9 +8,9 @@ Priority order: P0 GitHub, P1 server, P2 client, P3 customizations.
 - Repository visibility PUBLIC with GitHub no-reply commit metadata. Historical private Git remains separate.
 - Protected main: linear history, owner/admin enforcement, no force push and no deletion.
 - Additional public version-tag ruleset protects matching version tags from rewrite or deletion.
-- Secret scanning and push protection, Dependabot alerts and automated security fixes enabled.
+- Secret scanning and push protection, Dependabot alerts and automated security fixes enabled. Private vulnerability reporting is enabled for responsible disclosures.
 - Weekly Dependabot GitHub Actions updates; pinned official checkout action in source CI.
-- CodeQL default C/C++ code scanning configured; check analysis results independently.
+- CodeQL default setup configured and GitHub code-scanning APIs accessible; inspect new findings after changes.
 - Public Issues, Discussions, Wiki, Projects and useful topic classification enabled.
 - CODEOWNERS, PR template, bug/feature forms, Code of Conduct, support guidance, security policy and generated release-changelog categories are maintained in Git.
 - GitHub Actions uses only standard public GitHub-hosted runners and read-only permissions. Existing Linux source CI is Ubuntu 24.04; a separate Windows hosted source-CI job is added. Neither should be presented as the exact Ubuntu 26.04/Windows 11 release acceptance.
@@ -29,7 +29,7 @@ Priority order: P0 GitHub, P1 server, P2 client, P3 customizations.
 
 - Public CI jobs consume no paid runner minutes when using the standard hosted runners provided for public repositories. Avoid any premium runner or billable feature.
 - No publicly accessible self-hosted runner should execute untrusted pull request code.
-- GitHub Wiki/Projects are enabled, but their content must not contradict this repository's canonical README/roadmap.
-- Pages has to be enabled and verified separately before claiming its URL is live.
+- GitHub Wiki and Projects are enabled, but no Projects board was created: the current GitHub CLI authorization lacks the Projects scope. Four GitHub milestones and actionable issues are available without that additional authorization. Avoid contradictory wiki content.
+- GitHub Pages is enabled from public main /docs; the Pages deployment workflow completed successfully. Canonical published site: https://willdevos.github.io/wow-retail-singleplayer/.
 - Production server credentials, personal SSH connections, internal network details and retail client data never belong in issues, handovers, logs or releases.
 - No full TrinityCore server binary and no actual game authentication has been verified from this repository yet.
