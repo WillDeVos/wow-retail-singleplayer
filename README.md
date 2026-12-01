@@ -29,7 +29,7 @@ Start [START-LAUNCHER-WINDOWS.cmd](START-LAUNCHER-WINDOWS.cmd) on Windows with P
 3. **Client third:** verify the independently installed retail client version and compatibility before claiming integration.
 4. **Customizations fourth:** solo-friendly encounters, accessibility, controller support, navigation and native gameplay improvements.
 
-See [ROADMAP](docs/ROADMAP.md), [ARCHITECTURE](docs/ARCHITECTURE.md), [BUILD](docs/BUILD.md) and the [latest publication handover](docs/handovers/2026-12-01-r15-updates-backups-release-notes.md). Use the read-only public main sync check after each push.
+See [ROADMAP](docs/ROADMAP.md), [ARCHITECTURE](docs/ARCHITECTURE.md), [BUILD](docs/BUILD.md) and the [latest publication handover](docs/handovers/2026-12-01-r16-windows-restore-path-normalization.md). Use the read-only public main sync check after each push.
 
 ## C++ calculation module tests
 

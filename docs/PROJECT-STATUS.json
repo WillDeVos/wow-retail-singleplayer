@@ -7,7 +7,7 @@
     "retail-client",
     "customizations"
   ],
-  "latest_handover": "docs/handovers/2026-12-01-r15-updates-backups-release-notes.md",
+  "latest_handover": "docs/handovers/2026-12-01-r16-windows-restore-path-normalization.md",
   "topology_wizard": {
     "plan_generator_implemented": true,
     "supported_layouts": [

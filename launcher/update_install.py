@@ -202,10 +202,16 @@ def restore_server_windows(receipt:Path,*,private_root:Path,confirm:bool,
     record=json.loads(receipt.read_text(encoding="utf-8"))
     if record.get("schema")!=1 or record.get("status")!="applied":
         raise InstallationError("Restore receipt is invalid or already used.")
-    target=safe_root(Path(record["target"]))
-    backup=safe_root(Path(record["backup"]))
-    if not backup.is_relative_to(state) or not backup.is_dir() or tree_hash(backup)!=record["backup_sha256"]:
-        raise InstallationError("Private backup missing or tampered with.")
+    # Windows path aliases and junction-normalized drive components can differ
+    # after serialization: compare canonical resolved paths, never raw strings.
+    target=safe_root(Path(record["target"])).resolve()
+    backup=safe_root(Path(record["backup"])).resolve()
+    if not backup.is_relative_to(state):
+        raise InstallationError("Restore backup directory is outside the private state root.")
+    if not backup.is_dir():
+        raise InstallationError("Private backup directory is missing.")
+    if tree_hash(backup)!=record["backup_sha256"]:
+        raise InstallationError("Private backup contents did not match the saved SHA256 receipt.")
     hold=target.parent/(target.name+".rollback-hold-"+uuid.uuid4().hex)
     if target.exists():os.replace(target,hold)
     try:

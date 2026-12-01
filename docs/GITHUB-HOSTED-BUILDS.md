@@ -62,3 +62,8 @@ The two public hosted source CI jobs run Python tests.test_launcher using mocked
 ## R15 update integrity tests
 
 Both standard GitHub-hosted CI platforms now run tests.test_updates and tests.test_db_tools for official release lookup, hash verification, ZIP safety, simulated Windows/Ubuntu server-file update/rollback, and database preflight. These are isolated synthetic files; there is no real server update, database restore or retail client connection acceptance yet.
+
+
+## R16 Windows restore path regression
+
+Hosted R15 Ubuntu updates QA passed, but hosted Windows exposed inconsistent alias normalization between saved receipt and private backup root. R16 uses resolved absolute paths in restore eligibility checks, separates out-of-root/missing/hash reasons, and adds a synthetic path-alias regression test. The next hosted run must pass BOTH platforms before the milestone is accepted.

@@ -2,6 +2,9 @@
 
 **There is no downloadable game-ready binary Release yet.** These are development changes, not claims that the retail client can log into a working worldserver. Versioned end-user Releases will be published only after both platform builds, licensing, data handling, real runtime QA and compatible-client acceptance.
 
+## 1 December 2026 — 20:07 CET — R16: Windows restore regression recovery
+
+**Fixed:** GitHub-hosted Windows testing found the R15 private-backup rollback path check could reject valid backups when Windows path aliases were normalized differently. The fix resolves both saved backup paths and the private state directory before comparing them, while still refusing backup paths outside the private directory or with unexpected file hashes. Added a 49th unit test covering a non-canonical private backup path. Ubuntu's R15 tests were already green; Windows retesting is required before accepting R16.
 ## 1 December 2026 — 19:55 CET — R15: Safer updates and backups
 
 - **New:** Windows launcher Updates & backups tab. Check the newest stable public GitHub Release, read its real notes, download only recognized packages with native BITS, and verify GitHub SHA256 plus per-file hashes.

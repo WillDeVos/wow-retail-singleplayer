@@ -30,3 +30,7 @@ The R13 source publication included a workflow-only YAML line-joining error that
 ## Visitor path
 
 Read [three installation layouts](SETUP-TOPOLOGIES.md), [launcher guide](LAUNCHER.md), [update and rollback guide](UPDATES.md) and [dated release notes](RELEASE-NOTES.md). The first stable playable release remains blocked on P1 and P2 real-world acceptance.
+
+## R16 Windows backup-path normalization QA
+
+The first R15 GitHub-hosted Ubuntu job passed while the hosted Windows job discovered a path-alias normalization issue in file restore. The R16 source fix canonicalizes private backup paths and checks directory boundaries and SHA256 separately. A new synthetic regression test brings source Python acceptance to 49 tests. The released server/user DB has not been touched; full hosted Windows+Ubuntu re-verification is required before marking this fixed.

@@ -133,6 +133,19 @@ class UpdatesTests(unittest.TestCase):
         self.assertEqual(original.read_text(encoding="utf-8"),"test-before")
         with self.assertRaises(InstallationError):
             restore_server_windows(log,private_root=state,confirm=True,server_stopped=True)
+    def test_restore_canonicalizes_private_backup_path_alias(self):
+        state,receipt=self.make_db_receipt()
+        target=self.root/"server-install"
+        target.mkdir()
+        (target/"before.txt").write_text("previous source",encoding="utf-8")
+        log=install_server_windows(self.asset,self.zip,target,private_root=state,
+                                   db_receipt=receipt,confirm=True,server_stopped=True)
+        record=json.loads(log.read_text(encoding="utf-8"))
+        original=Path(record["backup"])
+        record["backup"]=str(original.parent/".."/original.parent.name/original.name)
+        log.write_text(json.dumps(record),encoding="utf-8")
+        restore_server_windows(log,private_root=state,confirm=True,server_stopped=True)
+        self.assertEqual((target/"before.txt").read_text(encoding="utf-8"),"previous source")
     def test_server_upgrade_denied_if_no_db_restore_proof(self):
         state,receipt=self.make_db_receipt()
         record=json.loads(receipt.read_text())
