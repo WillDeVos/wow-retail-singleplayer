@@ -41,3 +41,7 @@ The first full native server compile from our public TrinityCore fork is VERIFIE
 ## R23 source compilation to executable startup proof
 
 P1 validation order is pinned owner fork commit -> native Ubuntu/Windows CMake compile -> SHA256 + ELF/PE x64 ABI checks -> OS dynamic linker and --version startup smoke without database -> isolated four-DB realm/service startup -> personal retail client login and movement. R23 implements the linker/--version stage in hosted source CI; it is not yet a passed runtime test, account management or gameplay release. No proprietary client files or user databases are touched by this first runtime gate.
+
+## R24 source-built Ubuntu QA binary-to-runtime bridge
+
+CI now has a manually opted-in short-lived Ubuntu server QA package after verified native compile and executable --version smoke. The package uses the owner fork pinned SHA and exact GPL source, includes public config templates and SHA256 only, and excludes Blizzard client data/maps, SQL databases and all secrets. The package is for isolated owner runtime tests and is NOT automatically deployed, publicly released as game-ready, offered by the launcher or accepted as first personal login. A supported source commit still requires full database, game data and client authentication checks.

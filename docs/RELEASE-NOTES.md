@@ -2,6 +2,13 @@
 
 **There is no downloadable game-ready binary Release yet.** These are development changes, not claims that the retail client can log into a working worldserver. Versioned end-user Releases will be published only after both platform builds, licensing, data handling, real runtime QA and compatible-client acceptance.
 
+## 1 December 2026 — 21:24 CET — R24: Experimental Ubuntu server QA package path
+
+**Added for developer/owner testing:** A manually requested, one-day source-matched Ubuntu 26.04 server QA package containing actual source-built worldserver/bnetserver binaries, original GPL v2 notice, unmodified server configuration templates, SHA256 checksums and the exact public TrinityCore fork revision. It is generated only after full native compilation and the new database-free startup smoke tests succeed.
+
+**Guardrails:** This is NOT a playable public GitHub Release. It is never generated for an unreviewed newer upstream candidate, nor by the normal scheduled watcher. It excludes Blizzard client files, extracted game data, real databases and credentials. Windows downloads still use BITS. A public maintainer-only guide explains isolated verification; production installation and player login remain unverified.
+
+**Live build status:** The R23 Windows trial passed the Boost download/configuration discovery stage and reached CMake configuration. Ubuntu was compiling the real server binaries. Final R23 hosted smoke outcomes remain pending.
 ## 1 December 2026 — 21:16 CET — R23: Real server executable startup checks
 
 **Added:** Ubuntu and Windows full-server GitHub-hosted CI trials now include a safe executable startup verification after successful compilation. Both actual TrinityCore worldserver and bnetserver binaries must exit successfully after the --version argument, before any configuration file or database is loaded. Ubuntu also checks for missing dynamic linker dependencies; Windows applies a 30-second exit timeout.

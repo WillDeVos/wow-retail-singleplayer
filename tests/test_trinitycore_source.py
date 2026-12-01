@@ -130,6 +130,20 @@ class SourceTrackerTests(unittest.TestCase):
         self.assertIn("config_paths=",script)
         self.assertIn("BOOST_INSTALL_EXPECTED_X64_CMAKE_CONFIG_MISSING_OR_AMBIGUOUS",script)
         self.assertNotIn("BOOST_INSTALL_NO_UNIQUE_BOOSTCONFIG_CMAKE",script)
+    def test_manual_ubuntu_qa_package_requires_proven_source_smoke_and_gpl(self):
+        workflow=(Path(__file__).resolve().parents[1]/
+                  ".github/workflows/trinitycore-upstream.yml").read_text(encoding="utf-8")
+        self.assertIn("package_linux_qa:",workflow)
+        self.assertIn("EXPERIMENTAL-QA-NOT-PLAYABLE-NOT-A-RELEASE",workflow)
+        self.assertIn("source/COPYING",workflow)
+        self.assertIn("source_repository=https://github.com/WillDeVos/TrinityCore",workflow)
+        self.assertIn("worldserver.conf.dist",workflow)
+        self.assertIn("bnetserver.conf.dist",workflow)
+        self.assertIn("server_data_or_blizzard_client_files_included=false",workflow)
+        self.assertIn("sourcebuilt-executables-QA-NOT-RELEASE",workflow)
+        self.assertIn("retention-days: 1",workflow)
+        self.assertIn("inputs.package_linux_qa && needs.source-scout.outputs.candidate == 'false'",workflow)
+        self.assertNotIn("gh release create",workflow)
     def test_exact_fork_upstream_and_pin_success(self):
         result=current_status(self.policy_obj(),reader=self.reader())
         self.assertTrue(result.fork_is_official)

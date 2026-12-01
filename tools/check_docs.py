@@ -20,7 +20,7 @@ REQUIRED = [
     "launcher/app.py", "launcher/admin.py", "launcher/portal.py",
     "launcher/versioning.py", "Launch-WoW-Singleplayer.pyw",
     "START-LAUNCHER-WINDOWS.cmd", "config/server-build.example.json",
-    "tests/test_launcher.py", "tests/test_updates.py", "tests/test_db_tools.py", "docs/UPDATES.md", "docs/RELEASE-NOTES.md", "launcher/update_feed.py", "launcher/update_install.py", "launcher/update_cli.py", "launcher/db_tools.py", "tools/Download-GitHubAssetBits.ps1", "config/trinitycore-source.json", "docs/TRINITYCORE-FORK.md", ".github/workflows/trinitycore-upstream.yml", "tools/trinitycore_source.py", "tools/Sync-TrinityCoreFork.ps1", "tests/test_trinitycore_source.py", "tools/build-linux.sh", "tools/Install-BoostHostedBits.ps1"
+    "tests/test_launcher.py", "tests/test_updates.py", "tests/test_db_tools.py", "docs/UPDATES.md", "docs/RELEASE-NOTES.md", "launcher/update_feed.py", "launcher/update_install.py", "launcher/update_cli.py", "launcher/db_tools.py", "tools/Download-GitHubAssetBits.ps1", "config/trinitycore-source.json", "docs/TRINITYCORE-FORK.md", ".github/workflows/trinitycore-upstream.yml", "tools/trinitycore_source.py", "tools/Sync-TrinityCoreFork.ps1", "tests/test_trinitycore_source.py", "tools/build-linux.sh", "tools/Install-BoostHostedBits.ps1", "docs/QA-UBUNTU-OWNER.md"
 ]
 
 def check():
@@ -91,6 +91,7 @@ def check():
         "windows2022_full_server_trial_run_verified", "ubuntu_full_server_binaries_compiled",
         "windows_boost_dependency_failure_observed", "windows_verified_boost_bits_setup_source",
         "server_binary_version_smoke_source_defined",
+        "ubuntu_qa_binary_packaging_source_defined",
         "windows_boost_bits_installer_verified_r22",
         "windows_boost_cmake_config_discovery_r22_failed",
         "windows_boost_exact_x64_config_discovery_source",
@@ -102,6 +103,8 @@ def check():
         "windows_full_worldserver_bnetserver_built",
         "ubuntu_server_binary_startup_smoke_verified",
         "windows_server_binary_startup_smoke_verified",
+        "ubuntu_qa_binary_packaging_hosted_verified",
+        "ubuntu_qa_binary_owner_runtime_verified",
         "windows_boost_full_build_after_recovery_verified",
         "upstream_candidate_fixes_reviewed_and_adopted",
         "production_source_auto_upgrade", "client_login_verified"
@@ -115,7 +118,7 @@ def check():
         raise ValueError("README misses user-facing current documentation")
     index = (ROOT / "docs/index.md").read_text(encoding="utf-8")
     if not all(name in index for name in (
-        "SETUP-TOPOLOGIES.html", "BUTLER-DESIGN.html", "CONTROLLER-UI.html", "LAUNCHER.html", "UPDATES.html", "RELEASE-NOTES.html", "TRINITYCORE-FORK.html"
+        "SETUP-TOPOLOGIES.html", "BUTLER-DESIGN.html", "CONTROLLER-UI.html", "LAUNCHER.html", "UPDATES.html", "RELEASE-NOTES.html", "TRINITYCORE-FORK.html", "QA-UBUNTU-OWNER.html"
     )):
         raise ValueError("Public GitHub Pages misses setup/gameplay links")
     layouts = status["topology_wizard"].get("supported_layouts", [])

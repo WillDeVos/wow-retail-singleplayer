@@ -68,3 +68,7 @@ The Ubuntu 26.04 x64 native TrinityCore source trial run 46730155484 compiled wo
 ## R23 compiler PASS is not a game-ready binary
 
 Even after both full worldserver and bnetserver compile from published GPL source, public game Releases remain blocked until native dependency/--version smoke, real isolated service/database startup, client build/protocol/authentication and character login acceptance, as well as corresponding GPL source/third-party notices and tested rollback. R23 adds the safe process startup check but has not yet verified it on hosted runners.
+
+## R24 short-lived developer QA package is NOT a stable Release
+
+Source-built Ubuntu binaries can be assembled into a one-day GitHub Actions QA artifact ONLY by an explicit trusted manual workflow dispatch after full ELF/dynamic loader/version smoke, never automatically for new upstream candidates. It contains original GPL COPYING, exact corresponding source URL+SHA, config template, SHA256SUMS, and no Blizzard assets/private data. It is prominently labeled QA-NOT-RELEASE and will NOT appear in the Windows launcher stable Releases update feed. Stable legal Windows/Ubuntu Release publication still requires actual database/runtime/client login acceptance and independently tested backup/restore.

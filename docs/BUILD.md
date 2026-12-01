@@ -63,3 +63,7 @@ Both compiled TrinityCore real server programs accept a --version command-line s
 
 
 **R23 updated Windows Boost evidence:** R22 Windows run 46734682359 completed FAILURE after Boost BITS download and installer verification because the recursive config scan did not yield one accepted BoostConfig.cmake. R23 source selects only the 1.84.0/VC143/x64 CMake package and prints diagnostics otherwise. The program refuses wrong-version packages and has NOT built Windows worldserver/bnetserver yet.
+
+## R24 owner opt-in Ubuntu test package for isolated runtime
+
+Use only a trusted manual GitHub Actions dispatch with build_pinned=true and package_linux_qa=true to request an experimental Ubuntu 26.04 source-built binary QA tar, after native server compilation and database-free --version smoke succeed. It is not a visitor Release, no automated update and not an SQL/game data package. Includes source/GPL/provenance, two executable binaries, original config templates and SHA256 manifests. Download/examine on Ubuntu in a new private QA directory only; Windows file downloads remain BITS-only. See docs/QA-UBUNTU-OWNER.md.

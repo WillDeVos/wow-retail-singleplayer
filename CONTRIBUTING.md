@@ -28,3 +28,7 @@ TrinityCore fork source watcher, native build compilation, game startup, client 
 ## R23 record compilation and runtime milestones separately
 
 Never mark an executable as deployable solely because CMake reported success or ELF/PE architecture matched. Hosted CI must record standalone compilation, native dynamic dependency resolution, --version startup smoke and actual realm/client login as separate immutable milestones with dated visitor-facing release notes, roadmap, truthful status and handover. No automatic production DB or client changes.
+
+## R24 experimental binary QA packaging cannot be called a visitor Release
+
+Maintainer QA artifacts containing open-source server executables must be manual, ephemeral, GPL/source-matched and have full SHA256 provenance, exact pinned fork revision, no secrets/DB/Blizzard proprietary assets, and no claim of a working retail realm. Release notes, roadmap, status, public QA instructions and immutable handover are mandatory whenever CI packaging changes.

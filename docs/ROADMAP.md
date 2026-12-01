@@ -67,3 +67,7 @@ After native compilation, standard hosted Ubuntu 26.04 now verifies both ELF wor
 
 
 **R23 updated Windows Boost evidence:** R22 Windows full trial run 46734682359 completed FAILURE after official Boost BITS download/size/SHA256 verification and successful installer exit because the old BoostConfig.cmake discovery demanded one unqualified recursive match. R23 now checks exact Boost-1.84.0 in lib64-msvc-14.3 and reports safe path diagnostics if absent or ambiguous. Full Windows compilation is not yet verified.
+
+## R24 first owner Ubuntu server QA package path, still not playable
+
+P1 first playable server: R24 adds optional package_linux_qa input to standard free GitHub Actions TrinityCore master watcher. Only the manually requested, pinned approved owner-fork Ubuntu 26.04 build, AFTER real worldserver+bnetserver compilation, ELF/SHA256 and --version dynamic dependency smoke success, may stage a temporary one-day source/GPL-identified binary archive. Package includes GPL COPYING, source revision provenance, server config templates and hashes, but NO Blizzard client/extracted data, actual DB or secrets. This is a safe interim transfer path for isolated DELL runtime QA, not an automatic public Release or visitor installer. Remaining P1: prove Ubuntu isolated runtime, Windows full build, match retail client 12.1.5.70961 protocol and first personal login. R23 dual run 46736627327 was in progress when staged.

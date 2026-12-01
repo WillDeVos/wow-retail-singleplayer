@@ -7,7 +7,7 @@
     "retail-client",
     "customizations"
   ],
-  "latest_handover": "docs/handovers/2026-12-01-r23-native-server-binary-version-smoke-tests.md",
+  "latest_handover": "docs/handovers/2026-12-01-r24-opt-in-ubuntu-owner-runtime-qa-binary-package.md",
   "topology_wizard": {
     "plan_generator_implemented": true,
     "supported_layouts": [
@@ -102,6 +102,9 @@
     "windows_boost_cmake_config_discovery_r22_failed": true,
     "windows_boost_exact_x64_config_discovery_source": true,
     "windows_boost_full_build_after_recovery_verified": false,
-    "r22_windows_boost_run": "https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46734682359"
+    "r22_windows_boost_run": "https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46734682359",
+    "ubuntu_qa_binary_packaging_source_defined": true,
+    "ubuntu_qa_binary_packaging_hosted_verified": false,
+    "ubuntu_qa_binary_owner_runtime_verified": false
   }
 }

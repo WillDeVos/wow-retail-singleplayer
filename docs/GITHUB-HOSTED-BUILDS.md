@@ -100,3 +100,7 @@ TrinityCore worldserver and bnetserver source main() directly supports --version
 
 
 **R23 updated Windows Boost evidence:** R22 Windows Boost trial run 46734682359 verified the official Boost 1.84 MSVC 14.3 x64 binary through BITS (size and SHA256) and completed its installer, but failed in the config discovery guard before CMake. R23 narrows accepted BoostConfig.cmake to matching x64 MSVC14.3 Boost-1.84.0 and adds a safe folder summary on failure. No compile accepted until a fresh hosted trial passes.
+
+## R24 optional manual GPL/sha Ubuntu server executable QA artifact
+
+Manual trinitycore-upstream.yml workflow_dispatch now supports package_linux_qa=true together with build_pinned=true, but only when source-scout reports no newer unreviewed upstream candidate. After real Ubuntu ELF binaries and --version startup smoke pass, the job may archive a one-day experimental QA package with exact GPL2 COPYING, source SHA and GitHub fork URL, two compiled server binaries, unmodified worldserver/bnetserver config templates, SHA256SUMS and clear not-playable warnings. It uploads via the pinned official artifact action and does NOT create a Release or include proprietary client/game maps, secrets, database or credentials. Read docs/QA-UBUNTU-OWNER.md; packaging host/runtime acceptance pending.

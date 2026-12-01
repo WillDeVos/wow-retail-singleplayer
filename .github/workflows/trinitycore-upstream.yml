@@ -10,6 +10,11 @@ on:
         required: false
         type: boolean
         default: false
+      package_linux_qa:
+        description: 'Optional: package pinned Linux server binaries, GPL and configs as a 1-day QA artifact (NOT a release)'
+        required: false
+        type: boolean
+        default: false
       build_windows:
         description: 'Also compile native Windows x64 worldserver and bnetserver on standard Windows Server 2022'
         required: false
@@ -179,6 +184,47 @@ jobs:
             test -s "trinitycore-qa-$name-version.txt"
           done
           echo "Ubuntu full server binaries passed executable --version startup without DB, NOT a character login." >> "$GITHUB_STEP_SUMMARY"
+      - name: Prepare temporary GPL/source-matched Ubuntu binaries for isolated owner QA
+        if: github.event_name == 'workflow_dispatch' && inputs.package_linux_qa && needs.source-scout.outputs.candidate == 'false'
+        run: |
+          set -euo pipefail
+          rev=$(cat trinitycore-qa-source-revision.txt)
+          test "$rev" = "$(grep -E '^[0-9a-f]{40}$' config/upstream.lock)"
+          source="$RUNNER_TEMP/trinitycore-test/source"
+          build="$RUNNER_TEMP/trinitycore-test/build"
+          pkg="$GITHUB_WORKSPACE/trinitycore-sourcebuilt-linux-QA-NOT-A-RELEASE"
+          mkdir -p "$pkg/bin" "$pkg/config"
+          for name in worldserver bnetserver; do
+            count=$(find "$build" -type f -name "$name" -perm /111 | wc -l)
+            test "$count" = 1
+            bin=$(find "$build" -type f -name "$name" -perm /111 | head -n 1)
+            install -m 0755 "$bin" "$pkg/bin/$name"
+          done
+          install -m 0644 "$source/COPYING" "$pkg/COPYING"
+          install -m 0644 "$source/src/server/worldserver/worldserver.conf.dist" "$pkg/config/worldserver.conf.dist"
+          install -m 0644 "$source/src/server/bnetserver/bnetserver.conf.dist" "$pkg/config/bnetserver.conf.dist"
+          {
+            echo "status=EXPERIMENTAL-QA-NOT-PLAYABLE-NOT-A-RELEASE"
+            echo "source_repository=https://github.com/WillDeVos/TrinityCore"
+            echo "original_upstream=https://github.com/TrinityCore/TrinityCore"
+            echo "approved_source_sha=$rev"
+            echo "corresponding_gpl_source=https://github.com/WillDeVos/TrinityCore/tree/$rev"
+            echo "os=Ubuntu 26.04 x86_64"
+            echo "real_worldserver_and_bnetserver_built=true"
+            echo "full_gameplay_client_login_verified=false"
+            echo "server_data_or_blizzard_client_files_included=false"
+          } > "$pkg/PROVENANCE.txt"
+          (cd "$pkg" && sha256sum bin/worldserver bin/bnetserver config/worldserver.conf.dist config/bnetserver.conf.dist COPYING > SHA256SUMS)
+          tar -czf trinitycore-sourcebuilt-ubuntu26-QA-NOT-RELEASE.tar.gz -C "$GITHUB_WORKSPACE" "$(basename "$pkg")"
+          echo "Ubuntu QA package created only by explicit trusted manual request; GPL source and data provenance included; not an installable Release." >> "$GITHUB_STEP_SUMMARY"
+      - name: Store temporary Ubuntu server executable QA package after verified native startup
+        if: github.event_name == 'workflow_dispatch' && inputs.package_linux_qa && needs.source-scout.outputs.candidate == 'false'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: trinitycore-ubuntu26-sourcebuilt-executables-QA-NOT-RELEASE
+          path: trinitycore-sourcebuilt-ubuntu26-QA-NOT-RELEASE.tar.gz
+          retention-days: 1
+          if-no-files-found: error
       - name: Publish only safe build receipt (NO installable binaries)
         if: success()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

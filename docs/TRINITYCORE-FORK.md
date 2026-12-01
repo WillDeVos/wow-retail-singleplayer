@@ -77,3 +77,7 @@ New upstream TrinityCore fixes must be evaluated using actual owner-pinned sourc
 
 
 **R23 updated Windows Boost evidence:** The R22 standard Windows hosted build retrial confirmed BITS/SHA256-pinned official Boost 1.84 MSVC 14.3 binary installation but did not reach Windows CMake because the package config directory did not meet the old unique discovery rule. R23 config search is exact version/arch/toolset, with diagnostic guard. Upstream fix adoption remains blocked until both platforms compile and runtime/client data checks pass.
+
+## R24 optional source-linked Ubuntu owner QA packaging
+
+The owner fork master remains independent of the approved immutable source pin. A manually requested Ubuntu QA server binary artifact can be packaged only for the pinned fork revision and after real compiled worldserver/bnetserver ELF and process --version smoke pass; a newer upstream candidate is explicitly excluded from packaging. Original COPYING and corresponding exact source GitHub URL must accompany QA binaries, never proprietary client data. No automatic upstream code promotion or server deployment is allowed.
