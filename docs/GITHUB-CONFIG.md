@@ -37,3 +37,8 @@ Priority order: P0 GitHub, P1 server, P2 client, P3 customizations.
 ## Hosted-first architecture
 
 See [GitHub-hosted builds](GITHUB-HOSTED-BUILDS.md): routine compilation, CTest and small temporary QA binaries run exclusively on free standard public GitHub-hosted runners, not local self-hosted runners. Artifacts and cache storage quotas remain separate from free runner minutes; local machines provide eventual Windows 11 and server-runtime acceptance.
+
+
+## Hosted-first R10 proof
+
+GitHub Actions public run https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46696745428 passed BOTH Ubuntu 26.04 x64 and Windows Server 2025 x64 original module builds, CTest and trusted-main QA artifact upload. Two public Actions artifacts are one-day temporary files, not worldserver/bnetserver, Windows 11 acceptance or Release packages. The obsolete local Windows BITS Zig job was discontinued only after both hosted jobs passed. Windows 11 real-client tests and eventual Linux server-runtime acceptance remain on owner-controlled hosts; no local compilation required for this CI milestone.

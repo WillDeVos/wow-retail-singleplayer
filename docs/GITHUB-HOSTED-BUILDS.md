@@ -32,14 +32,18 @@ GitHub-hosted runners run on GitHub's infrastructure, possibly VMs there, not on
 
 Reproduce the exact compatible upstream TrinityCore source and its dependencies on the standard hosted Ubuntu 26.04 and Windows x64 runners. Build actual worldserver and bnetserver at the SAME pinned source revision with resource-bounded CMake, linked dependencies and verified binary SHA256. These larger builds are **not implemented yet**; standard public runners have finite memory/temp disk and each job has time limits. No spending on larger runners unless explicitly authorized.
 
-Windows 11 x64 executable runtime/compatibility acceptance remains a local/manual gate, not the hosted Windows Server 2025 build. Ubuntu 26.04 server runtime acceptance is separate from the C++ component tests and must use disposable configuration without modifying DELL's live realm.
+Windows 11 x64 executable runtime/compatibility acceptance remains a local/manual gate, not the hosted Windows Server 2025 build. Ubuntu 26.04 server runtime acceptance is separate from the C++ component tests and must use disposable configuration without modifying the owner Linux server's live realm.
 
 Complete corresponding TrinityCore source, modifications, notices and third-party licenses are required before distributing upstream-derived binary Releases. Never include Blizzard client/asset/data, private accounts, credentialed configs, network details or local personal paths.
 
 ## Owner machines and BITS rule
 
-LENOVO: only authorized Windows 11 / RP6 / real client tests and optional fallback; Windows **file downloads** (when needed) must use native BITS. A historical local BITS Zig download is **no longer required** for hosted builds.
-DELL: Ubuntu 26.04 target for eventual isolated server runtime tests and deployment, without touching live data during hosted CI.
+the owner Windows workstation: only authorized Windows 11 / RP6 / real client tests and optional fallback; Windows **file downloads** (when needed) must use native BITS. A historical local BITS Zig download is **no longer required** for hosted builds.
+the owner Linux server: Ubuntu 26.04 target for eventual isolated server runtime tests and deployment, without touching live data during hosted CI.
 GitHub: primary source compilation, unit testing, artifact staging. Host-runner virtualization on GitHub does not require installing a VM, WSL or Docker locally.
 
 For every new milestone: scan public source, commit with GitHub no-reply address, push public main, verify exact remote SHA and green hosted CI, update roadmap and immutable handover.
+
+## Verified first execution (R10)
+
+The first hosted workflow at source commit e86a18d94c4ee527bd59d6bc64f561967ed6aeb3 completed **SUCCESS** on BOTH Ubuntu 26.04 x64 and Windows Server 2025 x64, including actual source CMake compile, CTest, QA artifact checksum manifest assembly and one-day artifact upload. Public run https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46696745428. Artifacts: solo-balance-ubuntu26.04-x86_64-qa (12,711 bytes), solo-balance-windowsserver2025-x64-qa (16,767 bytes). These are ephemeral module QA artifacts, not the full game server. No local CMake compile, self-hosted runner, deployment, Release or paid larger runner was used in R10.
