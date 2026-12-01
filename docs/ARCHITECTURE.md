@@ -1,10 +1,11 @@
 # Architecture and status
 
-- Development workstation (Windows): code, CMake tests, portable Zig/Clang Windows-to-Linux x86-64 cross-compilation and SHA256 artifacts.
+- Public GitHub-hosted standard runners: primary native C++17 source compile, CTest and short-lived QA build artifacts on Ubuntu 26.04 x86-64 and Windows Server 2025 x64. These are not full TrinityCore server builds and the Windows hosted OS is not Windows 11 acceptance.
+- Development workstation (Windows 11): original retail-client, RP6/controller and future real Windows 11 runtime acceptance only. Portable Zig/Clang is an optional BITS-downloaded fallback, not the primary build path.
 - Server runtime (Linux x86-64): private database, configs, ELF dependency verification, staged deployment, authentication and world processes.
 - Retail client: downloaded independently from the publisher, never mirrored into GitHub.
 
-No virtualization or WSL is required by the preferred architecture.
+No LOCAL virtualization or WSL is required by the preferred architecture. GitHub-hosted standard runners run on GitHub infrastructure, potentially as GitHub-managed VMs.
 
 Current scope: server/solo_balance is a pure C++17 health/damage calculation with tests, not a live game hook. config/upstream.lock pins an upstream TrinityCore source revision, not proven client compatibility. Experimental cross-build and deployment scripts are not evidence of a complete working game server.
 

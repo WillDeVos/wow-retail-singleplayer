@@ -1,0 +1,45 @@
+# GitHub-hosted builds — preferred build architecture (R10)
+
+Canonical repository: https://github.com/WillDeVos/wow-retail-singleplayer
+
+## Cost and security rules
+
+**P0 GitHub public source** is authoritative. **P1 build** moves from the developer Windows PC to standard GitHub-hosted runners for public, redistributable source code. Local machines are reserved for legally installed client QA and separate authorized server runtime acceptance. No Windows-local VM, WSL or routine local cross-compilation.
+
+GitHub states **standard GitHub-hosted runners are free and unlimited for PUBLIC repositories**. Paid larger/premium runner types and private-repository usage are different; **artifact/cache storage has separate plan quotas and possible charges**. Only small source-derived QA artifacts are uploaded, kept **one day**. No GitHub Release is made by CI.
+
+Official sources: https://docs.github.com/en/actions/concepts/billing-and-usage and https://docs.github.com/en/actions/reference/runners/github-hosted-runners and https://github.blog/changelog/2026-09-17-ubuntu-26-generally-available-and-latest-migration/
+
+## Current hosted matrix
+
+| Job | Standard GitHub runner | Evidence provided |
+| --- | --- | --- |
+| ubuntu-2604-x64 | ubuntu-26.04 | Native exact Ubuntu 26.04 x86-64 compilation, CTest, ELF object/executable verification and SHA256 for the standalone original solo-balance module |
+| windows-hosted-x64 | windows-2025-vs2026 | Windows Server 2025 x64 build and CTest with Visual Studio 2026; Windows x64 QA candidate, **not** Windows 11 acceptance |
+
+GitHub-hosted runners run on GitHub's infrastructure, possibly VMs there, not on the owner's computers. GitHub does not offer a standard Windows 11 x64 runner as of this milestone. Real Windows 11 x64 acceptance remains later; Ubuntu 26.04 exact OS host verifies only the original standalone module, not a complete TrinityCore server.
+
+## What .github/workflows/ci.yml implements
+
+- On pushes, pull requests and manual workflow_dispatch, checkout original public source with pinned official action and no persisted credentials; GitHub token is contents:read only.
+- Check Ubuntu OS version and architecture or Windows x64 host identity.
+- CMake-build original C++17 solo-balance static library plus independent test executable on each runner and execute CTest.
+- On trusted main pushes and manual runs ONLY, collect Linux .a/ELF and Windows .lib/PE test files, GPL COPYING, SHA256 sums and small exact-source SHA manifest with fullWorldserverBuilt:false, fullBnetserverBuilt:false, releaseApproved:false.
+- Upload two small **QA-only artifacts** using a commit-pinned official actions/upload-artifact with retention-days:1. Upload nothing from public pull requests.
+- No Release creation, deployment, tags, secrets, private data, proprietary game assets, self-hosted runners or paid larger runners.
+
+## Full TrinityCore server — remaining engineering
+
+Reproduce the exact compatible upstream TrinityCore source and its dependencies on the standard hosted Ubuntu 26.04 and Windows x64 runners. Build actual worldserver and bnetserver at the SAME pinned source revision with resource-bounded CMake, linked dependencies and verified binary SHA256. These larger builds are **not implemented yet**; standard public runners have finite memory/temp disk and each job has time limits. No spending on larger runners unless explicitly authorized.
+
+Windows 11 x64 executable runtime/compatibility acceptance remains a local/manual gate, not the hosted Windows Server 2025 build. Ubuntu 26.04 server runtime acceptance is separate from the C++ component tests and must use disposable configuration without modifying DELL's live realm.
+
+Complete corresponding TrinityCore source, modifications, notices and third-party licenses are required before distributing upstream-derived binary Releases. Never include Blizzard client/asset/data, private accounts, credentialed configs, network details or local personal paths.
+
+## Owner machines and BITS rule
+
+LENOVO: only authorized Windows 11 / RP6 / real client tests and optional fallback; Windows **file downloads** (when needed) must use native BITS. A historical local BITS Zig download is **no longer required** for hosted builds.
+DELL: Ubuntu 26.04 target for eventual isolated server runtime tests and deployment, without touching live data during hosted CI.
+GitHub: primary source compilation, unit testing, artifact staging. Host-runner virtualization on GitHub does not require installing a VM, WSL or Docker locally.
+
+For every new milestone: scan public source, commit with GitHub no-reply address, push public main, verify exact remote SHA and green hosted CI, update roadmap and immutable handover.

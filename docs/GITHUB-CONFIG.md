@@ -13,7 +13,7 @@ Priority order: P0 GitHub, P1 server, P2 client, P3 customizations.
 - CodeQL default setup configured and GitHub code-scanning APIs accessible; inspect new findings after changes.
 - Public Issues, Discussions, Wiki, Projects and useful topic classification enabled.
 - CODEOWNERS, PR template, bug/feature forms, Code of Conduct, support guidance, security policy and generated release-changelog categories are maintained in Git.
-- GitHub Actions uses only standard public GitHub-hosted runners and read-only permissions. Existing Linux source CI is Ubuntu 24.04; a separate Windows hosted source-CI job is added. Neither should be presented as the exact Ubuntu 26.04/Windows 11 release acceptance.
+- GitHub Actions uses only standard public GitHub-hosted runners and read-only permissions. The new source CI runs on STANDARD GitHub-hosted Ubuntu 26.04 x86-64 and Windows Server 2025 x64 runners; Ubuntu 26.04 is an exact OS-match module test but Windows Server 2025 does NOT replace Windows 11 acceptance. QA artifacts expire after one day and never become game-server Releases automatically.
 - Public engineering docs under docs/ and site entrypoint are suitable for GitHub Pages. No custom domain or proprietary media.
 
 ## Release safeguards
@@ -33,3 +33,7 @@ Priority order: P0 GitHub, P1 server, P2 client, P3 customizations.
 - GitHub Pages is enabled from public main /docs; the Pages deployment workflow completed successfully. Canonical published site: https://willdevos.github.io/wow-retail-singleplayer/.
 - Production server credentials, personal SSH connections, internal network details and retail client data never belong in issues, handovers, logs or releases.
 - No full TrinityCore server binary and no actual game authentication has been verified from this repository yet.
+
+## Hosted-first architecture
+
+See [GitHub-hosted builds](GITHUB-HOSTED-BUILDS.md): routine compilation, CTest and small temporary QA binaries run exclusively on free standard public GitHub-hosted runners, not local self-hosted runners. Artifacts and cache storage quotas remain separate from free runner minutes; local machines provide eventual Windows 11 and server-runtime acceptance.

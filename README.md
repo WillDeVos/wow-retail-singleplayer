@@ -7,7 +7,7 @@ An independent, community-accessible engineering project exploring a locally ope
 ## Priority order
 
 1. **Public GitHub first:** this repository is the authoritative source of publishable code, guides and current status. Keep main up to date at each verified milestone.
-2. **Server second:** cross-compile Linux x86-64 server binaries on Windows and validate them on a separate Linux host. No VM or WSL required by the preferred approach.
+2. **Server second:** compile original C++ components on **free standard GitHub-hosted Windows x64 and Ubuntu 26.04 x86-64 runners**, progressing to full TrinityCore server binaries only after dependencies, licenses and acceptance are verified. No routine local cross-compilation, WSL or VM.
 3. **Client third:** verify the independently installed retail client version and compatibility before claiming integration.
 4. **Customizations fourth:** solo-friendly encounters, accessibility, controller support, navigation and native gameplay improvements.
 
@@ -27,7 +27,7 @@ This tests a standalone calculation; it is **not yet integrated into TrinityCore
 
 The project's **release targets** are Windows 11 x64 and Ubuntu 26.04 LTS x86-64. Source tests and build experiments do **not** make a playable server. Full server binaries will only be distributed after independent build/runtime acceptance, source/third-party license review and complete corresponding-source publication.
 
-See [binary release policy](docs/RELEASES.md), [BITS-only Windows downloads](docs/BITS-DOWNLOADS.md), [GitHub configuration](docs/GITHUB-CONFIG.md), [community support](SUPPORT.md) and [Code of Conduct](CODE_OF_CONDUCT.md). The [public documentation site](https://willdevos.github.io/wow-retail-singleplayer/) will summarize the roadmap once GitHub Pages has completed publishing.
+See [GitHub-hosted builds](docs/GITHUB-HOSTED-BUILDS.md), [binary release policy](docs/RELEASES.md), [BITS-only Windows downloads](docs/BITS-DOWNLOADS.md), [GitHub configuration](docs/GITHUB-CONFIG.md), [community support](SUPPORT.md) and [Code of Conduct](CODE_OF_CONDUCT.md). The [public documentation site](https://willdevos.github.io/wow-retail-singleplayer/) will summarize the roadmap once GitHub Pages has completed publishing.
 ## Community safety and licensing
 
 Only share original or appropriately licensed source, documentation and tests. Never upload Blizzard retail executables, extracted maps/audio/images, game/account data, private infrastructure information, passwords, database dumps or other third-party content without rights to distribute. Community PRs must never run on personal self-hosted GitHub Actions runners.

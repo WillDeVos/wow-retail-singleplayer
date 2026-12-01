@@ -21,6 +21,9 @@ Suggested filenames only after actual build and runtime testing:
 
 Binaries and archives belong in GitHub **Release assets**, not Git history. GitHub currently documents a 2 GiB limit for each Release file; sources and checksums should be provided alongside binaries.
 
+## Preferred free hosted compilation versus release acceptance
+
+Public GitHub standard-hosted Ubuntu 26.04 x64 and Windows Server 2025 x64 runners are the **preferred source build/QA workers**, with no paid larger runners. Original module artifacts generated there are short-lived and explicitly NOT server Releases. GitHub-hosted Windows Server 2025 cannot substitute for a later Windows 11 x64 runtime validation. Ubuntu 26.04 module compilation is also not a worldserver integration test. Storage for Actions artifacts/caches has separate quotas despite free public standard runner minutes. See [GitHub-hosted builds](GITHUB-HOSTED-BUILDS.md).
 ## Mandatory legal/reuse review BEFORE publishing binaries
 
 1. **TrinityCore:** Upstream source identifies GPL v2 and includes its license plus an OpenSSL linking exception. Review and retain COPYING, AUTHORS, headers and notices from the exact pinned source revision.

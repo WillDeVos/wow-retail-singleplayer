@@ -6,6 +6,13 @@
     cmake --build build --parallel 2
     ctest --test-dir build --output-on-failure
 
+## Preferred hosted builds — no local builder required
+
+Free STANDARD GitHub-hosted runner source builds use Ubuntu 26.04 x86-64 and Windows Server 2025 x64. See [GitHub-hosted builds](GITHUB-HOSTED-BUILDS.md).
+
+Run the public CI workflow under GitHub Actions on push, PR or manual dispatch. The jobs CMake-build and CTest the standalone C++ module, then on trusted main/manual runs publish one-day source-matched QA artifacts. These are NOT full TrinityCore server binaries, and the hosted Windows build is NOT a native Windows 11 acceptance test. Ubuntu 26.04 module tests use an exact-version native GitHub Ubuntu runner.
+
+The following Windows-hosted Zig path is optional legacy fallback only, no longer a prerequisite for the primary hosted build. Any necessary direct local Windows file downloads still require BITS.
 ## Windows to Linux cross-compile (experimental)
 
 Use portable official Zig 0.17.1 and the repository tools Install-ZigPortable.ps1 and Build-Windows-Linux-Cross.ps1. Run in an isolated generic QA directory rather than the retail game installation.

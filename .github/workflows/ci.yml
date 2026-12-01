@@ -1,22 +1,27 @@
-name: Standalone C++ unit tests
+name: Hosted C++ build and QA artifacts
+
 on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
 
+# Standard GitHub-hosted runners ONLY. No premium or self-hosted runners.
+# These compile the standalone original module, NOT full TrinityCore server.
 jobs:
-  standalone-cpp:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
+  ubuntu-2604-x64:
+    name: Ubuntu 26.04 x64 original module
+    runs-on: ubuntu-26.04
+    timeout-minutes: 12
     steps:
       - name: Checkout without credentials
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-      - name: Reject prohibited paths
+      - name: Reject prohibited tracked files
         shell: bash
         run: |
           set -euo pipefail
@@ -24,27 +29,101 @@ jobs:
             echo "Prohibited tracked file name detected"
             exit 1
           fi
-      - name: CMake configure
+      - name: Verify exact Ubuntu build OS and architecture
+        shell: bash
+        run: |
+          set -euo pipefail
+          . /etc/os-release
+          test "$ID" = ubuntu
+          test "$VERSION_ID" = 26.04
+          test "$(uname -m)" = x86_64
+          printf 'Build OS: Ubuntu %s x86_64\n' "$VERSION_ID"
+      - name: Configure C++17
         run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
       - name: Compile
         run: cmake --build build --parallel 2
-      - name: Run CTest
+      - name: Execute CTest
         run: ctest --test-dir build --output-on-failure
-  windows-cpp-smoke:
-    name: Windows hosted source smoke (not Windows 11 release acceptance)
-    runs-on: windows-2022
-    timeout-minutes: 12
+      - name: Assemble original-module QA artifact
+        if: github.event_name != 'pull_request'
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f build/server/solo_balance/libsolo_balance.a
+          test -x build/server/solo_balance/solo_balance_tests
+          file build/server/solo_balance/solo_balance_tests | grep -E 'ELF 64-bit.*x86-64'
+          mkdir -p qa-bundle
+          cp build/server/solo_balance/libsolo_balance.a qa-bundle/
+          cp build/server/solo_balance/solo_balance_tests qa-bundle/
+          cp COPYING qa-bundle/
+          (
+            cd qa-bundle
+            sha256sum libsolo_balance.a solo_balance_tests > SHA256SUMS.txt
+          )
+          printf '{"component":"solo_balance","platform":"ubuntu26.04-x86_64","sourceCommit":"%s","fullWorldserverBuilt":false,"fullBnetserverBuilt":false,"releaseApproved":false}\n' "$GITHUB_SHA" > qa-bundle/qa-manifest.json
+      - name: Publish short-lived QA artifact (NOT a server release)
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: solo-balance-ubuntu26.04-x86_64-qa
+          path: qa-bundle/
+          if-no-files-found: error
+          retention-days: 1
+
+  windows-hosted-x64:
+    name: Windows Server 2025 x64 original module (Windows 11 approval pending)
+    runs-on: windows-2025-vs2026
+    timeout-minutes: 15
     steps:
       - name: Checkout without credentials
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-      - name: Configure C++17 unit tests
+      - name: Verify hosted Windows x64 platform
         shell: pwsh
-        run: cmake -S . -B build -G "Visual Studio 17 2022" -A x64 -DBUILD_TESTING=ON
+        run: |
+          if (-not $IsWindows -or [Environment]::Is64BitOperatingSystem -ne $true) { throw 'WINDOWS_X64_REQUIRED' }
+          Write-Host "Hosted Windows x64 build. This is NOT a native Windows 11 acceptance test."
+      - name: Configure original C++17 module
+        shell: pwsh
+        run: cmake -S . -B build -G "Visual Studio 18 2026" -A x64 -DBUILD_TESTING=ON
       - name: Compile
         shell: pwsh
         run: cmake --build build --config Release --parallel 2
-      - name: CTest
+      - name: Execute CTest
         shell: pwsh
         run: ctest --test-dir build -C Release --output-on-failure
+      - name: Assemble original-module QA artifact
+        if: github.event_name != 'pull_request'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $tests = @(Get-ChildItem -Path build -Recurse -File -Filter solo_balance_tests.exe)
+          $libs = @(Get-ChildItem -Path build -Recurse -File -Filter solo_balance.lib)
+          if ($tests.Count -ne 1 -or $libs.Count -ne 1) { throw 'EXPECTED_COMPILED_WINDOWS_COMPONENT_NOT_FOUND' }
+          if ($tests[0].FullName -notmatch 'Release') { throw 'NOT_RELEASE_BUILD' }
+          New-Item -ItemType Directory -Force -Path qa-bundle | Out-Null
+          Copy-Item -LiteralPath $tests[0].FullName -Destination qa-bundle/solo_balance_tests.exe
+          Copy-Item -LiteralPath $libs[0].FullName -Destination qa-bundle/solo_balance.lib
+          Copy-Item -LiteralPath COPYING -Destination qa-bundle/COPYING
+          $files = @('solo_balance.lib', 'solo_balance_tests.exe')
+          $hashes = @($files | ForEach-Object { (Get-FileHash -LiteralPath (Join-Path qa-bundle $_) -Algorithm SHA256).Hash.ToLowerInvariant() + '  ' + $_ })
+          [IO.File]::WriteAllLines((Join-Path qa-bundle 'SHA256SUMS.txt'), $hashes, [Text.UTF8Encoding]::new($false))
+          $manifest = [ordered]@{
+            component = 'solo_balance'
+            platform = 'windows-server2025-x64'
+            windows11AcceptancePending = $true
+            sourceCommit = $env:GITHUB_SHA
+            fullWorldserverBuilt = $false
+            fullBnetserverBuilt = $false
+            releaseApproved = $false
+          }
+          $manifest | ConvertTo-Json -Compress | Set-Content -LiteralPath qa-bundle/qa-manifest.json -Encoding utf8
+      - name: Publish short-lived QA artifact (NOT a server release)
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: solo-balance-windowsserver2025-x64-qa
+          path: qa-bundle/
+          if-no-files-found: error
+          retention-days: 1
