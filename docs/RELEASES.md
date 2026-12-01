@@ -88,3 +88,7 @@ The R28 standard GitHub-hosted owner-only authentication server plus temporary M
 ## R29 archive shared-library acceptance prerequisite
 
 The R24 original source-built tar passes GPL, source pin, ELF and hashes, but its first clean hosted auth startup failed missing Ubuntu Boost 1.90 runtime. R29 checks distro-native dependencies before process launch, not yet a playable public package. Require later actual four-DB worldserver, retail client login and backup/restore.
+
+## R30 native runtime dependency checks still prevent stable server release
+
+Windows full compilation succeeds but real worldserver.exe cannot start with 0xC0000135 missing DLL on standard hosted Windows; Ubuntu auth QA archive passes SHA/GPL and Boost install but ldd finds another unresolved shared object. R30 adds diagnostic import tracing and exact Ubuntu native dependency set without publishing proprietary assets or a playable game. Stable signed source-matched game release requires real running auth/world, client login and backup/restore.

@@ -74,6 +74,8 @@ class IsolatedAuthPolicyTests(unittest.TestCase):
     def test_exact_native_ubuntu_runtime_dependencies_precede_any_executable_start(self):
         w=self.workflow
         self.assertIn("libboost-all-dev libssl-dev libmysqlclient-dev mysql-server",w)
+        self.assertIn("libbz2-dev libreadline-dev libncurses-dev zlib1g-dev patchelf file",w)
+        self.assertIn("grep -F 'not found'",w)
         install=w.index("Install exact native Ubuntu 26 runtime libraries required by pinned TrinityCore server")
         verify=w.index("Verify original GPL, pinned SHA and actual ELF binary provenance")
         self.assertLess(install,verify)

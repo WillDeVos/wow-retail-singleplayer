@@ -166,6 +166,23 @@ class SourceTrackerTests(unittest.TestCase):
         self.assertIn("WINDOWS_VERSION_STARTUP_FAILED_",workflow)
         self.assertIn("exit signed=",workflow)
         self.assertIn("hex=",workflow)
+    def test_windows_pe_import_diagnostics_no_download_or_smoke_bypass(self):
+        root=Path(__file__).resolve().parents[1]
+        source=(root/"tools/Inspect-WindowsServerImports.ps1").read_text(encoding="utf-8")
+        workflow=(root/".github/workflows/trinitycore-upstream.yml").read_text(encoding="utf-8")
+        self.assertIn("REFUSE_PE_IMPORT_SCAN_OUTSIDE_GITHUB_WINDOWS_RUNNER",source)
+        self.assertIn("REFUSE_PE_IMPORT_SCAN_OUTSIDE_RUNNER_TEMP",source)
+        self.assertIn("OFFICIAL_MSVC_DUMPBIN_NOT_FOUND",source)
+        self.assertIn("PE_IMPORT ",source)
+        self.assertIn("OTHER_RUNNER_SEARCH_LOCATION_NOT_ASSESSED",source)
+        self.assertNotIn("Start-BitsTransfer",source)
+        self.assertNotIn("Invoke-WebRequest",source)
+        self.assertNotIn("Copy-Item",source)
+        self.assertNotIn("Remove-Item",source)
+        self.assertIn("Inspect-WindowsServerImports.ps1",workflow)
+        self.assertLess(workflow.index("Inspect-WindowsServerImports.ps1"),
+                        workflow.index("Smoke-test Windows PE executable startup and version without database"))
+        self.assertIn("WINDOWS_VERSION_STARTUP_FAILED_",workflow)
     def test_exact_fork_upstream_and_pin_success(self):
         result=current_status(self.policy_obj(),reader=self.reader())
         self.assertTrue(result.fork_is_official)

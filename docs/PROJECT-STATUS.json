@@ -7,7 +7,7 @@
     "retail-client",
     "customizations"
   ],
-  "latest_handover": "docs/handovers/2026-12-01-r29-native-boost-runtime-for-isolated-auth.md",
+  "latest_handover": "docs/handovers/2026-12-01-r30-full-native-runtime-deps-and-pe-import-trace.md",
   "topology_wizard": {
     "plan_generator_implemented": true,
     "supported_layouts": [
@@ -138,6 +138,15 @@
     "auth_qa_missing_native_boost_runtime_r28": true,
     "auth_qa_native_runtime_dependency_fix_source_r29": true,
     "auth_qa_native_runtime_dependency_fix_hosted_verified_r29": false,
-    "r28_initial_auth_qa_run": "https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46749524418"
+    "r28_initial_auth_qa_run": "https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46749524418",
+    "r29_auth_missing_extra_native_dependency_actual": true,
+    "r29_native_boost190_install_passed": true,
+    "windows_actual_startup_missing_dll_exit_c0000135": true,
+    "r30_ubuntu_complete_runtime_dependency_recovery_source": true,
+    "r30_ubuntu_auth_runtime_acceptance_hosted_verified": false,
+    "r30_windows_pe_import_diagnostic_source": true,
+    "r30_windows_pe_import_diagnostic_hosted_verified": false,
+    "r29_failed_auth_trial_url": "https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46751078943",
+    "r26_completed_both_full_server_trial_url": "https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46745907167"
   }
 }

@@ -90,3 +90,7 @@ For maintainer-only cloud QA, GitHub workflow isolated-auth-smoke.yml verifies p
 ## R29 required native Boost shared libraries for QA Ubuntu executables
 
 Source-built Ubuntu QA ELF binaries link to Boost 1.90. A fresh hosted Ubuntu 26.04 runner must install matching distro-native libraries prior to --version. R29 fixes this and checks ldd and both server binary versions before ephemeral auth MySQL. R28 verified artifact integrity but not process startup. This is not a real player login.
+
+## R30 dependency completeness for source-built Ubuntu QA and Windows PE import provenance
+
+For Ubuntu 26.04 isolated auth QA, use the same libbz2-dev libreadline-dev libncurses-dev zlib1g-dev patchelf file plus signed Boost/OpenSSL/MySQL packages as full native build, then verify both ELF ldd and --version. For Windows native CI, actual process failure 0xC0000135 indicates a missing DLL despite matching verified Boost/OpenSSL staging; new read-only Microsoft VS dumpbin /DEPENDENTS reports names and classifications before unmodified strict process check. No local owner build or unauthorized download or stable release.

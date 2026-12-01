@@ -2,6 +2,15 @@
 
 **There is no downloadable game-ready binary Release yet.** These are development changes, not claims that the retail client can log into a working worldserver. Versioned end-user Releases will be published only after both platform builds, licensing, data handling, real runtime QA and compatible-client acceptance.
 
+## 1 December 2026 — R30: Complete native Ubuntu runtime dependencies and Windows PE import diagnostics
+
+**Verified R29 real result:** Hosted owner-only auth trial [46751078943](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46751078943) installed Ubuntu Boost 1.90 and validated the original source/GPL/ELF/SHA256 QA archive. Real binaries still had at least one missing dynamic library, detected by ldd before database initialization; the previous log hid its name.
+
+**R30 Ubuntu correction:** Match the complete signed Ubuntu 26.04 build dependency set (including bzip2, readline, ncurses and zlib libraries) and print ONLY unresolved .so names if ldd still fails. Both actual server --version checks remain mandatory before the isolated real MySQL auth trial.
+
+**Verified Windows root symptom:** Full native Windows run [46745907167](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46745907167) compiled both real servers and staged approved Boost/OpenSSL DLLs, then exited worldserver.exe with STATUS_DLL_NOT_FOUND 0xC0000135 during --version. R30 adds read-only official Visual Studio dumpbin /DEPENDENTS import tracing on the disposable Windows runner. This does not claim to resolve the missing DLL; actual process startup is still required.
+
+**Status:** Source implementation and tests only for R30, hosted results pending. Both native compilation paths previously succeeded, but neither a real auth listener nor Windows executable smoke nor retail player login is accepted.
 ## 1 December 2026 — R29: Restore native Ubuntu Boost runtime before real auth QA
 
 **R28 actual result:** The first hosted isolated bnetserver job [46749524418](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46749524418) completed FAILURE. The artifact provenance, immutable pinned fork SHA, GPL COPYING, SHA256, ELF binary checks and safe extraction all PASSED. The next step, bnetserver --version, failed because the minimal Ubuntu 26.04 runner lacked dynamically linked libboost_filesystem.so.1.90.0.

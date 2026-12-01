@@ -96,3 +96,7 @@ The real R24 source-built Ubuntu owner QA archive was produced successfully in r
 ## R28 auth schema/runtime must exactly match approved master source
 
 The original src/server/bnetserver/bnetserver.conf.dist and sql/base/auth_database.sql were inspected from immutable owner-fork source SHA 2ce3ec2216f642850f1aa6c9a7a93c99f07666e9. R28 authenticates both packaged binary and source metadata and refuses any other source commit before an ephemeral native MySQL auth import and live local-only bnetserver process. This tests a real service prerequisite without automatic upstream master promotion or exposing a production realm. Compatibility with user installed signed retail client 12.1.5.70961 is still not established solely by matching numeric builds.
+
+## R30 pinned fork verified; native dynamic loader failures independent of source selection
+
+Approved owner fork source SHA 2ce3ec2216f642850f1aa6c9a7a93c99f07666e9 remains unchanged. Windows native binaries compile but real --version returned 0xC0000135 missing DLL; R30 uses only original Microsoft VS dumpbin inspection, no patch or upstream merge. Ubuntu auth QA binary source/GPL checks pass but native shared-library loading remains incomplete until full package alignment and hosted retest. Never infer client 12.1.5.70961 can authenticate based on matching version.

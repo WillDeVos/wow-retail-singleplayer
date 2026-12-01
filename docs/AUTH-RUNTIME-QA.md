@@ -30,3 +30,7 @@ Relevant owner documentation: [Build process](BUILD.md), [Latest engineering sta
 ## R29 first actual run and native Boost library remediation
 
 The first owner-only auth trial run 46749524418 completed FAILURE: pinned source/GPL/SHA256/ELF archive verification and home extraction PASSED, but bnetserver --version could not find libboost_filesystem.so.1.90.0. This is native runtime dependency, not SQL or client protocol. R29 installs exact Ubuntu 26.04 signed Boost/OpenSSL/MySQL package family before both ELF ldd and --version checks. Scratch auth MySQL and live localhost bnetserver remain unverified until hosted retry succeeds.
+
+## R30 full native runtime package alignment and safe missing-library names
+
+Real R29 Ubuntu auth trial 46751078943 installed signed native Boost 1.90 and passed source/GPL/ELF/SHA256 archive verification. The ldd check still flagged an unresolved dependency for worldserver before MySQL initialized, but the prior runner log suppressed its name. R30 installs additional bzip2, readline, ncurses, zlib development/runtime packages and patchelf/file consistent with the previously successful full Ubuntu game-server compiler environment. It will print only public missing shared-library filenames from ldd on failure and still refuse to start databases or any server if binary startup fails. Actual bnetserver local auth service remains pending.

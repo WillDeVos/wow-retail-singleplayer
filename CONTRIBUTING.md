@@ -52,3 +52,7 @@ Owner-only auth QA must check exact known source-binary artifact and immutable m
 ## R29 diagnose native missing .so without bypassing server launch tests
 
 Preserve separate checks for source/GPL/archive integrity, dynamic dependencies, process startup, temporary MySQL auth and character login. R28 missing Boost 1.90 .so is host dependency. Use signed matching Ubuntu package and ldd, not arbitrary DLL downloads. R29 adds 7th auth source policy test; retain release notes/roadmap/status/handover.
+
+## R30 diagnose linked native runtime with original signed tools, never disable smoke
+
+When native Windows worldserver exits 0xC0000135, use official Visual Studio dumpbin /DEPENDENTS read-only and report actual missing DLL imports, never download/install unknown system libraries or bypass server --version. When Ubuntu source-pinned QA ELF ldd reports missing .so, align signed Ubuntu native packages with the successful full build and print only library names, no sensitive runtime logs. Keep both hosted native tests, legal GPL source, full status/roadmap/release notes and immutable handover; do not claim client login.

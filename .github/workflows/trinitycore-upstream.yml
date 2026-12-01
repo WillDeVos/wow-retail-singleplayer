@@ -365,6 +365,12 @@ jobs:
           $build=Join-Path $env:RUNNER_TEMP 'tc-windows-native-trial\build'
           & ./tools/Stage-WindowsServerRuntime.ps1 -BuildDirectory $build
           # PowerShell throw/Stop is authoritative; LASTEXITCODE may be stale from a prior native tool.
+      - name: Inspect PE import dependencies with official MSVC tool before executable startup
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $build=Join-Path $env:RUNNER_TEMP 'tc-windows-native-trial\build'
+          & ./tools/Inspect-WindowsServerImports.ps1 -BuildDirectory $build
       - name: Smoke-test Windows PE executable startup and version without database
         shell: pwsh
         run: |

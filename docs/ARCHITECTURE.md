@@ -61,3 +61,7 @@ Native accepted proof stages are source pinned fork -> full Windows/Ubuntu binar
 ## R29 runtime dependency evidence precedes real MySQL auth
 
 Source-matched pinned ELF archive integrity is distinct from live dynamic linker support. R28 found missing libboost_filesystem.so.1.90.0 after successful archive checks. R29 adds native Ubuntu package installation, ldd and both server --version before launching disposable real bnetserver/MySQL. No DELL, production databases or client touched.
+
+## R30 separate library loader failure from client/server protocol
+
+The real Windows pinned worldserver.exe exited STATUS_DLL_NOT_FOUND 0xC0000135, before a database/client handshake; R30 official MSVC read-only import tracing narrows missing loader dependency. The Ubuntu owner auth trial also hit unresolved ELF shared libraries despite pinned archive verification and Boost 1.90. R30 synchronizes additional signed native dependency packages and surfaces only missing .so names. Neither failure proves any retail protocol compatibility and neither should be masked by a source-only green test. First playable login still requires real bnetserver, four-DB worldserver and client protocol.

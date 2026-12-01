@@ -36,7 +36,8 @@ jobs:
           test "$(uname -m)" = x86_64
           sudo apt-get update -qq
           sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-            libboost-all-dev libssl-dev libmysqlclient-dev mysql-server
+            libboost-all-dev libssl-dev libmysqlclient-dev mysql-server \
+            libbz2-dev libreadline-dev libncurses-dev zlib1g-dev patchelf file
       - name: Verify original GPL, pinned SHA and actual ELF binary provenance
         run: |
           set -euo pipefail
@@ -48,7 +49,8 @@ jobs:
           for name in worldserver bnetserver; do
             ldd "$stage/bin/$name" > "$RUNNER_TEMP/qa-$name-native-deps.txt"
             if grep -Fq 'not found' "$RUNNER_TEMP/qa-$name-native-deps.txt"; then
-              echo "Missing native Ubuntu 26 linked dependency for $name" >&2
+              echo "Missing native Ubuntu 26 linked dependency for $name:" >&2
+              grep -F 'not found' "$RUNNER_TEMP/qa-$name-native-deps.txt" | sed -E 's#^[[:space:]]*##' >&2
               exit 2
             fi
             timeout 30s "$stage/bin/$name" --version > "$RUNNER_TEMP/qa-$name-version.txt" 2>&1
