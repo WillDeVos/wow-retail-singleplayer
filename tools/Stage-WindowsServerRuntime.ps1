@@ -81,6 +81,95 @@ try {
 } finally { $stream.Dispose() }
 $ed25519Sha=(Get-FileHash -LiteralPath $ed25519Path -Algorithm SHA256).Hash
 
+
+# R30 official dumpbin identifies libmysql.dll imported by both native servers.
+# CMake found the matching MySQL 8.4.13 import library in the official image.
+# Refuse PATH search and unrelated downloads: use that exact install tree.
+$mysqlMatch=[regex]::Match($cacheText, '(?m)^MYSQL_LIBRARY:FILEPATH=(C:/Program Files/MySQL/MySQL Server 8\.4/lib/libmysql\.lib)\r?
+$dirs=@()
+foreach ($server in $servers) {
+    $found=@(Get-ChildItem -LiteralPath $build -Filter ($server+'.exe') -Recurse -File)
+    if ($found.Count -ne 1) {throw ("EXPECTED_ONE_64BIT_SERVER_BINARY_"+$server)}
+    $dirs+= $found[0].Directory.FullName
+}
+$dirs=@($dirs|Sort-Object -Unique)
+$dependencies=@($boostDlls)+@($opensslDlls)+@($ed25519Dll)+@($mysqlDll)
+foreach ($dir in $dirs) {
+    if (-not $dir.StartsWith($temp,[StringComparison]::OrdinalIgnoreCase)) {
+        throw 'REFUSE_RUNTIME_DLL_STAGE_OUTSIDE_RUNNER_TEMP'
+    }
+    foreach ($dll in $dependencies) {
+        $dst=Join-Path $dir $dll.Name
+        if (Test-Path -LiteralPath $dst) {
+            if ((Get-FileHash -LiteralPath $dst -Algorithm SHA256).Hash -cne
+                (Get-FileHash -LiteralPath $dll.FullName -Algorithm SHA256).Hash) {
+                throw ("REFUSE_RUNTIME_DLL_COLLISION_"+$dll.Name)
+            }
+        } else {
+            Copy-Item -LiteralPath $dll.FullName -Destination $dst -ErrorAction Stop
+        }
+    }
+}
+"Native Windows QA runtime DLLs staged only beside ephemeral server executables: Boost $($boostDlls.Count), OpenSSL $($opensslDlls.Count), first-party Ed25519 1, CMake-matched MySQL 8.4 1, destinations $($dirs.Count)." |
+    Out-File -LiteralPath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+[pscustomobject]@{
+    status='DISPOSABLE_WINDOWS_QA_ONLY'
+    boost_version='1.84.0'
+    boost_toolset='vc143-x64'
+    boost_dlls=$boostDlls.Count
+    openssl_dlls=$opensslDlls.Count
+    pinned_firstparty_ed25519_dlls=1
+    firstparty_sha256=$ed25519Sha.ToLowerInvariant()
+    matched_mysql84_dlls=1
+    matched_mysql84_sha256=$mysqlSha.ToLowerInvariant()
+    copied_to_binary_directories=$dirs.Count
+    production_runtime_verified=$false
+} | ConvertTo-Json -Compress
+)
+if (-not $mysqlMatch.Success) {
+    throw 'REFUSE_UNMATCHED_CMAKE_LINKED_MYSQL84_IMPORT_LIBRARY'
+}
+$mysqlLink=$mysqlMatch.Groups[1].Value.Replace('/','\')
+if (-not (Test-Path -LiteralPath $mysqlLink -PathType Leaf)) {
+    throw 'REFUSE_MISSING_CMAKE_LINKED_MYSQL84_IMPORT_LIBRARY'
+}
+$mysqlRoot=Split-Path (Split-Path $mysqlLink -Parent) -Parent
+$mysqlPaths=@(
+    (Join-Path $mysqlRoot 'lib\libmysql.dll'),
+    (Join-Path $mysqlRoot 'bin\libmysql.dll')
+)
+$mysqlCandidates=@($mysqlPaths | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf })
+if ($mysqlCandidates.Count -lt 1) {
+    throw 'MISSING_MATCHED_MYSQL_DLL_IN_LINKED_MYSQL84_INSTALLATION'
+}
+$mysqlHashes=@($mysqlCandidates | ForEach-Object {
+    (Get-FileHash -LiteralPath $_ -Algorithm SHA256).Hash
+} | Sort-Object -Unique)
+if ($mysqlHashes.Count -ne 1) {
+    throw 'REFUSE_AMBIGUOUS_MYSQL_DLL_DIGESTS_IN_LINKED_INSTALLATION'
+}
+$mysqlDll=Get-Item -LiteralPath $mysqlCandidates[0]
+if (($mysqlDll.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0) {
+    throw 'REFUSE_MYSQL_DLL_REPARSE_LINK'
+}
+$mysqlStream=[IO.File]::OpenRead($mysqlDll.FullName)
+try {
+    $mysqlReader=[IO.BinaryReader]::new($mysqlStream)
+    if ($mysqlReader.ReadUInt16() -ne 0x5A4D) {
+        throw 'MYSQL_DLL_NOT_MZ_PE'
+    }
+    [void]$mysqlStream.Seek(0x3c,[IO.SeekOrigin]::Begin)
+    $mysqlOffset=$mysqlReader.ReadInt32()
+    if ($mysqlOffset -lt 64 -or $mysqlOffset -gt ($mysqlStream.Length - 6)) {
+        throw 'MYSQL_DLL_INVALID_PE_OFFSET'
+    }
+    [void]$mysqlStream.Seek($mysqlOffset,[IO.SeekOrigin]::Begin)
+    if ($mysqlReader.ReadUInt32() -ne 0x00004550 -or $mysqlReader.ReadUInt16() -ne 0x8664) {
+        throw 'MYSQL_DLL_NOT_WINDOWS_AMD64_PE'
+    }
+} finally { $mysqlStream.Dispose() }
+$mysqlSha=(Get-FileHash -LiteralPath $mysqlDll.FullName -Algorithm SHA256).Hash
+
 $servers=@('worldserver','bnetserver')
 $dirs=@()
 foreach ($server in $servers) {

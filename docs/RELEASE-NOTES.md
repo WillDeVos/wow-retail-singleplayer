@@ -2,6 +2,14 @@
 
 **There is no downloadable game-ready binary Release yet.** These are development changes, not claims that the retail client can log into a working worldserver. Versioned end-user Releases will be published only after both platform builds, licensing, data handling, real runtime QA and compatible-client acceptance.
 
+## 1 December 2026 — R33: Windows MySQL 8.4 DLL selected from exact CMake link dependency
+
+**Verified native failure:** In full server Windows run [46753364402](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46753364402), official MSVC dumpbin /DEPENDENTS confirmed that both original server EXEs import libmysql.dll. Unlike first-party openssl_ed25519.dll, already present beside the executable, libmysql.dll was not in the checked adjacent/System32 locations. CMake selected original MySQL Server 8.4.13 at C:/Program Files/MySQL/MySQL Server 8.4/lib/libmysql.lib. Actual worldserver.exe --version still exited 0xC0000135.
+
+**R33 repair:** Stage libmysql.dll only from lib or bin under that exact CMake-linked MySQL 8.4 installation. Reject invalid import library path, absent or conflicting DLL candidates, source reparse link or non-AMD64 PE; record SHA256, then copy beside disposable server EXEs subject to existing collision checks. No alternative installer download, no untrusted shell script, no client or user database changes.
+
+**Status:** Source implementation with new regression checks only until a NEW native hosted Windows full-server run proves both real processes --version without loader errors. R31 Linux source build and owner-only temporary auth/MySQL listener are independently unverified.
+
 ## 1 December 2026 — R32: Add pinned first-party Ed25519 DLL to Windows native loader QA
 
 **R31 Linux source work verified:** Public main a4280db99a247a7216bcc7cf133a969381460cb0 passed both Windows/Ubuntu hosted source jobs in run 46755097939. The R31 actual full native QA run 46755150406 was queued at the time of this patch; no real relocated Ubuntu auth or client login was accepted.

@@ -7,7 +7,7 @@
     "retail-client",
     "customizations"
   ],
-  "latest_handover": "docs/handovers/2026-12-01-r32-windows-pinned-ed25519-pe-staging.md",
+  "latest_handover": "docs/handovers/2026-12-01-r33-cmake-matched-windows-mysql84-runtime-staging.md",
   "topology_wizard": {
     "plan_generator_implemented": true,
     "supported_layouts": [
@@ -158,6 +158,11 @@
     "r30_failed_auth_run": "https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46753358678",
     "r32_windows_firstparty_pe_dll_source_stage_defined": true,
     "r32_windows_firstparty_pe_loader_hosted_verified": false,
-    "r32_windows_firstparty_pe_root_cause_confirmed": false
+    "r32_windows_firstparty_pe_root_cause_confirmed": false,
+    "r33_windows_real_dumpbin_mysql84_import_observed": true,
+    "r33_windows_mysql84_exact_linked_dll_staging_defined": true,
+    "r33_windows_mysql84_exe_startup_hosted_verified": false,
+    "r33_windows_mysql84_sole_root_cause_proven": false,
+    "r30_windows_completed_dumpbin_job": "https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46753364402"
   }
 }

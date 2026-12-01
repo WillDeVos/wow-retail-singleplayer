@@ -116,6 +116,8 @@ def check():
         "r31_relocatable_qa_rpath_source_defined",
         "r31_owner_selected_source_run_verified_gate_defined",
         "r32_windows_firstparty_pe_dll_source_stage_defined",
+        "r33_windows_real_dumpbin_mysql84_import_observed",
+        "r33_windows_mysql84_exact_linked_dll_staging_defined",
         "windows_boost_bits_installer_verified_r22",
         "windows_boost_cmake_config_discovery_r22_failed",
         "windows_boost_exact_x64_config_discovery_source",
@@ -148,6 +150,8 @@ def check():
         "r31_owner_selected_run_actual_bnet_auth_verified",
         "r32_windows_firstparty_pe_loader_hosted_verified",
         "r32_windows_firstparty_pe_root_cause_confirmed",
+        "r33_windows_mysql84_exe_startup_hosted_verified",
+        "r33_windows_mysql84_sole_root_cause_proven",
 
         "windows_boost_full_build_after_recovery_verified",
 

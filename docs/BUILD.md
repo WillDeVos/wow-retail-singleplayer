@@ -102,3 +102,7 @@ Source-built real TrinityCore worldserver/bnetserver depend on first-party libop
 ## R32 Windows pinned source-built crypto runtime
 
 Native Windows TrinityCore builds also produce openssl_ed25519.dll from the pinned source SHARED library. R32 now requires a single nonlinked copy in the disposable GitHub-hosted CMake tree and validates PE AMD64 before adding it to the Boost/OpenSSL DLL stage beside both server EXEs. The process --version smoke and Microsoft dumpbin /DEPENDENTS remain mandatory; prior Windows STATUS_DLL_NOT_FOUND 0xC0000135 does not become an accepted startup success from source inspection alone.
+
+## R33: source-matched native MySQL runtime for Windows
+
+The pinned TrinityCore Windows full source build links CMake MYSQL_LIBRARY:FILEPATH=C:/Program Files/MySQL/MySQL Server 8.4/lib/libmysql.lib (verified MySQL Server 8.4.13). Actual Microsoft dumpbin reports libmysql.dll in BOTH server PE direct imports. R33 stages the matching official installed DLL only from that root's lib/bin directories, checking source candidate SHA256 agreement, file reparse protection, AMD64 PE identity and existing destination hash collision rules. No network download, production deployment, or unverified runtime acceptance. Rerun full source-built native Windows --version smoke to confirm.
