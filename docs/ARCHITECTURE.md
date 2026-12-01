@@ -25,3 +25,7 @@ The Windows GUI queries official canonical stable GitHub Releases metadata, whil
 ## R18 TrinityCore master fork and approved source revision
 
 Upstream TrinityCore/TrinityCore master is followed via owner fork WillDeVos/TrinityCore master; config/trinitycore-source.json and config/upstream.lock pin an immutable SHA. The single-player repo main contains launcher/solo-balance/butler/controller/UI/installers. The read-only scout compares upstream, fork and pin via GitHub API and uses hosted full-server trials for new candidates. Only after fixes pass appropriate native Windows/Ubuntu and runtime/client/DB gates should a reviewed fast-forward of fork master and separate pinned source update occur. Client/files/users cannot be changed by upstream source checks. See TRINITYCORE-FORK.md.
+
+## R19 source watch acceptance versus full server compilation
+
+The upstream watcher job is now runtime-verified on standard GitHub-hosted Ubuntu 26.04 and the source/fork relationship is real. The first manual pinned source full game server compile was attempted but failed at MySQL::MySQL development library detection. A native libmysqlclient-dev preflight is required before the next build. Fork master now rejects force pushes/deletion and enforces linear history. The approved pin remains unchanged until actual source/client/DB acceptance; no deployment or game data writes.

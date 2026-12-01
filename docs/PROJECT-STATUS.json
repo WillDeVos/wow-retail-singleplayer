@@ -7,7 +7,7 @@
     "retail-client",
     "customizations"
   ],
-  "latest_handover": "docs/handovers/2026-12-01-r18-trinitycore-master-fork-source-watch.md",
+  "latest_handover": "docs/handovers/2026-12-01-r19-native-mysql-dependency-build-trial.md",
   "topology_wizard": {
     "plan_generator_implemented": true,
     "supported_layouts": [
@@ -77,10 +77,14 @@
     "watcher_workflow": ".github/workflows/trinitycore-upstream.yml",
     "scheduled_source_check_defined": true,
     "safe_owner_approved_fast_forward_tool": true,
-    "watcher_run_verified": false,
+    "watcher_run_verified": true,
     "native_full_server_build_verified": false,
     "upstream_candidate_fixes_reviewed_and_adopted": false,
     "production_source_auto_upgrade": false,
-    "client_login_verified": false
+    "client_login_verified": false,
+    "actual_full_build_trial_executed": true,
+    "last_trial_run": "https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46728906659",
+    "native_ubuntu_configuration_failure_identified": true,
+    "fork_master_protected_linear_no_force_or_delete": true
   }
 }

@@ -84,11 +84,14 @@ def check():
         raise ValueError("Public fork/source documentation is stale or inconsistent")
     if not all(fork.get(key) is True for key in (
         "fork_parent_verified", "initial_fork_equals_upstream",
-        "scheduled_source_check_defined", "safe_owner_approved_fast_forward_tool"
+        "scheduled_source_check_defined", "safe_owner_approved_fast_forward_tool",
+        "watcher_run_verified", "actual_full_build_trial_executed",
+        "native_ubuntu_configuration_failure_identified",
+        "fork_master_protected_linear_no_force_or_delete"
     )):
         raise ValueError("Missing implemented fork source tracking status")
     if any(fork.get(key) is not False for key in (
-        "watcher_run_verified", "native_full_server_build_verified",
+        "native_full_server_build_verified",
         "upstream_candidate_fixes_reviewed_and_adopted",
         "production_source_auto_upgrade", "client_login_verified"
     )):

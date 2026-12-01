@@ -76,3 +76,7 @@ Run https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/4672291730
 ## R18 hosted upstream master watcher and full native server trial
 
 A separate trinitycore-upstream.yml schedules 06:17 UTC upstream/fork source checks on standard ubuntu-26.04 x64 free runner. It checks the public GitHub fork parent, exact source pin, upstream master descendants and source status; on newer upstream commits it attempts a native full worldserver+bnetserver compilation. The pinned source can be tested by manual workflow dispatch. Every successful full trial produces only short-lived SHA256/source build receipts, not proprietary client assets or a playable server release. Existing ubuntu-26.04 and windows-2025-vs2026 CI jobs also check the source-policy lock and Python tracker tests. No auto merge or push permissions; no paid or self-hosted runners.
+
+## R19 real full server trial and discovered MySQL dependency
+
+First pinned-source full-server trial https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46728906659 executed source-scout SUCCESS and native Ubuntu 26.04 checkout SUCCESS, but CMake configuration FAILED at dep/mysql/CMakeLists.txt:22 because MySQL::MySQL target was not found. Official Ubuntu 26.04 provides libmysqlclient-dev, so R19 changes the hosted build dependency and adds explicit mysql_config/header preflight plus a source CI regression test. Full worldserver/bnetserver compilation and retail compatibility remain UNVERIFIED pending fresh hosted run.

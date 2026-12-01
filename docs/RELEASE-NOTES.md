@@ -2,6 +2,13 @@
 
 **There is no downloadable game-ready binary Release yet.** These are development changes, not claims that the retail client can log into a working worldserver. Versioned end-user Releases will be published only after both platform builds, licensing, data handling, real runtime QA and compatible-client acceptance.
 
+## 1 December 2026 — 20:42 CET — R19: First real TrinityCore build trial finds MySQL dependency
+
+**Verified:** The first pinned-source TrinityCore full-server trial ran on our free GitHub-hosted Ubuntu 26.04 x64 runner. The upstream/fork source-check job passed, and the correct pinned source was fetched. CMake configuration then failed because the installed MariaDB development library did not provide the MySQL library target expected by TrinityCore. This is a genuine build failure, not a gameplay success.
+
+**Corrected:** The Linux build workflow now installs the Ubuntu-provided libmysqlclient-dev package and explicitly checks native headers plus mysql_config before configuring TrinityCore. Added a 10th upstream source/build workflow regression test. The next hosted trial must prove whether full worldserver and bnetserver now compile.
+
+**Protected:** Fork master now has administrator-enforced, linear-history branch protection, with force pushes and deletion disabled. The fork's master and our pinned source revision did not change; no client or database files were touched.
 ## 1 December 2026 — 20:35 CET — R18: TrinityCore master fork and upstream fix tracking
 
 **Created our public fork:** [WillDeVos/TrinityCore](https://github.com/WillDeVos/TrinityCore) is an actual GitHub fork of original TrinityCore master. Both were identical at pinned source revision 2ce3ec2216f642850f1aa6c9a7a93c99f07666e9 when verified.

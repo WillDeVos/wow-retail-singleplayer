@@ -93,9 +93,15 @@ jobs:
           sudo apt-get update -qq
           sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
             git ninja-build cmake clang g++ make \
-            libssl-dev libboost-all-dev libmariadb-dev \
+            libssl-dev libboost-all-dev libmysqlclient-dev \
             libbz2-dev libreadline-dev libncurses-dev zlib1g-dev patchelf file
-      - name: Verify exact Ubuntu build OS
+      - name: Verify native MySQL client headers and shared linker library
+        run: |
+          set -euo pipefail
+          dpkg-query -W libmysqlclient-dev
+          mysql_config --version
+          test -f /usr/include/mysql/mysql.h
+          mysql_config --libs      - name: Verify exact Ubuntu build OS
         run: |
           set -euo pipefail
           . /etc/os-release

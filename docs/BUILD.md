@@ -44,3 +44,7 @@ For retail client version detection, Get-RetailClientInfo.ps1 runs only locally.
 ## TrinityCore source: maintained owner fork
 
 Do ALL new full TrinityCore server builds from the owner-maintained public fork WillDeVos/TrinityCore, pinned at the exact SHA in config/upstream.lock and config/trinitycore-source.json. The original source is TrinityCore/TrinityCore master. A daily standard GitHub-hosted watcher checks upstream commits and, on candidate changes, tests real Ubuntu 26.04 worldserver and bnetserver compilation. Approved source is NOT auto-upgraded and game/runtime compatibility is unverified. For Linux native source build, tools/build-linux.sh now clones our fork; it is an optional manual fallback, not an accepted production deployment. See docs/TRINITYCORE-FORK.md.
+
+## R19 Ubuntu MySQL client dependency in real server build
+
+On the first free native Ubuntu 26.04 TrinityCore full-server trial (GitHub Actions 46728906659), fork checkout passed but upstream CMake could not find a MySQL::MySQL target when only libmariadb-dev was installed. Ubuntu 26.04 supplies libmysqlclient-dev (MySQL 8.4 headers and linking library). The hosted workflow now installs that package and checks mysql_config and /usr/include/mysql/mysql.h before configuring. A new accepted build still requires a separate green trial, both complete server binaries and actual client login. See TRINITYCORE-FORK.md.

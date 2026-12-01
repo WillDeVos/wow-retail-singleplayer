@@ -58,3 +58,7 @@ First command checks source lock/policy offline; second reads only canonical Git
 At fork creation, upstream and fork master were identical, so there was no new upstream commit to test. No full Windows/Ubuntu game binaries, retail-compatible connection loader or live character session is accepted yet. A successful source-only upstream check is NOT a playable game or a legally reviewed binary Release.
 
 Read [Roadmap](ROADMAP.md), [Builds](BUILD.md), [Updates](UPDATES.md) and [Release notes](RELEASE-NOTES.md).
+
+## R19 fork master protection and first hosted trial evidence
+
+On 2026-12-01, fork master branch protection was verified: admins enforced, linear history required, force pushes disallowed, and deletion disallowed. The first manual pinned full-server trial run 46728906659 reached real CMake configuration on Ubuntu 26.04 and failed solely on the reported MySQL::MySQL client development target, not on the fork checkout. The next trial installs Ubuntu libmysqlclient-dev and checks mysql_config. No approved source pin or fork master change occurred.

@@ -50,6 +50,14 @@ class SourceTrackerTests(unittest.TestCase):
         manifest=json.loads((root/'config'/'server-build.example.json').read_text(encoding='utf-8'))
         self.assertEqual(self.policy_obj()['pinned_revision'],UPSTREAM_LOCK)
         self.assertEqual(manifest['upstream_revision'],UPSTREAM_LOCK)
+    def test_full_server_workflow_requires_native_mysql_development_headers(self):
+        workflow=(Path(__file__).resolve().parents[1]/
+                  ".github/workflows/trinitycore-upstream.yml").read_text(encoding="utf-8")
+        self.assertIn("libmysqlclient-dev",workflow)
+        self.assertNotIn("libmariadb-dev",workflow)
+        self.assertIn("mysql_config --libs",workflow)
+        self.assertIn("--target worldserver bnetserver --parallel 2",workflow)
+        self.assertIn("permissions:\n  contents: read",workflow)
     def test_exact_fork_upstream_and_pin_success(self):
         result=current_status(self.policy_obj(),reader=self.reader())
         self.assertTrue(result.fork_is_official)
