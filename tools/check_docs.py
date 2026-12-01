@@ -103,6 +103,9 @@ def check():
         "r27_canonical_path_fix_hosted_verified",
         "r27_hosted_ci_both_green",
         "owner_only_isolated_bnet_auth_mysql_smoke_source_defined",
+        "auth_qa_artifact_source_gpl_elf_sha_verified_r28",
+        "auth_qa_missing_native_boost_runtime_r28",
+        "auth_qa_native_runtime_dependency_fix_source_r29",
         "windows_boost_bits_installer_verified_r22",
         "windows_boost_cmake_config_discovery_r22_failed",
         "windows_boost_exact_x64_config_discovery_source",
@@ -127,6 +130,7 @@ def check():
         "windows_r26_real_server_smoke_verified",
         "owner_only_isolated_bnet_auth_mysql_smoke_hosted_verified",
         "transient_auth_mysql_database_initialized_and_listening",
+        "auth_qa_native_runtime_dependency_fix_hosted_verified_r29",
 
         "windows_boost_full_build_after_recovery_verified",
 

@@ -71,6 +71,17 @@ class IsolatedAuthPolicyTests(unittest.TestCase):
         self.assertNotIn("cat \"$root/bnetserver.log\"",s)
         self.assertNotIn("set -x",s)
 
+    def test_exact_native_ubuntu_runtime_dependencies_precede_any_executable_start(self):
+        w=self.workflow
+        self.assertIn("libboost-all-dev libssl-dev libmysqlclient-dev mysql-server",w)
+        install=w.index("Install exact native Ubuntu 26 runtime libraries required by pinned TrinityCore server")
+        verify=w.index("Verify original GPL, pinned SHA and actual ELF binary provenance")
+        self.assertLess(install,verify)
+        self.assertIn('test "$VERSION_ID" = 26.04',w)
+        self.assertIn('ldd "$stage/bin/$name"',w)
+        self.assertIn("if grep -Fq 'not found'",w)
+        self.assertIn('timeout 30s "$stage/bin/$name" --version',w)
+        self.assertNotIn("sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends mysql-server",w)
     def test_no_download_on_windows_and_no_production_deploy(self):
         self.assertIn("REFUSE_AUTH_QA_OUTSIDE_STANDARD_UNPRIVILEGED_GITHUB_UBUNTU",self.script)
         self.assertIn("GITHUB_REPOSITORY",self.script)

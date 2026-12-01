@@ -48,3 +48,7 @@ For cross-platform Python safe extraction tests, normalize both paths consistent
 ## R28 auth runtime evidence requires ephemeral genuine DB and privacy
 
 Owner-only auth QA must check exact known source-binary artifact and immutable matching fork SQL, use a unique local MySQL datadir with ephemeral credentials and port bound 127.0.0.1, import only pinned auth_database.sql, and stop/remove services/files via a process cleanup trap. Do not use DELL production or public ports, upload raw SQL/auth logs or claim player login from a TCP listener. Keep six new auth safety tests in both native hosted CI platforms, dated release notes, roadmap, truthful status and complete immutable handover.
+
+## R29 diagnose native missing .so without bypassing server launch tests
+
+Preserve separate checks for source/GPL/archive integrity, dynamic dependencies, process startup, temporary MySQL auth and character login. R28 missing Boost 1.90 .so is host dependency. Use signed matching Ubuntu package and ldd, not arbitrary DLL downloads. R29 adds 7th auth source policy test; retain release notes/roadmap/status/handover.

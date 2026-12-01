@@ -26,3 +26,7 @@ This does **not** create player credentials, expose the service to LAN/Internet,
 The real worldserver still requires independently isolated auth, characters, world and hotfixes databases, compatible legally user-extracted data, correct retail build/protocol/authentication support, friendly launcher/account management and an observed playable character login and movement. For owner DELL runtime, require an authenticated authorized connection, a unique private QA installation, isolated services, backups and no modification of existing applications. Do not copy the temporary GitHub MySQL instance to DELL or the public repository.
 
 Relevant owner documentation: [Build process](BUILD.md), [Latest engineering status](PROJECT-STATUS.json), [Native CI](GITHUB-HOSTED-BUILDS.md), [TrinityCore fork source policy](TRINITYCORE-FORK.md), [R27 base handover](handovers/2026-12-01-r27-windows-hosted-qa-path-canonicalization.md).
+
+## R29 first actual run and native Boost library remediation
+
+The first owner-only auth trial run 46749524418 completed FAILURE: pinned source/GPL/SHA256/ELF archive verification and home extraction PASSED, but bnetserver --version could not find libboost_filesystem.so.1.90.0. This is native runtime dependency, not SQL or client protocol. R29 installs exact Ubuntu 26.04 signed Boost/OpenSSL/MySQL package family before both ELF ldd and --version checks. Scratch auth MySQL and live localhost bnetserver remain unverified until hosted retry succeeds.

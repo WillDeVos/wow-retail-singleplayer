@@ -27,6 +27,16 @@ jobs:
           mkdir -p "$RUNNER_TEMP/qa-auth-artifact"
           gh run download 46737873545 --repo WillDeVos/wow-retail-singleplayer --name trinitycore-ubuntu26-sourcebuilt-executables-QA-NOT-RELEASE --dir "$RUNNER_TEMP/qa-auth-artifact"
           test -f "$RUNNER_TEMP/qa-auth-artifact/trinitycore-sourcebuilt-ubuntu26-QA-NOT-RELEASE.tar.gz"
+      - name: Install exact native Ubuntu 26 runtime libraries required by pinned TrinityCore server
+        run: |
+          set -euo pipefail
+          . /etc/os-release
+          test "$ID" = ubuntu
+          test "$VERSION_ID" = 26.04
+          test "$(uname -m)" = x86_64
+          sudo apt-get update -qq
+          sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            libboost-all-dev libssl-dev libmysqlclient-dev mysql-server
       - name: Verify original GPL, pinned SHA and actual ELF binary provenance
         run: |
           set -euo pipefail
@@ -35,7 +45,15 @@ jobs:
           python3 tools/verify_ubuntu_qa.py --archive "$archive"
           python3 tools/verify_ubuntu_qa.py --archive "$archive" --dest "$stage" --apply
           (cd "$stage" && sha256sum -c SHA256SUMS)
-          "$stage/bin/bnetserver" --version
+          for name in worldserver bnetserver; do
+            ldd "$stage/bin/$name" > "$RUNNER_TEMP/qa-$name-native-deps.txt"
+            if grep -Fq 'not found' "$RUNNER_TEMP/qa-$name-native-deps.txt"; then
+              echo "Missing native Ubuntu 26 linked dependency for $name" >&2
+              exit 2
+            fi
+            timeout 30s "$stage/bin/$name" --version > "$RUNNER_TEMP/qa-$name-version.txt" 2>&1
+            test -s "$RUNNER_TEMP/qa-$name-version.txt"
+          done
       - name: Checkout exact immutable owner fork auth database schema
         run: |
           set -euo pipefail
@@ -49,13 +67,12 @@ jobs:
           test "$(git -C "$source" rev-parse HEAD)" = "$pin"
           test -f "$source/sql/base/auth_database.sql"
           test -f "$source/src/server/bnetserver/bnetserver.conf.dist"
-      - name: Install native Ubuntu MySQL server in ephemeral hosted runner
+      - name: Verify native MySQL server already installed into disposable Ubuntu runner
         run: |
           set -euo pipefail
-          sudo apt-get update -qq
-          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends mysql-server
           command -v mysqld
           command -v mysql
+          command -v mysqladmin
       - name: Start REAL pinned bnetserver against unique disposable localhost-only auth schema
         run: |
           set -euo pipefail

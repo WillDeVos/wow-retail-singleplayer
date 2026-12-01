@@ -7,7 +7,7 @@
     "retail-client",
     "customizations"
   ],
-  "latest_handover": "docs/handovers/2026-12-01-r28-isolated-github-hosted-bnet-auth-mysql-real-runtime.md",
+  "latest_handover": "docs/handovers/2026-12-01-r29-native-boost-runtime-for-isolated-auth.md",
   "topology_wizard": {
     "plan_generator_implemented": true,
     "supported_layouts": [
@@ -133,6 +133,11 @@
     "isolated_auth_mysql_verification_workflow": ".github/workflows/isolated-auth-smoke.yml",
     "isolated_auth_mysql_qascript": "tools/Isolated-Auth-Smoke.sh",
     "r27_hosted_ci_both_green": true,
-    "r27_hosted_ci_run": "https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46746716487"
+    "r27_hosted_ci_run": "https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46746716487",
+    "auth_qa_artifact_source_gpl_elf_sha_verified_r28": true,
+    "auth_qa_missing_native_boost_runtime_r28": true,
+    "auth_qa_native_runtime_dependency_fix_source_r29": true,
+    "auth_qa_native_runtime_dependency_fix_hosted_verified_r29": false,
+    "r28_initial_auth_qa_run": "https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46749524418"
   }
 }

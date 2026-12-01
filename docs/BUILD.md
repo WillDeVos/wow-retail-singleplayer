@@ -86,3 +86,7 @@ R27 fixes hosted Windows CI source-only staging path comparison without altering
 ## R28 real authentication service startup beyond --version
 
 For maintainer-only cloud QA, GitHub workflow isolated-auth-smoke.yml verifies pinned owner fork binary source and the actual R24 one-day binary artifact before creating a disposable MySQL 8 instance on a standard ubuntu-26.04 runner. The provided shell helper Isolated-Auth-Smoke.sh uses the immutable upstream-fork auth base SQL and config template with private 0600 random creds, fresh datadir, localhost-only bind, temporary TLS and cleanup. After starting bnetserver, it must prove TCP 127.0.0.1:21119 accepts a connection while the process remains live. This is separate from the real worldserver requiring all four databases, client Data extraction, auth protocol, secure launcher and first gameplay.
+
+## R29 required native Boost shared libraries for QA Ubuntu executables
+
+Source-built Ubuntu QA ELF binaries link to Boost 1.90. A fresh hosted Ubuntu 26.04 runner must install matching distro-native libraries prior to --version. R29 fixes this and checks ldd and both server binary versions before ephemeral auth MySQL. R28 verified artifact integrity but not process startup. This is not a real player login.

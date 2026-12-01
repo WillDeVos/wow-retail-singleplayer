@@ -57,3 +57,7 @@ After pinned fork compile -> ELF hash/dynamic/version smoke -> source-matched QA
 ## R28 no-production-data P1 local auth server acceptance
 
 Native accepted proof stages are source pinned fork -> full Windows/Ubuntu binaries -> executable --version -> R28 real bnetserver with imported auth SQL and TCP loopback listener on a disposable standard GitHub-hosted Ubuntu runner -> isolated full four-DB real worldserver/data -> signed retail client auth/session -> actual character movement. R28 implements only the cloud-local auth step, not a real account/login, worldserver or persistent DB. No credential appears in GitHub logs, no public port or private owner host touched.
+
+## R29 runtime dependency evidence precedes real MySQL auth
+
+Source-matched pinned ELF archive integrity is distinct from live dynamic linker support. R28 found missing libboost_filesystem.so.1.90.0 after successful archive checks. R29 adds native Ubuntu package installation, ldd and both server --version before launching disposable real bnetserver/MySQL. No DELL, production databases or client touched.

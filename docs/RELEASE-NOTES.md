@@ -2,6 +2,13 @@
 
 **There is no downloadable game-ready binary Release yet.** These are development changes, not claims that the retail client can log into a working worldserver. Versioned end-user Releases will be published only after both platform builds, licensing, data handling, real runtime QA and compatible-client acceptance.
 
+## 1 December 2026 — R29: Restore native Ubuntu Boost runtime before real auth QA
+
+**R28 actual result:** The first hosted isolated bnetserver job [46749524418](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46749524418) completed FAILURE. The artifact provenance, immutable pinned fork SHA, GPL COPYING, SHA256, ELF binary checks and safe extraction all PASSED. The next step, bnetserver --version, failed because the minimal Ubuntu 26.04 runner lacked dynamically linked libboost_filesystem.so.1.90.0.
+
+**R29 repair:** Install the same signed native Ubuntu 26.04 Boost, OpenSSL and MySQL packages as our previously successful full-source Ubuntu build BEFORE attempting any binary startup. Run ldd dependency checks and both worldserver and bnetserver --version under 30-second timeouts before initializing any database. No arbitrary downloads, no weakened artifact verification.
+
+**Status:** Source implementation and seventh policy test; actual R29 native hosted bnetserver with disposable MySQL remains pending. No user databases, DELL services or retail client touched.
 ## 1 December 2026 — R28: Real isolated TrinityCore bnetserver + disposable MySQL auth trial
 
 **Next genuine gameplay prerequisite implemented:** R28 adds a manually dispatched, owner-only native Ubuntu 26.04 GitHub-hosted job to start the REAL pinned TrinityCore bnetserver with a real, freshly initialized MySQL authentication schema and a local-only TCP listener. It consumes only the verified one-day original GPL/source-matched server binary artifact from the known successful R24 run, at a fixed trusted source SHA; source SQL comes from the same immutable owner TrinityCore fork revision.

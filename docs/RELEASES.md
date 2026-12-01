@@ -84,3 +84,7 @@ R24 verified an opt-in one-day GPL/source-matched Ubuntu game-server binary QA t
 ## R28 MySQL auth runtime QA cannot be marketed as playable server
 
 The R28 standard GitHub-hosted owner-only authentication server plus temporary MySQL test is source-only until actual hosted execution and never distributes a new stable server Release, SQL data, client assets or user passwords. Even a successful localhost bnetserver listener does not prove a full realm, safe four-DB backup/restore or retail client login. Wait for separately accepted worldserver/client/rollback/GPL compliance before visitor releases and BITS-based launcher updates.
+
+## R29 archive shared-library acceptance prerequisite
+
+The R24 original source-built tar passes GPL, source pin, ELF and hashes, but its first clean hosted auth startup failed missing Ubuntu Boost 1.90 runtime. R29 checks distro-native dependencies before process launch, not yet a playable public package. Require later actual four-DB worldserver, retail client login and backup/restore.

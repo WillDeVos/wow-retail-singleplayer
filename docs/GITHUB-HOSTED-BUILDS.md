@@ -123,3 +123,7 @@ R26 ordinary hosted CI run 46745863917: Ubuntu 26.04 source job PASS, Windows Se
 ## R28 owner-only isolated real bnetserver and MySQL scratch runtime
 
 New separately dispatched .github/workflows/isolated-auth-smoke.yml is restricted to github.actor WillDeVos on refs/heads/main, default read-only GitHub contents/actions permissions, standard free native ubuntu-26.04 only. Checks successful trusted same-repo historical R24 artifact metadata, exact ff998ab public commit, source SHA/GPL/ELF/SHA256, and checked-out pinned WillDeVos/TrinityCore auth_database.sql. Uses signed Ubuntu-native mysql-server, a new unshared private MySQL datadir and one-off auth database, private random root+app secrets and local only TCP 127.0.0.1, then real pinned bnetserver localhost listen and cleanup with no user DB/client. Six new source policy tests run on both normal CI platforms. This workflow has NOT passed hosted runtime yet, and its result is not retail player login or production-ready service.
+
+## R29 native Boost 1.90 runtime dependency before owner auth smoke
+
+R28 GitHub hosted run 46749524418 passed R24 artifact source/GPL/ELF/SHA256 and safe staging but failed missing libboost_filesystem.so.1.90.0 on fresh minimal Ubuntu. R29 installs signed Ubuntu 26.04 libboost-all-dev, libssl-dev, libmysqlclient-dev, mysql-server before any archived binary --version. The workflow checks ldd for missing .so dependencies and both worldserver/bnetserver --version under a 30-second timeout, then attempts real scratch MySQL auth. Hosted result pending.
