@@ -1,0 +1,32 @@
+name: Standalone C++ unit tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  standalone-cpp:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout without credentials
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Reject prohibited paths
+        shell: bash
+        run: |
+          set -euo pipefail
+          if git ls-files | grep -Ei '(^|/)(\.env($|\.)|secrets?/|private/|_retail_/|_classic_/|world of warcraft/)|\.(exe|dll|mpq|casc|dbc|db2|blp|mmap|vmap|pfx|pem|p12|key|sqlite|zip|7z|bak|backup)$'; then
+            echo "Prohibited tracked file name detected"
+            exit 1
+          fi
+      - name: CMake configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+      - name: Compile
+        run: cmake --build build --parallel 2
+      - name: Run CTest
+        run: ctest --test-dir build --output-on-failure

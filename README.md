@@ -1,0 +1,32 @@
+# WoW Retail Single-Player
+
+An independent, community-accessible engineering project exploring a locally operated, solo-friendly game server built around the open-source [TrinityCore](https://github.com/TrinityCore/TrinityCore) framework.
+
+**Status: early development.** Original C++ solo-balance calculations, unit tests, documentation and experimental build scripts exist. This repository does **not** contain a compiled/running server, a verified compatible retail client, a playable single-player game, proprietary game content, or completed autobalance integration.
+
+## Priority order
+
+1. **Public GitHub first:** this repository is the authoritative source of publishable code, guides and current status. Keep main up to date at each verified milestone.
+2. **Server second:** cross-compile Linux x86-64 server binaries on Windows and validate them on a separate Linux host. No VM or WSL required by the preferred approach.
+3. **Client third:** verify the independently installed retail client version and compatibility before claiming integration.
+4. **Customizations fourth:** solo-friendly encounters, accessibility, controller support, navigation and native gameplay improvements.
+
+See [ROADMAP](docs/ROADMAP.md), [ARCHITECTURE](docs/ARCHITECTURE.md) and [BUILD](docs/BUILD.md).
+
+## C++ calculation module tests
+
+With CMake 3.24+ and a C++17 compiler:
+
+    cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+    cmake --build build --parallel 2
+    ctest --test-dir build --output-on-failure
+
+This tests a standalone calculation; it is **not yet integrated into TrinityCore worldserver**.
+
+## Community safety and licensing
+
+Only share original or appropriately licensed source, documentation and tests. Never upload Blizzard retail executables, extracted maps/audio/images, game/account data, private infrastructure information, passwords, database dumps or other third-party content without rights to distribute. Community PRs must never run on personal self-hosted GitHub Actions runners.
+
+Read [CONTRIBUTING](CONTRIBUTING.md), [SECURITY](SECURITY.md) and [PUBLICATION POLICY](docs/PUBLICATION-POLICY.md).
+
+Original C++ source files are provided under GPL-2.0-or-later; GPL v2 text is in [COPYING](COPYING). Future TrinityCore-derived work must retain applicable GPL notices and fulfill licensing obligations. This independent project is not affiliated with or endorsed by Blizzard Entertainment or TrinityCore.
