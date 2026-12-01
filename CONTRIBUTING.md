@@ -32,3 +32,7 @@ Never mark an executable as deployable solely because CMake reported success or 
 ## R24 experimental binary QA packaging cannot be called a visitor Release
 
 Maintainer QA artifacts containing open-source server executables must be manual, ephemeral, GPL/source-matched and have full SHA256 provenance, exact pinned fork revision, no secrets/DB/Blizzard proprietary assets, and no claim of a working retail realm. Release notes, roadmap, status, public QA instructions and immutable handover are mandatory whenever CI packaging changes.
+
+## R25 diagnose DLL provenance before relaxing Windows native smoke
+
+Do not bypass Windows executable --version smoke after successful compiler build. Exact pinned Boost DLLs may be staged only from SHA-verified BITS-installed 1.84 MSVC14.3 x64 package, and OpenSSL DLLs only from path matching actual CMake linker libraries; never accept arbitrary inherited PATH or silently overwrite different hashes. Use host-only scripts and preserve exact exit diagnostics, dated release notes, roadmap, truthful status, full immutable handover and GitHub hosted CI evidence.

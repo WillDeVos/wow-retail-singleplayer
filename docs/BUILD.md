@@ -67,3 +67,7 @@ Both compiled TrinityCore real server programs accept a --version command-line s
 ## R24 owner opt-in Ubuntu test package for isolated runtime
 
 Use only a trusted manual GitHub Actions dispatch with build_pinned=true and package_linux_qa=true to request an experimental Ubuntu 26.04 source-built binary QA tar, after native server compilation and database-free --version smoke succeed. It is not a visitor Release, no automated update and not an SQL/game data package. Includes source/GPL/provenance, two executable binaries, original config templates and SHA256 manifests. Download/examine on Ubuntu in a new private QA directory only; Windows file downloads remain BITS-only. See docs/QA-UBUNTU-OWNER.md.
+
+## R25 real Windows build uses exact matched runtime DLL stage
+
+Windows full worldserver.exe and bnetserver.exe Release compilation now succeeds on standard GitHub-hosted Windows Server 2022 VS2022 from owner fork, verified in run 46736627327. The postcompile --version smoke failed worldserver.exe nonzero, likely missing matched runtime DLLs but cause not yet proven. R25 adds runner-only copied DLLs from SHA256-pinned official Boost 1.84 VC143 x64 and CMake-selected native OpenSSL 3 x64, checking source/hashes and rejecting collisions. No Windows downloads except BITS for Boost; no private machine/server runtime touched. Run trinitycore-upstream.yml manually with build_windows=true to verify the new smoke; do not mark client compatibility as accepted.

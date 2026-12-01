@@ -72,3 +72,7 @@ Even after both full worldserver and bnetserver compile from published GPL sourc
 ## R24 short-lived developer QA package is NOT a stable Release
 
 Source-built Ubuntu binaries can be assembled into a one-day GitHub Actions QA artifact ONLY by an explicit trusted manual workflow dispatch after full ELF/dynamic loader/version smoke, never automatically for new upstream candidates. It contains original GPL COPYING, exact corresponding source URL+SHA, config template, SHA256SUMS, and no Blizzard assets/private data. It is prominently labeled QA-NOT-RELEASE and will NOT appear in the Windows launcher stable Releases update feed. Stable legal Windows/Ubuntu Release publication still requires actual database/runtime/client login acceptance and independently tested backup/restore.
+
+## R25 compiling both platforms still does not establish a playable Release
+
+Source-matched Ubuntu AND Windows full TrinityCore server binaries now both compiled in GitHub CI, but a separate Windows native executable --version smoke failed after compilation. Windows R25 runner-only dependency stage is unverified until a green hosted retry; Ubuntu native smoke passed. Stable release artifacts remain blocked until both native processes start cleanly, real isolated databases and client login are demonstrated, GPL corresponding source/third-party licenses reviewed and rollback tested. R24 Ubuntu artifact remains labeled one-day QA-NOT-RELEASE, never offered as a launcher stable update.

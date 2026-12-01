@@ -341,6 +341,13 @@ jobs:
             [IO.File]::AppendAllText($receipt,($digest+'  '+$name+'.exe'+[Environment]::NewLine))
           }
           'Native Windows worldserver+bnetserver compiled (source-only QA, NOT runtime or client login verified).' >> $env:GITHUB_STEP_SUMMARY
+      - name: Stage pinned Boost and matched native OpenSSL runtime beside disposable server EXEs
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $build=Join-Path $env:RUNNER_TEMP 'tc-windows-native-trial\build'
+          & ./tools/Stage-WindowsServerRuntime.ps1 -BuildDirectory $build
+          if ($LASTEXITCODE -ne 0) {throw 'WINDOWS_PINNED_RUNTIME_DLL_STAGE_FAILED'}
       - name: Smoke-test Windows PE executable startup and version without database
         shell: pwsh
         run: |
@@ -353,12 +360,20 @@ jobs:
             $errors=Join-Path $env:RUNNER_TEMP ('trinitycore-windows-'+$name+'-stderr.txt')
             $proc=Start-Process -FilePath $bins[0].FullName -ArgumentList '--version' -PassThru -NoNewWindow -RedirectStandardOutput $output -RedirectStandardError $errors
             try {
-              if (-not $proc.WaitForExit(30000)) {
+              $finished=$proc.WaitForExit(30000)
+              if (-not $finished) {
                 $proc.Kill()
                 throw ('WINDOWS_VERSION_STARTUP_TIMEOUT_'+$name)
               }
-              if ($proc.ExitCode -ne 0) {throw ('WINDOWS_VERSION_STARTUP_FAILED_'+$name)}
-              if ((Get-Item -LiteralPath $output).Length -eq 0) {throw ('WINDOWS_VERSION_EMPTY_'+$name)}
+              $exitCode=$proc.ExitCode
+              $exitHex='0x{0:X8}' -f ([uint32]([int64]$exitCode -band 0xffffffffL))
+              $stdoutText=if(Test-Path -LiteralPath $output){(Get-Content -LiteralPath $output -Raw)}else{''}
+              $stderrText=if(Test-Path -LiteralPath $errors){(Get-Content -LiteralPath $errors -Raw)}else{''}
+              Write-Host ("Windows "+$name+" --version exit signed="+$exitCode+" hex="+$exitHex)
+              if($stdoutText){Write-Host ("stdout: "+$stdoutText.Substring(0,[math]::Min($stdoutText.Length,1500)))}
+              if($stderrText){Write-Host ("stderr: "+$stderrText.Substring(0,[math]::Min($stderrText.Length,1500)))}
+              if ($exitCode -ne 0) {throw ('WINDOWS_VERSION_STARTUP_FAILED_'+$name+'_HEX_'+$exitHex)}
+              if (-not $stdoutText -and -not $stderrText) {throw ('WINDOWS_VERSION_EMPTY_'+$name)}
             } finally { $proc.Dispose() }
           }
           'Windows PE --version startup passed without DB; client login and production runtime remain unverified.' >> $env:GITHUB_STEP_SUMMARY

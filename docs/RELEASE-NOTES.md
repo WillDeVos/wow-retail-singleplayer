@@ -2,6 +2,13 @@
 
 **There is no downloadable game-ready binary Release yet.** These are development changes, not claims that the retail client can log into a working worldserver. Versioned end-user Releases will be published only after both platform builds, licensing, data handling, real runtime QA and compatible-client acceptance.
 
+## 1 December 2026 — 21:40 CET — R25: Windows server DLL startup recovery, both native builds verified
+
+**Verified full server compilation:** On free standard GitHub-hosted CI, run [46736627327](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46736627327) built BOTH actual worldserver and bnetserver binaries on Ubuntu 26.04 AND Windows x64, from our exact pinned TrinityCore fork. Ubuntu additionally passed real ELF/shared-library checks and both executable --version startup tests.
+
+**Windows follow-up:** Windows Boost BITS download and native CMake/Release compilation all passed, but worldserver.exe returned a nonzero exit code in the subsequent --version startup smoke. R25 now stages only matching, previously SHA256-verified Boost 1.84 MSVC14.3 x64 release DLLs and OpenSSL 3 x64 DLLs from the actual CMake-selected native OpenSSL installation, beside the disposable Windows executables. It fails on different DLLs, paths outside the runner, or conflicting hashes, and reports the exact exit code in signed/hex notation if a startup check fails again. No additional downloads or owner machine changes.
+
+**Next playable milestone:** The Ubuntu experimental QA artifact requested in run [46737873545](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46737873545) has not yet been accepted. We still need a clean isolated runtime on DELL, correct retail client protocol and first player login. No public game-ready server Release.
 ## 1 December 2026 — 21:24 CET — R24: Experimental Ubuntu server QA package path
 
 **Added for developer/owner testing:** A manually requested, one-day source-matched Ubuntu 26.04 server QA package containing actual source-built worldserver/bnetserver binaries, original GPL v2 notice, unmodified server configuration templates, SHA256 checksums and the exact public TrinityCore fork revision. It is generated only after full native compilation and the new database-free startup smoke tests succeed.

@@ -81,3 +81,7 @@ New upstream TrinityCore fixes must be evaluated using actual owner-pinned sourc
 ## R24 optional source-linked Ubuntu owner QA packaging
 
 The owner fork master remains independent of the approved immutable source pin. A manually requested Ubuntu QA server binary artifact can be packaged only for the pinned fork revision and after real compiled worldserver/bnetserver ELF and process --version smoke pass; a newer upstream candidate is explicitly excluded from packaging. Original COPYING and corresponding exact source GitHub URL must accompany QA binaries, never proprietary client data. No automatic upstream code promotion or server deployment is allowed.
+
+## R25 full native fork source builds on both supported platforms
+
+Both Ubuntu 26.04 and native Windows Server 2022 x64 worldserver and bnetserver compiled successfully in hosted run 46736627327 from the same immutable owner fork master source. Ubuntu ELF SHA256 and --version binary startup PASS; Windows PE compiled and verified but --version startup FAILED for worldserver.exe, likely a native loader dependency but unproven until precise diagnostics. R25 source stages strictly verified Boost 1.84 VC143 x64 and matching native OpenSSL DLLs in disposable runner build directories. No fork fast-forward, source pin change, Windows customer package or real client login is accepted.

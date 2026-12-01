@@ -45,3 +45,7 @@ P1 validation order is pinned owner fork commit -> native Ubuntu/Windows CMake c
 ## R24 source-built Ubuntu QA binary-to-runtime bridge
 
 CI now has a manually opted-in short-lived Ubuntu server QA package after verified native compile and executable --version smoke. The package uses the owner fork pinned SHA and exact GPL source, includes public config templates and SHA256 only, and excludes Blizzard client data/maps, SQL databases and all secrets. The package is for isolated owner runtime tests and is NOT automatically deployed, publicly released as game-ready, offered by the launcher or accepted as first personal login. A supported source commit still requires full database, game data and client authentication checks.
+
+## R25 Windows/Ubuntu actual native compile versus runtime state
+
+Source pin owner fork -> full native compile confirmed BOTH Ubuntu 26.04 and Windows VS2022 -> PE/ELF architecture/hash confirmed -> Ubuntu --version startup smoke VERIFIED; Windows --version FAILED only at worldserver.exe nonzero -> R25 adds deterministic copied runtime dependencies on disposable standard GitHub runner with strict OpenSSL/Boost source provenance and exit-code diagnostics -> still requires full isolated 4-DB realm and proprietary client protocol acceptance. Current Windows source is implemented but NOT hosted smoke accepted. Installer/account management and butler/controller still pending.

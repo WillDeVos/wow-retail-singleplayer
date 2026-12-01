@@ -20,7 +20,7 @@ REQUIRED = [
     "launcher/app.py", "launcher/admin.py", "launcher/portal.py",
     "launcher/versioning.py", "Launch-WoW-Singleplayer.pyw",
     "START-LAUNCHER-WINDOWS.cmd", "config/server-build.example.json",
-    "tests/test_launcher.py", "tests/test_updates.py", "tests/test_db_tools.py", "docs/UPDATES.md", "docs/RELEASE-NOTES.md", "launcher/update_feed.py", "launcher/update_install.py", "launcher/update_cli.py", "launcher/db_tools.py", "tools/Download-GitHubAssetBits.ps1", "config/trinitycore-source.json", "docs/TRINITYCORE-FORK.md", ".github/workflows/trinitycore-upstream.yml", "tools/trinitycore_source.py", "tools/Sync-TrinityCoreFork.ps1", "tests/test_trinitycore_source.py", "tools/build-linux.sh", "tools/Install-BoostHostedBits.ps1", "docs/QA-UBUNTU-OWNER.md"
+    "tests/test_launcher.py", "tests/test_updates.py", "tests/test_db_tools.py", "docs/UPDATES.md", "docs/RELEASE-NOTES.md", "launcher/update_feed.py", "launcher/update_install.py", "launcher/update_cli.py", "launcher/db_tools.py", "tools/Download-GitHubAssetBits.ps1", "config/trinitycore-source.json", "docs/TRINITYCORE-FORK.md", ".github/workflows/trinitycore-upstream.yml", "tools/trinitycore_source.py", "tools/Sync-TrinityCoreFork.ps1", "tests/test_trinitycore_source.py", "tools/build-linux.sh", "tools/Install-BoostHostedBits.ps1", "tools/Stage-WindowsServerRuntime.ps1", "docs/QA-UBUNTU-OWNER.md"
 ]
 
 def check():
@@ -95,17 +95,24 @@ def check():
         "windows_boost_bits_installer_verified_r22",
         "windows_boost_cmake_config_discovery_r22_failed",
         "windows_boost_exact_x64_config_discovery_source",
+        "windows_full_worldserver_bnetserver_built",
+        "ubuntu_server_binary_startup_smoke_verified",
+        "windows_full_binaries_compiled_r23",
+        "ubuntu_r23_full_binary_startup_success",
+        "windows_worldserver_version_startup_failure_r23",
+        "windows_runtime_dll_provenance_stage_source_defined",
         "fork_master_protected_linear_no_force_or_delete"
     )):
         raise ValueError("Missing implemented fork source tracking status")
     if any(fork.get(key) is not False for key in (
         "native_full_server_build_verified",
-        "windows_full_worldserver_bnetserver_built",
-        "ubuntu_server_binary_startup_smoke_verified",
+
+
         "windows_server_binary_startup_smoke_verified",
         "ubuntu_qa_binary_packaging_hosted_verified",
         "ubuntu_qa_binary_owner_runtime_verified",
         "windows_boost_full_build_after_recovery_verified",
+        "windows_runtime_dll_provenance_stage_hosted_verified",
         "upstream_candidate_fixes_reviewed_and_adopted",
         "production_source_auto_upgrade", "client_login_verified"
     )):
