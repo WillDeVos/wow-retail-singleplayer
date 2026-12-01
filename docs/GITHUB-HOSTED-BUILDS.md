@@ -47,3 +47,8 @@ For every new milestone: scan public source, commit with GitHub no-reply address
 ## Verified first execution (R10)
 
 The first hosted workflow at source commit e86a18d94c4ee527bd59d6bc64f561967ed6aeb3 completed **SUCCESS** on BOTH Ubuntu 26.04 x64 and Windows Server 2025 x64, including actual source CMake compile, CTest, QA artifact checksum manifest assembly and one-day artifact upload. Public run https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46696745428. Artifacts: solo-balance-ubuntu26.04-x86_64-qa (12,711 bytes), solo-balance-windowsserver2025-x64-qa (16,767 bytes). These are ephemeral module QA artifacts, not the full game server. No local CMake compile, self-hosted runner, deployment, Release or paid larger runner was used in R10.
+
+
+## R11 additional hosted quality gates
+
+Both hosted Windows x64 and Ubuntu 26.04 x64 CI jobs also execute Python standard-library visitor setup unit tests and tools/check_docs.py freshness contract. They CMake-compile the standalone original butler fair-play policy with CTest alongside solo_balance. Neither CI job provides an in-game NPC or a playable server.

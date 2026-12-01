@@ -1,6 +1,10 @@
 # Development and build process
 
-## Standalone library
+## Visitor setup planning (before real server exists)
+
+Windows visitors can double-click START-SETUP-WINDOWS.cmd (Python 3 required) or run python tools/setup_wizard.py --interactive. See [Three visitor layouts](SETUP-TOPOLOGIES.md). The wizard only prepares private plans; it neither changes Config.wtf, creates accounts, provisions databases nor establishes retail client compatibility.
+
+## Standalone library and butler policy
 
     cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
     cmake --build build --parallel 2

@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "as_of_date": "2026-12-01",
+  "priority_order": ["public-github", "server", "retail-client", "customizations"],
+  "latest_handover": "docs/handovers/2026-12-01-r11-setup-butler-foundations.md",
+  "topology_wizard": {
+    "plan_generator_implemented": true,
+    "supported_layouts": ["windows-all", "windows-client-windows-server", "windows-client-ubuntu-server"],
+    "client_files_autodiscovered": true,
+    "modifies_client": false,
+    "configures_running_server": false,
+    "creates_accounts": false
+  },
+  "gameplay": {
+    "butler_pure_policy_compiled": false,
+    "butler_trinitycore_integrated": false,
+    "whistle_spell_or_item": false,
+    "controller_lua_source_created": true,
+    "controller_ui_installed_and_tested": false,
+    "solo_balance_integrated": false
+  },
+  "runtime": {
+    "windows_worldserver_built": false,
+    "ubuntu2604_worldserver_built": false,
+    "retail_client_compatible": false,
+    "authenticated_gameplay_verified": false,
+    "binary_release_published": false
+  }
+}

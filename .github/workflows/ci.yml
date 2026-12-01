@@ -21,6 +21,7 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
+          fetch-depth: 2
       - name: Reject prohibited tracked files
         shell: bash
         run: |
@@ -38,6 +39,12 @@ jobs:
           test "$VERSION_ID" = 26.04
           test "$(uname -m)" = x86_64
           printf 'Build OS: Ubuntu %s x86_64\n' "$VERSION_ID"
+      - name: Test three-topology private setup wizard
+        shell: bash
+        run: python -m unittest -v tests.test_setup_wizard
+      - name: Reject stale user documentation
+        shell: bash
+        run: python tools/check_docs.py
       - name: Configure C++17
         run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
       - name: Compile
@@ -79,11 +86,18 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
+          fetch-depth: 2
       - name: Verify hosted Windows x64 platform
         shell: pwsh
         run: |
           if (-not $IsWindows -or [Environment]::Is64BitOperatingSystem -ne $true) { throw 'WINDOWS_X64_REQUIRED' }
           Write-Host "Hosted Windows x64 build. This is NOT a native Windows 11 acceptance test."
+      - name: Test three-topology private setup wizard
+        shell: pwsh
+        run: python -m unittest -v tests.test_setup_wizard
+      - name: Reject stale user documentation
+        shell: pwsh
+        run: python tools/check_docs.py
       - name: Configure original C++17 module
         shell: pwsh
         run: cmake -S . -B build -G "Visual Studio 18 2026" -A x64 -DBUILD_TESTING=ON

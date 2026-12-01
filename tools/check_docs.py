@@ -1,0 +1,96 @@
+#!/usr/bin/env python3
+"""Fail-closed documentation freshness checks, run on every public CI build."""
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+REQUIRED = [
+    "README.md", "docs/index.md", "docs/ROADMAP.md", "docs/BUILD.md",
+    "docs/ARCHITECTURE.md", "docs/PROJECT-STATUS.json",
+    "docs/SETUP-TOPOLOGIES.md", "docs/BUTLER-DESIGN.md",
+    "docs/CONTROLLER-UI.md", "docs/GITHUB-HOSTED-BUILDS.md",
+    "server/butler/CMakeLists.txt", "server/butler/src/policy.cpp",
+    "server/butler/include/butler/policy.hpp",
+    "server/butler/tests/policy_tests.cpp",
+    "client/native-ui/input_mode.lua", "tools/setup_wizard.py",
+    "tests/test_setup_wizard.py"
+]
+
+def check():
+    for path in REQUIRED:
+        if not (ROOT / path).is_file():
+            raise ValueError(f"Missing mandatory current documentation/source: {path}")
+    status = json.loads((ROOT / "docs/PROJECT-STATUS.json").read_text(encoding="utf-8"))
+    if status.get("schema") != 1 or status.get("priority_order") != [
+        "public-github", "server", "retail-client", "customizations"
+    ]:
+        raise ValueError("Invalid project status/priority schema")
+    latest = status.get("latest_handover", "")
+    handovers = list((ROOT / "docs/handovers").glob("*-r[0-9]*-*.md"))
+    if not handovers:
+        raise ValueError("No handovers exist")
+    def version(path):
+        match = re.search(r"-r(\d+)-", path.name)
+        return int(match.group(1)) if match else -1
+    newest = max(handovers, key=version)
+    if (ROOT / latest) != newest:
+        raise ValueError("Project status points to an outdated handover")
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    if latest not in readme:
+        raise ValueError("README latest handover link is stale")
+    if not all(name in readme for name in (
+        "docs/SETUP-TOPOLOGIES.md", "docs/BUTLER-DESIGN.md",
+        "docs/CONTROLLER-UI.md", "docs/PROJECT-STATUS.json"
+    )):
+        raise ValueError("README misses user-facing current documentation")
+    index = (ROOT / "docs/index.md").read_text(encoding="utf-8")
+    if not all(name in index for name in (
+        "SETUP-TOPOLOGIES.html", "BUTLER-DESIGN.html", "CONTROLLER-UI.html"
+    )):
+        raise ValueError("Public GitHub Pages misses setup/gameplay links")
+    layouts = status["topology_wizard"].get("supported_layouts", [])
+    if set(layouts) != {
+        "windows-all", "windows-client-windows-server",
+        "windows-client-ubuntu-server"
+    }:
+        raise ValueError("All three supported visitor layouts must be documented")
+    # Fail closed: source-only features must not be marked as a live server.
+    if any(status["runtime"].values()):
+        raise ValueError("Runtime status changed without verified game acceptance; review guard")
+    if (status["gameplay"]["butler_trinitycore_integrated"] or
+        status["gameplay"]["whistle_spell_or_item"] or
+        status["gameplay"]["controller_ui_installed_and_tested"]):
+        raise ValueError("Unverified gameplay implementation claimed")
+    if not status["topology_wizard"]["plan_generator_implemented"]:
+        raise ValueError("Wizard implementation status contradicts source")
+    if status["topology_wizard"]["modifies_client"] or status["topology_wizard"]["creates_accounts"]:
+        raise ValueError("Unverified client/account automation claimed")
+
+    # Enforce paired docs and code in every engineering commit (not only this one).
+    try:
+        changed = subprocess.check_output(
+            ["git", "-C", str(ROOT), "diff", "--name-only", "HEAD^", "HEAD"],
+            text=True, stderr=subprocess.DEVNULL
+        ).splitlines()
+    except (subprocess.CalledProcessError, FileNotFoundError):
+        changed = []
+    code_changed = any(
+        p.startswith(("server/", "client/", "tools/", ".github/workflows/"))
+        or p == "CMakeLists.txt" for p in changed
+    )
+    if code_changed and ("docs/ROADMAP.md" not in changed or not any(
+        re.search(r"docs/handovers/.*-r\d+-.*\.md$", p) for p in changed
+    )):
+        raise ValueError("Engineering changes must update roadmap AND durable handover in same commit")
+    print("DOCS_CONTRACT_PASS: latest handover, three visitor layouts, roadmap, source and truthful readiness status")
+    return 0
+
+if __name__ == "__main__":
+    try:
+        sys.exit(check())
+    except (ValueError, KeyError, OSError, TypeError) as error:
+        print("DOCS_CONTRACT_REFUSED:", error, file=sys.stderr)
+        sys.exit(2)

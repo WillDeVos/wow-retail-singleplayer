@@ -20,6 +20,12 @@ An **unofficial** open-source engineering project researching a solo-friendly Tr
 - [Issues](https://github.com/WillDeVos/wow-retail-singleplayer/issues)
 - [Discussions](https://github.com/WillDeVos/wow-retail-singleplayer/discussions)
 
+## Visitor setup and interface
+
+- [Three installation layouts and configuration wizard](SETUP-TOPOLOGIES.html)
+- [Personal butler, whistle and fair-play rules](BUTLER-DESIGN.html)
+- [Automatic controller and keyboard/mouse interface design](CONTROLLER-UI.html)
+- [Current development acceptance and truthful status](PROJECT-STATUS.json)
 ## Supported build targets being developed
 
 | Target | Status |

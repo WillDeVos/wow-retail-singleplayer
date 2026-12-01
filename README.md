@@ -4,6 +4,14 @@ An independent, community-accessible engineering project exploring a locally ope
 
 **Status: early development.** Original C++ solo-balance calculations, unit tests, documentation and experimental build scripts exist. This repository does **not** contain a compiled/running server, a verified compatible retail client, a playable single-player game, proprietary game content, or completed autobalance integration.
 
+## Start here — visitor setup planner
+
+**Windows visitors:** double-click [START-SETUP-WINDOWS.cmd](START-SETUP-WINDOWS.cmd) (requires Python 3), or run python tools/setup_wizard.py --interactive. Select the existing WoW client folder anywhere on your PC, choose your server layout, and get a private connection/account/data-path plan. **The wizard does not yet install a playable server or alter your game.**
+
+- [Setup: Windows all-in-one, Windows client + Windows server, Windows client + Ubuntu server](docs/SETUP-TOPOLOGIES.md)
+- [Personal butler and whistle — fair-play design](docs/BUTLER-DESIGN.md)
+- [Dynamic controller vs keyboard/mouse plan](docs/CONTROLLER-UI.md)
+- [Machine-readable project status and readiness](docs/PROJECT-STATUS.json)
 ## Priority order
 
 1. **Public GitHub first:** this repository is the authoritative source of publishable code, guides and current status. Keep main up to date at each verified milestone.
@@ -11,7 +19,7 @@ An independent, community-accessible engineering project exploring a locally ope
 3. **Client third:** verify the independently installed retail client version and compatibility before claiming integration.
 4. **Customizations fourth:** solo-friendly encounters, accessibility, controller support, navigation and native gameplay improvements.
 
-See [ROADMAP](docs/ROADMAP.md), [ARCHITECTURE](docs/ARCHITECTURE.md), [BUILD](docs/BUILD.md) and the [latest publication handover](docs/handovers/2026-12-01-r10-hosted-builds-verified.md). Use the read-only public main sync check after each push.
+See [ROADMAP](docs/ROADMAP.md), [ARCHITECTURE](docs/ARCHITECTURE.md), [BUILD](docs/BUILD.md) and the [latest publication handover](docs/handovers/2026-12-01-r11-setup-butler-foundations.md). Use the read-only public main sync check after each push.
 
 ## C++ calculation module tests
 

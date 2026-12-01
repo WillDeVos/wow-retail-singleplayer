@@ -7,7 +7,7 @@
 
 No LOCAL virtualization or WSL is required by the preferred architecture. GitHub-hosted standard runners run on GitHub infrastructure, potentially as GitHub-managed VMs.
 
-Current scope: server/solo_balance is a pure C++17 health/damage calculation with tests, not a live game hook. config/upstream.lock pins an upstream TrinityCore source revision, not proven client compatibility. Experimental cross-build and deployment scripts are not evidence of a complete working game server.
+Current scope: server/solo_balance is a pure C++17 health/damage calculation with tests; server/butler is a standalone allowlist policy with its own tests. Neither is linked to a running TrinityCore server. The visitor wizard in tools/setup_wizard.py produces LOCAL private topology/client/realm/account instructions with no game or server edits. client/native-ui/input_mode.lua is source-only and not installed/connected to a game HUD. config/upstream.lock pins an upstream TrinityCore source revision, not proven client compatibility. Experimental cross-build and deployment scripts are not evidence of a complete working game server.
 
 Full acceptance needs a Linux ELF worldserver, matching dependencies and SQL schema, a compatible owner-installed retail client build, private test realm and successful authentication/character login, actual solo encounters and controller tests.
 
