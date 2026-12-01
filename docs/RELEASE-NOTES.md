@@ -2,6 +2,15 @@
 
 **There is no downloadable game-ready binary Release yet.** These are development changes, not claims that the retail client can log into a working worldserver. Versioned end-user Releases will be published only after both platform builds, licensing, data handling, real runtime QA and compatible-client acceptance.
 
+## 1 December 2026 — R28: Real isolated TrinityCore bnetserver + disposable MySQL auth trial
+
+**Next genuine gameplay prerequisite implemented:** R28 adds a manually dispatched, owner-only native Ubuntu 26.04 GitHub-hosted job to start the REAL pinned TrinityCore bnetserver with a real, freshly initialized MySQL authentication schema and a local-only TCP listener. It consumes only the verified one-day original GPL/source-matched server binary artifact from the known successful R24 run, at a fixed trusted source SHA; source SQL comes from the same immutable owner TrinityCore fork revision.
+
+**No user data involved:** A new private temporary MySQL datadir, random credentials, one-day self-signed local test certificate, isolated auth-only schema, localhost-only ports 33077/21119/28081, and strict stop-and-delete cleanup are required. No existing databases, client binaries, extracted game content, worldserver, accounts or DELL/LENOVO services are touched. This proves an authentication-service prerequisite only IF the actual hosted job passes, not a playable retail session.
+
+**Automated safeguards:** Six source policy tests added to both standard-hosted Windows/Ubuntu QA, owner-only manual workflow with read-only GitHub permissions, fixed known-good artifact provenance and exact source pin check. Git Bash syntax checks passed locally. R27 original source CI is already verified green on both hosts (run 46746716487).
+
+**Not yet verified:** The new native auth-service trial has not executed; full R26 dual-platform server/Ubuntu artifact test run 46745907167 was still underway when this release was prepared. Live retail client protocol/login, all four SQL databases and gameplay remain pending.
 ## 1 December 2026 — 22:13 CET — R27: Cross-platform QA archive path validation fix
 
 **Fixed:** GitHub Windows Server 2025 x64 source CI caught one issue in R26: Windows can represent a temporary folder differently when converted to an absolute path versus its resolved canonical path. Our otherwise safe archive-staging unit test was rejected by the validator on Windows, even though the same test passed on LENOVO and hosted Ubuntu.

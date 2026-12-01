@@ -49,6 +49,7 @@ jobs:
           python tools/trinitycore_source.py --offline --json
           python -m unittest -v tests.test_trinitycore_source
           python -m unittest -v tests.test_ubuntu_qa
+          python -m unittest -v tests.test_isolated_auth
           bash -n tools/build-linux.sh
       - name: Read current public GitHub fork/master metadata
         id: status

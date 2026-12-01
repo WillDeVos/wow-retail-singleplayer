@@ -14,8 +14,11 @@ An **unofficial** open-source engineering project researching a solo-friendly Tr
 - [Our public fork, pinning and safe upstream-fix review process](TRINITYCORE-FORK.html)
 - [Live GitHub-hosted upstream watcher and Ubuntu full-server trial](https://github.com/WillDeVos/wow-retail-singleplayer/actions/workflows/trinitycore-upstream.yml)
 - Source pin: 2ce3ec2216f642850f1aa6c9a7a93c99f07666e9; no newer upstream commits were available when the fork was first created
-- Server compilation and retail client authentication remain **unverified** until hosted and in-game acceptance passes
+- Full real Ubuntu and Windows server source compilation is verified; a playable client login and production-ready runtime are **not verified**
 ## Maintainer-only isolated runtime QA
+
+- [R28 real bnetserver + isolated MySQL auth acceptance trial (owner-only)](AUTH-RUNTIME-QA.html)
+
 
 - [Experimental Ubuntu server QA package and GPL/source checks](QA-UBUNTU-OWNER.html)
 - A one-day, owner-requested source-built binary artifact is NOT a playable visitor Release

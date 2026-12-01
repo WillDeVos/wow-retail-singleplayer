@@ -1,0 +1,63 @@
+name: Owner-only native Ubuntu isolated TrinityCore bnetserver runtime QA
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: isolated-trinitycore-bnet-auth-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  native-auth-only:
+    if: github.actor == 'WillDeVos' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 45
+    steps:
+      - name: Checkout trusted owner singleplayer orchestration
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Verify fixed successful trusted QA binary artifact run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/WillDeVos/wow-retail-singleplayer/actions/runs/46737873545 |
+            python3 -c 'import json,sys;r=json.load(sys.stdin);assert r["conclusion"]=="success" and r["event"]=="workflow_dispatch" and r["head_sha"]=="ff998ab7fa95c31ba280149f4633527fe1ac5df1" and r["path"].endswith(".github/workflows/trinitycore-upstream.yml"),"UNTRUSTED_SOURCE_BINARY_ARTIFACT_RUN"'
+          mkdir -p "$RUNNER_TEMP/qa-auth-artifact"
+          gh run download 46737873545 --repo WillDeVos/wow-retail-singleplayer --name trinitycore-ubuntu26-sourcebuilt-executables-QA-NOT-RELEASE --dir "$RUNNER_TEMP/qa-auth-artifact"
+          test -f "$RUNNER_TEMP/qa-auth-artifact/trinitycore-sourcebuilt-ubuntu26-QA-NOT-RELEASE.tar.gz"
+      - name: Verify original GPL, pinned SHA and actual ELF binary provenance
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/qa-auth-artifact/trinitycore-sourcebuilt-ubuntu26-QA-NOT-RELEASE.tar.gz"
+          stage="$HOME/trinitycore-auth-qa-$GITHUB_RUN_ID"
+          python3 tools/verify_ubuntu_qa.py --archive "$archive"
+          python3 tools/verify_ubuntu_qa.py --archive "$archive" --dest "$stage" --apply
+          (cd "$stage" && sha256sum -c SHA256SUMS)
+          "$stage/bin/bnetserver" --version
+      - name: Checkout exact immutable owner fork auth database schema
+        run: |
+          set -euo pipefail
+          source="$RUNNER_TEMP/trinitycore-pinned-auth-source"
+          pin=$(grep -Ex '[0-9a-f]{40}' config/upstream.lock)
+          mkdir -p "$source"
+          git -C "$source" init -q
+          git -C "$source" remote add origin https://github.com/WillDeVos/TrinityCore.git
+          git -C "$source" fetch --no-tags --depth=1 origin "$pin"
+          git -C "$source" checkout --detach FETCH_HEAD
+          test "$(git -C "$source" rev-parse HEAD)" = "$pin"
+          test -f "$source/sql/base/auth_database.sql"
+          test -f "$source/src/server/bnetserver/bnetserver.conf.dist"
+      - name: Install native Ubuntu MySQL server in ephemeral hosted runner
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends mysql-server
+          command -v mysqld
+          command -v mysql
+      - name: Start REAL pinned bnetserver against unique disposable localhost-only auth schema
+        run: |
+          set -euo pipefail
+          bash -n tools/Isolated-Auth-Smoke.sh
+          bash tools/Isolated-Auth-Smoke.sh "$HOME/trinitycore-auth-qa-$GITHUB_RUN_ID" "$RUNNER_TEMP/trinitycore-pinned-auth-source"

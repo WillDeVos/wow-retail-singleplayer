@@ -1,0 +1,28 @@
+# R28: Disposable REAL TrinityCore authentication service trial
+
+**Status: implemented source; hosted acceptance NOT YET CONFIRMED.** This is a maintainer-only test on the free standard GitHub-hosted Ubuntu 26.04 x64 runner. It does NOT run on owner DELL/LENOVO, configure the personal retail client, create a playable account or start worldserver.
+
+## Why this test
+
+Both real TrinityCore master bnetserver and worldserver binaries compiled from our pinned owner fork. Ubuntu binaries already passed process --version; an experimental Ubuntu source-built QA tar with original GPL/source checks was successfully produced. Actual services need more than a successful --version startup. For first login, the next independent prerequisite is proving real bnetserver can initialize a real MySQL auth schema, bind only to localhost and listen, with no production DB or client involved.
+
+The pinned source contains src/server/bnetserver/bnetserver.conf.dist and sql/base/auth_database.sql. The real bnetserver supports --config, and its auth database is distinct from worldserver world, characters and hotfixes databases. No Blizzard files are involved in this *auth-only* test.
+
+## Execution
+
+Maintainer manually dispatches the workflow "Owner-only native Ubuntu isolated TrinityCore bnetserver runtime QA" at .github/workflows/isolated-auth-smoke.yml. The workflow is restricted to the repository owner acting on main, uses a disposable standard GitHub-hosted Ubuntu 26.04 runner, and has GitHub contents:read/actions:read permissions only.
+
+1. Independently validate successful SAME-REPO native build artifact run 46737873545, its workflow path, event, result and exact trusted public source commit ff998ab7fa95c31ba280149f4633527fe1ac5df1. Never choose an arbitrary user-supplied binary URL or artifact.
+2. Download only that one-day source-built Ubuntu QA binary artifact. Verify every file, SHA256, GPL COPYING, ELF x64 and the exact pinned TrinityCore fork revision with tools/verify_ubuntu_qa.py; stage into a new private runner home-directory folder.
+3. Fetch the exact upstream-fork source commit 2ce3ec2216f642850f1aa6c9a7a93c99f07666e9 and check its matching original auth SQL and bnetserver configuration template. No moving fork master or applying unreviewed newer SQL.
+4. Use Ubuntu signed native packages to install MySQL server in this **throwaway GitHub runner only** (no Docker, no DELL changes). tools/Isolated-Auth-Smoke.sh creates a brand-new temporary MySQL datadir, binds MySQL to 127.0.0.1:33077 and generates random, private root/application credentials, never printing passwords.
+5. Import pinned original auth_database.sql into an exclusive wowrs_auth_RUNID test schema in that new temporary MySQL instance. Disable automatic schema updates; generate a private bnetserver.conf bound only to localhost on TCP 21119 (REST 28081) and a one-day local self-signed TLS test certificate.
+6. Start the genuine pinned bnetserver, check a localhost TCP listener exists while the service is alive, then stop bnetserver and the throwaway MySQL process and delete all private temporary files via a cleanup trap. Only nonsecret source SHA/auth table count/booleans may appear in public CI logs or summaries.
+
+This does **not** create player credentials, expose the service to LAN/Internet, start worldserver, extract proprietary game data, validate login protocol or touch a user's four existing databases. Even success proves only a real local authentication service on a throwaway GitHub machine. The exact service startup result must be read from its real Actions run before claiming success.
+
+## Remaining first-playable milestones
+
+The real worldserver still requires independently isolated auth, characters, world and hotfixes databases, compatible legally user-extracted data, correct retail build/protocol/authentication support, friendly launcher/account management and an observed playable character login and movement. For owner DELL runtime, require an authenticated authorized connection, a unique private QA installation, isolated services, backups and no modification of existing applications. Do not copy the temporary GitHub MySQL instance to DELL or the public repository.
+
+Relevant owner documentation: [Build process](BUILD.md), [Latest engineering status](PROJECT-STATUS.json), [Native CI](GITHUB-HOSTED-BUILDS.md), [TrinityCore fork source policy](TRINITYCORE-FORK.md), [R27 base handover](handovers/2026-12-01-r27-windows-hosted-qa-path-canonicalization.md).

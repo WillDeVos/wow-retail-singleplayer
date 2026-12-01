@@ -44,6 +44,7 @@ jobs:
           python tools/trinitycore_source.py --offline --json
           python -m unittest -v tests.test_trinitycore_source
           python -m unittest -v tests.test_ubuntu_qa
+          python -m unittest -v tests.test_isolated_auth
       - name: Test custom launcher version and account safeguards
         shell: bash
         run: python -m unittest -v tests.test_launcher
@@ -107,6 +108,7 @@ jobs:
           python tools/trinitycore_source.py --offline --json
           python -m unittest -v tests.test_trinitycore_source
           python -m unittest -v tests.test_ubuntu_qa
+          python -m unittest -v tests.test_isolated_auth
       - name: Test custom launcher version and account safeguards
         shell: pwsh
         run: python -m unittest -v tests.test_launcher

@@ -53,3 +53,7 @@ Source pin owner fork -> full native compile confirmed BOTH Ubuntu 26.04 and Win
 ## R26 source/GPL/ELF integrity bridge for native Ubuntu QA
 
 After pinned fork compile -> ELF hash/dynamic/version smoke -> source-matched QA tar, an additional R26 fail-closed archive verifier checks exact approved contents/provenance, corresponding GPL notice, no client/DB files, SHA256 and Linux AMD64 architecture; only then may a new directory under a user home receive binary/config files. CI performs archived/unpacked --version startup again, still without MySQL or game data. This bridges trusted build and owner staging but does not deploy or authenticate a realm; the Windows exact DLL startup gate and first personal retail-client login remain separate acceptance stages.
+
+## R28 no-production-data P1 local auth server acceptance
+
+Native accepted proof stages are source pinned fork -> full Windows/Ubuntu binaries -> executable --version -> R28 real bnetserver with imported auth SQL and TCP loopback listener on a disposable standard GitHub-hosted Ubuntu runner -> isolated full four-DB real worldserver/data -> signed retail client auth/session -> actual character movement. R28 implements only the cloud-local auth step, not a real account/login, worldserver or persistent DB. No credential appears in GitHub logs, no public port or private owner host touched.

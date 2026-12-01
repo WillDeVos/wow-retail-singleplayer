@@ -1,0 +1,86 @@
+"""R28: Source-only safeguards for disposable real bnetserver/MySQL smoke workflow."""
+from pathlib import Path
+import unittest
+
+ROOT=Path(__file__).resolve().parents[1]
+SCRIPT=ROOT/"tools"/"Isolated-Auth-Smoke.sh"
+WF=ROOT/".github"/"workflows"/"isolated-auth-smoke.yml"
+
+class IsolatedAuthPolicyTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.script=SCRIPT.read_text(encoding="utf-8")
+        cls.workflow=WF.read_text(encoding="utf-8")
+
+    def test_requires_owner_manual_standard_ubuntu_workflow(self):
+        w=self.workflow
+        self.assertIn("workflow_dispatch:",w)
+        self.assertNotIn("pull_request:",w)
+        self.assertNotIn("schedule:",w)
+        self.assertIn("github.actor == 'WillDeVos'",w)
+        self.assertIn("github.ref == 'refs/heads/main'",w)
+        self.assertIn("runs-on: ubuntu-26.04",w)
+        self.assertIn("contents: read",w)
+        self.assertIn("actions: read",w)
+        self.assertIn("persist-credentials: false",w)
+
+    def test_downloads_only_exact_verified_owner_source_artifact(self):
+        w=self.workflow
+        self.assertIn("46737873545",w)
+        self.assertIn("ff998ab7fa95c31ba280149f4633527fe1ac5df1",w)
+        self.assertIn("UNTRUSTED_SOURCE_BINARY_ARTIFACT_RUN",w)
+        self.assertIn("trinitycore-ubuntu26-sourcebuilt-executables-QA-NOT-RELEASE",w)
+        self.assertIn("verify_ubuntu_qa.py",w)
+        self.assertIn("sha256sum -c SHA256SUMS",w)
+        self.assertIn("git -C \"$source\" fetch --no-tags --depth=1 origin \"$pin\"",w)
+        self.assertIn("bash -n tools/Isolated-Auth-Smoke.sh",w)
+
+    def test_pin_mysql_sql_and_no_live_database_access(self):
+        s=self.script
+        self.assertIn("REFUSE_SOURCE_PIN_OR_REAL_BINARY_MISMATCH",s)
+        self.assertIn("src/server",self.workflow)
+        self.assertIn("sql/base/auth_database.sql",s)
+        self.assertIn("source_dir",s)
+        self.assertIn("wowrs_auth_$GITHUB_RUN_ID",s)
+        self.assertIn("CREATE DATABASE",s)
+        self.assertIn("--no-defaults --initialize-insecure",s)
+        self.assertIn("--datadir=\"$root/mysql-data\"",s)
+        self.assertIn("trap cleanup EXIT",s)
+        self.assertNotIn("DROP DATABASE",s)
+
+    def test_network_loopback_only_and_no_client_or_worldserver(self):
+        s=self.script
+        self.assertIn("--bind-address=127.0.0.1",s)
+        self.assertIn("'BindIP':'\"127.0.0.1\"'",s)
+        self.assertIn("'LoginREST.LocalAddress':'127.0.0.1'",s)
+        self.assertIn("'LoginREST.ExternalAddress':'127.0.0.1'",s)
+        self.assertIn("127.0.0.1;33077",s)
+        self.assertIn("socket.create_connection(('127.0.0.1',21119)",s)
+        self.assertIn("'worldserver_started':False",s)
+        self.assertIn("'client_login_verified':False",s)
+        self.assertIn("'owner_database_touched':False",s)
+
+    def test_secrets_and_qa_logs_remain_private(self):
+        s=self.script
+        self.assertIn("secrets.choice",s)
+        self.assertIn("chmod 700 \"$root\"",s)
+        self.assertIn("chmod 600 \"$root/mysql-root.cnf\"",s)
+        self.assertIn("os.O_EXCL,0o600",s)
+        self.assertIn("unset apppass",s)
+        self.assertIn("Never print raw logs",s)
+        self.assertNotIn("cat \"$root/bnetserver.log\"",s)
+        self.assertNotIn("set -x",s)
+
+    def test_no_download_on_windows_and_no_production_deploy(self):
+        self.assertIn("REFUSE_AUTH_QA_OUTSIDE_STANDARD_UNPRIVILEGED_GITHUB_UBUNTU",self.script)
+        self.assertIn("GITHUB_REPOSITORY",self.script)
+        self.assertNotIn("Invoke-WebRequest",self.script)
+        self.assertNotIn("curl ",self.script)
+        self.assertNotIn("wget ",self.script)
+        self.assertNotIn("docker ",self.workflow)
+        self.assertNotIn("self-hosted",self.workflow)
+        self.assertNotIn("gh release",self.workflow)
+
+
+if __name__=="__main__":
+    unittest.main()

@@ -20,7 +20,7 @@ REQUIRED = [
     "launcher/app.py", "launcher/admin.py", "launcher/portal.py",
     "launcher/versioning.py", "Launch-WoW-Singleplayer.pyw",
     "START-LAUNCHER-WINDOWS.cmd", "config/server-build.example.json",
-    "tests/test_launcher.py", "tests/test_updates.py", "tests/test_db_tools.py", "docs/UPDATES.md", "docs/RELEASE-NOTES.md", "launcher/update_feed.py", "launcher/update_install.py", "launcher/update_cli.py", "launcher/db_tools.py", "tools/Download-GitHubAssetBits.ps1", "config/trinitycore-source.json", "docs/TRINITYCORE-FORK.md", ".github/workflows/trinitycore-upstream.yml", "tools/trinitycore_source.py", "tools/Sync-TrinityCoreFork.ps1", "tests/test_trinitycore_source.py", "tools/build-linux.sh", "tools/Install-BoostHostedBits.ps1", "tools/Stage-WindowsServerRuntime.ps1", "docs/QA-UBUNTU-OWNER.md", "tools/verify_ubuntu_qa.py", "tests/test_ubuntu_qa.py"
+    "tests/test_launcher.py", "tests/test_updates.py", "tests/test_db_tools.py", "docs/UPDATES.md", "docs/RELEASE-NOTES.md", "launcher/update_feed.py", "launcher/update_install.py", "launcher/update_cli.py", "launcher/db_tools.py", "tools/Download-GitHubAssetBits.ps1", "config/trinitycore-source.json", "docs/TRINITYCORE-FORK.md", ".github/workflows/trinitycore-upstream.yml", "tools/trinitycore_source.py", "tools/Sync-TrinityCoreFork.ps1", "tests/test_trinitycore_source.py", "tools/build-linux.sh", "tools/Install-BoostHostedBits.ps1", "tools/Stage-WindowsServerRuntime.ps1", "docs/QA-UBUNTU-OWNER.md", "tools/verify_ubuntu_qa.py", "tests/test_ubuntu_qa.py", "tools/Isolated-Auth-Smoke.sh", "tests/test_isolated_auth.py", "docs/AUTH-RUNTIME-QA.md", ".github/workflows/isolated-auth-smoke.yml"
 ]
 
 def check():
@@ -100,6 +100,9 @@ def check():
         "windows_r26_stale_lastexitcode_wrapper_fixed_source",
         "windows_r26_source_ci_temp_path_test_failure",
         "r27_canonical_path_fix_source_defined",
+        "r27_canonical_path_fix_hosted_verified",
+        "r27_hosted_ci_both_green",
+        "owner_only_isolated_bnet_auth_mysql_smoke_source_defined",
         "windows_boost_bits_installer_verified_r22",
         "windows_boost_cmake_config_discovery_r22_failed",
         "windows_boost_exact_x64_config_discovery_source",
@@ -122,7 +125,9 @@ def check():
         "ubuntu_qa_archive_validator_hosted_verified",
         "ubuntu_qa_archive_staging_on_dell_verified",
         "windows_r26_real_server_smoke_verified",
-        "r27_canonical_path_fix_hosted_verified",
+        "owner_only_isolated_bnet_auth_mysql_smoke_hosted_verified",
+        "transient_auth_mysql_database_initialized_and_listening",
+
         "windows_boost_full_build_after_recovery_verified",
 
         "upstream_candidate_fixes_reviewed_and_adopted",
@@ -137,7 +142,7 @@ def check():
         raise ValueError("README misses user-facing current documentation")
     index = (ROOT / "docs/index.md").read_text(encoding="utf-8")
     if not all(name in index for name in (
-        "SETUP-TOPOLOGIES.html", "BUTLER-DESIGN.html", "CONTROLLER-UI.html", "LAUNCHER.html", "UPDATES.html", "RELEASE-NOTES.html", "TRINITYCORE-FORK.html", "QA-UBUNTU-OWNER.html"
+        "SETUP-TOPOLOGIES.html", "BUTLER-DESIGN.html", "CONTROLLER-UI.html", "LAUNCHER.html", "UPDATES.html", "RELEASE-NOTES.html", "TRINITYCORE-FORK.html", "QA-UBUNTU-OWNER.html", "AUTH-RUNTIME-QA.html"
     )):
         raise ValueError("Public GitHub Pages misses setup/gameplay links")
     layouts = status["topology_wizard"].get("supported_layouts", [])

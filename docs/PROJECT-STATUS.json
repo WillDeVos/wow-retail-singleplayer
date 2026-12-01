@@ -7,7 +7,7 @@
     "retail-client",
     "customizations"
   ],
-  "latest_handover": "docs/handovers/2026-12-01-r27-windows-hosted-qa-path-canonicalization.md",
+  "latest_handover": "docs/handovers/2026-12-01-r28-isolated-github-hosted-bnet-auth-mysql-real-runtime.md",
   "topology_wizard": {
     "plan_generator_implemented": true,
     "supported_layouts": [
@@ -125,7 +125,14 @@
     "windows_r25_staging_trial_run": "https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46741829370",
     "windows_r26_source_ci_temp_path_test_failure": true,
     "r27_canonical_path_fix_source_defined": true,
-    "r27_canonical_path_fix_hosted_verified": false,
-    "windows_r26_failed_ci_run": "https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46745863917"
+    "r27_canonical_path_fix_hosted_verified": true,
+    "windows_r26_failed_ci_run": "https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46745863917",
+    "owner_only_isolated_bnet_auth_mysql_smoke_source_defined": true,
+    "owner_only_isolated_bnet_auth_mysql_smoke_hosted_verified": false,
+    "transient_auth_mysql_database_initialized_and_listening": false,
+    "isolated_auth_mysql_verification_workflow": ".github/workflows/isolated-auth-smoke.yml",
+    "isolated_auth_mysql_qascript": "tools/Isolated-Auth-Smoke.sh",
+    "r27_hosted_ci_both_green": true,
+    "r27_hosted_ci_run": "https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46746716487"
   }
 }

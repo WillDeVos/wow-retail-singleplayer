@@ -82,3 +82,7 @@ The experimental Ubuntu package created in R24 run 46737873545 is a real one-day
 ## R27 verification/staging tool cross-platform path safety
 
 R27 fixes hosted Windows CI source-only staging path comparison without altering the approved TrinityCore binary source SHA, Ubuntu server files or runtime. The verifier now checks original symlink parents before comparing normalized Path.resolve destination and home; rejects any existing target. Native Windows server runtime smoke, Ubuntu packaged archive acceptance and first client game login remain independently validated milestones.
+
+## R28 real authentication service startup beyond --version
+
+For maintainer-only cloud QA, GitHub workflow isolated-auth-smoke.yml verifies pinned owner fork binary source and the actual R24 one-day binary artifact before creating a disposable MySQL 8 instance on a standard ubuntu-26.04 runner. The provided shell helper Isolated-Auth-Smoke.sh uses the immutable upstream-fork auth base SQL and config template with private 0600 random creds, fresh datadir, localhost-only bind, temporary TLS and cleanup. After starting bnetserver, it must prove TCP 127.0.0.1:21119 accepts a connection while the process remains live. This is separate from the real worldserver requiring all four databases, client Data extraction, auth protocol, secure launcher and first gameplay.

@@ -44,3 +44,7 @@ Any new TrinityCore QA executable archive must pass source pin, GPL/allowed file
 ## R27 avoid false Windows path comparison failures without weakening checks
 
 For cross-platform Python safe extraction tests, normalize both paths consistently and reject symlinks before resolving; a Windows temp directory can use multiple equivalent path forms. Do not remove private-home containment or existing-destination refusal to make a test green. Keep 79 Python cases, hosted Windows and Ubuntu source CI, dated release notes, roadmap, status and complete immutable handover in every push.
+
+## R28 auth runtime evidence requires ephemeral genuine DB and privacy
+
+Owner-only auth QA must check exact known source-binary artifact and immutable matching fork SQL, use a unique local MySQL datadir with ephemeral credentials and port bound 127.0.0.1, import only pinned auth_database.sql, and stop/remove services/files via a process cleanup trap. Do not use DELL production or public ports, upload raw SQL/auth logs or claim player login from a TCP listener. Keep six new auth safety tests in both native hosted CI platforms, dated release notes, roadmap, truthful status and complete immutable handover.

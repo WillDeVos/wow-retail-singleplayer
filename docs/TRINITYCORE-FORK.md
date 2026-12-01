@@ -92,3 +92,7 @@ The real R24 source-built Ubuntu owner QA archive was produced successfully in r
 
 
 **R26 Windows source build continuation:** R25 hosted run 46741829370 staged 41 pinned Boost and 2 matching OpenSSL runtime DLLs successfully on the source-built Windows server executable directory; only the outer workflow last-exit-code check failed incorrectly. R26 removes that false guard. Both platforms full native binaries are compiled from the same owner fork immutable SHA, but Windows process startup and real client login remain unverified.
+
+## R28 auth schema/runtime must exactly match approved master source
+
+The original src/server/bnetserver/bnetserver.conf.dist and sql/base/auth_database.sql were inspected from immutable owner-fork source SHA 2ce3ec2216f642850f1aa6c9a7a93c99f07666e9. R28 authenticates both packaged binary and source metadata and refuses any other source commit before an ephemeral native MySQL auth import and live local-only bnetserver process. This tests a real service prerequisite without automatic upstream master promotion or exposing a production realm. Compatibility with user installed signed retail client 12.1.5.70961 is still not established solely by matching numeric builds.

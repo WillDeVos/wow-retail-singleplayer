@@ -80,3 +80,7 @@ Source-matched Ubuntu AND Windows full TrinityCore server binaries now both comp
 ## R26 only verified source-built developer packages may be staged
 
 R24 verified an opt-in one-day GPL/source-matched Ubuntu game-server binary QA tar, not a Release. The new R26 archive validator enforces exact source pin, COPYING, approved files, ELF x86_64, SHA256SUMS and no traversal/links/secret/client/game database file paths. The actual generated package must pass this test and unpacked --version smoke in hosted Ubuntu prior to upload. A visitor-stable Windows/Ubuntu Release is still blocked until both native runtime startup, real SQL, client protocol and first personal login plus safe backup/recovery acceptance.
+
+## R28 MySQL auth runtime QA cannot be marketed as playable server
+
+The R28 standard GitHub-hosted owner-only authentication server plus temporary MySQL test is source-only until actual hosted execution and never distributes a new stable server Release, SQL data, client assets or user passwords. Even a successful localhost bnetserver listener does not prove a full realm, safe four-DB backup/restore or retail client login. Wait for separately accepted worldserver/client/rollback/GPL compliance before visitor releases and BITS-based launcher updates.
