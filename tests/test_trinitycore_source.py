@@ -67,6 +67,18 @@ class SourceTrackerTests(unittest.TestCase):
         self.assertIn("\n      - name: Verify native MySQL client headers",workflow)
         self.assertIn("mysql_config --libs\n",workflow)
         self.assertIn("\n        run: |\n",workflow)
+    def test_windows_full_source_trial_uses_standard_runner_and_owned_fork(self):
+        workflow=(Path(__file__).resolve().parents[1]/
+                  ".github/workflows/trinitycore-upstream.yml").read_text(encoding="utf-8")
+        self.assertIn("\n      build_windows:\n",workflow)
+        self.assertIn("\n  windows-full-server-trial:\n",workflow)
+        self.assertIn("runs-on: windows-2022",workflow)
+        self.assertIn("Visual Studio 17 2022",workflow)
+        self.assertIn("https://github.com/WillDeVos/TrinityCore.git",workflow)
+        self.assertIn("--target worldserver bnetserver --parallel 2",workflow)
+        self.assertIn("NOT runtime or client login verified",workflow)
+        self.assertNotIn("Invoke-WebRequest",workflow)
+        self.assertNotIn("WebClient",workflow)
     def test_exact_fork_upstream_and_pin_success(self):
         result=current_status(self.policy_obj(),reader=self.reader())
         self.assertTrue(result.fork_is_official)

@@ -87,11 +87,14 @@ def check():
         "scheduled_source_check_defined", "safe_owner_approved_fast_forward_tool",
         "watcher_run_verified", "actual_full_build_trial_executed",
         "native_ubuntu_configuration_failure_identified",
+        "windows2022_full_server_trial_defined",
         "fork_master_protected_linear_no_force_or_delete"
     )):
         raise ValueError("Missing implemented fork source tracking status")
     if any(fork.get(key) is not False for key in (
         "native_full_server_build_verified",
+        "windows2022_full_server_trial_run_verified",
+        "windows_full_worldserver_bnetserver_built",
         "upstream_candidate_fixes_reviewed_and_adopted",
         "production_source_auto_upgrade", "client_login_verified"
     )):

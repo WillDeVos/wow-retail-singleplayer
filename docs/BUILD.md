@@ -48,3 +48,7 @@ Do ALL new full TrinityCore server builds from the owner-maintained public fork 
 ## R19 Ubuntu MySQL client dependency in real server build
 
 On the first free native Ubuntu 26.04 TrinityCore full-server trial (GitHub Actions 46728906659), fork checkout passed but upstream CMake could not find a MySQL::MySQL target when only libmariadb-dev was installed. Ubuntu 26.04 supplies libmysqlclient-dev (MySQL 8.4 headers and linking library). The hosted workflow now installs that package and checks mysql_config and /usr/include/mysql/mysql.h before configuring. A new accepted build still requires a separate green trial, both complete server binaries and actual client login. See TRINITYCORE-FORK.md.
+
+## R21 full Windows GitHub-hosted TrinityCore server compilation trial
+
+To test native Windows without a local builder, dispatch trinitycore-upstream.yml with build_windows=true (and optionally build_pinned=true for Ubuntu too). The Windows job uses standard free windows-2022 runner with Visual Studio 2022, checks available native dependencies, fetches WillDeVos/TrinityCore at the approved SHA and attempts actual worldserver.exe and bnetserver.exe targets; no WSL/VM on owner hardware, no paid runner or proprietary client material. Source-only C++ tests are separate from these full server builds. This is a new unverified build path until Actions run and actual Windows runtime QA succeed.

@@ -7,7 +7,7 @@
     "retail-client",
     "customizations"
   ],
-  "latest_handover": "docs/handovers/2026-12-01-r20-upstream-workflow-parse-recovery.md",
+  "latest_handover": "docs/handovers/2026-12-01-r21-dual-platform-trinitycore-full-server-trials.md",
   "topology_wizard": {
     "plan_generator_implemented": true,
     "supported_layouts": [
@@ -87,6 +87,9 @@
     "native_ubuntu_configuration_failure_identified": true,
     "fork_master_protected_linear_no_force_or_delete": true,
     "r19_dispatch_yaml_validation_failure_detected": true,
-    "r20_yaml_step_boundary_fixed_source": true
+    "r20_yaml_step_boundary_fixed_source": true,
+    "windows2022_full_server_trial_defined": true,
+    "windows2022_full_server_trial_run_verified": false,
+    "windows_full_worldserver_bnetserver_built": false
   }
 }

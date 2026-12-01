@@ -85,3 +85,7 @@ First pinned-source full-server trial https://github.com/WillDeVos/wow-retail-si
 ## R20 Actions YAML parse recovery
 
 A dispatch of the R19 full-server workflow was refused by GitHub at line 105 (duplicate run key) because a MySQL package preflight line was merged into the next job step. R20 restores a separate - name step and adds a regression test preventing that exact joined-line error. The R18 live source watcher PASS and R18 CMake MySQL dependency failure remain the latest real server-trial evidence until GitHub accepts and runs R20.
+
+## R21 native Windows x64 full TrinityCore trial
+
+The trinitycore-upstream.yml workflow adds optional build_windows manual input and a native Windows Server 2022 x64 / VS2022 full worldserver+bnetserver trial, also executed when a new upstream candidate needs two-platform evaluation. It checks the OS/toolchain, preinstalled MySQL/OpenSSL/Boost paths without downloading binaries, clones the pinned owner fork commit, attempts native CMake Visual Studio 17 2022 configuration and Release compilation, checks PE AMD64 headers and SHA256 on success, uploads only 1-day QA receipts. It is NOT a Windows 11 runtime login test and is NOT yet verified by a hosted run. The Windows file-download rule remains BITS-only; Git source control is used for source checkout.

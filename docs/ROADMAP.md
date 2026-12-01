@@ -52,3 +52,7 @@ Manual hosted workflow run 46728906659: read-only upstream/fork SHA watcher PASS
 ## R20 upstream full-server build workflow syntax recovery
 
 The R19 manual GitHub Actions build dispatch returned HTTP 422: the new mysql_config --libs preflight command and the next - name step were joined in YAML. R20 separates these into properly indented steps and adds a structural regression. Source-only local Python checks now total 60/60; the actual full build must be triggered and verified again on GitHub, without claiming server compilation or client login prematurely.
+
+## R21 both actual server platform compilation trials
+
+P1 remains the first playable server. The source watcher now has native full TrinityCore trial jobs for Ubuntu 26.04 x64 (manual pinned build in progress at https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46730155484) and Windows Server 2022 x64 (VS2022, newly added and not yet accepted). Both use the same verified owner fork source pin and exact SHA; they do not deploy, migrate databases or include Blizzard binaries. Windows trial preflights preinstalled tools and attempts native Visual Studio worldserver+bnetserver compilation, verifying PE x64 and SHA256 only if successful. Resolve actual Windows/Ubuntu compiler issues, then accept source-matched runtime/client/first character login.

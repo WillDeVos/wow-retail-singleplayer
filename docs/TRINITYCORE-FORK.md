@@ -62,3 +62,7 @@ Read [Roadmap](ROADMAP.md), [Builds](BUILD.md), [Updates](UPDATES.md) and [Relea
 ## R19 fork master protection and first hosted trial evidence
 
 On 2026-12-01, fork master branch protection was verified: admins enforced, linear history required, force pushes disallowed, and deletion disallowed. The first manual pinned full-server trial run 46728906659 reached real CMake configuration on Ubuntu 26.04 and failed solely on the reported MySQL::MySQL client development target, not on the fork checkout. The next trial installs Ubuntu libmysqlclient-dev and checks mysql_config. No approved source pin or fork master change occurred.
+
+## R21 two-platform upstream fix trials
+
+The watcher now contains native full server trial jobs for Ubuntu 26.04 and Windows Server 2022 x64 (VS2022). With no candidate, both stay skipped unless manually requested; when upstream master advances, an untrusted source candidate can be tested on both isolated standard hosted runners with read-only tokens, no production secrets and no auto fork merge. Only verified build receipts are uploaded, no installable binaries. Windows trial additionally verifies x64 PE executables if its CMake/build succeeds; a green source scout is NOT server runtime acceptance.

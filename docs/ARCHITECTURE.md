@@ -29,3 +29,7 @@ Upstream TrinityCore/TrinityCore master is followed via owner fork WillDeVos/Tri
 ## R19 source watch acceptance versus full server compilation
 
 The upstream watcher job is now runtime-verified on standard GitHub-hosted Ubuntu 26.04 and the source/fork relationship is real. The first manual pinned source full game server compile was attempted but failed at MySQL::MySQL development library detection. A native libmysqlclient-dev preflight is required before the next build. Fork master now rejects force pushes/deletion and enforces linear history. The approved pin remains unchanged until actual source/client/DB acceptance; no deployment or game data writes.
+
+## R21 Windows + Ubuntu native trial source architecture
+
+Two separate standard GitHub-hosted full TrinityCore build trial jobs share an exact immutable approved fork SHA or reviewed upstream candidate SHA: native Ubuntu 26.04 worldserver+bnetserver ELF and native Windows Server 2022/Visual Studio 2022 worldserver.exe+bnetserver.exe PE AMD64. Neither changes fork master, project source pin, visitor installation or production DB. Real gameplay and Windows 11 runtime must be tested separately. Windows source checkout uses Git; any direct local Windows binary download still requires BITS.

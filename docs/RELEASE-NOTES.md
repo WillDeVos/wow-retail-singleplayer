@@ -2,6 +2,13 @@
 
 **There is no downloadable game-ready binary Release yet.** These are development changes, not claims that the retail client can log into a working worldserver. Versioned end-user Releases will be published only after both platform builds, licensing, data handling, real runtime QA and compatible-client acceptance.
 
+## 1 December 2026 — R21: Windows x64 full TrinityCore server trial added
+
+**Added:** Our free GitHub-hosted TrinityCore source watcher now supports native Windows Server 2022 x64 full game-server build trials alongside Ubuntu 26.04. It uses Visual Studio 2022, the exact approved owner-fork commit and preinstalled runner dependencies, and attempts real worldserver.exe and bnetserver.exe compilation. When builds succeed, it verifies PE x64 architecture and generates short-lived SHA256/source receipts, never game/client downloads.
+
+**Safety:** The Windows build is optional by manual dispatch or triggered when an actual new upstream fix needs testing. It uses no curl, Invoke-WebRequest or foreign binary download tools; Windows proprietary client files, user database and installed server remain untouched. Existing Windows BITS-only downloads rule remains mandatory.
+
+**Still pending:** This new Windows full-server workflow requires real hosted acceptance; an accepted Windows executable or a live playable realm has NOT been verified yet. The already-running Ubuntu full build is tracked independently.
 ## 1 December 2026 — R20: Restore upstream full-server workflow validation
 
 **Fixed:** GitHub rejected the R19 manual build request before starting because a newly inserted MySQL header-check command and the next YAML step name were accidentally joined on one line. The error was explicitly identified as GitHub Actions HTTP 422 at workflow line 105. The workflow now has separate, correctly indented step boundaries, and a new regression test checks them. The updated source suite passes 60 local Python tests.

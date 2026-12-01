@@ -10,6 +10,11 @@ on:
         required: false
         type: boolean
         default: false
+      build_windows:
+        description: 'Also compile native Windows x64 worldserver and bnetserver on standard Windows Server 2022'
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -167,5 +172,113 @@ jobs:
           path: |
             trinitycore-qa-source-revision.txt
             trinitycore-qa-build-sha256.txt
+          retention-days: 1
+          if-no-files-found: error
+  windows-full-server-trial:
+    name: Windows x64 native TrinityCore worldserver and bnetserver trial
+    needs: source-scout
+    if: needs.source-scout.outputs.candidate == 'true' || (github.event_name == 'workflow_dispatch' && inputs.build_windows)
+    runs-on: windows-2022
+    timeout-minutes: 65
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout owner orchestration without credentials
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Verify native x64 Visual Studio 2022 toolchain
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          if (-not [Environment]::Is64BitOperatingSystem) { throw 'WINDOWS_X64_REQUIRED' }
+          $vs='C:\Program Files\Microsoft Visual Studio\2022\Enterprise'
+          if (-not (Test-Path $vs)) { throw 'MSVC_2022_REQUIRED' }
+          cmake --version
+          $mysql=@(Get-ChildItem (Join-Path $env:ProgramFiles 'MySQL') -Directory -ErrorAction SilentlyContinue)
+          $opens=Get-Command openssl.exe -ErrorAction SilentlyContinue
+          $boostCandidates=@('C:\Boost','C:\local\boost_1_84_0',"$env:VCPKG_INSTALLATION_ROOT\installed\x64-windows\include\boost")
+          $boostPresent=@($boostCandidates | Where-Object { Test-Path $_ })
+          "## Windows native full-server toolchain" >> $env:GITHUB_STEP_SUMMARY
+          ("VS2022: "+$vs) >> $env:GITHUB_STEP_SUMMARY
+          ("MySQL installations: "+$mysql.Count) >> $env:GITHUB_STEP_SUMMARY
+          ("OpenSSL available: "+[bool]$opens) >> $env:GITHUB_STEP_SUMMARY
+          ("Known Boost roots present: "+$boostPresent.Count) >> $env:GITHUB_STEP_SUMMARY
+          'No dependency packages or client files downloaded by this Windows probe.' >> $env:GITHUB_STEP_SUMMARY
+      - name: Clone exact reviewed source from owner TrinityCore fork
+        shell: pwsh
+        env:
+          PINNED: ${{ needs.source-scout.outputs.pinned_sha }}
+          CANDIDATE: ${{ needs.source-scout.outputs.candidate_sha }}
+          HAS_CANDIDATE: ${{ needs.source-scout.outputs.candidate }}
+        run: |
+          $ErrorActionPreference='Stop'
+          $work=Join-Path $env:RUNNER_TEMP 'tc-windows-native-trial'
+          New-Item -ItemType Directory -Force -Path $work | Out-Null
+          $source=Join-Path $work 'source'
+          git clone --filter=blob:none --single-branch --branch master https://github.com/WillDeVos/TrinityCore.git $source
+          if ($LASTEXITCODE -ne 0) { throw 'FORK_CLONE_FAILED' }
+          git -C $source remote add upstream https://github.com/TrinityCore/TrinityCore.git
+          $commit=$env:PINNED
+          if ($env:HAS_CANDIDATE -eq 'true') {
+            git -C $source fetch --no-tags upstream master
+            if ($LASTEXITCODE -ne 0) { throw 'UPSTREAM_FETCH_FAILED' }
+            $commit=$env:CANDIDATE
+            if ((git -C $source rev-parse FETCH_HEAD).Trim() -cne $commit) { throw 'UPSTREAM_MOVED' }
+          }
+          if ($commit -cnotmatch '^[0-9a-f]{40}$') { throw 'INVALID_SOURCE_SHA' }
+          git -C $source checkout --detach $commit
+          if ($LASTEXITCODE -ne 0) { throw 'SOURCE_CHECKOUT_FAILED' }
+          git -C $source submodule update --init --recursive
+          if ($LASTEXITCODE -ne 0) { throw 'SOURCE_SUBMODULE_FAILED' }
+          if ((git -C $source rev-parse HEAD).Trim() -cne $commit) { throw 'SOURCE_SHA_MISMATCH' }
+          [IO.File]::WriteAllText((Join-Path $env:GITHUB_WORKSPACE 'trinitycore-windows-qa-source-revision.txt'),$commit+[Environment]::NewLine)
+      - name: Configure real TrinityCore master Windows x64 server
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $work=Join-Path $env:RUNNER_TEMP 'tc-windows-native-trial'
+          cmake -S (Join-Path $work 'source') -B (Join-Path $work 'build') -G 'Visual Studio 17 2022' -A x64 -DSERVERS=ON -DTOOLS=OFF -DSCRIPTS=static -DCOPY_CONF=OFF
+          if ($LASTEXITCODE -ne 0) { throw 'TRINITYCORE_WINDOWS_CONFIGURE_FAILED' }
+      - name: Compile real Windows worldserver and bnetserver
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $build=Join-Path $env:RUNNER_TEMP 'tc-windows-native-trial\build'
+          cmake --build $build --config Release --target worldserver bnetserver --parallel 2
+          if ($LASTEXITCODE -ne 0) { throw 'TRINITYCORE_WINDOWS_BUILD_FAILED' }
+      - name: Verify full Windows x64 PE executables and source SHA
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $build=Join-Path $env:RUNNER_TEMP 'tc-windows-native-trial\build'
+          $receipt=Join-Path $env:GITHUB_WORKSPACE 'trinitycore-windows-qa-build-sha256.txt'
+          foreach($name in @('worldserver','bnetserver')){
+            $bins=@(Get-ChildItem $build -Filter ($name+'.exe') -Recurse -File)
+            if ($bins.Count -ne 1) { throw ('EXPECTED_ONE_EXE_'+$name) }
+            $stream=[IO.File]::OpenRead($bins[0].FullName)
+            try{
+              $reader=[IO.BinaryReader]::new($stream)
+              if ($reader.ReadUInt16() -ne 0x5A4D) { throw 'INVALID_MZ' }
+              [void]$stream.Seek(0x3c,[IO.SeekOrigin]::Begin)
+              $offset=$reader.ReadInt32()
+              [void]$stream.Seek($offset,[IO.SeekOrigin]::Begin)
+              if ($reader.ReadUInt32() -ne 0x00004550 -or $reader.ReadUInt16() -ne 0x8664) {
+                throw 'NOT_WINDOWS_PE_AMD64'
+              }
+            }finally{$stream.Dispose()}
+            $digest=(Get-FileHash $bins[0].FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+            [IO.File]::AppendAllText($receipt,($digest+'  '+$name+'.exe'+[Environment]::NewLine))
+          }
+          'Native Windows worldserver+bnetserver compiled (source-only QA, NOT runtime or client login verified).' >> $env:GITHUB_STEP_SUMMARY
+      - name: Publish only Windows source build receipt, never server executables
+        if: success()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: trinitycore-windows2022-source-build-receipt
+          path: |
+            trinitycore-windows-qa-source-revision.txt
+            trinitycore-windows-qa-build-sha256.txt
           retention-days: 1
           if-no-files-found: error
