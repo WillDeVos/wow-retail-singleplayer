@@ -58,6 +58,15 @@ class SourceTrackerTests(unittest.TestCase):
         self.assertIn("mysql_config --libs",workflow)
         self.assertIn("--target worldserver bnetserver --parallel 2",workflow)
         self.assertIn("permissions:\n  contents: read",workflow)
+    def test_native_workflow_step_names_are_independent_yaml_lines(self):
+        import re
+        workflow=(Path(__file__).resolve().parents[1]/
+                  ".github/workflows/trinitycore-upstream.yml").read_text(encoding="utf-8")
+        self.assertNotRegex(workflow,r"(?m)^[^\n]+(?:run: [^\n]+|mysql_config[^\n]+)[ \t]+- name:")
+        self.assertIn("\n      - name: Verify exact Ubuntu build OS\n",workflow)
+        self.assertIn("\n      - name: Verify native MySQL client headers",workflow)
+        self.assertIn("mysql_config --libs\n",workflow)
+        self.assertIn("\n        run: |\n",workflow)
     def test_exact_fork_upstream_and_pin_success(self):
         result=current_status(self.policy_obj(),reader=self.reader())
         self.assertTrue(result.fork_is_official)

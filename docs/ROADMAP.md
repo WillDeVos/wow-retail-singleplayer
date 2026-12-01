@@ -47,3 +47,8 @@ On 1 December 2026 we created WillDeVos/TrinityCore as a public fork of original
 ## R19: Actual pinned TrinityCore server build trial, dependency recovery
 
 Manual hosted workflow run 46728906659: read-only upstream/fork SHA watcher PASS and pinned TrinityCore checkout PASS, but native Ubuntu 26.04 full worldserver/bnetserver CMake configuration FAILED because MySQL::MySQL development target was absent with libmariadb-dev. The workflow now installs native libmysqlclient-dev and verifies mysql_config/headers before retry. This is P1 real server work, not standalone C++ policy. DO NOT claim the server compiled or could log in. Owner fork master was also protected against force-push/delete and requires linear history. Next step: rerun pinned full build, resolve any remaining compiler blockers and then build Windows.
+
+
+## R20 upstream full-server build workflow syntax recovery
+
+The R19 manual GitHub Actions build dispatch returned HTTP 422: the new mysql_config --libs preflight command and the next - name step were joined in YAML. R20 separates these into properly indented steps and adds a structural regression. Source-only local Python checks now total 60/60; the actual full build must be triggered and verified again on GitHub, without claiming server compilation or client login prematurely.

@@ -7,7 +7,7 @@
     "retail-client",
     "customizations"
   ],
-  "latest_handover": "docs/handovers/2026-12-01-r19-native-mysql-dependency-build-trial.md",
+  "latest_handover": "docs/handovers/2026-12-01-r20-upstream-workflow-parse-recovery.md",
   "topology_wizard": {
     "plan_generator_implemented": true,
     "supported_layouts": [
@@ -85,6 +85,8 @@
     "actual_full_build_trial_executed": true,
     "last_trial_run": "https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46728906659",
     "native_ubuntu_configuration_failure_identified": true,
-    "fork_master_protected_linear_no_force_or_delete": true
+    "fork_master_protected_linear_no_force_or_delete": true,
+    "r19_dispatch_yaml_validation_failure_detected": true,
+    "r20_yaml_step_boundary_fixed_source": true
   }
 }

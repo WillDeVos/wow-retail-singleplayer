@@ -101,7 +101,8 @@ jobs:
           dpkg-query -W libmysqlclient-dev
           mysql_config --version
           test -f /usr/include/mysql/mysql.h
-          mysql_config --libs      - name: Verify exact Ubuntu build OS
+          mysql_config --libs
+      - name: Verify exact Ubuntu build OS
         run: |
           set -euo pipefail
           . /etc/os-release

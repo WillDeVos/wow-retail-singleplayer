@@ -2,6 +2,11 @@
 
 **There is no downloadable game-ready binary Release yet.** These are development changes, not claims that the retail client can log into a working worldserver. Versioned end-user Releases will be published only after both platform builds, licensing, data handling, real runtime QA and compatible-client acceptance.
 
+## 1 December 2026 — R20: Restore upstream full-server workflow validation
+
+**Fixed:** GitHub rejected the R19 manual build request before starting because a newly inserted MySQL header-check command and the next YAML step name were accidentally joined on one line. The error was explicitly identified as GitHub Actions HTTP 422 at workflow line 105. The workflow now has separate, correctly indented step boundaries, and a new regression test checks them. The updated source suite passes 60 local Python tests.
+
+**Unchanged:** Fork master still matches the approved revision and is protected; existing updater/backup/solo code is untouched. No new server executable was built by the rejected request. The next GitHub-hosted run is still required for actual full-server compilation.
 ## 1 December 2026 — 20:42 CET — R19: First real TrinityCore build trial finds MySQL dependency
 
 **Verified:** The first pinned-source TrinityCore full-server trial ran on our free GitHub-hosted Ubuntu 26.04 x64 runner. The upstream/fork source-check job passed, and the correct pinned source was fetched. CMake configuration then failed because the installed MariaDB development library did not provide the MySQL library target expected by TrinityCore. This is a genuine build failure, not a gameplay success.

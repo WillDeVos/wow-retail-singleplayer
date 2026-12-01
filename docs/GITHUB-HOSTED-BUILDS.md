@@ -80,3 +80,8 @@ A separate trinitycore-upstream.yml schedules 06:17 UTC upstream/fork source che
 ## R19 real full server trial and discovered MySQL dependency
 
 First pinned-source full-server trial https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46728906659 executed source-scout SUCCESS and native Ubuntu 26.04 checkout SUCCESS, but CMake configuration FAILED at dep/mysql/CMakeLists.txt:22 because MySQL::MySQL target was not found. Official Ubuntu 26.04 provides libmysqlclient-dev, so R19 changes the hosted build dependency and adds explicit mysql_config/header preflight plus a source CI regression test. Full worldserver/bnetserver compilation and retail compatibility remain UNVERIFIED pending fresh hosted run.
+
+
+## R20 Actions YAML parse recovery
+
+A dispatch of the R19 full-server workflow was refused by GitHub at line 105 (duplicate run key) because a MySQL package preflight line was merged into the next job step. R20 restores a separate - name step and adds a regression test preventing that exact joined-line error. The R18 live source watcher PASS and R18 CMake MySQL dependency failure remain the latest real server-trial evidence until GitHub accepts and runs R20.
