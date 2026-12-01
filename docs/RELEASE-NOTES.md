@@ -2,6 +2,9 @@
 
 **There is no downloadable game-ready binary Release yet.** These are development changes, not claims that the retail client can log into a working worldserver. Versioned end-user Releases will be published only after both platform builds, licensing, data handling, real runtime QA and compatible-client acceptance.
 
+## 1 December 2026 — 20:12 CET — R17: Both Windows and Ubuntu hosted QA verified
+
+**Verified:** The R16 Windows path-alias backup fix passed on GitHub-hosted Windows Server 2025 x64 and Ubuntu 26.04 x64. Each platform passed the update/database checks (22 tests), launcher checks (14), setup checks (13), two C++ tests and the release-notes/documentation contract. GitHub public push and Pages deployment also passed. No stable server/game binary Release has been published, and no Blizzard game client or player database was modified.
 ## 1 December 2026 — 20:07 CET — R16: Windows restore regression recovery
 
 **Fixed:** GitHub-hosted Windows testing found the R15 private-backup rollback path check could reject valid backups when Windows path aliases were normalized differently. The fix resolves both saved backup paths and the private state directory before comparing them, while still refusing backup paths outside the private directory or with unexpected file hashes. Added a 49th unit test covering a non-canonical private backup path. Ubuntu's R15 tests were already green; Windows retesting is required before accepting R16.

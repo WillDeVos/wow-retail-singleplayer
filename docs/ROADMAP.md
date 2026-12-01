@@ -34,3 +34,8 @@ Read [three installation layouts](SETUP-TOPOLOGIES.md), [launcher guide](LAUNCHE
 ## R16 Windows backup-path normalization QA
 
 The first R15 GitHub-hosted Ubuntu job passed while the hosted Windows job discovered a path-alias normalization issue in file restore. The R16 source fix canonicalizes private backup paths and checks directory boundaries and SHA256 separately. A new synthetic regression test brings source Python acceptance to 49 tests. The released server/user DB has not been touched; full hosted Windows+Ubuntu re-verification is required before marking this fixed.
+
+
+## R17 hosted R16 release QA evidence
+
+R16 public commit 56866e97657e0ad7efc8d5d843cea9c252679a15 passed hosted GitHub Actions run 46722917309 on BOTH Ubuntu 26.04 x64 and Windows Server 2025 x64: 22 updater/database tests, 14 launcher tests, 13 setup tests, C++ CTest 2/2 and docs contract on each host. Push and Pages deploy also succeeded (runs 46722917216 and 46722915878). Code is tested but no full server runtime or stable installable game Release exists. P1 first playable server remains the next top priority.

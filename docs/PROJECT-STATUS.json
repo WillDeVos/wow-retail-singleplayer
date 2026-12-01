@@ -7,7 +7,7 @@
     "retail-client",
     "customizations"
   ],
-  "latest_handover": "docs/handovers/2026-12-01-r16-windows-restore-path-normalization.md",
+  "latest_handover": "docs/handovers/2026-12-01-r17-updater-hosted-qa-green.md",
   "topology_wizard": {
     "plan_generator_implemented": true,
     "supported_layouts": [

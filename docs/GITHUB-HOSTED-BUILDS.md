@@ -67,3 +67,8 @@ Both standard GitHub-hosted CI platforms now run tests.test_updates and tests.te
 ## R16 Windows restore path regression
 
 Hosted R15 Ubuntu updates QA passed, but hosted Windows exposed inconsistent alias normalization between saved receipt and private backup root. R16 uses resolved absolute paths in restore eligibility checks, separates out-of-root/missing/hash reasons, and adds a synthetic path-alias regression test. The next hosted run must pass BOTH platforms before the milestone is accepted.
+
+
+## R17 verification of the full hosted updater suite
+
+Run https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46722917309 completed SUCCESS for standard Ubuntu 26.04 x64 and Windows Server 2025 x64; each passed 22 update/DB safeguards, 14 launcher tests, 13 visitor-setup tests, 2/2 C++ CTests and tools/check_docs.py. Both the public push and GitHub Pages deployment completed SUCCESS. Only source fixtures and the standalone C++ policy are tested; real server/client/login and production database operations remain pending.
