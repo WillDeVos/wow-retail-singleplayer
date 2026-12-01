@@ -7,7 +7,7 @@
     "retail-client",
     "customizations"
   ],
-  "latest_handover": "docs/handovers/2026-12-01-r13-launcher-version-admin-foundation.md",
+  "latest_handover": "docs/handovers/2026-12-01-r14-hosted-launcher-ci-formatting-recovery.md",
   "topology_wizard": {
     "plan_generator_implemented": true,
     "supported_layouts": [

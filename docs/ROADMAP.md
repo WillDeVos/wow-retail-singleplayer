@@ -10,3 +10,7 @@ P3 customizations | Original solo-balance calculation; standalone butler safety-
 **Never confuse code or unit tests with a running retail game server.**
 
 Engineering defaults: use free standard PUBLIC GitHub-hosted Windows x64 and Ubuntu 26.04 x86-64 runners for source builds/QA; local Windows 11 and Linux server hosts only for later acceptance. No paid larger runners, local WSL or local VM. Keep copyrighted game content, private configs and databases outside Git. Staging and activation require separate verified acceptance.
+
+## R14 launcher hosted CI recovery
+
+The R13 source publication included a workflow-only YAML line-joining error that prevented GitHub from starting jobs; the launcher tests themselves passed locally (27/27). R14 separates the bash/pwsh launcher-test steps properly on both standard hosted runners and requires fresh green hosted C++/Python/documentation checks before accepting this milestone. Live retail, account and connection-loader acceptance remain pending.

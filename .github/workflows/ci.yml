@@ -41,7 +41,8 @@ jobs:
           printf 'Build OS: Ubuntu %s x86_64\n' "$VERSION_ID"
       - name: Test custom launcher version and account safeguards
         shell: bash
-        run: python -m unittest -v tests.test_launcher      - name: Test three-topology private setup wizard
+        run: python -m unittest -v tests.test_launcher
+      - name: Test three-topology private setup wizard
         shell: bash
         run: python -m unittest -v tests.test_setup_wizard
       - name: Reject stale user documentation
@@ -96,7 +97,8 @@ jobs:
           Write-Host "Hosted Windows x64 build. This is NOT a native Windows 11 acceptance test."
       - name: Test custom launcher version and account safeguards
         shell: pwsh
-        run: python -m unittest -v tests.test_launcher      - name: Test three-topology private setup wizard
+        run: python -m unittest -v tests.test_launcher
+      - name: Test three-topology private setup wizard
         shell: pwsh
         run: python -m unittest -v tests.test_setup_wizard
       - name: Reject stale user documentation
