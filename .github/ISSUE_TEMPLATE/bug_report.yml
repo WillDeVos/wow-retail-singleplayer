@@ -1,0 +1,38 @@
+name: Bug report
+description: Report a reproducible defect in our original source, tests or public build scripts
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: "No credentials, personal paths, IPs, game client binaries, extracted assets or private logs. Report security issues privately."
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options:
+        - Windows 11 x64
+        - Ubuntu 26.04 x86-64
+        - Other or documentation
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual result
+      description: Explain what failed using sanitized examples.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: Exclude local names, paths, credentials and proprietary assets.
+    validations:
+      required: true

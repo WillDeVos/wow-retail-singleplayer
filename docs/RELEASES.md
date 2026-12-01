@@ -1,0 +1,51 @@
+# Binary releases and licensing — official policy
+
+## Distribution decision
+
+GitHub Releases is suitable for distributing original, appropriately licensed, tested binaries alongside source, checksums and licensing details. Releases are NOT proof of legality, retail compatibility or a usable game server.
+
+- Windows target: **Windows 11 x64** (PE/COFF executable built and tested on Windows 11).
+- Linux target: **Ubuntu 26.04 LTS x86-64 ELF**, matching its glibc ABI. A generic x86_64-linux-gnu object alone does not prove Ubuntu 26.04 compatibility.
+- Use the SAME repository commit, source version and release version for both platform packages. If a target fails, do not claim a completed pair of server binaries.
+- This project has NOT built a complete client-compatible worldserver or bnetserver. Never market a test harness as a working retail game server.
+
+Suggested filenames only after actual build and runtime testing:
+
+    wow-retail-singleplayer-VERSION-windows11-x64.zip
+    wow-retail-singleplayer-VERSION-ubuntu26.04-x86_64.tar.gz
+    wow-retail-singleplayer-VERSION-corresponding-source.tar.gz
+    SHA256SUMS.txt
+    release-manifest.json
+    LICENSES-and-NOTICES.txt
+    SBOM.spdx.json
+
+Binaries and archives belong in GitHub **Release assets**, not Git history. GitHub currently documents a 2 GiB limit for each Release file; sources and checksums should be provided alongside binaries.
+
+## Mandatory legal/reuse review BEFORE publishing binaries
+
+1. **TrinityCore:** Upstream source identifies GPL v2 and includes its license plus an OpenSSL linking exception. Review and retain COPYING, AUTHORS, headers and notices from the exact pinned source revision.
+2. **Corresponding source:** Under GPL v2, conveying TrinityCore executable code requires access to the precise complete machine-readable corresponding source, including our patches and build scripts/configuration. THIS repository's default ZIP alone is insufficient if the binaries embed separately downloaded TrinityCore source. Supply the complete corresponding source with the release, or equivalent GPL-compliant same-place source access.
+3. **Dependencies:** Audit and preserve license notices for Boost, OpenSSL, MariaDB client, zlib, C++ runtime, compiler support libraries and other dependencies. Do not copy Windows libraries into Ubuntu or distribute unauthorized third-party binaries.
+4. **Other rights:** GPL distribution rights for original or TrinityCore code do not grant rights to the Blizzard retail client, proprietary art/audio/map/DB2/CASC files, account data, extracted content, proprietary addons, trademarks, or access-control/anti-circumvention code. Assess Blizzard terms and applicable laws independently before distributing a full retail-compatible server.
+5. **No endorsement:** Clearly state this is independent engineering, not an official Blizzard or TrinityCore product. Do not include game data, hosted realm secrets, passwords or database exports.
+6. **Security:** Validate both executable formats, hashes, dependency linkage, source matching, archive paths and metadata, runtime acceptance, and the absence of personal information and secrets.
+
+For Ubuntu, use file and readelf for untrusted ELF inspection. Use ldd only on trusted, independently compiled binaries in a controlled environment, and verify actual Ubuntu 26.04 runtime behavior. For Windows, verify x64 PE, native Windows 11 execution and matching compilation tests. For a full retail server, add an isolated throwaway realm and genuine authorized client test.
+
+## Publication process
+
+- Run tests and the local publication security gate BEFORE public commits.
+- Keep public main and release documentation current with exact build evidence. Never run untrusted public PR code on personal self-hosted machines.
+- Assemble candidate artifacts and corresponding sources in private staging. Perform source-license and legal checks before uploading.
+- Independently verify Windows 11 x64 AND Ubuntu 26.04 x86-64 outputs. No binary server release based solely on a successful unit test.
+- Start with a **DRAFT** GitHub Release. Include source revision, change history, dependency and notice inventory, SHA256SUMS, build manifest, SBOM where available, and verifiable provenance/attestations when possible. Only publish a prerelease or stable release after real acceptance gates.
+- Protect versioned tags, avoid overwriting already published assets, and keep source/binary links accessible.
+- Use Releases for binary packages, Discussions for questions, Issues for actionable bugs, Projects/milestones for progress.
+
+## Official references
+
+- TrinityCore upstream: https://github.com/TrinityCore/TrinityCore
+- TrinityCore COPYING: https://github.com/TrinityCore/TrinityCore/blob/master/COPYING
+- GNU GPL v2: https://www.gnu.org/licenses/old-licenses/gpl-2.0.en.html
+- GitHub Releases: https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases
+- GitHub attestations: https://docs.github.com/en/actions/concepts/security/artifact-attestations

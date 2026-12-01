@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions and community discussion
+    url: https://github.com/WillDeVos/wow-retail-singleplayer/discussions
+    about: Use Discussions for support and exploratory ideas
+  - name: Security disclosures
+    url: https://github.com/WillDeVos/wow-retail-singleplayer/security
+    about: Report vulnerabilities privately, not in public issues

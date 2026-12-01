@@ -1,0 +1,31 @@
+name: Feature proposal
+description: Suggest an original server, tooling, portability or accessibility improvement
+title: "[Proposal] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: "Priority order: P0 public GitHub, P1 server, P2 client, P3 customizations. No third-party copyrighted assets."
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Workstream
+      options:
+        - P0 GitHub and release process
+        - P1 server
+        - P2 client compatibility
+        - P3 customization
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem being solved
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Testable acceptance criteria
+    validations:
+      required: true

@@ -11,7 +11,7 @@ An independent, community-accessible engineering project exploring a locally ope
 3. **Client third:** verify the independently installed retail client version and compatibility before claiming integration.
 4. **Customizations fourth:** solo-friendly encounters, accessibility, controller support, navigation and native gameplay improvements.
 
-See [ROADMAP](docs/ROADMAP.md), [ARCHITECTURE](docs/ARCHITECTURE.md), [BUILD](docs/BUILD.md) and the [latest publication handover](docs/handovers/2026-12-01-r7-bounded-zig-bootstrap.md). Use the read-only public main sync check after each push.
+See [ROADMAP](docs/ROADMAP.md), [ARCHITECTURE](docs/ARCHITECTURE.md), [BUILD](docs/BUILD.md) and the [latest publication handover](docs/handovers/2026-12-01-r8-github-bits-dual-release-foundation.md). Use the read-only public main sync check after each push.
 
 ## C++ calculation module tests
 
@@ -23,6 +23,11 @@ With CMake 3.24+ and a C++17 compiler:
 
 This tests a standalone calculation; it is **not yet integrated into TrinityCore worldserver**.
 
+## Dual-platform binaries and community resources
+
+The project's **release targets** are Windows 11 x64 and Ubuntu 26.04 LTS x86-64. Source tests and build experiments do **not** make a playable server. Full server binaries will only be distributed after independent build/runtime acceptance, source/third-party license review and complete corresponding-source publication.
+
+See [binary release policy](docs/RELEASES.md), [BITS-only Windows downloads](docs/BITS-DOWNLOADS.md), [GitHub configuration](docs/GITHUB-CONFIG.md), [community support](SUPPORT.md) and [Code of Conduct](CODE_OF_CONDUCT.md). The [public documentation site](https://willdevos.github.io/wow-retail-singleplayer/) will summarize the roadmap once GitHub Pages has completed publishing.
 ## Community safety and licensing
 
 Only share original or appropriately licensed source, documentation and tests. Never upload Blizzard retail executables, extracted maps/audio/images, game/account data, private infrastructure information, passwords, database dumps or other third-party content without rights to distribute. Community PRs must never run on personal self-hosted GitHub Actions runners.

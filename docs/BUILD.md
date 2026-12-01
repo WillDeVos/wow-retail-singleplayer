@@ -15,7 +15,7 @@ Example, from PowerShell in a clone:
     pwsh -NoProfile -File ./tools/Install-ZigPortable.ps1 -Workspace 'C:\WoWRetailCrossQA-EXAMPLE'
     pwsh -NoProfile -File ./tools/Build-Windows-Linux-Cross.ps1 -ZigRoot 'C:\WoWRetailCrossQA-EXAMPLE\zig-x86_64-windows-0.17.1' -ZigArchive 'C:\WoWRetailCrossQA-EXAMPLE\zig-x86_64-windows-0.17.1.zip' -OutputRoot 'C:\WoWRetailCrossQA-EXAMPLE\out'
 
-The portable Zig installer intentionally downloads at most **one 1 MiB chunk per invocation** (up to 4 MiB with -ChunkMiB 4); repeat the command until it reports portableToolchainReady=true. It verifies an exact HTTP 206 response, Content-Range and chunk size before append; the full official ZIP size and SHA256 must match before extraction or execution. This prevents a long-running transfer or failed partial download from being mistaken for a ready compiler.
+On Windows, all file downloads MUST use native BITS. The portable Zig installer now uses a single low-priority resumable BITS transfer: it returns a pending receipt while transferring and completes the BITS job only after the download finishes. It then requires the exact official archive size and SHA256 before extracting or executing Zig; no curl/wget/Invoke-WebRequest fallback is permitted. See [BITS-only downloads](BITS-DOWNLOADS.md).
 
 The tool checks the official checksum and creates isolated Linux x86-64 ELF objects and Unix archive; a successful module build is NOT a complete server build. Full retail TrinityCore needs Linux-target Boost/OpenSSL/database libraries and a compatible GNU/Linux ABI/sysroot.
 

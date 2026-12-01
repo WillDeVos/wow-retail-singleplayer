@@ -1,0 +1,27 @@
+changelog:
+  exclude:
+    labels:
+      - duplicate
+      - invalid
+      - wontfix
+      - no-changelog
+  categories:
+    - title: Security and build reliability
+      labels:
+        - security
+        - build
+    - title: Server engineering
+      labels:
+        - server
+        - enhancement
+    - title: Client compatibility and accessibility
+      labels:
+        - client
+        - accessibility
+    - title: Documentation and community
+      labels:
+        - documentation
+        - community
+    - title: Other changes
+      labels:
+        - "*"

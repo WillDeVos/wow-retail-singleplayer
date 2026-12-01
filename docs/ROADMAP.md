@@ -2,8 +2,8 @@
 
 Priority | Current evidence | Next acceptance
 ---|---|---
-P0 public repository | Clean public source snapshot and read-only CMake CI | Keep public main pushed and verified after every change; follow security and license checks
-P1 server | Standalone C++ module, read-only Linux ABI probe and tested fail-closed bounded Zig bootstrap; full Linux compiler archive incomplete | Linux ELF worldserver/bnetserver built, linked, runtime deps checked, isolated test realm started
+P0 public repository | Public security tools, Discussions, Issue forms, tags, CodeQL, dual-platform CI/release gates in progress | Keep public main pushed and verified after every change; follow security and license checks
+P1 server | Windows 11 x64 solo-module test binary compiled and CTest passed; Ubuntu 26.04 full binaries pending; BITS verified download active | Linux ELF worldserver/bnetserver built, linked, runtime deps checked, isolated test realm started
 P2 client | Retail client not distributed; compatibility not verified | Confirm exact independent retail client build and real authenticated connection
 P3 customizations | Pure calculation module, not server-integrated | Feature-flagged hooks, encounter exceptions, controller UX, end-to-end gameplay validation
 

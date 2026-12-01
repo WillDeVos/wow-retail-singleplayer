@@ -30,3 +30,21 @@ jobs:
         run: cmake --build build --parallel 2
       - name: Run CTest
         run: ctest --test-dir build --output-on-failure
+  windows-cpp-smoke:
+    name: Windows hosted source smoke (not Windows 11 release acceptance)
+    runs-on: windows-2022
+    timeout-minutes: 12
+    steps:
+      - name: Checkout without credentials
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Configure C++17 unit tests
+        shell: pwsh
+        run: cmake -S . -B build -G "Visual Studio 17 2022" -A x64 -DBUILD_TESTING=ON
+      - name: Compile
+        shell: pwsh
+        run: cmake --build build --config Release --parallel 2
+      - name: CTest
+        shell: pwsh
+        run: ctest --test-dir build -C Release --output-on-failure

@@ -1,0 +1,32 @@
+---
+layout: default
+title: WoW Retail Single-Player — Engineering
+---
+
+# WoW Retail Single-Player
+
+An **unofficial** open-source engineering project researching a solo-friendly TrinityCore-based server. It is not affiliated with Blizzard Entertainment or TrinityCore.
+
+**Current status: early development.** Original C++ module and tests exist. No complete compatible, playable retail worldserver or bnetserver has been built or released.
+
+## Project resources
+
+- [Public source repository](https://github.com/WillDeVos/wow-retail-singleplayer)
+- [Live engineering roadmap](ROADMAP.html)
+- [Build guidance](BUILD.html)
+- [BITS-only Windows download policy](BITS-DOWNLOADS.html)
+- [Legal and dual-platform binary release requirements](RELEASES.html)
+- [GitHub Releases](https://github.com/WillDeVos/wow-retail-singleplayer/releases)
+- [Issues](https://github.com/WillDeVos/wow-retail-singleplayer/issues)
+- [Discussions](https://github.com/WillDeVos/wow-retail-singleplayer/discussions)
+
+## Supported build targets being developed
+
+| Target | Status |
+| --- | --- |
+| Windows 11, x64 | Original standalone module compiled and native unit tests passed |
+| Ubuntu 26.04 LTS, x86-64 | ABI/dependency preflight verified; full matching Linux server build pending |
+
+Project priorities: P0 public GitHub, P1 server, P2 retail client, P3 customizations. GPL and third-party compliance are required before distributing binaries.
+
+**No client executables, extracted assets, credentials or other proprietary game data are hosted here.**
