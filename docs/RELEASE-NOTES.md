@@ -2,6 +2,15 @@
 
 **There is no downloadable game-ready binary Release yet.** These are development changes, not claims that the retail client can log into a working worldserver. Versioned end-user Releases will be published only after both platform builds, licensing, data handling, real runtime QA and compatible-client acceptance.
 
+## 1 December 2026 — R31: Package missing source-built OpenSSL Ed25519 helper and verify relocated binaries
+
+**Verified actual failure:** R30 owner-only Ubuntu authentication trial [46753358678](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46753358678) passed Boost/OpenSSL/MySQL native installation, exact fork/GPL/ELF/SHA256 archive validation and safe staging, then detected a missing source-built library: libopenssl_ed25519.so. That binary is absent from the existing seven-file public QA tar. No database or authenticated service was started. This is a package completeness defect, not something to install from an untrusted website.
+
+**R31 packaging fix:** The full native Ubuntu TrinityCore CI now collects the EXACT libopenssl_ed25519.so produced by the same pinned source build, beside worldserver and bnetserver. The new eight-file strict archive manifest includes SHA256 validation of the module and rejects old incomplete packages. The disposable QA copies get an explicit $ORIGIN ELF rpath using Ubuntu-native patchelf; both actual relocated executables must pass ldd and --version AFTER archive verification and extraction, before an artifact can be uploaded. Original build outputs and owner files are not changed.
+
+**Owner-only auth workflow improvement:** A manually entered source GitHub Actions run ID is now allowed so a newly verified same-repository, owner-dispatched successful pinned QA package can be selected. The workflow checks repo, actor, event, main branch and workflow identity; the archive verifier independently verifies exact pinned source SHA/GPL and all eight files. No arbitrary download URLs or user-selected source revisions.
+
+**Pending:** Fresh full Ubuntu package generation, new artifact acceptance and real disposable MySQL bnetserver listener; Windows native exit 0xC0000135 tracing remains separately underway. No playable client login yet.
 ## 1 December 2026 — R30: Complete native Ubuntu runtime dependencies and Windows PE import diagnostics
 
 **Verified R29 real result:** Hosted owner-only auth trial [46751078943](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46751078943) installed Ubuntu Boost 1.90 and validated the original source/GPL/ELF/SHA256 QA archive. Real binaries still had at least one missing dynamic library, detected by ldd before database initialization; the previous log hid its name.

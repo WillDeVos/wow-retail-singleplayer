@@ -100,3 +100,7 @@ The original src/server/bnetserver/bnetserver.conf.dist and sql/base/auth_databa
 ## R30 pinned fork verified; native dynamic loader failures independent of source selection
 
 Approved owner fork source SHA 2ce3ec2216f642850f1aa6c9a7a93c99f07666e9 remains unchanged. Windows native binaries compile but real --version returned 0xC0000135 missing DLL; R30 uses only original Microsoft VS dumpbin inspection, no patch or upstream merge. Ubuntu auth QA binary source/GPL checks pass but native shared-library loading remains incomplete until full package alignment and hosted retest. Never infer client 12.1.5.70961 can authenticate based on matching version.
+
+## R31 Ed25519 helper must originate from approved fork at exact same source SHA
+
+The missing libopenssl_ed25519.so must come exclusively from the real pinned owner TrinityCore master source build output, not an arbitrary external download or unreviewed newer upstream. R31 full native build prepares a strict GPL/source/sha-backed eight-file QA tar with helper and $ORIGIN relocation on temporary copies only. No fork master fast-forward or source pin change, and no Blizzard assets. Successful binary load alone is not a compatible retail client handshake.

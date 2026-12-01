@@ -92,3 +92,7 @@ The R24 original source-built tar passes GPL, source pin, ELF and hashes, but it
 ## R30 native runtime dependency checks still prevent stable server release
 
 Windows full compilation succeeds but real worldserver.exe cannot start with 0xC0000135 missing DLL on standard hosted Windows; Ubuntu auth QA archive passes SHA/GPL and Boost install but ldd finds another unresolved shared object. R30 adds diagnostic import tracing and exact Ubuntu native dependency set without publishing proprietary assets or a playable game. Stable signed source-matched game release requires real running auth/world, client login and backup/restore.
+
+## R31 historical seven-file Ubuntu QA tar rejected: first-party helper missing
+
+The previously published R24 one-day Ubuntu QA binary archive lacks libopenssl_ed25519.so and cannot be accepted for relocated server startup. R31 strictly requires same pinned source build module in an eight-file source/GPL/SHA256/ELF archive with tested $ORIGIN runtime and both --version smoke after extraction. Historical incomplete archives fail. This remains a short-lived owner-only Actions QA artifact, not a legal stable client/server game Release until real auth/four database/client login/rollback acceptance.

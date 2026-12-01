@@ -26,8 +26,14 @@ class IsolatedAuthPolicyTests(unittest.TestCase):
 
     def test_downloads_only_exact_verified_owner_source_artifact(self):
         w=self.workflow
-        self.assertIn("46737873545",w)
-        self.assertIn("ff998ab7fa95c31ba280149f4633527fe1ac5df1",w)
+        self.assertIn("source_run_id:",w)
+        self.assertIn("required: true",w)
+        self.assertIn("INVALID_QA_ARTIFACT_RUN_ID",w)
+        self.assertIn("UNTRUSTED_SOURCE_BINARY_ARTIFACT_RUN",w)
+        self.assertIn('r.get("head_branch")=="main"',w)
+        self.assertIn('r.get("actor",{}).get("login")=="WillDeVos"',w)
+        self.assertIn('r.get("head_repository",{}).get("full_name")=="WillDeVos/wow-retail-singleplayer"',w)
+        self.assertIn('gh run download "$run_id"',w)
         self.assertIn("UNTRUSTED_SOURCE_BINARY_ARTIFACT_RUN",w)
         self.assertIn("trinitycore-ubuntu26-sourcebuilt-executables-QA-NOT-RELEASE",w)
         self.assertIn("verify_ubuntu_qa.py",w)

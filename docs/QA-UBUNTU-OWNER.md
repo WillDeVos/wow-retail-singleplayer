@@ -46,3 +46,7 @@ See [Native builds](GITHUB-HOSTED-BUILDS.md), [TrinityCore fork policy](TRINITYC
 ## R27 Windows CI regression keeps the Ubuntu staging boundary intact
 
 The QA archive verifier is primarily for owner-controlled Ubuntu 26.04, but its source tests also run on hosted Windows. R26 Windows synthetic safe-stage test failed on path canonicalization only; R27 normalizes both home and requested destination to the same canonical representation after rejecting requested parent symlinks. Extraction remains opt-in, private-home-only and never overwrites any existing installation. This change has not run on DELL yet and does not provide a playable realm.
+
+## R31 updated eight-file archive and first-party Ed25519 module
+
+The original one-day R24 archive with seven files is incomplete for relocation because it omitted the source-built libopenssl_ed25519.so required by both native server binaries. R31 verifier now REJECTS that historical archive and requires a newly built eight-file tar containing the module, pinned same-build source, original GPL notice, exact SHA256SUMS and ELF AMD64. The Ubuntu full build copies the original helper and changes ONLY disposable QA copies to use $ORIGIN rpath, then verifies dynamic dependencies and --version after archive extraction before upload. Do not select or manually install the historical seven-file archive, and never fetch shared objects from third-party websites. This is QA only, not a playable release or authorized DELL install.

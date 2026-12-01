@@ -1,6 +1,11 @@
 name: Owner-only native Ubuntu isolated TrinityCore bnetserver runtime QA
 on:
   workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: "Successful owner-dispatched pinned Ubuntu QA binary package run from this repository"
+        required: true
+        type: string
 permissions:
   contents: read
   actions: read
@@ -17,15 +22,18 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-      - name: Verify fixed successful trusted QA binary artifact run
+      - name: Verify explicitly chosen trusted owner QA binary artifact run
         env:
+          SOURCE_RUN_ID: ${{ inputs.source_run_id }}
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          gh api repos/WillDeVos/wow-retail-singleplayer/actions/runs/46737873545 |
-            python3 -c 'import json,sys;r=json.load(sys.stdin);assert r["conclusion"]=="success" and r["event"]=="workflow_dispatch" and r["head_sha"]=="ff998ab7fa95c31ba280149f4633527fe1ac5df1" and r["path"].endswith(".github/workflows/trinitycore-upstream.yml"),"UNTRUSTED_SOURCE_BINARY_ARTIFACT_RUN"'
+          run_id="$SOURCE_RUN_ID"
+          [[ "$run_id" =~ ^[0-9]{6,15}$ ]] || { echo "INVALID_QA_ARTIFACT_RUN_ID" >&2; exit 11; }
+          gh api "repos/WillDeVos/wow-retail-singleplayer/actions/runs/$run_id" |
+            python3 -c 'import json,sys; r=json.load(sys.stdin); assert r["conclusion"]=="success" and r["event"]=="workflow_dispatch" and r.get("head_branch")=="main" and r.get("actor",{}).get("login")=="WillDeVos" and r.get("head_repository",{}).get("full_name")=="WillDeVos/wow-retail-singleplayer" and r["path"].endswith(".github/workflows/trinitycore-upstream.yml"),"UNTRUSTED_SOURCE_BINARY_ARTIFACT_RUN"'
           mkdir -p "$RUNNER_TEMP/qa-auth-artifact"
-          gh run download 46737873545 --repo WillDeVos/wow-retail-singleplayer --name trinitycore-ubuntu26-sourcebuilt-executables-QA-NOT-RELEASE --dir "$RUNNER_TEMP/qa-auth-artifact"
+          gh run download "$run_id" --repo WillDeVos/wow-retail-singleplayer --name trinitycore-ubuntu26-sourcebuilt-executables-QA-NOT-RELEASE --dir "$RUNNER_TEMP/qa-auth-artifact"
           test -f "$RUNNER_TEMP/qa-auth-artifact/trinitycore-sourcebuilt-ubuntu26-QA-NOT-RELEASE.tar.gz"
       - name: Install exact native Ubuntu 26 runtime libraries required by pinned TrinityCore server
         run: |

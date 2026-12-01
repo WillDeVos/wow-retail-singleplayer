@@ -65,3 +65,7 @@ Source-matched pinned ELF archive integrity is distinct from live dynamic linker
 ## R30 separate library loader failure from client/server protocol
 
 The real Windows pinned worldserver.exe exited STATUS_DLL_NOT_FOUND 0xC0000135, before a database/client handshake; R30 official MSVC read-only import tracing narrows missing loader dependency. The Ubuntu owner auth trial also hit unresolved ELF shared libraries despite pinned archive verification and Boost 1.90. R30 synchronizes additional signed native dependency packages and surfaces only missing .so names. Neither failure proves any retail protocol compatibility and neither should be masked by a source-only green test. First playable login still requires real bnetserver, four-DB worldserver and client protocol.
+
+## R31 source-built server archive must include all pinned first-party shared libraries
+
+Actual pinned native compilation versus relocated runtime differ: the seven-file R24 Ubuntu QA package omitted first-party libopenssl_ed25519.so, discovered via exact ldd logs in R30 trial. R31 adds only the actual same-build source helper, exact manifest/GPL/source provenance and $ORIGIN relocation for copied QA executables, then reruns ldd/process --version from the extracted archive before distributing ephemeral artifacts. Full four-DB worldserver game data, valid retail client authentication and first character movement remain unverified.

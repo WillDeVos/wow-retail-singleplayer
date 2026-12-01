@@ -7,7 +7,7 @@
     "retail-client",
     "customizations"
   ],
-  "latest_handover": "docs/handovers/2026-12-01-r30-full-native-runtime-deps-and-pe-import-trace.md",
+  "latest_handover": "docs/handovers/2026-12-01-r31-source-built-ed25519-shared-library-qa-relocation.md",
   "topology_wizard": {
     "plan_generator_implemented": true,
     "supported_layouts": [
@@ -147,6 +147,14 @@
     "r30_windows_pe_import_diagnostic_source": true,
     "r30_windows_pe_import_diagnostic_hosted_verified": false,
     "r29_failed_auth_trial_url": "https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46751078943",
-    "r26_completed_both_full_server_trial_url": "https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46745907167"
+    "r26_completed_both_full_server_trial_url": "https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46745907167",
+    "r30_actual_missing_ed25519_module_identified": true,
+    "r31_ed25519_qa_module_packaging_source_defined": true,
+    "r31_ed25519_qa_module_packaging_hosted_verified": false,
+    "r31_relocatable_qa_rpath_source_defined": true,
+    "r31_relocatable_qa_binary_runtime_hosted_verified": false,
+    "r31_owner_selected_source_run_verified_gate_defined": true,
+    "r31_owner_selected_run_actual_bnet_auth_verified": false,
+    "r30_failed_auth_run": "https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46753358678"
   }
 }

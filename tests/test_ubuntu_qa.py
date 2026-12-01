@@ -19,6 +19,7 @@ def contents():
     files = {
         "bin/worldserver": bytes(elf) + b"source-built-world",
         "bin/bnetserver": bytes(elf) + b"source-built-bnet",
+        "bin/libopenssl_ed25519.so": bytes(elf) + b"source-built-openssl-ed25519",
         "config/worldserver.conf.dist": b"[worldserver]\n",
         "config/bnetserver.conf.dist": b"[bnetserver]\n",
         "COPYING": b"GNU GENERAL PUBLIC LICENSE\nVersion 2\n",
@@ -72,11 +73,24 @@ class UbuntuQASafetyTests(unittest.TestCase):
         make_tar(self.archive)
         report = qa.verify(self.archive)
         self.assertEqual(report["source_pin"], qa.source_pin())
-        self.assertEqual(report["verified_files"], 7)
+        self.assertEqual(report["verified_files"], 8)
         self.assertTrue(report["sha256_valid"])
         self.assertFalse(report["real_gameplay_verified"])
         self.assertEqual(sorted(self.root.iterdir()), [self.archive])
 
+    def test_required_matching_source_built_openssl_module_not_optional(self):
+        files=contents()
+        del files["bin/libopenssl_ed25519.so"]
+        make_tar(self.archive, files)
+        with self.assertRaisesRegex(qa.QAError, "INCOMPLETE"):
+            qa.verify(self.archive)
+
+    def test_tampered_native_module_fails_hash_validation(self):
+        files=contents()
+        files["bin/libopenssl_ed25519.so"] += b"modified"
+        make_tar(self.archive, files)
+        with self.assertRaisesRegex(qa.QAError, "SHA256_MISMATCH"):
+            qa.verify(self.archive)
     def test_tampered_binary_fails_hash_validation(self):
         files = contents()
         files["bin/worldserver"] += b"malicious-data"

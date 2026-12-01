@@ -111,6 +111,10 @@ def check():
         "windows_actual_startup_missing_dll_exit_c0000135",
         "r30_ubuntu_complete_runtime_dependency_recovery_source",
         "r30_windows_pe_import_diagnostic_source",
+        "r30_actual_missing_ed25519_module_identified",
+        "r31_ed25519_qa_module_packaging_source_defined",
+        "r31_relocatable_qa_rpath_source_defined",
+        "r31_owner_selected_source_run_verified_gate_defined",
         "windows_boost_bits_installer_verified_r22",
         "windows_boost_cmake_config_discovery_r22_failed",
         "windows_boost_exact_x64_config_discovery_source",
@@ -138,6 +142,9 @@ def check():
         "auth_qa_native_runtime_dependency_fix_hosted_verified_r29",
         "r30_ubuntu_auth_runtime_acceptance_hosted_verified",
         "r30_windows_pe_import_diagnostic_hosted_verified",
+        "r31_ed25519_qa_module_packaging_hosted_verified",
+        "r31_relocatable_qa_binary_runtime_hosted_verified",
+        "r31_owner_selected_run_actual_bnet_auth_verified",
 
         "windows_boost_full_build_after_recovery_verified",
 

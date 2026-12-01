@@ -202,6 +202,25 @@ jobs:
             bin=$(find "$build" -type f -name "$name" -perm /111 | head -n 1)
             install -m 0755 "$bin" "$pkg/bin/$name"
           done
+          # The pinned fork builds a private shared OpenSSL Ed25519 helper;
+          # both real executables require it after relocation away from build tree.
+          count=$(find "$build" -type f -name 'libopenssl_ed25519.so' | wc -l)
+          test "$count" = 1
+          module=$(find "$build" -type f -name 'libopenssl_ed25519.so' | head -n 1)
+          install -m 0755 "$module" "$pkg/bin/libopenssl_ed25519.so"
+          # Change ONLY disposable QA copies. Never modify compiled originals or owner files.
+          for file in worldserver bnetserver libopenssl_ed25519.so; do
+            patchelf --set-rpath '$ORIGIN' "$pkg/bin/$file"
+            test "$(patchelf --print-rpath "$pkg/bin/$file")" = '$ORIGIN'
+          done
+          for file in worldserver bnetserver; do
+            ldd "$pkg/bin/$file" > "$RUNNER_TEMP/qa-$file-packaged-linked-libs.txt"
+            if grep -Fq 'not found' "$RUNNER_TEMP/qa-$file-packaged-linked-libs.txt"; then
+              echo "Missing native linked module in staged QA package: $file" >&2
+              grep -F 'not found' "$RUNNER_TEMP/qa-$file-packaged-linked-libs.txt" >&2
+              exit 2
+            fi
+          done
           install -m 0644 "$source/COPYING" "$pkg/COPYING"
           install -m 0644 "$source/src/server/worldserver/worldserver.conf.dist" "$pkg/config/worldserver.conf.dist"
           install -m 0644 "$source/src/server/bnetserver/bnetserver.conf.dist" "$pkg/config/bnetserver.conf.dist"
@@ -216,7 +235,7 @@ jobs:
             echo "full_gameplay_client_login_verified=false"
             echo "server_data_or_blizzard_client_files_included=false"
           } > "$pkg/PROVENANCE.txt"
-          (cd "$pkg" && sha256sum bin/worldserver bin/bnetserver config/worldserver.conf.dist config/bnetserver.conf.dist COPYING > SHA256SUMS)
+          (cd "$pkg" && sha256sum bin/worldserver bin/bnetserver bin/libopenssl_ed25519.so config/worldserver.conf.dist config/bnetserver.conf.dist COPYING > SHA256SUMS)
           tar -czf trinitycore-sourcebuilt-ubuntu26-QA-NOT-RELEASE.tar.gz -C "$GITHUB_WORKSPACE" "$(basename "$pkg")"
           echo "Ubuntu QA package created only by explicit trusted manual request; GPL source and data provenance included; not an installable Release." >> "$GITHUB_STEP_SUMMARY"
       - name: Fail closed on QA package content and source pin, then startup smoke from unpacked files
@@ -230,6 +249,12 @@ jobs:
           (cd "$stage" && sha256sum -c SHA256SUMS)
           for name in worldserver bnetserver; do
             test -x "$stage/bin/$name"
+            ldd "$stage/bin/$name" > "$RUNNER_TEMP/qa-unpacked-$name-deps.txt"
+            if grep -Fq 'not found' "$RUNNER_TEMP/qa-unpacked-$name-deps.txt"; then
+              echo "Missing relocated QA module for $name" >&2
+              grep -F 'not found' "$RUNNER_TEMP/qa-unpacked-$name-deps.txt" >&2
+              exit 2
+            fi
             timeout 30s "$stage/bin/$name" --version > "$RUNNER_TEMP/qa-unpacked-$name-version.txt" 2>&1
             test -s "$RUNNER_TEMP/qa-unpacked-$name-version.txt"
           done

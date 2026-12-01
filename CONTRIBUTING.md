@@ -56,3 +56,7 @@ Preserve separate checks for source/GPL/archive integrity, dynamic dependencies,
 ## R30 diagnose linked native runtime with original signed tools, never disable smoke
 
 When native Windows worldserver exits 0xC0000135, use official Visual Studio dumpbin /DEPENDENTS read-only and report actual missing DLL imports, never download/install unknown system libraries or bypass server --version. When Ubuntu source-pinned QA ELF ldd reports missing .so, align signed Ubuntu native packages with the successful full build and print only library names, no sensitive runtime logs. Keep both hosted native tests, legal GPL source, full status/roadmap/release notes and immutable handover; do not claim client login.
+
+## R31 no externally fetched DLL/SO; include exact source-built modules and verify relocation
+
+If native TrinityCore binaries fail ldd after valid distro-native Boost/OpenSSL/MySQL libraries, check same-build first-party modules such as libopenssl_ed25519.so. Include only exact pinned source module, original GPL/source and hashes, use $ORIGIN only on disposable QA copies and reject incomplete archives. Both real extracted --version smoke and signed source module checks must be green before staging or a real MySQL auth trial. User-facing release notes, roadmap, status, tests, security scan and immutable handover are mandatory.

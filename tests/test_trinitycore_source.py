@@ -183,6 +183,19 @@ class SourceTrackerTests(unittest.TestCase):
         self.assertLess(workflow.index("Inspect-WindowsServerImports.ps1"),
                         workflow.index("Smoke-test Windows PE executable startup and version without database"))
         self.assertIn("WINDOWS_VERSION_STARTUP_FAILED_",workflow)
+    def test_source_pinned_qa_tar_includes_helper_and_origin_relocation(self):
+        root=Path(__file__).resolve().parents[1]
+        workflow=(root/".github/workflows/trinitycore-upstream.yml").read_text(encoding="utf-8")
+        verifier=(root/"tools/verify_ubuntu_qa.py").read_text(encoding="utf-8")
+        self.assertIn("bin/libopenssl_ed25519.so",verifier)
+        self.assertIn("libopenssl_ed25519.so",workflow)
+        self.assertIn('patchelf --set-rpath',workflow)
+        self.assertIn("patchelf --print-rpath",workflow)
+        self.assertIn("sha256sum bin/worldserver bin/bnetserver bin/libopenssl_ed25519.so",workflow)
+        self.assertIn("Missing relocated QA module",workflow)
+        self.assertIn("timeout 30s",workflow)
+        self.assertNotIn("curl ",workflow)
+        self.assertNotIn("wget ",workflow)
     def test_exact_fork_upstream_and_pin_success(self):
         result=current_status(self.policy_obj(),reader=self.reader())
         self.assertTrue(result.fork_is_official)

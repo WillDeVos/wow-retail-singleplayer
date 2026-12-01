@@ -16,7 +16,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 FOLDER = "trinitycore-sourcebuilt-linux-QA-NOT-A-RELEASE"
 FILES = frozenset({
-    "bin/worldserver", "bin/bnetserver", "config/worldserver.conf.dist",
+    "bin/worldserver", "bin/bnetserver", "bin/libopenssl_ed25519.so", "config/worldserver.conf.dist",
     "config/bnetserver.conf.dist", "COPYING", "PROVENANCE.txt", "SHA256SUMS",
 })
 HASHED = FILES - {"PROVENANCE.txt", "SHA256SUMS"}

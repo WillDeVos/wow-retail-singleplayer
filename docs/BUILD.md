@@ -94,3 +94,7 @@ Source-built Ubuntu QA ELF binaries link to Boost 1.90. A fresh hosted Ubuntu 26
 ## R30 dependency completeness for source-built Ubuntu QA and Windows PE import provenance
 
 For Ubuntu 26.04 isolated auth QA, use the same libbz2-dev libreadline-dev libncurses-dev zlib1g-dev patchelf file plus signed Boost/OpenSSL/MySQL packages as full native build, then verify both ELF ldd and --version. For Windows native CI, actual process failure 0xC0000135 indicates a missing DLL despite matching verified Boost/OpenSSL staging; new read-only Microsoft VS dumpbin /DEPENDENTS reports names and classifications before unmodified strict process check. No local owner build or unauthorized download or stable release.
+
+## R31 full dependency-closed source-built QA tar relocation
+
+Source-built real TrinityCore worldserver/bnetserver depend on first-party libopenssl_ed25519.so even when system Boost/MySQL/OpenSSL packages are present. R31 full source package includes and SHA256-checks exactly this compiled module, copies only from same pinned native CI build tree, writes $ORIGIN rpath on disposable QA copies with official Ubuntu patchelf and requires post-extraction ldd plus actual both server --version startup. Do not patch user installed Blizzard client or use an untrusted module from the Internet. Owner bnetserver/MySQL trial chooses a trusted successful Actions run ID and still enforces repo/event/actor/main/workflow/pinned source and archive manifest checks.
