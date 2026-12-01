@@ -48,6 +48,39 @@ $opensslDlls=@('libcrypto-3-x64.dll','libssl-3-x64.dll')|ForEach-Object {
     }
     Get-Item -LiteralPath $path
 }
+
+# TrinityCore's source-built Ed25519 helper is a separate SHARED CMake target.
+# Use only the artifact compiled from the already-verified pinned source.
+$firstParty=@(Get-ChildItem -LiteralPath $build -Recurse -File -Filter 'openssl_ed25519.dll')
+if ($firstParty.Count -ne 1) {
+    throw ('EXPECTED_ONE_PINNED_BUILT_ED25519_DLL_FOUND_'+$firstParty.Count)
+}
+$ed25519Dll=$firstParty[0]
+if (($ed25519Dll.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0) {
+    throw 'REFUSE_LINKED_FIRSTPARTY_ED25519_DLL'
+}
+$ed25519Path=[IO.Path]::GetFullPath($ed25519Dll.FullName)
+if (-not $ed25519Path.StartsWith($build.TrimEnd('\')+'\',[StringComparison]::OrdinalIgnoreCase)) {
+    throw 'REFUSE_FIRSTPARTY_ED25519_DLL_OUTSIDE_PINNED_BUILD'
+}
+$stream=[IO.File]::OpenRead($ed25519Path)
+try {
+    $reader=[IO.BinaryReader]::new($stream)
+    if ($reader.ReadUInt16() -ne 0x5A4D) {
+        throw 'FIRSTPARTY_ED25519_NOT_MZ_PE'
+    }
+    [void]$stream.Seek(0x3c,[IO.SeekOrigin]::Begin)
+    $peOffset=$reader.ReadInt32()
+    if ($peOffset -lt 64 -or $peOffset -gt ($stream.Length - 6)) {
+        throw 'FIRSTPARTY_ED25519_INVALID_PE_OFFSET'
+    }
+    [void]$stream.Seek($peOffset,[IO.SeekOrigin]::Begin)
+    if ($reader.ReadUInt32() -ne 0x00004550 -or $reader.ReadUInt16() -ne 0x8664) {
+        throw 'FIRSTPARTY_ED25519_NOT_WINDOWS_AMD64_PE'
+    }
+} finally { $stream.Dispose() }
+$ed25519Sha=(Get-FileHash -LiteralPath $ed25519Path -Algorithm SHA256).Hash
+
 $servers=@('worldserver','bnetserver')
 $dirs=@()
 foreach ($server in $servers) {
@@ -56,7 +89,7 @@ foreach ($server in $servers) {
     $dirs+= $found[0].Directory.FullName
 }
 $dirs=@($dirs|Sort-Object -Unique)
-$dependencies=@($boostDlls)+@($opensslDlls)
+$dependencies=@($boostDlls)+@($opensslDlls)+@($ed25519Dll)
 foreach ($dir in $dirs) {
     if (-not $dir.StartsWith($temp,[StringComparison]::OrdinalIgnoreCase)) {
         throw 'REFUSE_RUNTIME_DLL_STAGE_OUTSIDE_RUNNER_TEMP'
@@ -73,7 +106,7 @@ foreach ($dir in $dirs) {
         }
     }
 }
-"Native Windows QA runtime DLLs staged only beside ephemeral server executables: Boost $($boostDlls.Count), OpenSSL $($opensslDlls.Count), destinations $($dirs.Count)." |
+"Native Windows QA runtime DLLs staged only beside ephemeral server executables: Boost $($boostDlls.Count), OpenSSL $($opensslDlls.Count), first-party Ed25519 1, destinations $($dirs.Count)." |
     Out-File -LiteralPath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
 [pscustomobject]@{
     status='DISPOSABLE_WINDOWS_QA_ONLY'
@@ -81,6 +114,8 @@ foreach ($dir in $dirs) {
     boost_toolset='vc143-x64'
     boost_dlls=$boostDlls.Count
     openssl_dlls=$opensslDlls.Count
+    pinned_firstparty_ed25519_dlls=1
+    firstparty_sha256=$ed25519Sha.ToLowerInvariant()
     copied_to_binary_directories=$dirs.Count
     production_runtime_verified=$false
 } | ConvertTo-Json -Compress

@@ -2,6 +2,14 @@
 
 **There is no downloadable game-ready binary Release yet.** These are development changes, not claims that the retail client can log into a working worldserver. Versioned end-user Releases will be published only after both platform builds, licensing, data handling, real runtime QA and compatible-client acceptance.
 
+## 1 December 2026 — R32: Add pinned first-party Ed25519 DLL to Windows native loader QA
+
+**R31 Linux source work verified:** Public main a4280db99a247a7216bcc7cf133a969381460cb0 passed both Windows/Ubuntu hosted source jobs in run 46755097939. The R31 actual full native QA run 46755150406 was queued at the time of this patch; no real relocated Ubuntu auth or client login was accepted.
+
+**Windows follow-up:** Original approved TrinityCore fork builds openssl_ed25519 as a separate SHARED library. Native Windows server binaries previously built but worldserver.exe --version exited 0xC0000135 after source-verified Boost/OpenSSL DLL staging. The existing disposable Windows staging script did not include first-party openssl_ed25519.dll. R32 now selects exactly one copy from the pinned CMake build directory, rejects reparse links and outside-build paths, validates MZ+PE AMD64, records SHA256 and stages it beside both server EXEs using existing fail-closed hash collision logic. No new download source, unreviewed newer library, production host or personal game client changed.
+
+**Acceptance:** R32 is source/tests/docs until native Windows official dumpbin import reporting and both actual executable --version exit codes pass on a NEW full server run from this SHA. The previously observed 0xC0000135 may have another cause; do not mark it proven before real native startup.
+
 ## 1 December 2026 — R31: Package missing source-built OpenSSL Ed25519 helper and verify relocated binaries
 
 **Verified actual failure:** R30 owner-only Ubuntu authentication trial [46753358678](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46753358678) passed Boost/OpenSSL/MySQL native installation, exact fork/GPL/ELF/SHA256 archive validation and safe staging, then detected a missing source-built library: libopenssl_ed25519.so. That binary is absent from the existing seven-file public QA tar. No database or authenticated service was started. This is a package completeness defect, not something to install from an untrusted website.

@@ -98,3 +98,7 @@ For Ubuntu 26.04 isolated auth QA, use the same libbz2-dev libreadline-dev libnc
 ## R31 full dependency-closed source-built QA tar relocation
 
 Source-built real TrinityCore worldserver/bnetserver depend on first-party libopenssl_ed25519.so even when system Boost/MySQL/OpenSSL packages are present. R31 full source package includes and SHA256-checks exactly this compiled module, copies only from same pinned native CI build tree, writes $ORIGIN rpath on disposable QA copies with official Ubuntu patchelf and requires post-extraction ldd plus actual both server --version startup. Do not patch user installed Blizzard client or use an untrusted module from the Internet. Owner bnetserver/MySQL trial chooses a trusted successful Actions run ID and still enforces repo/event/actor/main/workflow/pinned source and archive manifest checks.
+
+## R32 Windows pinned source-built crypto runtime
+
+Native Windows TrinityCore builds also produce openssl_ed25519.dll from the pinned source SHARED library. R32 now requires a single nonlinked copy in the disposable GitHub-hosted CMake tree and validates PE AMD64 before adding it to the Boost/OpenSSL DLL stage beside both server EXEs. The process --version smoke and Microsoft dumpbin /DEPENDENTS remain mandatory; prior Windows STATUS_DLL_NOT_FOUND 0xC0000135 does not become an accepted startup success from source inspection alone.

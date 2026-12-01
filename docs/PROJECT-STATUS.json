@@ -7,7 +7,7 @@
     "retail-client",
     "customizations"
   ],
-  "latest_handover": "docs/handovers/2026-12-01-r31-source-built-ed25519-shared-library-qa-relocation.md",
+  "latest_handover": "docs/handovers/2026-12-01-r32-windows-pinned-ed25519-pe-staging.md",
   "topology_wizard": {
     "plan_generator_implemented": true,
     "supported_layouts": [
@@ -155,6 +155,9 @@
     "r31_relocatable_qa_binary_runtime_hosted_verified": false,
     "r31_owner_selected_source_run_verified_gate_defined": true,
     "r31_owner_selected_run_actual_bnet_auth_verified": false,
-    "r30_failed_auth_run": "https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46753358678"
+    "r30_failed_auth_run": "https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46753358678",
+    "r32_windows_firstparty_pe_dll_source_stage_defined": true,
+    "r32_windows_firstparty_pe_loader_hosted_verified": false,
+    "r32_windows_firstparty_pe_root_cause_confirmed": false
   }
 }
