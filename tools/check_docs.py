@@ -20,7 +20,7 @@ REQUIRED = [
     "launcher/app.py", "launcher/admin.py", "launcher/portal.py",
     "launcher/versioning.py", "Launch-WoW-Singleplayer.pyw",
     "START-LAUNCHER-WINDOWS.cmd", "config/server-build.example.json",
-    "tests/test_launcher.py", "tests/test_updates.py", "tests/test_db_tools.py", "docs/UPDATES.md", "docs/RELEASE-NOTES.md", "launcher/update_feed.py", "launcher/update_install.py", "launcher/update_cli.py", "launcher/db_tools.py", "tools/Download-GitHubAssetBits.ps1"
+    "tests/test_launcher.py", "tests/test_updates.py", "tests/test_db_tools.py", "docs/UPDATES.md", "docs/RELEASE-NOTES.md", "launcher/update_feed.py", "launcher/update_install.py", "launcher/update_cli.py", "launcher/db_tools.py", "tools/Download-GitHubAssetBits.ps1", "config/trinitycore-source.json", "docs/TRINITYCORE-FORK.md", ".github/workflows/trinitycore-upstream.yml", "tools/trinitycore_source.py", "tools/Sync-TrinityCoreFork.ps1", "tests/test_trinitycore_source.py", "tools/build-linux.sh"
 ]
 
 def check():
@@ -65,15 +65,43 @@ def check():
         "actual_gameplay_after_update_verified"
     )):
         raise ValueError("Unverified live updater/gameplay capability claimed")
+    fork = status.get("trinitycore_fork", {})
+    source_path = ROOT / "config/trinitycore-source.json"
+    pin_lines = [x.strip() for x in (ROOT / "config/upstream.lock").read_text(
+        encoding="utf-8").splitlines() if x.strip() and not x.startswith("#")]
+    policy = json.loads(source_path.read_text(encoding="utf-8"))
+    if (policy.get("schema") != 1
+        or policy.get("upstream_repository") != "TrinityCore/TrinityCore"
+        or policy.get("fork_repository") != "WillDeVos/TrinityCore"
+        or policy.get("upstream_branch") != "master"
+        or policy.get("fork_branch") != "master"
+        or pin_lines != [policy.get("pinned_revision")]):
+        raise ValueError("TrinityCore fork source policy and pinned revision disagree")
+    if (fork.get("owner_fork") != "WillDeVos/TrinityCore"
+        or fork.get("official_upstream") != "TrinityCore/TrinityCore"
+        or fork.get("initial_verified_pin") != policy.get("pinned_revision")
+        or fork.get("watcher_workflow") != ".github/workflows/trinitycore-upstream.yml"):
+        raise ValueError("Public fork/source documentation is stale or inconsistent")
+    if not all(fork.get(key) is True for key in (
+        "fork_parent_verified", "initial_fork_equals_upstream",
+        "scheduled_source_check_defined", "safe_owner_approved_fast_forward_tool"
+    )):
+        raise ValueError("Missing implemented fork source tracking status")
+    if any(fork.get(key) is not False for key in (
+        "watcher_run_verified", "native_full_server_build_verified",
+        "upstream_candidate_fixes_reviewed_and_adopted",
+        "production_source_auto_upgrade", "client_login_verified"
+    )):
+        raise ValueError("Unverified full server build/upstream merge/gameplay claimed")
     if not all(name in readme for name in (
         "docs/LAUNCHER.md", "docs/UPDATES.md", "docs/RELEASE-NOTES.md",
         "docs/SETUP-TOPOLOGIES.md", "docs/BUTLER-DESIGN.md",
-        "docs/CONTROLLER-UI.md", "docs/PROJECT-STATUS.json"
+        "docs/CONTROLLER-UI.md", "docs/PROJECT-STATUS.json", "docs/TRINITYCORE-FORK.md"
     )):
         raise ValueError("README misses user-facing current documentation")
     index = (ROOT / "docs/index.md").read_text(encoding="utf-8")
     if not all(name in index for name in (
-        "SETUP-TOPOLOGIES.html", "BUTLER-DESIGN.html", "CONTROLLER-UI.html", "LAUNCHER.html", "UPDATES.html", "RELEASE-NOTES.html"
+        "SETUP-TOPOLOGIES.html", "BUTLER-DESIGN.html", "CONTROLLER-UI.html", "LAUNCHER.html", "UPDATES.html", "RELEASE-NOTES.html", "TRINITYCORE-FORK.html"
     )):
         raise ValueError("Public GitHub Pages misses setup/gameplay links")
     layouts = status["topology_wizard"].get("supported_layouts", [])

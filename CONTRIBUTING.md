@@ -16,3 +16,7 @@ Every engineering commit must update docs/ROADMAP.md and create a durable docs/h
 ## Dated visitor release notes requirement
 
 Every engineering milestone must update docs/RELEASE-NOTES.md, docs/ROADMAP.md, docs/PROJECT-STATUS.json, README latest immutable handover and the new docs/handovers revision in the same commit, with dated easy-to-understand changes and implementation status. GitHub CI must reject missing notes. Do not distribute proprietary client binaries, unlicensed addon files, game data or user databases.
+
+## Working on actual TrinityCore server code
+
+Source changes to TrinityCore should be prepared against the clean WillDeVos/TrinityCore master fork on dedicated topic branches; preserve upstream parent/master and GPL. Proposed upstream fixes must be checked by the source watcher, native build CI, targeted regressions and explicit owner approval before fast-forward and separate single-player source-pin change. Always publish visitor-facing dated notes/roadmap/status/handover in the same commit when our orchestration tools change. See docs/TRINITYCORE-FORK.md.

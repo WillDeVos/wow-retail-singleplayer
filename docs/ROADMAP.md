@@ -39,3 +39,7 @@ The first R15 GitHub-hosted Ubuntu job passed while the hosted Windows job disco
 ## R17 hosted R16 release QA evidence
 
 R16 public commit 56866e97657e0ad7efc8d5d843cea9c252679a15 passed hosted GitHub Actions run 46722917309 on BOTH Ubuntu 26.04 x64 and Windows Server 2025 x64: 22 updater/database tests, 14 launcher tests, 13 setup tests, C++ CTest 2/2 and docs contract on each host. Push and Pages deploy also succeeded (runs 46722917216 and 46722915878). Code is tested but no full server runtime or stable installable game Release exists. P1 first playable server remains the next top priority.
+
+## R18: P1 full server development via our upstream-tracking fork
+
+On 1 December 2026 we created WillDeVos/TrinityCore as a public fork of original TrinityCore/TrinityCore master. The fork, upstream and pin matched exact SHA 2ce3ec2216f642850f1aa6c9a7a93c99f07666e9. P1 real playable server still comes first. The scheduled/free standard GitHub-hosted source watcher tests upstream changes in an isolated Ubuntu 26.04 full worldserver/bnetserver trial before any source promotion; Windows full server build, actual legal retail connection loader, SQL/runtime data, network/account and first playable login remain highest unresolved milestones. Pin updates require same-commit release notes, roadmap, status, handover and tests. No automatic upstream code/data deployment.

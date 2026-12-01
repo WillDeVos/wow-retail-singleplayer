@@ -40,3 +40,7 @@ On the Windows build host, with a pre-existing, verified SSH host key and owner-
 
 This executes strictly read-only OS and package queries over SSH. It reports architecture, distro, glibc and selected Linux development-package versions, without printing the host alias, network details, usernames or credentials. It cannot certify complete ABI/link/runtime compatibility, and does not change the Linux host. Run this before selecting a Linux-target CMake sysroot and dependency versions.
 For retail client version detection, Get-RetailClientInfo.ps1 runs only locally. No client content is distributed here.
+
+## TrinityCore source: maintained owner fork
+
+Do ALL new full TrinityCore server builds from the owner-maintained public fork WillDeVos/TrinityCore, pinned at the exact SHA in config/upstream.lock and config/trinitycore-source.json. The original source is TrinityCore/TrinityCore master. A daily standard GitHub-hosted watcher checks upstream commits and, on candidate changes, tests real Ubuntu 26.04 worldserver and bnetserver compilation. Approved source is NOT auto-upgraded and game/runtime compatibility is unverified. For Linux native source build, tools/build-linux.sh now clones our fork; it is an optional manual fallback, not an accepted production deployment. See docs/TRINITYCORE-FORK.md.

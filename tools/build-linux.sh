@@ -6,9 +6,9 @@ set -Eeuo pipefail
 usage() {
   cat <<'HELP'
 Usage: bash tools/build-linux.sh --workspace ABSOLUTE_PATH [--jobs N]
-Run INSIDE a Linux VM on the Windows build host. Requires Git, Clang,
+Run on native Ubuntu 26.04, preferably a free GitHub-hosted runner. Requires Git, Clang,
 CMake >= 3.24, Ninja, patchelf, file, MySQL client, OpenSSL and Boost.
-Clones pinned TrinityCore into an OUTSIDE-repository workspace.
+Clones the owner-maintained TrinityCore/master fork at the EXACT pinned commit.
 Builds worldserver and bnetserver. Creates Linux tar.gz + SHA256.
 No database changes, server starts or remote deployments.
 HELP
@@ -54,10 +54,10 @@ archive="trinitycore-linux-x86_64-$short.tar.gz"
 
 if [[ ! -d "$source_dir/.git" ]]; then
   [[ ! -e "$source_dir" ]] || { echo 'Non-git source directory exists; refusing to overwrite.' >&2; exit 2; }
-  git clone --filter=blob:none --single-branch --branch master https://github.com/TrinityCore/TrinityCore.git "$source_dir"
+  git clone --filter=blob:none --single-branch --branch master https://github.com/WillDeVos/TrinityCore.git "$source_dir"
 fi
-[[ "$(git -C "$source_dir" remote get-url origin)" == 'https://github.com/TrinityCore/TrinityCore.git' ]] || {
-  echo 'Unexpected upstream origin; refusing to build.' >&2; exit 2;
+[[ "$(git -C "$source_dir" remote get-url origin)" == 'https://github.com/WillDeVos/TrinityCore.git' ]] || {
+  echo 'Unexpected fork origin; refusing to build.' >&2; exit 2;
 }
 [[ -z "$(git -C "$source_dir" status --porcelain --untracked-files=no)" ]] || {
   echo 'Upstream source has local changes; refusing to overwrite.' >&2; exit 2;
@@ -95,7 +95,7 @@ if find "$install_dir" -type f \( -name '*.conf' -o -name '*.env' -o -name 'id_r
 fi
 # shellcheck source=/dev/null
 . /etc/os-release
-printf 'upstream=%s\nsource=https://github.com/TrinityCore/TrinityCore\narch=x86_64\nos_id=%s\nos_version=%s\nclient_compatibility=UNVERIFIED\n' \
+printf 'upstream=%s\nsource=https://github.com/WillDeVos/TrinityCore\narch=x86_64\nos_id=%s\nos_version=%s\nclient_compatibility=UNVERIFIED\n' \
   "$sha" "${ID:-unknown}" "${VERSION_ID:-unknown}" > "$install_dir/BUILD-METADATA.txt"
 mkdir -p "$release_dir"
 [[ ! -e "$release_dir/$archive" ]] || { echo 'Artifact already exists; refusing overwrite.' >&2; exit 1; }

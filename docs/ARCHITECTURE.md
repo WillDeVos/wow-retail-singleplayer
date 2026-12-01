@@ -21,3 +21,7 @@ The Windows visitor GUI under launcher/ does exact client Win32/.build.info vers
 ## R15 update architecture
 
 The Windows GUI queries official canonical stable GitHub Releases metadata, while actual Windows ZIP downloads use native BITS only. SHA256/size, ZIP package identity and per-file hashes are validated. The owner-approved Windows/Ubuntu server-host file updater requires stopped services and verified private auth, characters, world and hotfixes dumps with disposable restore tests. Prior server files are kept with receipts. It NEVER migrates live SQL automatically, overwrites proprietary client files, automatically installs unlicensed addons or restarts an owner realm. See UPDATES.md and RELEASE-NOTES.md.
+
+## R18 TrinityCore master fork and approved source revision
+
+Upstream TrinityCore/TrinityCore master is followed via owner fork WillDeVos/TrinityCore master; config/trinitycore-source.json and config/upstream.lock pin an immutable SHA. The single-player repo main contains launcher/solo-balance/butler/controller/UI/installers. The read-only scout compares upstream, fork and pin via GitHub API and uses hosted full-server trials for new candidates. Only after fixes pass appropriate native Windows/Ubuntu and runtime/client/DB gates should a reviewed fast-forward of fork master and separate pinned source update occur. Client/files/users cannot be changed by upstream source checks. See TRINITYCORE-FORK.md.

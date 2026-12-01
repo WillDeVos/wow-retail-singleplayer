@@ -1,0 +1,95 @@
+"""Offline upstream/fork source tracking regressions (no actual remote mutations)."""
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from tools.trinitycore_source import (
+    SourceError,current_status,read_policy,expected_api_path,UPSTREAM,FORK,API
+)
+
+PIN="2ce3ec2216f642850f1aa6c9a7a93c99f07666e9"
+NEXT="3"*40
+FORK_HEAD="4"*40
+
+class SourceTrackerTests(unittest.TestCase):
+    def setUp(self):
+        self.temp=tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root=Path(self.temp.name)
+        self.lock=self.root/"upstream.lock"
+        self.lock.write_text("# pinned\n"+PIN+"\n",encoding="utf-8")
+        self.policy=self.root/"source.json"
+        self.data={"schema":1,"upstream_repository":UPSTREAM,"upstream_branch":"master",
+                   "fork_repository":FORK,"fork_branch":"master","pinned_revision":PIN,
+                   "production_auto_upgrade":False,"client_compatibility_verified":False,
+                   "full_server_runtime_verified":False}
+        self.policy.write_text(json.dumps(self.data),encoding="utf-8")
+    def reader(self,*,forksha=PIN,upsha=PIN,relationship="ahead",official=True):
+        responses={
+            f"{API}/repos/{FORK}":{
+                "fork":official,"full_name":FORK,
+                "parent":{"full_name":UPSTREAM},"default_branch":"master"},
+            f"{API}/repos/{FORK}/commits/master":{"sha":forksha},
+            f"{API}/repos/{UPSTREAM}/commits/master":{"sha":upsha},
+            f"{API}/repos/{UPSTREAM}/compare/{PIN}...{upsha}":{
+                "status":relationship,"ahead_by":2},
+            f"{API}/repos/{FORK}/compare/{PIN}...{forksha}":{
+                "status":"ahead","ahead_by":1},
+        }
+        def read(url):
+            if url not in responses:
+                raise SourceError("Unexpected status path")
+            return responses[url]
+        return read
+    def policy_obj(self):
+        return read_policy(self.policy,self.lock)
+    def test_launcher_and_manifest_pin_stay_in_sync(self):
+        from launcher.versioning import UPSTREAM_LOCK
+        import json
+        root=Path(__file__).resolve().parents[1]
+        manifest=json.loads((root/'config'/'server-build.example.json').read_text(encoding='utf-8'))
+        self.assertEqual(self.policy_obj()['pinned_revision'],UPSTREAM_LOCK)
+        self.assertEqual(manifest['upstream_revision'],UPSTREAM_LOCK)
+    def test_exact_fork_upstream_and_pin_success(self):
+        result=current_status(self.policy_obj(),reader=self.reader())
+        self.assertTrue(result.fork_is_official)
+        self.assertFalse(result.candidate_available)
+        self.assertFalse(result.fork_sync_available)
+    def test_new_upstream_candidate_detected_without_promotion(self):
+        result=current_status(self.policy_obj(),reader=self.reader(upsha=NEXT))
+        self.assertTrue(result.candidate_available)
+        self.assertTrue(result.fork_sync_available)
+        self.assertIn("TEST",result.action)
+        self.assertEqual(result.pinned,PIN)
+        self.assertEqual(result.upstream_ahead,2)
+    def test_upstream_history_divergence_halts_automatic_update(self):
+        result=current_status(self.policy_obj(),reader=self.reader(upsha=NEXT,relationship="diverged"))
+        self.assertFalse(result.candidate_available)
+        self.assertIn("HALT",result.action)
+    def test_wrong_fork_parent_refused(self):
+        with self.assertRaises(SourceError):
+            current_status(self.policy_obj(),reader=self.reader(official=False))
+    def test_fork_pinned_sha_invalid_or_mismatched_refused(self):
+        self.data["pinned_revision"]="main"
+        self.policy.write_text(json.dumps(self.data))
+        with self.assertRaises(SourceError):self.policy_obj()
+        self.data["pinned_revision"]=NEXT
+        self.policy.write_text(json.dumps(self.data))
+        with self.assertRaises(SourceError):self.policy_obj()
+    def test_trust_relationship_and_no_automatic_upgrade(self):
+        self.data["production_auto_upgrade"]=True
+        self.policy.write_text(json.dumps(self.data))
+        with self.assertRaises(SourceError):self.policy_obj()
+    def test_api_foreign_repositories_and_nonmetadata_refused(self):
+        self.assertTrue(expected_api_path(f"{API}/repos/{UPSTREAM}/commits/master"))
+        self.assertFalse(expected_api_path(f"{API}/repos/malicious/repo/commits/master"))
+        self.assertFalse(expected_api_path("https://example.com/any-file.zip"))
+        self.assertFalse(expected_api_path(f"{API}/repos/{UPSTREAM}/contents/README.md"))
+    def test_fork_behind_upstream_without_automatic_merge(self):
+        result=current_status(self.policy_obj(),reader=self.reader(forksha=FORK_HEAD,upsha=NEXT))
+        self.assertTrue(result.candidate_available)
+        self.assertEqual(result.fork_head,FORK_HEAD)
+        self.assertNotEqual(result.fork_head,result.upstream_head)
+
+if __name__=="__main__":
+    unittest.main()

@@ -72,3 +72,7 @@ Hosted R15 Ubuntu updates QA passed, but hosted Windows exposed inconsistent ali
 ## R17 verification of the full hosted updater suite
 
 Run https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46722917309 completed SUCCESS for standard Ubuntu 26.04 x64 and Windows Server 2025 x64; each passed 22 update/DB safeguards, 14 launcher tests, 13 visitor-setup tests, 2/2 C++ CTests and tools/check_docs.py. Both the public push and GitHub Pages deployment completed SUCCESS. Only source fixtures and the standalone C++ policy are tested; real server/client/login and production database operations remain pending.
+
+## R18 hosted upstream master watcher and full native server trial
+
+A separate trinitycore-upstream.yml schedules 06:17 UTC upstream/fork source checks on standard ubuntu-26.04 x64 free runner. It checks the public GitHub fork parent, exact source pin, upstream master descendants and source status; on newer upstream commits it attempts a native full worldserver+bnetserver compilation. The pinned source can be tested by manual workflow dispatch. Every successful full trial produces only short-lived SHA256/source build receipts, not proprietary client assets or a playable server release. Existing ubuntu-26.04 and windows-2025-vs2026 CI jobs also check the source-policy lock and Python tracker tests. No auto merge or push permissions; no paid or self-hosted runners.

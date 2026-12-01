@@ -67,3 +67,7 @@ These CLI operations are explicit, not unattended update jobs. The active server
 Source-only update and recovery tests run in GitHub-hosted CI; no live update service or retail connection is proven. Next: legal/source-reviewed, real Windows and Ubuntu server binaries, a matched client build manifest, packaged launcher self-updater, vetted add-on updater, remote Ubuntu orchestration, character-safe full database restore after schema migrations, and actual visitor install/rollback testing.
 
 Read [Release notes](RELEASE-NOTES.md), [Roadmap](ROADMAP.md), [binary release policy](RELEASES.md), and [setup guide](SETUP-TOPOLOGIES.md).
+
+## Upstream TrinityCore changes are not automatic game server updates
+
+The release checker reports published compatible server packages only. A GitHub master commit or fork fast-forward is merely a source candidate; it must pass full build and runtime/client/DB tests and produce a reviewed Release before the player updater can offer it. This prevents a newer client mismatch from triggering an untested server upgrade or a destructive DB migration. See TRINITYCORE-FORK.md.

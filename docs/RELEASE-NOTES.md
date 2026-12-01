@@ -2,6 +2,15 @@
 
 **There is no downloadable game-ready binary Release yet.** These are development changes, not claims that the retail client can log into a working worldserver. Versioned end-user Releases will be published only after both platform builds, licensing, data handling, real runtime QA and compatible-client acceptance.
 
+## 1 December 2026 — 20:35 CET — R18: TrinityCore master fork and upstream fix tracking
+
+**Created our public fork:** [WillDeVos/TrinityCore](https://github.com/WillDeVos/TrinityCore) is an actual GitHub fork of original TrinityCore master. Both were identical at pinned source revision 2ce3ec2216f642850f1aa6c9a7a93c99f07666e9 when verified.
+
+**Added fix discovery:** A daily read-only GitHub Actions watcher checks new TrinityCore master commits and our approved source pin. If upstream changes, a free standard-hosted Ubuntu 26.04 build trial attempts to compile real worldserver and bnetserver. Newer fixes are **not automatically included or deployed**; they require review, platform tests and owner approval.
+
+**Build route updated:** The Linux source-build tool now clones our fork rather than upstream directly. The normal Windows and Ubuntu source CI jobs also check the source lock, fork policy and nine tracker regression tests. A safe owner-approved fast-forward sync tool cannot force-push or modify deployed files.
+
+**Still pending:** The scheduled watcher and real full server trial require hosted acceptance; an accepted Windows/Ubuntu retail realm, matching retail client protocol and first personal login remain the highest priority. No proprietary game files or player databases were changed.
 ## 1 December 2026 — 20:12 CET — R17: Both Windows and Ubuntu hosted QA verified
 
 **Verified:** The R16 Windows path-alias backup fix passed on GitHub-hosted Windows Server 2025 x64 and Ubuntu 26.04 x64. Each platform passed the update/database checks (22 tests), launcher checks (14), setup checks (13), two C++ tests and the release-notes/documentation contract. GitHub public push and Pages deployment also passed. No stable server/game binary Release has been published, and no Blizzard game client or player database was modified.

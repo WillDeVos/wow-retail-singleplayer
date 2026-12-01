@@ -1,3 +1,5 @@
-# TrinityCore master source snapshot; NOT a verified compatible client build.
-# Source: https://github.com/TrinityCore/TrinityCore
+# Approved TrinityCore master source pin (independent of fork master movement).
+# Build source fork: https://github.com/WillDeVos/TrinityCore
+# Original upstream source: https://github.com/TrinityCore/TrinityCore
+# A new upstream fix must pass full tests and explicit owner review before this pin changes.
 2ce3ec2216f642850f1aa6c9a7a93c99f07666e9

@@ -1,0 +1,164 @@
+name: TrinityCore upstream master watcher and full-server trial
+
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+    inputs:
+      build_pinned:
+        description: 'Also compile the currently pinned TrinityCore fork on Ubuntu 26.04'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: trinitycore-upstream-scout
+  cancel-in-progress: false
+
+jobs:
+  source-scout:
+    name: Compare upstream master, our fork and pinned commit
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    outputs:
+      candidate: ${{ steps.status.outputs.candidate }}
+      candidate_sha: ${{ steps.status.outputs.candidate_sha }}
+      pinned_sha: ${{ steps.status.outputs.pinned_sha }}
+    steps:
+      - name: Checkout only our orchestration code
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Verify source-pin and fork policy offline
+        run: |
+          set -euo pipefail
+          python tools/trinitycore_source.py --offline --json
+          python -m unittest -v tests.test_trinitycore_source
+          bash -n tools/build-linux.sh
+      - name: Read current public GitHub fork/master metadata
+        id: status
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python tools/trinitycore_source.py --json > trinitycore-scout.json
+          python - "$GITHUB_OUTPUT" "$GITHUB_STEP_SUMMARY" <<'PY'
+          import json,sys
+          outputs,summary=sys.argv[1:]
+          s=json.load(open("trinitycore-scout.json",encoding="utf-8"))
+          for k,value in (("candidate","true" if s["candidate_available"] else "false"),
+                          ("candidate_sha",s["upstream_head"]),
+                          ("pinned_sha",s["pinned"])):
+              with open(outputs,"a",encoding="utf-8") as f:f.write(f"{k}={value}\n")
+          with open(summary,"a",encoding="utf-8") as f:
+              f.write("## TrinityCore upstream master vs our fork\n\n")
+              f.write("| Source | Exact revision |\n|---|---|\n")
+              f.write(f"| Upstream master | {s['upstream_head']} |\n")
+              f.write(f"| Owner fork master | {s['fork_head']} |\n")
+              f.write(f"| Approved source pin | {s['pinned']} |\n\n")
+              f.write(f"**New upstream commits:** {s['upstream_ahead']}\n\n")
+              f.write(f"**Recommended action:** {s['action']}\n\n")
+              f.write("Full-server trial and explicit owner review are required before promotion. "
+                      "No automatic fork merge, database upgrade or installation.\n")
+          PY
+      - name: Retain only source status receipt (no executable files)
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: trinitycore-source-status
+          path: trinitycore-scout.json
+          retention-days: 1
+          if-no-files-found: error
+
+  ubuntu-full-server-trial:
+    name: Ubuntu 26.04 native TrinityCore worldserver and bnetserver trial
+    needs: source-scout
+    if: needs.source-scout.outputs.candidate == 'true' || (github.event_name == 'workflow_dispatch' && inputs.build_pinned)
+    runs-on: ubuntu-26.04
+    timeout-minutes: 65
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout owner orchestration without credentials
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Install build dependencies
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            git ninja-build cmake clang g++ make \
+            libssl-dev libboost-all-dev libmariadb-dev \
+            libbz2-dev libreadline-dev libncurses-dev zlib1g-dev patchelf file
+      - name: Verify exact Ubuntu build OS
+        run: |
+          set -euo pipefail
+          . /etc/os-release
+          test "$ID" = ubuntu
+          test "$VERSION_ID" = 26.04
+          test "$(uname -m)" = x86_64
+      - name: Fetch and pin exact candidate source
+        env:
+          PINNED: ${{ needs.source-scout.outputs.pinned_sha }}
+          CANDIDATE: ${{ needs.source-scout.outputs.candidate_sha }}
+          HAS_CANDIDATE: ${{ needs.source-scout.outputs.candidate }}
+        run: |
+          set -euo pipefail
+          [[ "$PINNED" =~ ^[0-9a-f]{40}$ ]]
+          work="$RUNNER_TEMP/trinitycore-test"
+          mkdir -p "$work"
+          git clone --filter=blob:none --single-branch --branch master \
+            https://github.com/WillDeVos/TrinityCore.git "$work/source"
+          git -C "$work/source" remote add upstream https://github.com/TrinityCore/TrinityCore.git
+          commit="$PINNED"
+          if [ "$HAS_CANDIDATE" = true ]; then
+            git -C "$work/source" fetch --no-tags upstream master
+            test "$(git -C "$work/source" rev-parse FETCH_HEAD)" = "$CANDIDATE"
+            commit="$CANDIDATE"
+          fi
+          [[ "$commit" =~ ^[0-9a-f]{40}$ ]]
+          git -C "$work/source" checkout --detach "$commit"
+          git -C "$work/source" submodule update --init --recursive
+          test "$(git -C "$work/source" rev-parse HEAD)" = "$commit"
+          printf '%s\n' "$commit" > trinitycore-qa-source-revision.txt
+      - name: Configure real TrinityCore master servers
+        run: |
+          set -euo pipefail
+          cmake -S "$RUNNER_TEMP/trinitycore-test/source" \
+            -B "$RUNNER_TEMP/trinitycore-test/build" -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=clang \
+            -DCMAKE_CXX_COMPILER=clang++ -DSERVERS=ON \
+            -DTOOLS=OFF -DSCRIPTS=static -DCOPY_CONF=OFF
+      - name: Compile real worldserver and bnetserver targets
+        run: |
+          set -euo pipefail
+          cmake --build "$RUNNER_TEMP/trinitycore-test/build" \
+            --target worldserver bnetserver --parallel 2
+      - name: Verify real full-server ELF binaries and hashes
+        run: |
+          set -euo pipefail
+          count=0
+          for name in worldserver bnetserver; do
+            bin=$(find "$RUNNER_TEMP/trinitycore-test/build" -type f -name "$name" -perm /111 | head -n 1)
+            test -n "$bin"
+            file "$bin" | grep -q 'ELF 64-bit'
+            printf '%s  %s\n' "$(sha256sum "$bin" | cut -d' ' -f1)" "$name" >> trinitycore-qa-build-sha256.txt
+            count=$((count+1))
+          done
+          test "$count" = 2
+          echo "Both full server binaries compiled; retail gameplay/client data still NOT verified." >> "$GITHUB_STEP_SUMMARY"
+      - name: Publish only safe build receipt (NO installable binaries)
+        if: success()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: trinitycore-ubuntu26-source-build-receipt
+          path: |
+            trinitycore-qa-source-revision.txt
+            trinitycore-qa-build-sha256.txt
+          retention-days: 1
+          if-no-files-found: error

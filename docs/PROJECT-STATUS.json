@@ -7,7 +7,7 @@
     "retail-client",
     "customizations"
   ],
-  "latest_handover": "docs/handovers/2026-12-01-r17-updater-hosted-qa-green.md",
+  "latest_handover": "docs/handovers/2026-12-01-r18-trinitycore-master-fork-source-watch.md",
   "topology_wizard": {
     "plan_generator_implemented": true,
     "supported_layouts": [
@@ -63,5 +63,24 @@
     "launcher_self_update_automatic": false,
     "blizzard_client_github_download": false,
     "actual_gameplay_after_update_verified": false
+  },
+  "trinitycore_fork": {
+    "official_upstream": "TrinityCore/TrinityCore",
+    "official_upstream_branch": "master",
+    "owner_fork": "WillDeVos/TrinityCore",
+    "fork_parent_verified": true,
+    "fork_branch": "master",
+    "initial_verified_pin": "2ce3ec2216f642850f1aa6c9a7a93c99f07666e9",
+    "initial_fork_equals_upstream": true,
+    "initial_snapshot_date": "2026-12-01",
+    "dynamic_status_command": "python tools/trinitycore_source.py --json",
+    "watcher_workflow": ".github/workflows/trinitycore-upstream.yml",
+    "scheduled_source_check_defined": true,
+    "safe_owner_approved_fast_forward_tool": true,
+    "watcher_run_verified": false,
+    "native_full_server_build_verified": false,
+    "upstream_candidate_fixes_reviewed_and_adopted": false,
+    "production_source_auto_upgrade": false,
+    "client_login_verified": false
   }
 }

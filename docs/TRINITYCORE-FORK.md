@@ -1,0 +1,60 @@
+# TrinityCore master: our maintained public fork
+
+**Upstream original:** [TrinityCore/TrinityCore](https://github.com/TrinityCore/TrinityCore), master branch.
+
+**Our fork:** [WillDeVos/TrinityCore](https://github.com/WillDeVos/TrinityCore), master branch.
+
+**Single-player orchestration:** [WillDeVos/wow-retail-singleplayer](https://github.com/WillDeVos/wow-retail-singleplayer), main branch.
+
+The fork was created and independently verified on 1 December 2026. Its GitHub repository metadata reports fork=true and parent=TrinityCore/TrinityCore, default branch master. At creation, upstream master, our fork master and the existing public project's config/upstream.lock matched exact source SHA 2ce3ec2216f642850f1aa6c9a7a93c99f07666e9.
+
+**Important:** Upstream master currently describes retail build 12.1.5.70961. This is a source-branch statement, NOT an accepted login with a visitor's client or a functioning worldserver. The current retail branch is experimental and may have missing content. Do not equate compilation or matching numbers with gameplay.
+
+## Why keep two repositories?
+
+- **Our fork's master:** Track upstream TrinityCore development including fixes. Keep it a clean fast-forward mirror of upstream, not a dumping ground for experimental single-player code.
+- **Our single-player repo's main:** Launcher, private deployment/setup planner, updates/recovery, fork watcher, original solo balance/butler/controller work, release notes and visitor docs. Pin source and acceptance here.
+- **Future customization branches on our fork:** For actual TrinityCore game/server code changes, branch from a known pinned fork SHA; build/test through a pull request. Never pollute clean master with unreviewed features.
+- **Approved source pin:** config/upstream.lock and config/trinitycore-source.json must contain the same immutable 40-character commit. Updating fork master does NOT automatically change this pin or a visitor's installed server/database.
+
+## Daily upstream master fix watch
+
+[Hosted watcher and full-server trial](https://github.com/WillDeVos/wow-retail-singleplayer/actions/workflows/trinitycore-upstream.yml) runs on the single-player repository's standard free GitHub-hosted Ubuntu 26.04 runner at 06:17 UTC daily, plus manual dispatch.
+
+1. Verify the source policy, approved pin and offline regression tests.
+2. Ask official read-only GitHub APIs for upstream master, fork master, fork parent and locked revision. Confirm newer commits descend from the pin; do not assume a rewritten history is safe.
+3. Publish one-day source status receipt and GitHub Actions summary with exact full SHAs and next steps. When no candidate exists, do not compile needless servers.
+4. **Only when an upstream candidate exists**, run a native Ubuntu 26.04 trial that fetches that commit from upstream without changing fork/pin. Install Linux build deps; configure full TrinityCore and attempt to compile REAL worldserver and bnetserver. Check ELF + SHA256 on success. Never download Blizzard assets or run against a visitor database.
+5. The same full-build trial can be requested manually for the currently pinned fork SHA. Successful compilation does NOT prove authenticated gameplay, data extraction, content completeness or a matching client connection loader.
+
+GitHub may disable schedules for a public repository after 60 days without activity. We run the scheduler on our nonfork single-player repo because GitHub disables Actions on newly forked public repositories by default. Keep the candidate build read-only and free of private tokens or production secrets.
+
+## Accept and merge an upstream fix safely
+
+**Candidate upgrade pipeline:**
+
+- Examine fix SHA, changelog/diff and reason (build, authentication, crash, performance, quest/content or security). Prioritize security, client connection and server stability. Not every upstream change improves our solo game.
+- Run full Ubuntu and Windows source builds when available, targeted regression tests, standalone gameplay modules, private backup compatibility, client build and SQL schema checks. Do NOT equate one platform's green build with a two-platform accepted release.
+- After passing tests and authorized owner review, fast-forward only the owner fork from upstream. Windows command:
+
+    pwsh -NoProfile -File tools/Sync-TrinityCoreFork.ps1 -ExpectedUpstreamSha EXACT40CHARHASH -ApproveSync
+
+- That command verifies GitHub's fork parent and upstream SHA, runs gh repo sync WillDeVos/TrinityCore --branch master --source TrinityCore/TrinityCore WITHOUT force, then rechecks fork head. If source moved, a conflict occurred or history diverged, stop and investigate. The command NEVER modifies the single-player pinned source.
+- Propose a separate reviewed source pin update touching BOTH config/upstream.lock and config/trinitycore-source.json, plus release notes, roadmap, truthful status and immutable GitHub handover. CI ensures same SHA and fork origin.
+- A server update that changes schemas requires a tested backup/restore of auth, characters, world and hotfixes databases. Never auto-merge upstream fixes into visitor deployments, alter user-owned retail client files or apply unreviewed database migrations.
+
+## Read-only status commands
+
+From the public single-player repository:
+
+    python tools/trinitycore_source.py --offline --json
+    python tools/trinitycore_source.py --json
+    python -m unittest -v tests.test_trinitycore_source
+
+First command checks source lock/policy offline; second reads only canonical GitHub public API metadata (not executable files). It reports the fork, upstream and pinned full SHAs, candidate eligibility and next action. The scripted sync returns no-change when already synced; modifying fork master requires approval. GitHub CLI credentials are managed by gh, not published in the project.
+
+## Honest current status
+
+At fork creation, upstream and fork master were identical, so there was no new upstream commit to test. No full Windows/Ubuntu game binaries, retail-compatible connection loader or live character session is accepted yet. A successful source-only upstream check is NOT a playable game or a legally reviewed binary Release.
+
+Read [Roadmap](ROADMAP.md), [Builds](BUILD.md), [Updates](UPDATES.md) and [Release notes](RELEASE-NOTES.md).

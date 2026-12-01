@@ -4,6 +4,9 @@ An independent, community-accessible engineering project exploring a locally ope
 
 **Status: early development.** Original C++ solo-balance calculations, unit tests, documentation and experimental build scripts exist. This repository does **not** contain a compiled/running server, a verified compatible retail client, a playable single-player game, proprietary game content, or completed autobalance integration.
 
+## TrinityCore source development now uses our public fork
+
+We maintain [WillDeVos/TrinityCore](https://github.com/WillDeVos/TrinityCore), a real GitHub fork of original TrinityCore master. Approved server source stays pinned by exact immutable commit. A [daily free GitHub Actions watcher](https://github.com/WillDeVos/wow-retail-singleplayer/actions/workflows/trinitycore-upstream.yml) compares upstream master, our fork and the approved source SHA, and can trial new upstream fixes by compiling the real Ubuntu worldserver/bnetserver before proposed inclusion. **No upstream code is automatically merged, installed or migrated into a visitor's world.** The exact source pin is currently unchanged. [Source fork and fix policy](docs/TRINITYCORE-FORK.md).
 ## Updates, backups and dated release notes
 
 Open the launcher **Updates & backups** tab to check our newest stable GitHub Release, read notes, and stage recognized packages through **Microsoft BITS with SHA256 verification**. Server file updates require explicit owner approval, stopped services and tested backups of all four TrinityCore databases. Prior server files can be restored. **No stable downloadable full server Release or compatible client protocol loader exists yet.** Retail WoW itself can only be updated through Blizzard's official channel.
@@ -29,7 +32,7 @@ Start [START-LAUNCHER-WINDOWS.cmd](START-LAUNCHER-WINDOWS.cmd) on Windows with P
 3. **Client third:** verify the independently installed retail client version and compatibility before claiming integration.
 4. **Customizations fourth:** solo-friendly encounters, accessibility, controller support, navigation and native gameplay improvements.
 
-See [ROADMAP](docs/ROADMAP.md), [ARCHITECTURE](docs/ARCHITECTURE.md), [BUILD](docs/BUILD.md) and the [latest publication handover](docs/handovers/2026-12-01-r17-updater-hosted-qa-green.md). Use the read-only public main sync check after each push.
+See [ROADMAP](docs/ROADMAP.md), [ARCHITECTURE](docs/ARCHITECTURE.md), [BUILD](docs/BUILD.md) and the [latest publication handover](docs/handovers/2026-12-01-r18-trinitycore-master-fork-source-watch.md). Use the read-only public main sync check after each push.
 
 ## C++ calculation module tests
 

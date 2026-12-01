@@ -39,6 +39,10 @@ jobs:
           test "$VERSION_ID" = 26.04
           test "$(uname -m)" = x86_64
           printf 'Build OS: Ubuntu %s x86_64\n' "$VERSION_ID"
+      - name: Verify our TrinityCore master fork source pin
+        run: |
+          python tools/trinitycore_source.py --offline --json
+          python -m unittest -v tests.test_trinitycore_source
       - name: Test custom launcher version and account safeguards
         shell: bash
         run: python -m unittest -v tests.test_launcher
@@ -97,6 +101,10 @@ jobs:
         run: |
           if (-not $IsWindows -or [Environment]::Is64BitOperatingSystem -ne $true) { throw 'WINDOWS_X64_REQUIRED' }
           Write-Host "Hosted Windows x64 build. This is NOT a native Windows 11 acceptance test."
+      - name: Verify our TrinityCore master fork source pin
+        run: |
+          python tools/trinitycore_source.py --offline --json
+          python -m unittest -v tests.test_trinitycore_source
       - name: Test custom launcher version and account safeguards
         shell: pwsh
         run: python -m unittest -v tests.test_launcher
