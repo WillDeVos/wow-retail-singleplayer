@@ -7,7 +7,7 @@
     "retail-client",
     "customizations"
   ],
-  "latest_handover": "docs/handovers/2026-12-01-r21-dual-platform-trinitycore-full-server-trials.md",
+  "latest_handover": "docs/handovers/2026-12-01-r22-ubuntu-full-build-green-windows-boost-bits-recovery.md",
   "topology_wizard": {
     "plan_generator_implemented": true,
     "supported_layouts": [
@@ -89,7 +89,11 @@
     "r19_dispatch_yaml_validation_failure_detected": true,
     "r20_yaml_step_boundary_fixed_source": true,
     "windows2022_full_server_trial_defined": true,
-    "windows2022_full_server_trial_run_verified": false,
-    "windows_full_worldserver_bnetserver_built": false
+    "windows2022_full_server_trial_run_verified": true,
+    "windows_full_worldserver_bnetserver_built": false,
+    "ubuntu_full_server_binaries_compiled": true,
+    "ubuntu_full_build_run": "https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46730155484",
+    "windows_boost_dependency_failure_observed": true,
+    "windows_verified_boost_bits_setup_source": true
   }
 }

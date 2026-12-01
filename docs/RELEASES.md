@@ -60,3 +60,7 @@ Only owner-repository stable vMAJOR.MINOR.PATCH Releases and SHA256-identified a
 ## R18 source provenance: TrinityCore fork
 
 All future legal server binaries must identify their exact WillDeVos/TrinityCore fork source SHA and original TrinityCore/TrinityCore upstream lineage. Fork master may advance after reviewed upstream fixes, but the approved single-player build SHA is immutable until tested and separately updated. Preserve GPL corresponding source, notices and third-party compliance. Hosted trial receipts are NOT public installable server releases and never include Blizzard proprietary assets. See TRINITYCORE-FORK.md.
+
+## R22 generated source QA binaries are NOT public Releases
+
+The Ubuntu 26.04 x64 native TrinityCore source trial run 46730155484 compiled worldserver/bnetserver and produced only one-day revision/SHA256 receipts. The real binaries were NOT distributed as game-ready Releases. Windows full build remains pending after a missing Boost CMake package; the next GitHub-hosted source trial uses BITS plus SHA256 pinned official Boost installer, not an unreviewed download. Before public Windows/Ubuntu binaries, independently validate legal corresponding source/GPL, native runtime and actual client login/backup/restore.

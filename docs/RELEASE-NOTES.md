@@ -2,6 +2,13 @@
 
 **There is no downloadable game-ready binary Release yet.** These are development changes, not claims that the retail client can log into a working worldserver. Versioned end-user Releases will be published only after both platform builds, licensing, data handling, real runtime QA and compatible-client acceptance.
 
+## 1 December 2026 — R22: First real Ubuntu game-server binaries compiled; Windows Boost fix
+
+**Major build milestone:** Our actual TrinityCore fork compiled both Ubuntu 26.04 x86-64 worldserver and bnetserver successfully. The native GitHub Actions run 46730155484 completed successfully with ELF/SHA256 build receipts. These are real server binaries, although isolated database startup and character login have not yet been tested.
+
+**Windows follow-up:** The Windows Server 2022 native build trial (46732094444) reached real CMake configuration but failed because the hosted runner did not provide the required Boost package. R22 adds the official MSVC 14.3 x64 Boost 1.84 installer, fetched through Windows BITS and verified against an immutable SHA256 and exact file size before use on the disposable runner. It exports the installed Boost CMake configuration for the next Windows native build. No Windows game build success is claimed yet.
+
+**Documentation and safety:** Kept all three visitor setups, updater/backup documentation, roadmap and public handover synchronized. The installed retail client was inspected read-only and identified as version 12.1.5.70961 with a valid signature; equal version numbers do NOT prove a compatible launcher protocol or authenticated gameplay. No player data or Blizzard client files were changed.
 ## 1 December 2026 — R21: Windows x64 full TrinityCore server trial added
 
 **Added:** Our free GitHub-hosted TrinityCore source watcher now supports native Windows Server 2022 x64 full game-server build trials alongside Ubuntu 26.04. It uses Visual Studio 2022, the exact approved owner-fork commit and preinstalled runner dependencies, and attempts real worldserver.exe and bnetserver.exe compilation. When builds succeed, it verifies PE x64 architecture and generates short-lived SHA256/source receipts, never game/client downloads.

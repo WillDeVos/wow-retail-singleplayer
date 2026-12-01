@@ -33,3 +33,7 @@ The upstream watcher job is now runtime-verified on standard GitHub-hosted Ubunt
 ## R21 Windows + Ubuntu native trial source architecture
 
 Two separate standard GitHub-hosted full TrinityCore build trial jobs share an exact immutable approved fork SHA or reviewed upstream candidate SHA: native Ubuntu 26.04 worldserver+bnetserver ELF and native Windows Server 2022/Visual Studio 2022 worldserver.exe+bnetserver.exe PE AMD64. Neither changes fork master, project source pin, visitor installation or production DB. Real gameplay and Windows 11 runtime must be tested separately. Windows source checkout uses Git; any direct local Windows binary download still requires BITS.
+
+## R22 accepted native Linux compile versus incomplete Windows/runtime
+
+The first full native server compile from our public TrinityCore fork is VERIFIED GREEN on Ubuntu 26.04: both ELF worldserver and bnetserver plus SHA256 receipts. The Windows GitHub-hosted trial used VS2022 and found missing Boost CMake configuration; a BITS-only official Boost dependency installation source step is staged for rerun. No server runtime acceptance, client protocol loader, first character login or production database migration has been performed; package release files remain disabled.

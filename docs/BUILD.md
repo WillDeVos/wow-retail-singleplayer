@@ -52,3 +52,7 @@ On the first free native Ubuntu 26.04 TrinityCore full-server trial (GitHub Acti
 ## R21 full Windows GitHub-hosted TrinityCore server compilation trial
 
 To test native Windows without a local builder, dispatch trinitycore-upstream.yml with build_windows=true (and optionally build_pinned=true for Ubuntu too). The Windows job uses standard free windows-2022 runner with Visual Studio 2022, checks available native dependencies, fetches WillDeVos/TrinityCore at the approved SHA and attempts actual worldserver.exe and bnetserver.exe targets; no WSL/VM on owner hardware, no paid runner or proprietary client material. Source-only C++ tests are separate from these full server builds. This is a new unverified build path until Actions run and actual Windows runtime QA succeed.
+
+## R22 Windows full TrinityCore build Boost setup
+
+Use only standard free GitHub-hosted Windows Server 2022 x64 for VS2022 full server trial; install Boost 1.84 precompiled MSVC14.3 x64 on the disposable runner via tools/Install-BoostHostedBits.ps1 (BITS only), pinned official Boost binaries archive SHA256 b14090362af9730ed9cc125b456a76d981b010060ee30e6d2eb109f8144fa444. The script refuses owner/local execution and ensures Boost_DIR points to the installed BoostConfig.cmake. Native CMake then attempts actual worldserver.exe and bnetserver.exe; live Windows11 runtime/loader still pending. Ubuntu 26.04 full source build is now confirmed green from run 46730155484.

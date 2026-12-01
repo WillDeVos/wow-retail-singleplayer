@@ -71,3 +71,7 @@ Read [Release notes](RELEASE-NOTES.md), [Roadmap](ROADMAP.md), [binary release p
 ## Upstream TrinityCore changes are not automatic game server updates
 
 The release checker reports published compatible server packages only. A GitHub master commit or fork fast-forward is merely a source candidate; it must pass full build and runtime/client/DB tests and produce a reviewed Release before the player updater can offer it. This prevents a newer client mismatch from triggering an untested server upgrade or a destructive DB migration. See TRINITYCORE-FORK.md.
+
+## R22 server source compilation is not an installable Release
+
+Ubuntu full worldserver/bnetserver compilation succeeded in GitHub CI, but those QA binary hashes are NOT a stable downloadable or accepted game server Release. The installed Blizzard client build 12.1.5.70961 matches upstream source branch advertised build, but handshake/character login remains unverified. The Windows version still needs a successful native full build after BITS-verified Boost setup. Existing safe GitHub update mechanism must continue to offer NO compatible server packages until legal/source/runtime/client DB backup review is accepted.

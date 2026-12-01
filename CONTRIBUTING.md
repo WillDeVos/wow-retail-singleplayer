@@ -20,3 +20,7 @@ Every engineering milestone must update docs/RELEASE-NOTES.md, docs/ROADMAP.md, 
 ## Working on actual TrinityCore server code
 
 Source changes to TrinityCore should be prepared against the clean WillDeVos/TrinityCore master fork on dedicated topic branches; preserve upstream parent/master and GPL. Proposed upstream fixes must be checked by the source watcher, native build CI, targeted regressions and explicit owner approval before fast-forward and separate single-player source-pin change. Always publish visitor-facing dated notes/roadmap/status/handover in the same commit when our orchestration tools change. See docs/TRINITYCORE-FORK.md.
+
+## R22 maintain evidence distinctions across build platforms
+
+TrinityCore fork source watcher, native build compilation, game startup, client login and installed visitor update are separate acceptance milestones. Every patch must keep dated public release notes, roadmap, truthful project status and immutable GitHub handover in the same commit, recording exact GitHub Actions run IDs and failures. Direct Windows binary downloads MUST use native BITS with pinned SHA256 before execution; never download proprietary client files from the repository.

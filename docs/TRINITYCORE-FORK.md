@@ -66,3 +66,7 @@ On 2026-12-01, fork master branch protection was verified: admins enforced, line
 ## R21 two-platform upstream fix trials
 
 The watcher now contains native full server trial jobs for Ubuntu 26.04 and Windows Server 2022 x64 (VS2022). With no candidate, both stay skipped unless manually requested; when upstream master advances, an untrusted source candidate can be tested on both isolated standard hosted runners with read-only tokens, no production secrets and no auto fork merge. Only verified build receipts are uploaded, no installable binaries. Windows trial additionally verifies x64 PE executables if its CMake/build succeeds; a green source scout is NOT server runtime acceptance.
+
+## R22 real source-build acceptance from owner fork
+
+The Ubuntu full TrinityCore build trial on verified owner fork source revision 2ce3ec2216f642850f1aa6c9a7a93c99f07666e9 is GREEN: GitHub Actions run 46730155484 produced real worldserver/bnetserver ELF and hashes on native Ubuntu 26.04. Next Windows full trial run 46732094444 failed only at missing Boost 1.84 CMake package during configure, recovered in source by BITS-verified Boost setup for the next trial. Do NOT equate successful compilation with working launcher/client login or data/DB acceptance; no fork master or pin changes and no automatic source promotion.

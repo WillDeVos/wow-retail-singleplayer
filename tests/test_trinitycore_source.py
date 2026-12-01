@@ -79,6 +79,37 @@ class SourceTrackerTests(unittest.TestCase):
         self.assertIn("NOT runtime or client login verified",workflow)
         self.assertNotIn("Invoke-WebRequest",workflow)
         self.assertNotIn("WebClient",workflow)
+    def test_windows_boost_binary_install_uses_official_bits_and_pinned_sha(self):
+        root=Path(__file__).resolve().parents[1]
+        script=(root/"tools"/"Install-BoostHostedBits.ps1").read_text(encoding="utf-8")
+        workflow=(root/".github"/"workflows"/"trinitycore-upstream.yml").read_text(encoding="utf-8")
+        self.assertIn("Start-BitsTransfer",script)
+        self.assertIn("archives.boost.io/release/1.84.0/binaries/boost_1_84_0-msvc-14.3-64.exe",script)
+        self.assertIn("b14090362af9730ed9cc125b456a76d981b010060ee30e6d2eb109f8144fa444",script)
+        self.assertIn("206493199",script)
+        self.assertIn("Get-FileHash",script)
+        self.assertIn("GITHUB_ACTIONS",script)
+        self.assertIn("BoostConfig.cmake",script)
+        for prohibited in ("Invoke-WebRequest","WebClient","curl.exe","wget.exe"):
+            self.assertNotIn(prohibited,script)
+        self.assertIn("Install-BoostHostedBits.ps1",workflow)
+        self.assertIn('"-DBoost_DIR=$env:Boost_DIR"',workflow)
+        self.assertIn("cmake --build $build --config Release --target worldserver bnetserver",workflow)
+    def test_windows_hosted_boost_184_bits_integrity(self):
+        root=Path(__file__).resolve().parents[1]
+        script=(root/"tools"/"Install-BoostHostedBits.ps1").read_text(encoding="utf-8")
+        wf=(root/".github"/"workflows"/"trinitycore-upstream.yml").read_text(encoding="utf-8")
+        self.assertIn("Start-BitsTransfer",script)
+        self.assertIn("archives.boost.io/release/1.84.0/binaries/boost_1_84_0-msvc-14.3-64.exe",script)
+        self.assertIn("b14090362af9730ed9cc125b456a76d981b010060ee30e6d2eb109f8144fa444",script)
+        self.assertIn("206493199",script)
+        self.assertIn("Get-FileHash",script)
+        self.assertIn("BOOST_INSTALL_REFUSED_NOT_STANDARD_WINDOWS_HOSTED_RUNNER",script)
+        self.assertNotIn("Invoke-WebRequest",script)
+        self.assertNotIn("System.Net.WebClient",script)
+        self.assertIn("./tools/Install-BoostHostedBits.ps1",wf)
+        self.assertIn("-DBOOST_ROOT=$env:BOOST_ROOT",wf)
+        self.assertIn("-DBoost_DIR=$env:Boost_DIR",wf)
     def test_exact_fork_upstream_and_pin_success(self):
         result=current_status(self.policy_obj(),reader=self.reader())
         self.assertTrue(result.fork_is_official)

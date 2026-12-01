@@ -234,12 +234,18 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'SOURCE_SUBMODULE_FAILED' }
           if ((git -C $source rev-parse HEAD).Trim() -cne $commit) { throw 'SOURCE_SHA_MISMATCH' }
           [IO.File]::WriteAllText((Join-Path $env:GITHUB_WORKSPACE 'trinitycore-windows-qa-source-revision.txt'),$commit+[Environment]::NewLine)
+      - name: Install SHA256-verified official Boost 1.84 using Windows BITS
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          & ./tools/Install-BoostHostedBits.ps1
       - name: Configure real TrinityCore master Windows x64 server
         shell: pwsh
         run: |
           $ErrorActionPreference='Stop'
           $work=Join-Path $env:RUNNER_TEMP 'tc-windows-native-trial'
-          cmake -S (Join-Path $work 'source') -B (Join-Path $work 'build') -G 'Visual Studio 17 2022' -A x64 -DSERVERS=ON -DTOOLS=OFF -DSCRIPTS=static -DCOPY_CONF=OFF
+          if (-not $env:Boost_DIR -or -not (Test-Path (Join-Path $env:Boost_DIR 'BoostConfig.cmake'))) { throw 'BOOST_CMAKE_PACKAGE_NOT_VERIFIED' }
+          cmake -S (Join-Path $work 'source') -B (Join-Path $work 'build') -G 'Visual Studio 17 2022' -A x64 -DSERVERS=ON -DTOOLS=OFF -DSCRIPTS=static -DCOPY_CONF=OFF "-DBoost_DIR=$env:Boost_DIR" "-DBOOST_ROOT=$env:BOOST_ROOT"
           if ($LASTEXITCODE -ne 0) { throw 'TRINITYCORE_WINDOWS_CONFIGURE_FAILED' }
       - name: Compile real Windows worldserver and bnetserver
         shell: pwsh
