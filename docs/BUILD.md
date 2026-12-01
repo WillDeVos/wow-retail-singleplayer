@@ -19,4 +19,11 @@ The tool checks the official checksum and creates isolated Linux x86-64 ELF obje
 
 Linux-only build-linux.sh is an experimental fallback, and deploy-linux.sh is an experimental dry-run-first staging script. Neither has been certified for production; confirm host keys, target ABI, hashes, backups, exact artifact contents and isolated deployment before any remote write.
 
+## Read-only Linux runtime ABI preflight (before full cross-linking)
+
+On the Windows build host, with a pre-existing, verified SSH host key and owner-authorized private SSH alias:
+
+    pwsh -NoProfile -File .\tools\Probe-LinuxTarget.ps1 -SshAlias 'your-private-ssh-alias'
+
+This executes strictly read-only OS and package queries over SSH. It reports architecture, distro, glibc and selected Linux development-package versions, without printing the host alias, network details, usernames or credentials. It cannot certify complete ABI/link/runtime compatibility, and does not change the Linux host. Run this before selecting a Linux-target CMake sysroot and dependency versions.
 For retail client version detection, Get-RetailClientInfo.ps1 runs only locally. No client content is distributed here.
