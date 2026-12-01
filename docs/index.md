@@ -36,3 +36,6 @@ An **unofficial** open-source engineering project researching a solo-friendly Tr
 Project priorities: P0 public GitHub, P1 server, P2 retail client, P3 customizations. GPL and third-party compliance are required before distributing binaries.
 
 **No client executables, extracted assets, credentials or other proprietary game data are hosted here.**
+## Verified source tests
+
+The R11 hosted GitHub run 46712419215 passed 2/2 C++ tests (solo balance and butler fairness) and 13/13 setup-planner tests on Ubuntu 26.04 and Windows x64. No playable worldserver, butler NPC, automatic controller HUD or account-manager server exists yet.
