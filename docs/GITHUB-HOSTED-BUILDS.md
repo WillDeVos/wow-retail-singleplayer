@@ -57,3 +57,8 @@ Both hosted Windows x64 and Ubuntu 26.04 x64 CI jobs also execute Python standar
 ## R13 Windows launcher acceptance tests
 
 The two public hosted source CI jobs run Python tests.test_launcher using mocked local SOAP and versions, alongside 13 visitor-setup tests, two C++ CTests and tools/check_docs.py. Test results are source-only and do NOT prove actual retail client connection, real account creation, Win11 GUI click acceptance or proprietary client-loader compatibility.
+
+
+## R15 update integrity tests
+
+Both standard GitHub-hosted CI platforms now run tests.test_updates and tests.test_db_tools for official release lookup, hash verification, ZIP safety, simulated Windows/Ubuntu server-file update/rollback, and database preflight. These are isolated synthetic files; there is no real server update, database restore or retail client connection acceptance yet.

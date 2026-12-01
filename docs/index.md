@@ -9,6 +9,12 @@ An **unofficial** open-source engineering project researching a solo-friendly Tr
 
 **Current status: early development.** Original C++ module and tests exist. No complete compatible, playable retail worldserver or bnetserver has been built or released.
 
+## Latest releases and safe updates
+
+- [Dated release notes and engineering changes](RELEASE-NOTES.html)
+- [Updates, backup and rollback guide](UPDATES.html)
+- [Roadmap, priorities and current blockers](ROADMAP.html)
+- **No stable playable server Release exists yet.** The current launcher can check GitHub Releases but does not invent download links.
 ## Project resources
 
 - [Public source repository](https://github.com/WillDeVos/wow-retail-singleplayer)

@@ -1,0 +1,28 @@
+# Release notes and development updates
+
+**There is no downloadable game-ready binary Release yet.** These are development changes, not claims that the retail client can log into a working worldserver. Versioned end-user Releases will be published only after both platform builds, licensing, data handling, real runtime QA and compatible-client acceptance.
+
+## 1 December 2026 — 19:55 CET — R15: Safer updates and backups
+
+- **New:** Windows launcher Updates & backups tab. Check the newest stable public GitHub Release, read its real notes, download only recognized packages with native BITS, and verify GitHub SHA256 plus per-file hashes.
+- **Version advice corrected:** Newer retail client? Look for an explicitly compatible server release, otherwise **wait for server support**; don't casually recommend client downgrade. Older retail client? Use the official publisher update path if supported.
+- **Server safety:** Owner-approved, stopped-server file replacement for Windows and Ubuntu, with preserved previous-file backup, receipt and rollback. Requires separately verified four-database backup/restore test before server changes.
+- **Data safety:** New server-side SQL dump/checksum tool for auth, characters, world, hotfixes, with disposable restore verification. It does NOT apply production DB migrations or silently change live credentials.
+- **Security:** Refuse unknown/prerelease/foreign GitHub assets, missing digests, changed sizes, unsafe ZIP members and archives without matching package manifests.
+- **Still pending:** The repository has NO stable game/server Release assets yet. Addon installation and launcher self-replacement are staged-only. No Blizzard client files are distributed, updated or downgraded by this repository. Actual Windows 11 and Ubuntu 26.04 worldserver/bnetserver builds, protocol compatibility and first in-game login are not ready.
+
+## 1 December 2026 — 19:37 CET — R14: Hosted launcher CI repaired
+
+Corrected the Windows and Ubuntu GitHub-hosted launcher test step formatting. Hosted C++/Python checks and GitHub Pages passed. No playable Release.
+
+## 1 December 2026 — R13: Windows launcher and accounts
+
+Added first-party Tk launcher with client version checking, mismatch warnings, installed-client selection, Config.wtf backup/restore, and a restricted loopback/SSH TrinityCore SOAP account frontend. Real protocol loader and account/server runtime tests remain pending.
+
+## 1 December 2026 — R12: Three-layout setup and butler safeguards
+
+Published visitor setup planner for one Windows PC, Windows client + Windows server, Windows client + Ubuntu server. Original butler policy compiled and tested on both hosted platforms; not an in-game NPC.
+
+## Publication rule
+
+Every engineering milestone updates these notes, [Roadmap](ROADMAP.md), [Project status](PROJECT-STATUS.json), and an immutable complete [handover](../README.md) together. GitHub CI checks documentation consistency. A future stable downloadable release must also describe build compatibility, actual changes, prerequisites, known issues and backup/rollback effects.

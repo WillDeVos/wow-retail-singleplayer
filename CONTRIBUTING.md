@@ -11,3 +11,8 @@ CI uses GitHub-hosted runners and read-only GitHub token permissions. Do not exe
 ## Current-documentation requirement
 
 Every engineering commit must update docs/ROADMAP.md and create a durable docs/handovers revision in the SAME commit. Update docs/PROJECT-STATUS.json and the README latest handover reference, and link visitor features from docs/index.md. GitHub-hosted CI runs tools/check_docs.py and tests/test_setup_wizard.py on Windows and Ubuntu, rejecting stale documentation and premature gameplay claims.
+
+
+## Dated visitor release notes requirement
+
+Every engineering milestone must update docs/RELEASE-NOTES.md, docs/ROADMAP.md, docs/PROJECT-STATUS.json, README latest immutable handover and the new docs/handovers revision in the same commit, with dated easy-to-understand changes and implementation status. GitHub CI must reject missing notes. Do not distribute proprietary client binaries, unlicensed addon files, game data or user databases.

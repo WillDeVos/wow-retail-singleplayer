@@ -42,6 +42,8 @@ jobs:
       - name: Test custom launcher version and account safeguards
         shell: bash
         run: python -m unittest -v tests.test_launcher
+      - name: Test GitHub update, backup and recovery safeguards
+        run: python -m unittest -v tests.test_updates tests.test_db_tools
       - name: Test three-topology private setup wizard
         shell: bash
         run: python -m unittest -v tests.test_setup_wizard
@@ -98,6 +100,8 @@ jobs:
       - name: Test custom launcher version and account safeguards
         shell: pwsh
         run: python -m unittest -v tests.test_launcher
+      - name: Test GitHub update, backup and recovery safeguards
+        run: python -m unittest -v tests.test_updates tests.test_db_tools
       - name: Test three-topology private setup wizard
         shell: pwsh
         run: python -m unittest -v tests.test_setup_wizard

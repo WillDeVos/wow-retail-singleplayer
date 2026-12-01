@@ -4,6 +4,11 @@ An independent, community-accessible engineering project exploring a locally ope
 
 **Status: early development.** Original C++ solo-balance calculations, unit tests, documentation and experimental build scripts exist. This repository does **not** contain a compiled/running server, a verified compatible retail client, a playable single-player game, proprietary game content, or completed autobalance integration.
 
+## Updates, backups and dated release notes
+
+Open the launcher **Updates & backups** tab to check our newest stable GitHub Release, read notes, and stage recognized packages through **Microsoft BITS with SHA256 verification**. Server file updates require explicit owner approval, stopped services and tested backups of all four TrinityCore databases. Prior server files can be restored. **No stable downloadable full server Release or compatible client protocol loader exists yet.** Retail WoW itself can only be updated through Blizzard's official channel.
+
+Read [Updates and rollback](docs/UPDATES.md), [dated release notes](docs/RELEASE-NOTES.md) and [roadmap](docs/ROADMAP.md).
 ## NEW — Windows launcher and player accounts
 
 Start [START-LAUNCHER-WINDOWS.cmd](START-LAUNCHER-WINDOWS.cmd) on Windows with Python 3, or double-click [Launch-WoW-Singleplayer.pyw](Launch-WoW-Singleplayer.pyw). The desktop GUI checks installed client build versus a verified server receipt, warns about mismatches and recommends reverting to a supported server Release, switches to an already-installed matching client on explicit request, and can back up/restore Config.wtf. The Player accounts tab uses authenticated localhost TrinityCore SOAP or SSH forwarding for account creation and management, WITHOUT needing to type routine console commands. **There is not yet a running compatible server or a certified client connection loader. No Blizzard files ship here.**
@@ -24,7 +29,7 @@ Start [START-LAUNCHER-WINDOWS.cmd](START-LAUNCHER-WINDOWS.cmd) on Windows with P
 3. **Client third:** verify the independently installed retail client version and compatibility before claiming integration.
 4. **Customizations fourth:** solo-friendly encounters, accessibility, controller support, navigation and native gameplay improvements.
 
-See [ROADMAP](docs/ROADMAP.md), [ARCHITECTURE](docs/ARCHITECTURE.md), [BUILD](docs/BUILD.md) and the [latest publication handover](docs/handovers/2026-12-01-r14-hosted-launcher-ci-formatting-recovery.md). Use the read-only public main sync check after each push.
+See [ROADMAP](docs/ROADMAP.md), [ARCHITECTURE](docs/ARCHITECTURE.md), [BUILD](docs/BUILD.md) and the [latest publication handover](docs/handovers/2026-12-01-r15-updates-backups-release-notes.md). Use the read-only public main sync check after each push.
 
 ## C++ calculation module tests
 

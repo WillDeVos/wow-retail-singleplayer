@@ -14,3 +14,19 @@ Engineering defaults: use free standard PUBLIC GitHub-hosted Windows x64 and Ubu
 ## R14 launcher hosted CI recovery
 
 The R13 source publication included a workflow-only YAML line-joining error that prevented GitHub from starting jobs; the launcher tests themselves passed locally (27/27). R14 separates the bash/pwsh launcher-test steps properly on both standard hosted runners and requires fresh green hosted C++/Python/documentation checks before accepting this milestone. Live retail, account and connection-loader acceptance remain pending.
+
+## R15: Parallel delivery — playable server remains the priority
+
+**P0 (public GitHub):** Keep [release notes](RELEASE-NOTES.md), [update guide](UPDATES.md), machine-readable status and immutable GitHub handover current together. Standard public GitHub-hosted CI tests launcher, setup planner, update tampering/rollback guards, C++ modules and documentation on Windows x64 and Ubuntu 26.04.
+
+**P1 (actually PLAY the game):** Build full, version-pinned TrinityCore master worldserver AND bnetserver using free standard GitHub-hosted Windows x64 and Ubuntu 26.04 x64 runners. Prove real runtime with correct dependencies, private data/DB, matching supported client/loader and actual character login. No full server binaries or playable session exist yet. This is the highest unfinished engineering priority.
+
+**P2 (updates and client connection):** The R15 launcher now checks official stable GitHub Releases and stages SHA256-verified packages using BITS. Backed-up, owner-approved server component file replacement and restore are coded for Windows and Ubuntu server hosts; four database dumps + disposable restore check are mandatory. Newer-client mismatch -> check for matching newer SERVER release; otherwise WAIT for server compatibility, not routine client rollback. Future acceptance: actual source/license-reviewed release packages, offline launcher self-update, vetted ConsolePort/Nameplate/TomTom addon updates, remote Ubuntu upgrade workflow, real database production recovery and signed client-build receipts.
+
+**P3 (gameplay UI):** When a real retail world session works, integrate fair-play butler and whistle, solo encounter balancing and automatic controller/keyboard HUD. Source-only modules do NOT imply game integration.
+
+**Data caution:** TrinityCore master can update auth, characters, world and hotfixes schemas on server startup; rolling back old binaries does not guarantee database compatibility. Do not automatically migrate production schemas without proven backup and restoration.
+
+## Visitor path
+
+Read [three installation layouts](SETUP-TOPOLOGIES.md), [launcher guide](LAUNCHER.md), [update and rollback guide](UPDATES.md) and [dated release notes](RELEASE-NOTES.md). The first stable playable release remains blocked on P1 and P2 real-world acceptance.

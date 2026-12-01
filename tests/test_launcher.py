@@ -30,7 +30,7 @@ class VersionTests(unittest.TestCase):
         self.assertEqual(mismatch.state,"mismatch")
         self.assertFalse(mismatch.can_launch)
         self.assertTrue(mismatch.experimental_allowed)
-        self.assertIn("restore",mismatch.recommended_action)
+        self.assertIn("OLDER",mismatch.recommended_action)
         self.assertEqual(compare(None,b).state,"unknown")
     def test_unverified_manifest_remains_blocked(self):
         self.data["acceptance_verified"]=False

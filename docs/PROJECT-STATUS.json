@@ -7,7 +7,7 @@
     "retail-client",
     "customizations"
   ],
-  "latest_handover": "docs/handovers/2026-12-01-r14-hosted-launcher-ci-formatting-recovery.md",
+  "latest_handover": "docs/handovers/2026-12-01-r15-updates-backups-release-notes.md",
   "topology_wizard": {
     "plan_generator_implemented": true,
     "supported_layouts": [
@@ -46,5 +46,22 @@
     "local_soap_account_client_offline_tested": true,
     "live_account_creation_verified": false,
     "live_game_connection_verified": false
+  },
+  "updates": {
+    "github_stable_release_readonly_check": true,
+    "latest_stable_release_available": false,
+    "windows_bits_verified_asset_staging_code": true,
+    "verified_zip_manifest_and_sha256_checks": true,
+    "windows_server_component_backup_restore_offline_tested": true,
+    "ubuntu_server_component_backup_restore_offline_tested": true,
+    "four_database_dump_and_disposable_restore_source": true,
+    "production_database_backup_actually_tested": false,
+    "production_database_migrations_automated": false,
+    "full_game_server_release_published": false,
+    "remote_ubuntu_one_click_upgrade": false,
+    "addons_automatic_install": false,
+    "launcher_self_update_automatic": false,
+    "blizzard_client_github_download": false,
+    "actual_gameplay_after_update_verified": false
   }
 }

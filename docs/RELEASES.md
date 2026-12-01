@@ -52,3 +52,7 @@ For Ubuntu, use file and readelf for untrusted ELF inspection. Use ldd only on t
 - GNU GPL v2: https://www.gnu.org/licenses/old-licenses/gpl-2.0.en.html
 - GitHub Releases: https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases
 - GitHub attestations: https://docs.github.com/en/actions/concepts/security/artifact-attestations
+
+## R15 release updater contract
+
+Only owner-repository stable vMAJOR.MINOR.PATCH Releases and SHA256-identified asset filenames listed in UPDATES.md are recognized. Each ZIP requires a first-party package.json identity plus individual file hashes; maintainers must review corresponding source, GPL/third-party notices and licensing before publication. Ephemeral GitHub Actions QA artifacts are not game-ready releases. No compatible stable server Release exists yet.

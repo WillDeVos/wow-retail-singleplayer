@@ -16,11 +16,11 @@ REQUIRED = [
     "server/butler/include/butler/policy.hpp",
     "server/butler/tests/policy_tests.cpp",
     "client/native-ui/input_mode.lua", "tools/setup_wizard.py",
-    "tests/test_setup_wizard.py", "docs/LAUNCHER.md",
+    "tests/test_setup_wizard.py", "docs/LAUNCHER.md", "docs/UPDATES.md", "docs/RELEASE-NOTES.md",
     "launcher/app.py", "launcher/admin.py", "launcher/portal.py",
     "launcher/versioning.py", "Launch-WoW-Singleplayer.pyw",
     "START-LAUNCHER-WINDOWS.cmd", "config/server-build.example.json",
-    "tests/test_launcher.py"
+    "tests/test_launcher.py", "tests/test_updates.py", "tests/test_db_tools.py", "docs/UPDATES.md", "docs/RELEASE-NOTES.md", "launcher/update_feed.py", "launcher/update_install.py", "launcher/update_cli.py", "launcher/db_tools.py", "tools/Download-GitHubAssetBits.ps1"
 ]
 
 def check():
@@ -45,15 +45,35 @@ def check():
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     if latest not in readme:
         raise ValueError("README latest handover link is stale")
+    changelog = (ROOT / "docs/RELEASE-NOTES.md").read_text(encoding="utf-8")
+    match = re.search(r"-r(\d+)-", latest)
+    if not match or "R" + match.group(1) not in changelog:
+        raise ValueError("Dated release notes do not cover the latest engineering handover")
+    updates = status.get("updates", {})
+    if not all(updates.get(key) is True for key in (
+        "github_stable_release_readonly_check", "windows_bits_verified_asset_staging_code",
+        "verified_zip_manifest_and_sha256_checks",
+        "windows_server_component_backup_restore_offline_tested",
+        "ubuntu_server_component_backup_restore_offline_tested"
+    )):
+        raise ValueError("Update implementation/source status not kept current")
+    if any(updates.get(key) is not False for key in (
+        "latest_stable_release_available", "production_database_backup_actually_tested",
+        "production_database_migrations_automated", "full_game_server_release_published",
+        "remote_ubuntu_one_click_upgrade", "addons_automatic_install",
+        "launcher_self_update_automatic", "blizzard_client_github_download",
+        "actual_gameplay_after_update_verified"
+    )):
+        raise ValueError("Unverified live updater/gameplay capability claimed")
     if not all(name in readme for name in (
-        "docs/LAUNCHER.md",
+        "docs/LAUNCHER.md", "docs/UPDATES.md", "docs/RELEASE-NOTES.md",
         "docs/SETUP-TOPOLOGIES.md", "docs/BUTLER-DESIGN.md",
         "docs/CONTROLLER-UI.md", "docs/PROJECT-STATUS.json"
     )):
         raise ValueError("README misses user-facing current documentation")
     index = (ROOT / "docs/index.md").read_text(encoding="utf-8")
     if not all(name in index for name in (
-        "SETUP-TOPOLOGIES.html", "BUTLER-DESIGN.html", "CONTROLLER-UI.html", "LAUNCHER.html"
+        "SETUP-TOPOLOGIES.html", "BUTLER-DESIGN.html", "CONTROLLER-UI.html", "LAUNCHER.html", "UPDATES.html", "RELEASE-NOTES.html"
     )):
         raise ValueError("Public GitHub Pages misses setup/gameplay links")
     layouts = status["topology_wizard"].get("supported_layouts", [])
@@ -91,15 +111,25 @@ def check():
     # Enforce paired docs and code in every engineering commit (not only this one).
     try:
         changed = subprocess.check_output(
-            ["git", "-C", str(ROOT), "diff", "--name-only", "HEAD^", "HEAD"],
+            ["git", "-C", str(ROOT), "diff", "--cached", "--name-only"],
             text=True, stderr=subprocess.DEVNULL
         ).splitlines()
+        if not changed:
+            changed = subprocess.check_output(
+                ["git", "-C", str(ROOT), "diff", "--name-only", "HEAD^", "HEAD"],
+                text=True, stderr=subprocess.DEVNULL
+            ).splitlines()
     except (subprocess.CalledProcessError, FileNotFoundError):
         changed = []
     code_changed = any(
         p.startswith(("server/", "client/", "tools/", ".github/workflows/"))
         or p == "CMakeLists.txt" for p in changed
     )
+    if code_changed and (
+        "docs/RELEASE-NOTES.md" not in changed or
+        "docs/PROJECT-STATUS.json" not in changed
+    ):
+        raise ValueError("Engineering changes must update release notes AND truthful project status")
     if code_changed and ("docs/ROADMAP.md" not in changed or not any(
         re.search(r"docs/handovers/.*-r\d+-.*\.md$", p) for p in changed
     )):

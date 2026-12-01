@@ -16,3 +16,8 @@ Keep secrets, hostnames, real installation paths, game assets, database dumps, a
 ## Windows custom launcher (R13 source implementation)
 
 The Windows visitor GUI under launcher/ does exact client Win32/.build.info version detection and comparison against a server build receipt (unverified sample defaults to false), strongly recommends server rollback when mismatched, selects ONLY already-owned matching client folders on experimental sync, and makes Config.wtf portal edits only with user permission and private backup. A strict loopback-only TrinityCore SOAP client provides allowlisted create/password/game-account operations, with encrypted SSH forwarding for remote Windows or Ubuntu hosts. No direct SQL, exposed SOAP on LAN, account secrets on disk or game executable patching. A real compatible client connection protocol loader, server-build receipts and live login/account tests are STILL PENDING; current GUI is a frontend rather than a patcher.
+
+
+## R15 update architecture
+
+The Windows GUI queries official canonical stable GitHub Releases metadata, while actual Windows ZIP downloads use native BITS only. SHA256/size, ZIP package identity and per-file hashes are validated. The owner-approved Windows/Ubuntu server-host file updater requires stopped services and verified private auth, characters, world and hotfixes dumps with disposable restore tests. Prior server files are kept with receipts. It NEVER migrates live SQL automatically, overwrites proprietary client files, automatically installs unlicensed addons or restarts an owner realm. See UPDATES.md and RELEASE-NOTES.md.

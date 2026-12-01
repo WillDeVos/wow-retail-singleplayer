@@ -56,3 +56,7 @@ Authoritative references:
 - https://trinitycore.info/how-to/SOAP
 - https://trinitycore.info/how-to/gm-commands
 - https://github.com/TrinityCore/TrinityCore/blob/2ce3ec2216f642850f1aa6c9a7a93c99f07666e9/src/server/scripts/Commands/cs_battlenet_account.cpp
+
+## R15 Updates & backups tab
+
+The Tk GUI now checks stable public GitHub Releases, displays published notes, verifies selected package ZIPs through Windows BITS and SHA256, and supports a stopped Windows server component file backup/restore with verified four-database receipt. Ubuntu packages are staged via BITS and applied by running the same source updater ON Ubuntu. Addon installation, launcher self-update and production SQL migrations are not enabled. A client newer than server support should seek a compatible SERVER update or wait. See UPDATES.md and RELEASE-NOTES.md.

@@ -184,6 +184,151 @@ def start(client="",manifest=""):
     button(accounts,12,"Execute selected account operation",manage)
     ttk.Label(accounts,text="No GM privilege changes, remote SQL, deletion or arbitrary commands.",
               wraplength=760).grid(row=13,column=0,columnspan=3,sticky="w")
+    # Owner-reviewed update tab; no automatic game client or database modification.
+    import queue,threading,webbrowser
+    from launcher.update_feed import check_updates,release_notes_summary,UpdateError
+    from launcher.update_install import (bits_download,package_manifest,InstallationError,
+                                         install_server_windows,restore_server_windows)
+    updates=ttk.Frame(tabs,padding=12)
+    tabs.add(updates,text="Updates & backups")
+    updates.columnconfigure(1,weight=1)
+    release_state=var("Not checked. Only stable public GitHub Releases are accepted.")
+    component=var("launcher-windows")
+    stage_folder=var(str(Path.home()/".wow-retail-singleplayer"/"updates"/"staging"))
+    server_folder=var()
+    backup_root=var(str(Path.home()/".wow-retail-singleplayer"/"updates"))
+    db_receipt=var()
+    restore_receipt=var()
+    stopped=tk.BooleanVar(value=False)
+    update_state={"release":None,"assets":[],"stage":None}
+    messages=queue.Queue()
+    ttk.Label(updates,text="Updates from verified public GitHub Releases",
+              font=("Segoe UI",12,"bold")).grid(row=0,column=0,columnspan=3,sticky="w")
+    ttk.Label(updates,text="The official Blizzard retail client is updated ONLY by Blizzard. "
+        "No old client copies or copyrighted assets from GitHub.",
+        wraplength=750).grid(row=1,column=0,columnspan=3,sticky="w",pady=8)
+    ttk.Label(updates,textvariable=release_state,wraplength=730,justify="left").grid(
+        row=2,column=0,columnspan=3,sticky="w",pady=8)
+    notes=tk.Text(updates,height=9,width=80,wrap="word")
+    notes.grid(row=3,column=0,columnspan=3,sticky="nsew",pady=7)
+    notes.insert("1.0","No stable release information checked yet.")
+    notes.configure(state="disabled")
+    def update_notes(txt):
+        notes.configure(state="normal");notes.delete("1.0","end")
+        notes.insert("1.0",txt[:10000]);notes.configure(state="disabled")
+    def post_check():
+        try:
+            release,pending=check_updates()
+            messages.put(("check",release,pending,None))
+        except (UpdateError,OSError) as exc:messages.put(("error",str(exc)))
+    def check_now():
+        release_state.set("Checking latest stable public GitHub Release…")
+        threading.Thread(target=post_check,daemon=True).start()
+    ttk.Button(updates,text="Check GitHub for updates",command=check_now).grid(
+        row=4,column=0,columnspan=2,sticky="w",pady=6)
+    def open_notes():
+        release=update_state["release"]
+        if release:webbrowser.open(release.url)
+    ttk.Button(updates,text="Read GitHub Release notes",command=open_notes).grid(
+        row=4,column=2,sticky="w",pady=6)
+    ttk.Label(updates,text="Component").grid(row=5,column=0,sticky="w")
+    ttk.Combobox(updates,textvariable=component,values=[
+        "launcher-windows","server-windows","server-ubuntu","addons","database"],
+        state="readonly",width=31).grid(row=5,column=1,sticky="w")
+    field(updates,6,"Private staging directory",stage_folder)
+    def pick_stage():
+        folder=filedialog.askdirectory(title="Choose private update staging directory")
+        if folder:stage_folder.set(folder)
+    ttk.Button(updates,text="Browse…",command=pick_stage).grid(row=6,column=2)
+    def do_stage():
+        asset=next((x for x in update_state["assets"] if x.component==component.get()),None)
+        if not asset:
+            msg.showwarning("No update","No verified applicable stable asset is available.");return
+        if not msg.askyesno("Download via Windows BITS?",
+             "Download "+asset.name+" from the project's stable GitHub Release using BITS, "
+             "then verify GitHub SHA-256 and individual package manifest? No installation will occur."):
+            return
+        release_state.set("BITS downloading and verifying selected Release asset…")
+        def worker():
+            try:
+                folder=Path(stage_folder.get()).expanduser()
+                folder.mkdir(parents=True,exist_ok=True)
+                location=bits_download(asset,folder)
+                m=package_manifest(asset,location)
+                messages.put(("staged",location,len(m["files"]),asset))
+            except (UpdateError,InstallationError,OSError) as exc:
+                messages.put(("error",str(exc)))
+        threading.Thread(target=worker,daemon=True).start()
+    ttk.Button(updates,text="Download + verify selected package (BITS)",command=do_stage).grid(
+        row=7,column=0,columnspan=3,sticky="w",pady=5)
+    field(updates,8,"Stopped Windows server folder",server_folder)
+    field(updates,9,"Private backup root",backup_root)
+    field(updates,10,"Four-database backup/restore-test receipt",db_receipt)
+    ttk.Checkbutton(updates,text="I have STOPPED worldserver/bnetserver and tested all four database restores",
+                    variable=stopped).grid(row=11,column=0,columnspan=3,sticky="w",pady=6)
+    def apply_update():
+        asset=next((x for x in update_state["assets"] if x.component=="server-windows"),None)
+        staged=update_state["stage"]
+        if not asset or not staged or staged.name!=asset.name:
+            msg.showwarning("Not ready","First check and stage a verified Windows server package.");return
+        if not stopped.get():
+            msg.showwarning("Stop services","Confirm stopped services and database backups first.");return
+        if not msg.askyesno("BACKUP THEN UPDATE SERVER",
+             "This backs up the old Windows server files and installs the verified package. "
+             "All four DB dumps must have passed a disposable restore test. "
+             "There is no automatic database migration or production restart.\nProceed?"):
+            return
+        try:
+            receipt=install_server_windows(
+                asset,staged,Path(server_folder.get()),private_root=Path(backup_root.get()),
+                db_receipt=Path(db_receipt.get()),confirm=True,server_stopped=True)
+            restore_receipt.set(str(receipt))
+            msg.showinfo("Server files installed","New files installed with a private backup. "
+                         "Receipt: "+str(receipt)+"\nDatabase NOT modified. Validate before starting.")
+        except (UpdateError,OSError) as exc:msg.showerror("Update refused",str(exc))
+    ttk.Button(updates,text="Back up then install Windows server files",command=apply_update).grid(
+        row=12,column=0,columnspan=3,sticky="w",pady=5)
+    field(updates,13,"Previous private file restore receipt",restore_receipt)
+    def restore_update():
+        if not stopped.get():
+            msg.showwarning("Stop services","Stop game services and confirm before rollback.");return
+        if not msg.askyesno("Restore previous server files?",
+             "Restore previous server files from verified private backup? "
+             "This does NOT roll back database schema changes. Proceed?"):
+            return
+        try:
+            restore_server_windows(Path(restore_receipt.get()),
+                                   private_root=Path(backup_root.get()),
+                                   confirm=True,server_stopped=True)
+            msg.showinfo("Files restored","Prior server files restored. No database changes made.")
+        except (UpdateError,OSError,ValueError) as exc:
+            msg.showerror("Restore refused",str(exc))
+    ttk.Button(updates,text="Restore previous Windows server files",command=restore_update).grid(
+        row=14,column=0,columnspan=3,sticky="w",pady=5)
+    ttk.Label(updates,text="Ubuntu server, addon and database packages: checksum-verified staging only "
+        "until source/license checks and safe remote/database installation QA pass.",
+        wraplength=750).grid(row=15,column=0,columnspan=3,sticky="w",pady=8)
+    def drain():
+        try:
+            while True:
+                result=messages.get_nowait()
+                if result[0]=="error":
+                    release_state.set("Update check/staging refused: "+result[1])
+                elif result[0]=="check":
+                    _,release,pending,_=result
+                    update_state["release"]=release
+                    update_state["assets"]=pending
+                    update_state["stage"]=None
+                    release_state.set(release_notes_summary(release,pending).split("\n",1)[0])
+                    update_notes(release_notes_summary(release,pending))
+                elif result[0]=="staged":
+                    _,loc,count,asset=result
+                    update_state["stage"]=loc
+                    release_state.set("Verified "+asset.name+"; "+str(count)+
+                                      " package file(s). No installation performed.")
+        except queue.Empty:pass
+        if ui.winfo_exists():ui.after(200,drain)
+    ui.after(200,drain)
     ttk.Label(ui,text="SOURCE PREVIEW: no complete compatible server or proprietary connection loader is shipped.",
               foreground="#805b1a").pack(anchor="w",padx=15,pady=6)
     def close():

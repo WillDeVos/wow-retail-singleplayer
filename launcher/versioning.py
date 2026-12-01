@@ -92,13 +92,32 @@ def compare(client_version: Optional[str], server: ServerBuild) -> Compatibility
             "Confirm the exact client and server build, or wait for a supported server Release.",
             False, False)
     if parse_build(client_version) != parse_build(server.version):
+        client_number = parse_build(client_version)
+        server_number = parse_build(server.version)
+        if client_number is None or server_number is None:
+            return Compatibility("unknown", "Invalid client or supported server build.",
+                                 "Verify exact versions from official files and a verified server release.", False, False)
+        if client_number > server_number:
+            guidance = (
+                "Your RETAIL CLIENT is NEWER than this server supports. "
+                "Check for a newer verified server release that explicitly supports this client. "
+                "If none exists, WAIT for server support; normally you cannot downgrade the Blizzard client. "
+                "If you already own another verified compatible installation, you may select it, "
+                "but never download or overwrite old Blizzard files. "
+                "Updating server binaries alone may require matching database changes and backups."
+            )
+        else:
+            guidance = (
+                "Your RETAIL CLIENT is OLDER than the server's supported build. "
+                "Use the official Blizzard client updater if compatible and authorized, "
+                "or select another already-installed matching client. "
+                "A verified older server release is an alternative ONLY if its client and database support match."
+            )
         return Compatibility(
-            "mismatch",f"VERSION MISMATCH: client {client_version} vs supported server {server.version}. "
-            "Authentication, content and gameplay may fail.",
-            "RECOMMENDED: restore the verified server release matching your client, or wait for a server update. "
-            "Experimental option: select a separate, already-installed client with the exact server version; "
-            "never overwrite/downgrade proprietary game files.",
-            False, True)
+            "mismatch",
+            f"VERSION MISMATCH: client {client_version} vs supported server {server.version}. "
+            "Authentication, world data and gameplay can fail.",
+            guidance, False, True)
     if not server.connection_loader_verified:
         return Compatibility(
             "unknown","Build numbers match, but no compatible client connection loader is verified.",
