@@ -37,3 +37,7 @@ Two separate standard GitHub-hosted full TrinityCore build trial jobs share an e
 ## R22 accepted native Linux compile versus incomplete Windows/runtime
 
 The first full native server compile from our public TrinityCore fork is VERIFIED GREEN on Ubuntu 26.04: both ELF worldserver and bnetserver plus SHA256 receipts. The Windows GitHub-hosted trial used VS2022 and found missing Boost CMake configuration; a BITS-only official Boost dependency installation source step is staged for rerun. No server runtime acceptance, client protocol loader, first character login or production database migration has been performed; package release files remain disabled.
+
+## R23 source compilation to executable startup proof
+
+P1 validation order is pinned owner fork commit -> native Ubuntu/Windows CMake compile -> SHA256 + ELF/PE x64 ABI checks -> OS dynamic linker and --version startup smoke without database -> isolated four-DB realm/service startup -> personal retail client login and movement. R23 implements the linker/--version stage in hosted source CI; it is not yet a passed runtime test, account management or gameplay release. No proprietary client files or user databases are touched by this first runtime gate.

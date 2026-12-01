@@ -24,3 +24,7 @@ Source changes to TrinityCore should be prepared against the clean WillDeVos/Tri
 ## R22 maintain evidence distinctions across build platforms
 
 TrinityCore fork source watcher, native build compilation, game startup, client login and installed visitor update are separate acceptance milestones. Every patch must keep dated public release notes, roadmap, truthful project status and immutable GitHub handover in the same commit, recording exact GitHub Actions run IDs and failures. Direct Windows binary downloads MUST use native BITS with pinned SHA256 before execution; never download proprietary client files from the repository.
+
+## R23 record compilation and runtime milestones separately
+
+Never mark an executable as deployable solely because CMake reported success or ELF/PE architecture matched. Hosted CI must record standalone compilation, native dynamic dependency resolution, --version startup smoke and actual realm/client login as separate immutable milestones with dated visitor-facing release notes, roadmap, truthful status and handover. No automatic production DB or client changes.

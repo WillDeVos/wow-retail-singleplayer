@@ -29,10 +29,24 @@ try {
     if ($proc.ExitCode -ne 0) { throw 'BOOST_INSTALL_VERIFIED_ARCHIVE_INSTALLER_FAILED' }
     if (-not (Test-Path $target)) { throw 'BOOST_INSTALL_DIRECTORY_NOT_CREATED' }
     $configs=@(Get-ChildItem -LiteralPath $target -Filter BoostConfig.cmake -File -Recurse -ErrorAction Stop)
-    if ($configs.Count -ne 1) {
-        throw 'BOOST_INSTALL_NO_UNIQUE_BOOSTCONFIG_CMAKE'
+    $expected=Join-Path $target 'lib64-msvc-14.3\cmake\Boost-1.84.0\BoostConfig.cmake'
+    # Boost's official MSI may include multiple architectures/package variants.
+    # Select ONLY the pinned version and x64 MSVC 14.3, never an arbitrary first match.
+    $selected=@($configs|Where-Object {
+        $_.FullName -eq $expected -or
+        $_.FullName -match '[\\/]lib64-msvc-14\.3[\\/]cmake[\\/]Boost-1\.84\.0[\\/]BoostConfig\.cmake$'
+    })
+    if ($selected.Count -ne 1) {
+        $top=@(Get-ChildItem -LiteralPath $target -Directory -ErrorAction SilentlyContinue|
+          Select-Object -First 8 -ExpandProperty Name)
+        $found=@($configs|Select-Object -First 8|ForEach-Object {
+          $_.FullName.Substring($target.Length).TrimStart('\','/')
+        })
+        throw ("BOOST_INSTALL_EXPECTED_X64_CMAKE_CONFIG_MISSING_OR_AMBIGUOUS count="+
+          $configs.Count+" matching="+$selected.Count+" top="+($top -join ',')+
+          " config_paths="+($found -join ','))
     }
-    $configRoot=$configs[0].Directory.FullName
+    $configRoot=$selected[0].Directory.FullName
     # Export discovered paths for the subsequent VS2022 CMake configure step.
     if ([string]::IsNullOrWhiteSpace($env:GITHUB_ENV)) { throw 'GITHUB_ENV_MISSING' }
     [IO.File]::AppendAllText($env:GITHUB_ENV,('BOOST_ROOT='+$target+[Environment]::NewLine))

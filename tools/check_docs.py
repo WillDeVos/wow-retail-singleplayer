@@ -90,12 +90,19 @@ def check():
         "windows2022_full_server_trial_defined",
         "windows2022_full_server_trial_run_verified", "ubuntu_full_server_binaries_compiled",
         "windows_boost_dependency_failure_observed", "windows_verified_boost_bits_setup_source",
+        "server_binary_version_smoke_source_defined",
+        "windows_boost_bits_installer_verified_r22",
+        "windows_boost_cmake_config_discovery_r22_failed",
+        "windows_boost_exact_x64_config_discovery_source",
         "fork_master_protected_linear_no_force_or_delete"
     )):
         raise ValueError("Missing implemented fork source tracking status")
     if any(fork.get(key) is not False for key in (
         "native_full_server_build_verified",
         "windows_full_worldserver_bnetserver_built",
+        "ubuntu_server_binary_startup_smoke_verified",
+        "windows_server_binary_startup_smoke_verified",
+        "windows_boost_full_build_after_recovery_verified",
         "upstream_candidate_fixes_reviewed_and_adopted",
         "production_source_auto_upgrade", "client_login_verified"
     )):

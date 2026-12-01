@@ -164,6 +164,21 @@ jobs:
           done
           test "$count" = 2
           echo "Both full server binaries compiled; retail gameplay/client data still NOT verified." >> "$GITHUB_STEP_SUMMARY"
+      - name: Smoke-test ELF executable startup and version without a database
+        run: |
+          set -euo pipefail
+          for name in worldserver bnetserver; do
+            bin=$(find "$RUNNER_TEMP/trinitycore-test/build" -type f -name "$name" -perm /111 | head -n 1)
+            test -n "$bin"
+            ldd "$bin" > "trinitycore-qa-$name-dependencies.txt"
+            if grep -Fq 'not found' "trinitycore-qa-$name-dependencies.txt"; then
+              echo "Missing dynamic dependencies for $name" >&2
+              exit 2
+            fi
+            timeout 30s "$bin" --version > "trinitycore-qa-$name-version.txt" 2>&1
+            test -s "trinitycore-qa-$name-version.txt"
+          done
+          echo "Ubuntu full server binaries passed executable --version startup without DB, NOT a character login." >> "$GITHUB_STEP_SUMMARY"
       - name: Publish only safe build receipt (NO installable binaries)
         if: success()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -172,6 +187,8 @@ jobs:
           path: |
             trinitycore-qa-source-revision.txt
             trinitycore-qa-build-sha256.txt
+            trinitycore-qa-*-version.txt
+            trinitycore-qa-*-dependencies.txt
           retention-days: 1
           if-no-files-found: error
   windows-full-server-trial:
@@ -278,6 +295,27 @@ jobs:
             [IO.File]::AppendAllText($receipt,($digest+'  '+$name+'.exe'+[Environment]::NewLine))
           }
           'Native Windows worldserver+bnetserver compiled (source-only QA, NOT runtime or client login verified).' >> $env:GITHUB_STEP_SUMMARY
+      - name: Smoke-test Windows PE executable startup and version without database
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $build=Join-Path $env:RUNNER_TEMP 'tc-windows-native-trial\build'
+          foreach($name in @('worldserver','bnetserver')){
+            $bins=@(Get-ChildItem -LiteralPath $build -Recurse -File -Filter ($name+'.exe'))
+            if ($bins.Count -ne 1) {throw ('WINDOWS_BINARY_MISSING_'+$name)}
+            $output=Join-Path $env:GITHUB_WORKSPACE ('trinitycore-windows-'+$name+'-version.txt')
+            $errors=Join-Path $env:RUNNER_TEMP ('trinitycore-windows-'+$name+'-stderr.txt')
+            $proc=Start-Process -FilePath $bins[0].FullName -ArgumentList '--version' -PassThru -NoNewWindow -RedirectStandardOutput $output -RedirectStandardError $errors
+            try {
+              if (-not $proc.WaitForExit(30000)) {
+                $proc.Kill()
+                throw ('WINDOWS_VERSION_STARTUP_TIMEOUT_'+$name)
+              }
+              if ($proc.ExitCode -ne 0) {throw ('WINDOWS_VERSION_STARTUP_FAILED_'+$name)}
+              if ((Get-Item -LiteralPath $output).Length -eq 0) {throw ('WINDOWS_VERSION_EMPTY_'+$name)}
+            } finally { $proc.Dispose() }
+          }
+          'Windows PE --version startup passed without DB; client login and production runtime remain unverified.' >> $env:GITHUB_STEP_SUMMARY
       - name: Publish only Windows source build receipt, never server executables
         if: success()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -286,5 +324,6 @@ jobs:
           path: |
             trinitycore-windows-qa-source-revision.txt
             trinitycore-windows-qa-build-sha256.txt
+            trinitycore-windows-*-version.txt
           retention-days: 1
           if-no-files-found: error

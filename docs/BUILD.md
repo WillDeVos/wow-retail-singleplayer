@@ -56,3 +56,10 @@ To test native Windows without a local builder, dispatch trinitycore-upstream.ym
 ## R22 Windows full TrinityCore build Boost setup
 
 Use only standard free GitHub-hosted Windows Server 2022 x64 for VS2022 full server trial; install Boost 1.84 precompiled MSVC14.3 x64 on the disposable runner via tools/Install-BoostHostedBits.ps1 (BITS only), pinned official Boost binaries archive SHA256 b14090362af9730ed9cc125b456a76d981b010060ee30e6d2eb109f8144fa444. The script refuses owner/local execution and ensures Boost_DIR points to the installed BoostConfig.cmake. Native CMake then attempts actual worldserver.exe and bnetserver.exe; live Windows11 runtime/loader still pending. Ubuntu 26.04 full source build is now confirmed green from run 46730155484.
+
+## R23 isolated executable startup QA without DB
+
+Both compiled TrinityCore real server programs accept a --version command-line switch and exit before reading a worldserver/bnetserver configuration or connecting to a MySQL database. The native GitHub Actions full-server QA therefore runs --version with 30-second process timeout, and verifies linker dependencies on Ubuntu, before calling an experimental native build accepted. It does NOT start a world, extract Blizzard data, create players or connect to a real database; those remain the next isolated server runtime gates.
+
+
+**R23 updated Windows Boost evidence:** R22 Windows run 46734682359 completed FAILURE after Boost BITS download and installer verification because the recursive config scan did not yield one accepted BoostConfig.cmake. R23 source selects only the 1.84.0/VC143/x64 CMake package and prints diagnostics otherwise. The program refuses wrong-version packages and has NOT built Windows worldserver/bnetserver yet.

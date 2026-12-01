@@ -60,3 +60,10 @@ P1 remains the first playable server. The source watcher now has native full Tri
 ## R22 P1 milestone: Ubuntu real server built; Windows Boost blocker recovered
 
 GitHub-hosted run 46730155484 succeeded on Ubuntu 26.04 x64 with real pinned TrinityCore worldserver and bnetserver ELF binaries and SHA256 receipt. This is now a source-build PASS, but neither a live realm nor first player login. Windows standard hosted run 46732094444 configured VS2022 but CMake failed at dep/boost/CMakeLists.txt because BoostConfig.cmake for filesystem, locale, program_options and regex was missing. R22 adds a disposable-host-only official Boost 1.84 MSVC14.3 x64 installer via Windows BITS with pinned SHA256 and exact byte-size verification; full Windows compiler/ABI/runtime acceptance still pending. P1 next is native Windows full build then isolated DELL/Windows realm with private databases and correct client 12.1.5.70961 connection; P2 launcher/login and P3 gameplay remain separate. No game-ready Release published.
+
+## R23 P1 dynamic executable startup smoke tests
+
+After native compilation, standard hosted Ubuntu 26.04 now verifies both ELF worldserver/bnetserver dynamic dependencies with ldd and runs --version with a 30-second timeout. Windows Server 2022 native build now verifies both PE worldserver.exe/bnetserver.exe --version with a 30-second timeout, checking exit code and nonempty output. These checks happen BEFORE database config and player realm startup. Ubuntu compiled binaries already PASS from R22; these newly added startup checks require fresh hosted acceptance. R22 Windows Boost BITS trial 46734682359 was in progress when R23 was prepared. No client login, realm runtime or DB migration is assumed.
+
+
+**R23 updated Windows Boost evidence:** R22 Windows full trial run 46734682359 completed FAILURE after official Boost BITS download/size/SHA256 verification and successful installer exit because the old BoostConfig.cmake discovery demanded one unqualified recursive match. R23 now checks exact Boost-1.84.0 in lib64-msvc-14.3 and reports safe path diagnostics if absent or ambiguous. Full Windows compilation is not yet verified.

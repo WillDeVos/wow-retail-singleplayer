@@ -7,7 +7,7 @@
     "retail-client",
     "customizations"
   ],
-  "latest_handover": "docs/handovers/2026-12-01-r22-ubuntu-full-build-green-windows-boost-bits-recovery.md",
+  "latest_handover": "docs/handovers/2026-12-01-r23-native-server-binary-version-smoke-tests.md",
   "topology_wizard": {
     "plan_generator_implemented": true,
     "supported_layouts": [
@@ -94,6 +94,14 @@
     "ubuntu_full_server_binaries_compiled": true,
     "ubuntu_full_build_run": "https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46730155484",
     "windows_boost_dependency_failure_observed": true,
-    "windows_verified_boost_bits_setup_source": true
+    "windows_verified_boost_bits_setup_source": true,
+    "server_binary_version_smoke_source_defined": true,
+    "ubuntu_server_binary_startup_smoke_verified": false,
+    "windows_server_binary_startup_smoke_verified": false,
+    "windows_boost_bits_installer_verified_r22": true,
+    "windows_boost_cmake_config_discovery_r22_failed": true,
+    "windows_boost_exact_x64_config_discovery_source": true,
+    "windows_boost_full_build_after_recovery_verified": false,
+    "r22_windows_boost_run": "https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46734682359"
   }
 }

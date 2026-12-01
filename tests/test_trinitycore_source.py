@@ -110,6 +110,26 @@ class SourceTrackerTests(unittest.TestCase):
         self.assertIn("./tools/Install-BoostHostedBits.ps1",wf)
         self.assertIn("-DBOOST_ROOT=$env:BOOST_ROOT",wf)
         self.assertIn("-DBoost_DIR=$env:Boost_DIR",wf)
+    def test_real_server_smoke_version_runs_without_player_database(self):
+        workflow=(Path(__file__).resolve().parents[1]/
+                  ".github/workflows/trinitycore-upstream.yml").read_text(encoding="utf-8")
+        self.assertIn("Smoke-test ELF executable startup and version without a database",workflow)
+        self.assertIn('timeout 30s "$bin" --version',workflow)
+        self.assertIn("ldd",workflow)
+        self.assertIn("Smoke-test Windows PE executable startup and version without database",workflow)
+        self.assertIn("-ArgumentList '--version'",workflow)
+        self.assertIn("WaitForExit(30000)",workflow)
+        self.assertIn("NOT a character login",workflow)
+        self.assertNotIn("start worldserver --config",workflow)
+    def test_boost_cmake_selects_only_matching_184_msvc143_x64(self):
+        script=(Path(__file__).resolve().parents[1]/
+                "tools/Install-BoostHostedBits.ps1").read_text(encoding="utf-8")
+        self.assertIn("lib64-msvc-14.3",script)
+        self.assertIn("Boost-1.84.0",script)
+        self.assertIn("matching=",script)
+        self.assertIn("config_paths=",script)
+        self.assertIn("BOOST_INSTALL_EXPECTED_X64_CMAKE_CONFIG_MISSING_OR_AMBIGUOUS",script)
+        self.assertNotIn("BOOST_INSTALL_NO_UNIQUE_BOOSTCONFIG_CMAKE",script)
     def test_exact_fork_upstream_and_pin_success(self):
         result=current_status(self.policy_obj(),reader=self.reader())
         self.assertTrue(result.fork_is_official)

@@ -64,3 +64,7 @@ All future legal server binaries must identify their exact WillDeVos/TrinityCore
 ## R22 generated source QA binaries are NOT public Releases
 
 The Ubuntu 26.04 x64 native TrinityCore source trial run 46730155484 compiled worldserver/bnetserver and produced only one-day revision/SHA256 receipts. The real binaries were NOT distributed as game-ready Releases. Windows full build remains pending after a missing Boost CMake package; the next GitHub-hosted source trial uses BITS plus SHA256 pinned official Boost installer, not an unreviewed download. Before public Windows/Ubuntu binaries, independently validate legal corresponding source/GPL, native runtime and actual client login/backup/restore.
+
+## R23 compiler PASS is not a game-ready binary
+
+Even after both full worldserver and bnetserver compile from published GPL source, public game Releases remain blocked until native dependency/--version smoke, real isolated service/database startup, client build/protocol/authentication and character login acceptance, as well as corresponding GPL source/third-party notices and tested rollback. R23 adds the safe process startup check but has not yet verified it on hosted runners.

@@ -2,6 +2,13 @@
 
 **There is no downloadable game-ready binary Release yet.** These are development changes, not claims that the retail client can log into a working worldserver. Versioned end-user Releases will be published only after both platform builds, licensing, data handling, real runtime QA and compatible-client acceptance.
 
+## 1 December 2026 — 21:16 CET — R23: Real server executable startup checks
+
+**Added:** Ubuntu and Windows full-server GitHub-hosted CI trials now include a safe executable startup verification after successful compilation. Both actual TrinityCore worldserver and bnetserver binaries must exit successfully after the --version argument, before any configuration file or database is loaded. Ubuntu also checks for missing dynamic linker dependencies; Windows applies a 30-second exit timeout.
+
+**Why:** An ELF or PE executable can compile but still fail at launch because of missing runtime libraries. This extra gate catches those errors without starting a realm, touching a database, changing accounts or accessing Blizzard game files. Test results are retained as short-lived QA receipts, not public ready-to-run server packages.
+
+**Current evidence:** Ubuntu full game binaries are already compiled from the pinned fork revision. This newly added startup check needs its own hosted run; the Windows R22 BITS download and installer passed size/SHA256/installation checks, but the job FAILED because BoostConfig.cmake discovery found no unique matching path. R23 now selects the exact expected Boost 1.84 MSVC 14.3 x64 CMake configuration and prints safe diagnostic directory details when missing. A new hosted trial is still required. Neither an authenticated client login nor an in-game session has been accepted yet.
 ## 1 December 2026 — R22: First real Ubuntu game-server binaries compiled; Windows Boost fix
 
 **Major build milestone:** Our actual TrinityCore fork compiled both Ubuntu 26.04 x86-64 worldserver and bnetserver successfully. The native GitHub Actions run 46730155484 completed successfully with ELF/SHA256 build receipts. These are real server binaries, although isolated database startup and character login have not yet been tested.

@@ -93,3 +93,10 @@ The trinitycore-upstream.yml workflow adds optional build_windows manual input a
 ## R22 actual Ubuntu full build green; Windows Boost BITS source repair
 
 The real pinned TrinityCore full Linux build run 46730155484 finished SUCCESS on free standard ubuntu-26.04 x64, checking both worldserver and bnetserver ELF/SHA256. This is not a live runtime acceptance. Windows Server 2022 native VS2022 run 46732094444 failed at CMake dep/boost/CMakeLists.txt:47, BoostConfig.cmake not found. The new tools/Install-BoostHostedBits.ps1 is permitted only on disposable GitHub Windows runner and uses native Start-BitsTransfer to fetch official archives.boost.io Boost 1.84 MSVC14.3 x64 installer, verifies exact 206493199 bytes and SHA256 b14090362af9730ed9cc125b456a76d981b010060ee30e6d2eb109f8144fa444, installs silently into RUNNER_TEMP, checks BoostConfig.cmake and exports BOOST_ROOT/Boost_DIR for CMake. No alternate Windows file downloader, no paid runner, and no Blizzard assets. Full Windows re-trial pending.
+
+## R23 native runtime linker and version smoke QA
+
+TrinityCore worldserver and bnetserver source main() directly supports --version and returns before configuration/database initialization. R23 adds isolated hosted version startup gates to both Ubuntu and Windows full-server trials, after ELF/PE ABI and SHA256 checks: Linux checks ldd for missing libraries and timeout 30s binary --version; Windows Start-Process --version, WaitForExit(30000), exit code and nonempty stdout. Version and linker receipts expire after one day. Green compiler success without successful smoke remains incomplete runtime acceptance; even a green smoke test does NOT prove database, network, player account or retail client login.
+
+
+**R23 updated Windows Boost evidence:** R22 Windows Boost trial run 46734682359 verified the official Boost 1.84 MSVC 14.3 x64 binary through BITS (size and SHA256) and completed its installer, but failed in the config discovery guard before CMake. R23 narrows accepted BoostConfig.cmake to matching x64 MSVC14.3 Boost-1.84.0 and adds a safe folder summary on failure. No compile accepted until a fresh hosted trial passes.

@@ -70,3 +70,10 @@ The watcher now contains native full server trial jobs for Ubuntu 26.04 and Wind
 ## R22 real source-build acceptance from owner fork
 
 The Ubuntu full TrinityCore build trial on verified owner fork source revision 2ce3ec2216f642850f1aa6c9a7a93c99f07666e9 is GREEN: GitHub Actions run 46730155484 produced real worldserver/bnetserver ELF and hashes on native Ubuntu 26.04. Next Windows full trial run 46732094444 failed only at missing Boost 1.84 CMake package during configure, recovered in source by BITS-verified Boost setup for the next trial. Do NOT equate successful compilation with working launcher/client login or data/DB acceptance; no fork master or pin changes and no automatic source promotion.
+
+## R23 upstream candidate requires real executable smoke
+
+New upstream TrinityCore fixes must be evaluated using actual owner-pinned source-built Windows and Ubuntu server binaries, with native --version startup smoke in addition to CMake, ABI and hash checks. The version command exits before configuration/database initialization in the pinned main() source. This helps detect missing DLLs or shared libraries without touching user data, but cannot establish full client protocol or gameplay compatibility. Only reviewed and accepted fixes may advance the fork and separate release pin.
+
+
+**R23 updated Windows Boost evidence:** The R22 standard Windows hosted build retrial confirmed BITS/SHA256-pinned official Boost 1.84 MSVC 14.3 binary installation but did not reach Windows CMake because the package config directory did not meet the old unique discovery rule. R23 config search is exact version/arch/toolset, with diagnostic guard. Upstream fix adoption remains blocked until both platforms compile and runtime/client data checks pass.
