@@ -49,3 +49,7 @@ On verified master worldserver use its documented console command bnetaccount cr
 A client-compatible pinned upstream server, Windows 11 and Ubuntu 26.04 worldserver/bnetserver builds, private database provisioning, matching extracted data, actual retail launcher compatibility, connectivity and real in-game validation are still required. This tool is a safe setup PLANNER, not a finished installer.
 
 Official references: https://trinitycore.info/install/Client-Setup , https://trinitycore.info/install/Networking , https://trinitycore.info/install/Final-Server-Steps , https://trinitycore.info/install/Server-Setup .
+
+## Launcher connection + player accounts
+
+For a visitor-friendly GUI, launch START-LAUNCHER-WINDOWS.cmd (Python 3 required) from the public repo. It compares client and server builds, offers safe existing-client version selection, warns and blocks unknown compatibility, previews/backs up the Config.wtf portal with explicit approval, and exposes account-create/password/game-account controls through owner-authenticated loopback TrinityCore SOAP. For a remote server use the built-in SSH tunnel; never expose SOAP on LAN. See [launcher](LAUNCHER.md). The real server binaries and compatible connection loader are still unavailable from this project.

@@ -12,3 +12,7 @@ Current scope: server/solo_balance is a pure C++17 health/damage calculation wit
 Full acceptance needs a Linux ELF worldserver, matching dependencies and SQL schema, a compatible owner-installed retail client build, private test realm and successful authentication/character login, actual solo encounters and controller tests.
 
 Keep secrets, hostnames, real installation paths, game assets, database dumps, account details and private network information out of GitHub.
+
+## Windows custom launcher (R13 source implementation)
+
+The Windows visitor GUI under launcher/ does exact client Win32/.build.info version detection and comparison against a server build receipt (unverified sample defaults to false), strongly recommends server rollback when mismatched, selects ONLY already-owned matching client folders on experimental sync, and makes Config.wtf portal edits only with user permission and private backup. A strict loopback-only TrinityCore SOAP client provides allowlisted create/password/game-account operations, with encrypted SSH forwarding for remote Windows or Ubuntu hosts. No direct SQL, exposed SOAP on LAN, account secrets on disk or game executable patching. A real compatible client connection protocol loader, server-build receipts and live login/account tests are STILL PENDING; current GUI is a frontend rather than a patcher.

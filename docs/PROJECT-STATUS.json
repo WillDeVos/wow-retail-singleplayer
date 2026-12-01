@@ -7,7 +7,7 @@
     "retail-client",
     "customizations"
   ],
-  "latest_handover": "docs/handovers/2026-12-01-r12-setup-and-butler-ci-verified.md",
+  "latest_handover": "docs/handovers/2026-12-01-r13-launcher-version-admin-foundation.md",
   "topology_wizard": {
     "plan_generator_implemented": true,
     "supported_layouts": [
@@ -34,5 +34,17 @@
     "retail_client_compatible": false,
     "authenticated_gameplay_verified": false,
     "binary_release_published": false
+  },
+  "launcher": {
+    "gui_source_implemented": true,
+    "version_comparison_offline_tested": true,
+    "win32_exe_and_build_info_detection_implemented": true,
+    "installed_matching_client_selection_implemented": true,
+    "automatic_proprietary_client_download": false,
+    "client_protocol_loader_built": false,
+    "config_portal_backup_and_rollback_source_implemented": true,
+    "local_soap_account_client_offline_tested": true,
+    "live_account_creation_verified": false,
+    "live_game_connection_verified": false
   }
 }

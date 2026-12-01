@@ -16,7 +16,11 @@ REQUIRED = [
     "server/butler/include/butler/policy.hpp",
     "server/butler/tests/policy_tests.cpp",
     "client/native-ui/input_mode.lua", "tools/setup_wizard.py",
-    "tests/test_setup_wizard.py"
+    "tests/test_setup_wizard.py", "docs/LAUNCHER.md",
+    "launcher/app.py", "launcher/admin.py", "launcher/portal.py",
+    "launcher/versioning.py", "Launch-WoW-Singleplayer.pyw",
+    "START-LAUNCHER-WINDOWS.cmd", "config/server-build.example.json",
+    "tests/test_launcher.py"
 ]
 
 def check():
@@ -42,13 +46,14 @@ def check():
     if latest not in readme:
         raise ValueError("README latest handover link is stale")
     if not all(name in readme for name in (
+        "docs/LAUNCHER.md",
         "docs/SETUP-TOPOLOGIES.md", "docs/BUTLER-DESIGN.md",
         "docs/CONTROLLER-UI.md", "docs/PROJECT-STATUS.json"
     )):
         raise ValueError("README misses user-facing current documentation")
     index = (ROOT / "docs/index.md").read_text(encoding="utf-8")
     if not all(name in index for name in (
-        "SETUP-TOPOLOGIES.html", "BUTLER-DESIGN.html", "CONTROLLER-UI.html"
+        "SETUP-TOPOLOGIES.html", "BUTLER-DESIGN.html", "CONTROLLER-UI.html", "LAUNCHER.html"
     )):
         raise ValueError("Public GitHub Pages misses setup/gameplay links")
     layouts = status["topology_wizard"].get("supported_layouts", [])
@@ -64,6 +69,20 @@ def check():
         status["gameplay"]["whistle_spell_or_item"] or
         status["gameplay"]["controller_ui_installed_and_tested"]):
         raise ValueError("Unverified gameplay implementation claimed")
+    launcher = status.get("launcher", {})
+    if not all(launcher.get(key) is True for key in (
+        "gui_source_implemented", "version_comparison_offline_tested",
+        "win32_exe_and_build_info_detection_implemented",
+        "installed_matching_client_selection_implemented",
+        "config_portal_backup_and_rollback_source_implemented",
+        "local_soap_account_client_offline_tested"
+    )):
+        raise ValueError("Source launcher status not synchronized with tested implementation")
+    if any(launcher.get(key) is not False for key in (
+        "automatic_proprietary_client_download", "client_protocol_loader_built",
+        "live_account_creation_verified", "live_game_connection_verified"
+    )):
+        raise ValueError("Unsupported live launcher/account/loader capability claimed")
     if not status["topology_wizard"]["plan_generator_implemented"]:
         raise ValueError("Wizard implementation status contradicts source")
     if status["topology_wizard"]["modifies_client"] or status["topology_wizard"]["creates_accounts"]:

@@ -39,7 +39,9 @@ jobs:
           test "$VERSION_ID" = 26.04
           test "$(uname -m)" = x86_64
           printf 'Build OS: Ubuntu %s x86_64\n' "$VERSION_ID"
-      - name: Test three-topology private setup wizard
+      - name: Test custom launcher version and account safeguards
+        shell: bash
+        run: python -m unittest -v tests.test_launcher      - name: Test three-topology private setup wizard
         shell: bash
         run: python -m unittest -v tests.test_setup_wizard
       - name: Reject stale user documentation
@@ -92,7 +94,9 @@ jobs:
         run: |
           if (-not $IsWindows -or [Environment]::Is64BitOperatingSystem -ne $true) { throw 'WINDOWS_X64_REQUIRED' }
           Write-Host "Hosted Windows x64 build. This is NOT a native Windows 11 acceptance test."
-      - name: Test three-topology private setup wizard
+      - name: Test custom launcher version and account safeguards
+        shell: pwsh
+        run: python -m unittest -v tests.test_launcher      - name: Test three-topology private setup wizard
         shell: pwsh
         run: python -m unittest -v tests.test_setup_wizard
       - name: Reject stale user documentation

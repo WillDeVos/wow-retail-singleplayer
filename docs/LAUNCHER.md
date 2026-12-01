@@ -1,0 +1,58 @@
+# Windows launcher: version matching, client profiles and account management (R13)
+
+**Status:** Implemented source-only Python/Tk Windows launcher frontend, with offline unit tests. Full compatible TrinityCore worldserver/bnetserver binaries, a certified client protocol loader, and end-to-end account/gameplay tests DO NOT EXIST yet. A desktop GUI is not a game client connection patcher.
+
+## Start the desktop launcher
+
+Double-click START-LAUNCHER-WINDOWS.cmd (Python 3 with Tkinter required) or Launch-WoW-Singleplayer.pyw from the repository root. Or open the repo root in PowerShell and run:
+
+    python -m launcher.app
+
+Select any existing, independently obtained World of Warcraft retail game folder (any Windows drive); then select a real server build receipt. An example file config/server-build.example.json deliberately has supported_client_version=null and acceptance_verified=false because no full server build has passed this project's acceptance.
+
+## Client ↔ server version and synchronization
+
+- Detect the local Wow.exe Windows VERSIONINFO without executing it, also parse the visitor's installed .build.info (Product=wow, Active=1, Version).
+- A disagreement between executable and installation metadata produces UNKNOWN, not a guessed version.
+- Compare exact four-part client build to the server build receipt's supported_client_version. Unknown/missing acceptance is UNKNOWN and fails closed.
+- Mismatch shows BOTH versions and explicitly warns authentication, content, saves and gameplay may fail. **RECOMMENDED: restore a supported server Release matching your client, or wait for the next server release.**
+- The **Sync client version to server** button selects a DIFFERENT CLIENT INSTALLATION already owned/installed, verifies it matches, and switches the selected profile. **Restore original client choice** immediately switches back. No downloads, overwrites, copying or patching.
+- Optional clearly labeled experimental mismatch acknowledgment PLUS confirmation allows deliberate unsupported testing. It still requires a genuine accepted server receipt and compatible owner-selected connection loader, and never guarantees login.
+
+No version-specific proprietary Blizzard files can be downloaded or redistributed by this public launcher; no automatic client downgrade is available. If desired, official Battle.net can update the visitor's authorized installation, but that may move it farther from the server build.
+
+## Custom connection frontend versus required retail protocol loader
+
+The GUI controls version checks, client choices, Config.wtf portal, safe account requests and launch handoff. TrinityCore master requires additional version-specific client-connection support. We have **not** yet built or verified that protocol component; the GUI only invokes an already-authorized separate loader executable INSIDE the chosen game folder after version and security checks. A user-provided server manifest is not cryptographic proof of a functioning server; signed build provenance and exact loader verification will come with actual source-matched game-server releases.
+
+## Safe client portal configuration
+
+Choose windows-all (loopback 127.0.0.1), windows-client-windows-server (private LAN), or windows-client-ubuntu-server (private LAN). After verified client/server versions, press **Back up and apply Config.wtf portal** and explicitly approve. It edits ONLY an existing selected game's WTF/Config.wtf after creating a private original backup outside Git/game directories. **Restore previous Config.wtf** rolls back. Unknown versions block changes; experimental mismatches require separate consent. No executable patches, network port-forwarding or database changes occur.
+
+## Friendly player account controls — TrinityCore SOAP
+
+The Player accounts tab includes buttons for:
+- Create player: bnetaccount create.
+- Change password: bnetaccount set password.
+- Add a game account: bnetaccount gameaccountcreate.
+- List game accounts: bnetaccount listgameaccounts.
+
+These are restricted, typed, checked SOAP requests against the running, authenticated worldserver; no user needs to type console commands for routine operations once the admin service is securely set up. SOAP must bind exclusively to server 127.0.0.1:7878 and use a least-privilege admin account with narrow role-based access controls. SOAP normally runs as plaintext HTTP Basic: NEVER expose it to LAN or WAN, and DO NOT use it remotely without encryption.
+
+For a separate Windows or Ubuntu server, configure SSH key auth/known-host trust once. Enter the trusted SSH alias and click **Connect local / create secure SSH tunnel**. The launcher creates a loopback-only forward through the server's private SSH endpoint, with no passwords on OS command lines; it stops the tunnel when closed. Do not send admin passwords to untrusted hosts.
+
+Admin and player passwords are masked and remain in process memory, not local profiles or source. Strong input validation prevents arbitrary commands and denies GM privilege manipulation, SQL and deleting accounts. IMPORTANT: the upstream worldserver may log SOAP commands that include a player password; disable sensitive command logging, protect worldserver logs, and prefer a future secret-safe native administration adapter.
+
+A one-time, authorized server-owner bootstrap is still needed to provision SOAP and a restricted admin account. The frontend cannot securely invent administrator rights. No player account has yet been created against a real server by this project, and this UI is not evidence that the game is playable.
+
+## QA and missing requirements
+
+Offline tests validate exact version statuses, conflicting executable/installation metadata, matching user-owned client selection, no implicit downloads, input injection rejection, local-only SOAP, safe XML parsing, version-gated portal changes, private backup and rollback, including UTF-8 BOM preservation. Hosted Ubuntu 26.04 and Windows x64 jobs run these checks as well as C++ tests. Live SSH tunnel, SOAP account creation and retail authentication still need a genuine disposable server and client.
+
+The project still needs: full Windows and Ubuntu TrinityCore server builds, source-matched supported version receipts, a separately tested version-specific connection loader, real network and account QA, and an independently supported server Release. No Blizzard client, maps or assets ship here.
+
+Authoritative references:
+- https://trinitycore.info/install/Client-Setup
+- https://trinitycore.info/how-to/SOAP
+- https://trinitycore.info/how-to/gm-commands
+- https://github.com/TrinityCore/TrinityCore/blob/2ce3ec2216f642850f1aa6c9a7a93c99f07666e9/src/server/scripts/Commands/cs_battlenet_account.cpp

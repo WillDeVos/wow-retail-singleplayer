@@ -52,3 +52,8 @@ The first hosted workflow at source commit e86a18d94c4ee527bd59d6bc64f561967ed6a
 ## R11 additional hosted quality gates
 
 Both hosted Windows x64 and Ubuntu 26.04 x64 CI jobs also execute Python standard-library visitor setup unit tests and tools/check_docs.py freshness contract. They CMake-compile the standalone original butler fair-play policy with CTest alongside solo_balance. Neither CI job provides an in-game NPC or a playable server.
+
+
+## R13 Windows launcher acceptance tests
+
+The two public hosted source CI jobs run Python tests.test_launcher using mocked local SOAP and versions, alongside 13 visitor-setup tests, two C++ CTests and tools/check_docs.py. Test results are source-only and do NOT prove actual retail client connection, real account creation, Win11 GUI click acceptance or proprietary client-loader compatibility.

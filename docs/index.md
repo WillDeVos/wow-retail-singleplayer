@@ -20,6 +20,11 @@ An **unofficial** open-source engineering project researching a solo-friendly Tr
 - [Issues](https://github.com/WillDeVos/wow-retail-singleplayer/issues)
 - [Discussions](https://github.com/WillDeVos/wow-retail-singleplayer/discussions)
 
+## Custom Windows launcher
+
+- [Launcher: client/server version mismatch, safe alignment and player accounts](LAUNCHER.html)
+- Source entrypoint: [START-LAUNCHER-WINDOWS.cmd](https://github.com/WillDeVos/wow-retail-singleplayer/blob/main/START-LAUNCHER-WINDOWS.cmd)
+- Status: GUI source and offline tests exist, but no complete compatible server or certified client connection loader is shipped.
 ## Visitor setup and interface
 
 - [Three installation layouts and configuration wizard](SETUP-TOPOLOGIES.html)
