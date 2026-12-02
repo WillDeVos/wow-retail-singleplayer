@@ -53,3 +53,11 @@ Official references: https://trinitycore.info/install/Client-Setup , https://tri
 ## Launcher connection + player accounts
 
 For a visitor-friendly GUI, launch START-LAUNCHER-WINDOWS.cmd (Python 3 required) from the public repo. It compares client and server builds, offers safe existing-client version selection, warns and blocks unknown compatibility, previews/backs up the Config.wtf portal with explicit approval, and exposes account-create/password/game-account controls through owner-authenticated loopback TrinityCore SOAP. For a remote server use the built-in SSH tunnel; never expose SOAP on LAN. See [launcher](LAUNCHER.md). The real server binaries and compatible connection loader are still unavailable from this project.
+
+## R49 mandatory check for a newer retail client before extraction or login
+
+Original owner fork source pin 2ce3ec2216f642850f1aa6c9a7a93c99f07666e9 currently matches upstream TrinityCore master, with auth source latest build 12.1.5.70961. LENOVO private retail client read-only Windows version shows 12.1.7.71240, not present in the pinned source's auth build/Win-x64 auth-key/realm update. Staged original GPL four Windows extractors are NOT approval to execute on incompatible client data. First run the source-backed safe PowerShell read-only check from a local clean repo checkout:
+
+    pwsh -NoProfile -File tools/Inspect-OriginalRetailBuild.ps1 -ClientRoot 'YOUR_PRIVATE_WOW_INSTALL_ROOT' -ReportOnly
+
+This reads only _retail_/Wow.exe VersionInfo and source pin/manifest; no extractors, no client modification or Config.wtf change. Unverified builds report disposition NEWER_THAN_PINNED_SOURCE_AUTH_BUILD_UNVERIFIED and by default return nonzero without ReportOnly. This is a gate, NOT a workaround or proof of compatible login; do not invent authentication keys or overwrite real client files. A separate verified source-supported build/protocol is needed before real extraction, owner DELL world setup or multiplayer account login.

@@ -32,11 +32,18 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'REFUSE_ORIGINAL_EXTRACTOR_BUILD_SAFETY_TESTS' }
           python -m unittest -q tests.test_original_extractor_archive
           if ($LASTEXITCODE -ne 0) { throw 'REFUSE_ORIGINAL_EXTRACTOR_ARCHIVE_TESTS' }
+          python -m unittest -q tests.test_original_client_build_gate
+          if ($LASTEXITCODE -ne 0) { throw 'REFUSE_ORIGINAL_CLIENT_SOURCE_BUILD_POLICY' }
           $tokens=$null; $parseErrors=$null
           [void][Management.Automation.Language.Parser]::ParseFile(
             (Join-Path $PWD 'tools/Package-Original-WindowsExtractors.ps1'),
             [ref]$tokens,[ref]$parseErrors)
           if ($parseErrors.Count -gt 0) { throw 'REFUSE_ORIGINAL_EXTRACTOR_POWERSHELL_SYNTAX_ERRORS' }
+          $tokens=$null; $parseErrors=$null
+          [void][Management.Automation.Language.Parser]::ParseFile(
+            (Join-Path $PWD 'tools/Inspect-OriginalRetailBuild.ps1'),
+            [ref]$tokens,[ref]$parseErrors)
+          if ($parseErrors.Count -gt 0) { throw 'REFUSE_ORIGINAL_CLIENT_BUILD_POWERSHELL_SYNTAX_ERRORS' }
           $original=@(Get-Content config/upstream.lock | Where-Object { $_ -cmatch '^[0-9a-f]{40}$' })
           if ($original.Count -ne 1 -or $original[0] -cne '2ce3ec2216f642850f1aa6c9a7a93c99f07666e9') {
             throw 'REFUSE_UNREVIEWED_OR_COMMENTED_SOURCE_PIN'

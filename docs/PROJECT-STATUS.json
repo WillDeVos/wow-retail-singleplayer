@@ -7,7 +7,7 @@
     "retail-client",
     "customizations"
   ],
-  "latest_handover": "docs/handovers/2026-12-02-r48-original-windows-extractor-owner-qa-archive.md",
+  "latest_handover": "docs/handovers/2026-12-02-r49-real-windows-qa-tools-lenovo-staged-client-build-compatibility.md",
   "topology_wizard": {
     "plan_generator_implemented": true,
     "supported_layouts": [
@@ -283,9 +283,24 @@
     "r48_original_extractor_archive_sha256_manifest_source_defined": true,
     "r48_gpl_and_third_party_license_gate_defined": true,
     "r48_one_day_qa_extractor_artifact_source_defined": true,
-    "r48_owner_only_real_windows_extractor_qa_archive_hosted_verified": false,
-    "r48_extractor_zip_contents_sha256_hosted_verified": false,
-    "r48_real_owner_lenovo_extractor_package_staged_verified": false,
-    "r48_real_owner_game_files_extracted": false
+    "r48_owner_only_real_windows_extractor_qa_archive_hosted_verified": true,
+    "r48_extractor_zip_contents_sha256_hosted_verified": true,
+    "r48_real_owner_lenovo_extractor_package_staged_verified": true,
+    "r48_real_owner_game_files_extracted": false,
+    "r48_actual_native_windows_archive_run": "https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46829877849",
+    "r48_source_built_archive_zip_sha256": "4f2dfd4c43796f86d9b341dd850b135bc7b4200461600d76e82b23eebdff45c8",
+    "r48_actions_artifact_id": 15578869421,
+    "r48_artifact_expires_utc": "2026-12-03T07:11:25Z",
+    "r48_private_lenovo_windows_bits_stage_sha256_verified": true,
+    "r48_private_lenovo_verified_executable_count": 4,
+    "r48_private_lenovo_verified_dll_count": 2,
+    "r49_owner_retail_build_metadata_read_only_verified": true,
+    "r49_owner_installed_retail_build": 71240,
+    "r49_pinned_original_latest_auth_supported_build": 70961,
+    "r49_original_upstream_master_matches_pin_verified": true,
+    "r49_original_source_build_compatibility_readonly_gate_defined": true,
+    "r49_owner_current_retail_build_supported_by_pinned_auth_source": false,
+    "r49_owner_real_retail_login_verified": false,
+    "r49_original_client_extraction_performed": false
   }
 }

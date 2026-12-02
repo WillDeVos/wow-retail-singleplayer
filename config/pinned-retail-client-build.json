@@ -1,0 +1,13 @@
+{
+  "original_source_repo": "WillDeVos/TrinityCore",
+  "original_upstream_repo": "TrinityCore/TrinityCore",
+  "approved_pinned_source_sha": "2ce3ec2216f642850f1aa6c9a7a93c99f07666e9",
+  "auth_base_source": "sql/base/auth_database.sql",
+  "latest_declared_auth_update": "sql/updates/auth/master/2026_11_18_00_auth.sql",
+  "latest_declared_build": 70961,
+  "latest_declared_version": "12.1.5",
+  "latest_declared_build_has_win_x64_wow_auth_key_record": true,
+  "latest_source_realm_default_build": 70961,
+  "compatibility_is_not_proven_by_build_info_alone": true,
+  "client_content_and_account_credentials_included": false
+}
