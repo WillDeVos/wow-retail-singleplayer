@@ -60,3 +60,7 @@ A full independent checksum scan is expensive for a 140 GB client. Do it once at
 - Third-party launcher candid limitation https://github.com/Elysium-Gaming/Elysium-Launcher; not a verified 71240 worldserver replacement.
 
 Snapshots are owned locally and may be subject to applicable game licensing terms. This repository distributes **only GPL/open-source launcher and server engineering code**, never copies of the game.
+
+## R54 acceptance update — the current public design is now a real downloadable Windows EXE
+
+Portable Windows GUI v0.1.0-launcher-preview, source commit 628bfa11891abc77ea0aca86d24528a8d240d38a, actually compiled and executed from its bundled executable on standard free Windows2022 AND owner's Windows 11. Both executed a synthetic retail-shaped full local SHA256 copy with no Python separately installed, no Scheduled Tasks, no owner game changes. Public EXE SHA256 e49cdf37ccb3d4a5c50522e51ce6b699756ce54c40397514d5ee3bf27643e035; https://github.com/WillDeVos/wow-retail-singleplayer/releases/tag/v0.1.0-launcher-preview. R51 legacy owner task remains only for completion of existing 71240 first emergency backup, recurring task deleted. The in-app-only user copy workflow is the active public implementation. Actual client 71240 versus original source-supported 70961 remains unresolved as a SERVER project, not a launcher-copy defect.

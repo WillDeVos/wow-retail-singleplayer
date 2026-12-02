@@ -7,7 +7,7 @@
     "retail-client",
     "customizations"
   ],
-  "latest_handover": "docs/handovers/2026-12-02-r53-single-exe-first-launch-discovery-disk-picker-and-verified-play-copy.md",
+  "latest_handover": "docs/handovers/2026-12-02-r54-real-native-standalone-launcher-windows11-and-public-prerelease.md",
   "topology_wizard": {
     "plan_generator_implemented": true,
     "supported_layouts": [
@@ -351,8 +351,20 @@
     "r53_old_recurring_watcher_unregistered_on_lenovo": true,
     "r53_one_time_r51_checksum_job_left_to_preserve_data": true,
     "r53_source_ci_portable_windows_onefile_exe_defined": true,
-    "r53_frozen_windows_exe_real_host_verified": false,
+    "r53_frozen_windows_exe_real_host_verified": true,
     "r53_real_71240_server_login_accepted": false,
-    "r53_first_71240_legacy_snapshot_full_hash_complete": false
+    "r53_first_71240_legacy_snapshot_full_hash_complete": false,
+    "r54_native_windows2022_frozen_single_gui_exe_sha256_verified": true,
+    "r54_real_windows11_frozen_launcher_execution_copy_sha256_accepted": true,
+    "r54_source_windows_ubuntu_ci_green": true,
+    "r54_no_python_scheduled_tasks_required_for_portable_launcher": true,
+    "r54_public_github_prerelease_single_exe_published": true,
+    "r54_actual_public_exe_sha256": "e49cdf37ccb3d4a5c50522e51ce6b699756ce54c40397514d5ee3bf27643e035",
+    "r54_public_release_url": "https://github.com/WillDeVos/wow-retail-singleplayer/releases/tag/v0.1.0-launcher-preview",
+    "r54_real_windows2022_portable_build_run": "https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46843696452",
+    "r54_real_dual_source_ci_run": "https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46843696345",
+    "r54_public_release_exe_size_bytes": 13272395,
+    "r54_owner_real_71240_gameplay_verified": false,
+    "r54_lenovo_legacy_71240_one_time_hash_finalized": false
   }
 }

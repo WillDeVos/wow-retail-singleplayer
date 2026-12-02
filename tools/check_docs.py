@@ -234,6 +234,12 @@ def check():
         "r53_old_recurring_watcher_unregistered_on_lenovo",
         "r53_one_time_r51_checksum_job_left_to_preserve_data",
         "r53_source_ci_portable_windows_onefile_exe_defined",
+        "r53_frozen_windows_exe_real_host_verified",
+        "r54_native_windows2022_frozen_single_gui_exe_sha256_verified",
+        "r54_real_windows11_frozen_launcher_execution_copy_sha256_accepted",
+        "r54_source_windows_ubuntu_ci_green",
+        "r54_no_python_scheduled_tasks_required_for_portable_launcher",
+        "r54_public_github_prerelease_single_exe_published",
         "windows_boost_bits_installer_verified_r22",
         "windows_boost_cmake_config_discovery_r22_failed",
         "windows_boost_exact_x64_config_discovery_source",
@@ -302,9 +308,10 @@ def check():
         "r52_owner_71240_full_sha256_verified",
         "r52_owner_play_copy_verified",
         "r52_actual_71240_compatible_worldserver_login_verified",
-        "r53_frozen_windows_exe_real_host_verified",
         "r53_real_71240_server_login_accepted",
         "r53_first_71240_legacy_snapshot_full_hash_complete",
+        "r54_owner_real_71240_gameplay_verified",
+        "r54_lenovo_legacy_71240_one_time_hash_finalized",
     )):
         raise ValueError("Unverified full server build/upstream merge/gameplay claimed")
     if not all(name in readme for name in (
