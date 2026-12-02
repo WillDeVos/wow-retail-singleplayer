@@ -33,6 +33,9 @@ public static class SelfTest
             var location=ClientManager.NewCopyPath(inspection,dest);
             var receipt=await clients.CopyAsync(inspection,location,null,CancellationToken.None);
             var verified=clients.ReadReceipt(location);
+            var rediscovered=clients.DiscoverPreservedCopies(dest);
+            if (rediscovered.Count(c=>c.FullSha256Verified && c.CopyRoot==location)!=1)
+                throw new InvalidOperationException("Existing verified copy was not rediscovered.");
             if (receipt.TotalFiles!=3 || verified?.FullSha256Verified!=true
                 || verified.VerifiedBytes!=inspection.TotalBytes)
                 throw new InvalidOperationException("Native WPF standalone retail SHA-256 copy failed.");

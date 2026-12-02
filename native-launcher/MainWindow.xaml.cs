@@ -22,6 +22,7 @@ public partial class MainWindow : Window
     private string? _stagedFile;
     private ReleaseAsset? _stagedAsset;
     private ClientCopyReceipt? _selectedCopy;
+    private bool _serverSessionVerified;
 
     public MainWindow()
     {
@@ -83,14 +84,95 @@ public partial class MainWindow : Window
         LocalSettings.Save(_settings);
     }
 
+    private void RefreshSetupGuide()
+    {
+        if (NextStepTitle==null) return;
+        var hasCopy=_selectedCopy?.FullSha256Verified==true;
+        var host=ServerHost.Text.Trim();
+        var user=ServerUser.Text.Trim();
+        var fingerprint=ServerFingerprint.Text.Trim();
+        var configured=host.Length>0 && user.Length>0 && fingerprint.StartsWith("SHA256:",StringComparison.Ordinal)
+            && int.TryParse(ServerPort.Text,out var port) && port is >0 and <=65535;
+        var hasKey=configured && File.Exists(ServerKeyPath.Text.Trim());
+        var compatible=hasCopy && _selectedCopy!.Version==LauncherConstants.PinnedServerClientBuild;
+        OverviewClient.Text=hasCopy ? _selectedCopy!.Version+" (verified)" : "Not yet preserved";
+        OverviewServer.Text=!configured ? "Not configured" :
+            !hasKey ? "Sign-in setup needed" :
+            _serverSessionVerified ? "SSH connection checked" : "Configured; not tested";
+        SetupClientStatus.Text=hasCopy
+            ? "✓ Client: verified retail "+_selectedCopy!.Version+" — no new copy needed"
+            : "○ Client: find a retail installation or select an existing verified copy";
+        SetupServerStatus.Text=_serverSessionVerified
+            ? "✓ Server: SSH sign-in was verified in this session"
+            : hasKey ? "○ Server: saved details found; test SSH sign-in"
+            : configured ? "○ Server: finish secure SSH sign-in"
+            : "○ Server: choose a Windows or Linux server";
+        SetupCompatibilityStatus.Text=compatible
+            ? "○ Compatibility: build number matches; a real game login is still required"
+            : hasCopy
+                ? "⚠ Compatibility: saved client "+_selectedCopy!.Version+
+                    " differs from the current TrinityCore build "+LauncherConstants.PinnedServerClientBuild
+                : "○ Compatibility: will check after selecting your saved client";
+        if (!hasCopy)
+        {
+            NextStepTitle.Text="Find or select your existing game";
+            NextStepExplanation.Text="We search your drives for a previously verified copy before asking for another large download or copy.";
+            NextStepButton.Content="Open my client"; return;
+        }
+        if (!configured || !hasKey)
+        {
+            NextStepTitle.Text="Connect your own server";
+            NextStepExplanation.Text="Your game is preserved. Add a server and verify its SSH identity; you won't need to copy the game again.";
+            NextStepButton.Content="Configure server"; return;
+        }
+        if (!_serverSessionVerified)
+        {
+            NextStepTitle.Text="Check your saved server connection";
+            NextStepExplanation.Text="Your previous settings were found, but connection health has not been tested during this launch.";
+            NextStepButton.Content="Test server connection"; return;
+        }
+        if (!compatible)
+        {
+            NextStepTitle.Text="Find matching server components";
+            NextStepExplanation.Text="File copying cannot fix a retail/server build mismatch. Check verified releases and compatibility before gameplay.";
+            NextStepButton.Content="View compatible releases"; return;
+        }
+        NextStepTitle.Text="Review game readiness";
+        NextStepExplanation.Text="Your copy and SSH connection are configured. Exact realm, authentication and gameplay checks remain required before play.";
+        NextStepButton.Content="Review server";
+    }
+
+    private void ContinueSetup(object sender,RoutedEventArgs e)
+    {
+        if (_selectedCopy?.FullSha256Verified!=true) MainTabs.SelectedItem=ClientTab;
+        else if (string.IsNullOrWhiteSpace(ServerHost.Text) ||
+            !File.Exists(ServerKeyPath.Text.Trim()) || !_serverSessionVerified)
+            MainTabs.SelectedItem=ServersTab;
+        else if (_selectedCopy.Version!=LauncherConstants.PinnedServerClientBuild)
+            MainTabs.SelectedItem=ReleasesTab;
+        else MainTabs.SelectedItem=ServersTab;
+    }
+
+    private async void RescanSetup(object sender,RoutedEventArgs e)
+    {
+        RefreshCopiesInternal();
+        try
+        {
+            if (!string.IsNullOrWhiteSpace(OriginalPath.Text) && Directory.Exists(OriginalPath.Text))
+                await InspectAsync();
+        }
+        catch (Exception ex) { ClientInspectionLabel.Text="Client inspection: "+ex.Message; }
+        RefreshSetupGuide();
+        Status("Existing clients and saved settings checked.");
+    }
+
     private async Task FirstLaunchAsync()
     {
         RefreshCopiesInternal();
-        if (_selectedCopy==null)
-        {
-            MainTabs.SelectedItem=ClientTab;
-            Status("First launch — find your existing retail client, then choose a copy destination.");
-        }
+        MainTabs.SelectedItem=OverviewTab;
+        Status(_selectedCopy==null
+            ? "Choose an existing retail client or verified copy."
+            : "Your verified client has been recognized. Review the next step.");
         try
         {
             var known = _client.DiscoverOriginals();
@@ -103,6 +185,7 @@ public partial class MainWindow : Window
         }
         catch (Exception ex) { ClientInspectionLabel.Text=ex.Message; }
         await RefreshReleaseListAsync(false);
+        RefreshSetupGuide();
     }
 
     private async Task InspectAsync()
@@ -121,6 +204,7 @@ public partial class MainWindow : Window
             if (best!=null) CopyDestination.Text=best.Folder;
         }
         CheckSpaceInternal();
+        RefreshSetupGuide();
         _settings.OriginalRetailRoot=path;
         SaveSettings();
     }
@@ -156,7 +240,12 @@ public partial class MainWindow : Window
             DiskInfo.Foreground=check.EnoughSpace
                 ? (System.Windows.Media.Brush)FindResource("Green")
                 : System.Windows.Media.Brushes.OrangeRed;
-            CreateCopyButton.IsEnabled=check.EnoughSpace && _copyCancellation==null;
+            var alreadySaved=_selectedCopy?.FullSha256Verified==true
+                && _selectedCopy.Version==_inspection.Version
+                && string.Equals(_selectedCopy.OriginalRoot,_inspection.OriginalRoot,StringComparison.OrdinalIgnoreCase);
+            CreateCopyButton.IsEnabled=check.EnoughSpace && !alreadySaved && _copyCancellation==null;
+            if (alreadySaved)
+                DiskInfo.Text+=" This retail version is already verified; use your saved copy instead of duplicating it.";
         }
         catch(Exception ex)
         {
@@ -216,19 +305,47 @@ public partial class MainWindow : Window
 
     private void RefreshCopiesInternal()
     {
-        var entries=string.IsNullOrWhiteSpace(CopyDestination.Text)
-            ? Array.Empty<ClientCopyReceipt>()
-            : _client.ListCopies(CopyDestination.Text);
+        var entries=_client.DiscoverPreservedCopies(CopyDestination.Text,_settings.SelectedClientCopy);
         SavedCopiesList.ItemsSource=entries.Select(x=>new CopyChoice(x)).ToArray();
         var last=entries.FirstOrDefault(x=>x.FullSha256Verified
-            && string.Equals(x.CopyRoot,_settings.SelectedClientCopy,StringComparison.OrdinalIgnoreCase));
+            && string.Equals(x.CopyRoot,_settings.SelectedClientCopy,StringComparison.OrdinalIgnoreCase))
+            ?? entries.FirstOrDefault(x=>x.FullSha256Verified);
         if (last!=null)
         {
             _selectedCopy=last;
-            OverviewClient.Text=last.Version+" (verified copy)";
+            if (string.IsNullOrWhiteSpace(CopyDestination.Text))
+                CopyDestination.Text=Path.GetDirectoryName(last.CopyRoot)!;
+            if (!string.Equals(_settings.SelectedClientCopy,last.CopyRoot,StringComparison.OrdinalIgnoreCase))
+            {
+                _settings.SelectedClientCopy=last.CopyRoot;
+                SaveSettings();
+            }
         }
+        RefreshSetupGuide();
     }
     private void RefreshCopies(object sender,RoutedEventArgs e) => RefreshCopiesInternal();
+
+    private void FindExistingCopy(object sender,RoutedEventArgs e)
+    {
+        var dialog=new OpenFolderDialog { Title="Select an existing verified retail copy or its parent folder" };
+        if (dialog.ShowDialog(this)!=true) return;
+        var receipt=_client.ReadReceipt(dialog.FolderName)
+            ?? _client.ListCopies(dialog.FolderName).FirstOrDefault(c=>c.FullSha256Verified);
+        if (receipt==null || !receipt.FullSha256Verified)
+        {
+            MessageBox.Show(this,"This folder has no completed launcher SHA-256 verification receipt. No files were changed.",
+                "Existing copy not verified",MessageBoxButton.OK,MessageBoxImage.Information);
+            return;
+        }
+        _selectedCopy=receipt;
+        CopyDestination.Text=Path.GetDirectoryName(receipt.CopyRoot)!;
+        _settings.SelectedClientCopy=receipt.CopyRoot;
+        SaveSettings();
+        RefreshCopiesInternal();
+        CheckSpaceInternal();
+        CheckCompatibility(null!,null!);
+        Status("Existing verified client selected without copying: "+receipt.Version);
+    }
 
     private void SelectCopy(object sender,RoutedEventArgs e)
     {
@@ -248,6 +365,7 @@ public partial class MainWindow : Window
         OverviewClient.Text=actual.Version+" (verified copy)";
         ClientStatus.Text="Selected "+actual.Version+" · "+actual.CopyRoot;
         CheckCompatibility(null!,null!);
+        RefreshSetupGuide();
     }
 
     private void CheckCompatibility(object sender,RoutedEventArgs e)
@@ -263,6 +381,7 @@ public partial class MainWindow : Window
             +"Your preserved files are safe; do not claim gameplay compatibility.";
         ClientStatus.Text=note;
         CompatibilityNote.Text=note;
+        RefreshSetupGuide();
     }
 
     private async void CreateCopy(object sender,RoutedEventArgs e) => await BeginCopyAsync(false);
@@ -276,6 +395,10 @@ public partial class MainWindow : Window
         {
             if (_inspection==null) await InspectAsync();
             var plan=_inspection!;
+            if (!resume && _selectedCopy?.FullSha256Verified==true
+                && _selectedCopy.Version==plan.Version
+                && string.Equals(_selectedCopy.OriginalRoot,plan.OriginalRoot,StringComparison.OrdinalIgnoreCase))
+                throw new InvalidOperationException("This version already has a verified independent copy. Select it instead.");
             if (string.IsNullOrWhiteSpace(CopyDestination.Text))
                 throw new InvalidOperationException("Choose the location to store your copied client.");
             var folder=CopyDestination.Text.Trim();
@@ -324,7 +447,7 @@ public partial class MainWindow : Window
             _settings.SelectedClientCopy=result.CopyRoot;
             SaveSettings();
             RefreshCopiesInternal();
-            OverviewClient.Text=result.Version+" (verified)";
+            RefreshSetupGuide();
             Status("Full independent client copy verified: "+result.Version);
             ClientStatus.Text="Saved and SHA-256 verified "+result.TotalFiles+" files at "+target
                 +". Compatible server still required for gameplay.";
@@ -354,6 +477,7 @@ public partial class MainWindow : Window
     {
         if (e.Source!=MainTabs) return;
         if (MainTabs.SelectedItem==ClientTab) RefreshCopiesInternal();
+        RefreshSetupGuide();
     }
 
     private async void RefreshReleases(object sender,RoutedEventArgs e)
@@ -371,6 +495,7 @@ public partial class MainWindow : Window
             ReleasesStatus.Text=$"{releases.Count} public release(s); assets are checked before staging.";
             OverviewRelease.Text=releases.Count>0?releases[0].Tag:"No releases available";
             FilterReleaseAssets();
+            RefreshSetupGuide();
         }
         catch(Exception ex)
         {
@@ -506,7 +631,8 @@ public partial class MainWindow : Window
             ServerLog.Text="SSH key-based sign-in confirmed. New private key stored in "
                 +"your protected local user folder. Future server operations use this key. "
                 +"Your login password was NOT saved.";
-            OverviewServer.Text=target.Host+" (key sign-in verified)";
+            _serverSessionVerified=true;
+            RefreshSetupGuide();
         }
         catch(Exception ex) { Fail("SSH first-time setup refused",ex); }
         finally
@@ -527,6 +653,8 @@ public partial class MainWindow : Window
         try
         {
             SaveSettings();
+            _serverSessionVerified=false;
+            RefreshSetupGuide();
             ServerLog.Text="Server details saved locally (SSH passwords/private-key contents were not saved).";
             Status("Local launcher preferences saved.");
         }
@@ -542,7 +670,8 @@ public partial class MainWindow : Window
                 Platform(ServerPlatform)=="Linux"?"uname -s":"cmd.exe /c ver",
                 CancellationToken.None);
             ServerLog.Text="Authenticated remote server responded: "+result;
-            OverviewServer.Text=ServerHost.Text.Trim()+" ("+Platform(ServerPlatform)+")";
+            _serverSessionVerified=true;
+            RefreshSetupGuide();
         }
         catch(Exception ex) { Fail("SSH connection refused",ex); }
     }
@@ -606,7 +735,8 @@ public partial class MainWindow : Window
                     ?await _remote.StatusAsync(profile,SelectedService(),CancellationToken.None)
                     :await _remote.ManageAsync(profile,SelectedService(),action,CancellationToken.None));
             ServerLog.Text="Remote "+SelectedService()+" "+action+": "+result;
-            OverviewServer.Text=profile.Host+" (SSH verified)";
+            _serverSessionVerified=true;
+            RefreshSetupGuide();
         }
         catch(Exception ex) { Fail("Remote service action refused",ex); }
         finally { ServerSudoPassword.Clear(); }

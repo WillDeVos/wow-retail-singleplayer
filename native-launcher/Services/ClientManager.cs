@@ -407,6 +407,56 @@ public sealed class ClientManager
 
     private sealed record ManifestLine(string RelativePath,long Length,string Sha256);
 
+    /// <summary>
+    /// Read-only discovery of launcher-sealed versions across mounted drives.
+    /// No copying, adoption rewrite, or source game modification occurs.
+    /// </summary>
+    public IReadOnlyList<ClientCopyReceipt> DiscoverPreservedCopies(params string?[] preferredPaths)
+    {
+        var roots=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var preferred in preferredPaths)
+        {
+            if (string.IsNullOrWhiteSpace(preferred)) continue;
+            try
+            {
+                var full=Path.GetFullPath(preferred);
+                if (Directory.Exists(full) && SafeAncestors(full))
+                {
+                    roots.Add(full);
+                    // A stored selected version is a child of the copies directory.
+                    if (ReadReceipt(full)!=null)
+                        roots.Add(Path.GetDirectoryName(full)!);
+                }
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException
+                or ArgumentException or NotSupportedException) { }
+        }
+        foreach(var drive in DriveInfo.GetDrives())
+        {
+            try
+            {
+                if (!drive.IsReady || drive.DriveType is DriveType.CDRom) continue;
+                roots.Add(Path.Combine(drive.RootDirectory.FullName,
+                    "WoW-Retail-Singleplayer","PlayableClients"));
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+        }
+        var result=new Dictionary<string,ClientCopyReceipt>(StringComparer.OrdinalIgnoreCase);
+        foreach(var root in roots)
+        {
+            try
+            {
+                if (!Directory.Exists(root) || !SafeAncestors(root)) continue;
+                foreach(var receipt in ListCopies(root))
+                    result.TryAdd(receipt.CopyRoot,receipt);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException
+                or ArgumentException) { }
+        }
+        return result.Values.OrderByDescending(c=>c.FullSha256Verified)
+            .ThenByDescending(c=>c.LastUpdated).ToArray();
+    }
+
     public IReadOnlyList<ClientCopyReceipt> ListCopies(string folder)
     {
         if (!Directory.Exists(folder)) return Array.Empty<ClientCopyReceipt>();

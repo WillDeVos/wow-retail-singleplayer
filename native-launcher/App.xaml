@@ -65,8 +65,49 @@
     <Style TargetType="TabItem">
       <Setter Property="FontSize" Value="13"/>
       <Setter Property="Padding" Value="14,10"/>
+      <Setter Property="Margin" Value="0,0,2,0"/>
       <Setter Property="Background" Value="{StaticResource Raised}"/>
       <Setter Property="Foreground" Value="{StaticResource Foreground}"/>
+      <Setter Property="Template">
+        <Setter.Value><ControlTemplate TargetType="TabItem">
+          <Border x:Name="TabBorder" Background="{TemplateBinding Background}"
+                  Padding="{TemplateBinding Padding}" CornerRadius="5,5,0,0">
+            <ContentPresenter ContentSource="Header" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsSelected" Value="True">
+              <Setter TargetName="TabBorder" Property="Background" Value="{StaticResource Gold}"/>
+              <Setter Property="Foreground" Value="#14202E"/>
+            </Trigger>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="TabBorder" Property="BorderBrush" Value="{StaticResource Gold}"/>
+              <Setter TargetName="TabBorder" Property="BorderThickness" Value="0,0,0,2"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate></Setter.Value>
+      </Setter>
+    </Style>
+    <Style TargetType="ListBoxItem">
+      <Setter Property="Foreground" Value="{StaticResource Foreground}"/>
+      <Setter Property="Padding" Value="5"/>
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Template">
+        <Setter.Value><ControlTemplate TargetType="ListBoxItem">
+          <Border x:Name="RowBorder" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}" CornerRadius="3">
+            <ContentPresenter/>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsSelected" Value="True">
+              <Setter TargetName="RowBorder" Property="Background" Value="#3D526B"/>
+              <Setter Property="Foreground" Value="White"/>
+            </Trigger>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="RowBorder" Property="BorderBrush" Value="{StaticResource Gold}"/>
+              <Setter TargetName="RowBorder" Property="BorderThickness" Value="0,0,0,1"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate></Setter.Value>
+      </Setter>
     </Style>
     <Style x:Key="SectionTitle" TargetType="TextBlock">
       <Setter Property="FontSize" Value="19"/>
