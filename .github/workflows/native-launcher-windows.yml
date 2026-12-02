@@ -6,6 +6,11 @@ on:
     paths:
       - native-launcher/**
       - .github/workflows/native-launcher-windows.yml
+  pull_request:
+    paths:
+      - native-launcher/**
+      - .github/workflows/native-launcher-windows.yml
+      - tests/test_native_legacy_snapshot.py
   workflow_dispatch:
     inputs:
       publish_release:
