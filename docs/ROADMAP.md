@@ -1,3 +1,11 @@
+## R66 — one-window desktop workbench, no scrolling, usable SSH first login
+
+- **Locally compiled and tested source:** Eight workspaces under one max-size adaptive WPF control center; persistent navigation, F11 fullscreen, dynamic next action, compact two-column panels and explicit list paging instead of scrollbars.
+- **Locally source-tested repair:** Correct SSH.NET permission argument to (short)700 and (short)600, previously converted to 448 and 384 and throwing ArgumentOutOfRangeException(mode).
+- **Locally compiled source:** SSH shell embedded as a control center workspace with exact pinned host key and private key; no external PuTTY or separate window. Full VT/curses and live Linux sign-in acceptance remain not done.
+- **Native .NET 9 developer test:** 24 real WPF workspace/size checks, 12 legacy SSH wizard checks, synthetic self-test and readability passed. Production .NET 10 Windows CI and tested release are still pending.
+- **Future:** visual QA for 125%/150% DPI, Windows screen reader and keyboard use, eventual full VT console, authenticated server/retail-client compatibility work and real gameplay.
+
 # Roadmap
 
 The project has four priorities: a reliable open-source release process; a compatible, privately operated game server; safe handling of an independently installed retail client; and optional single-player improvements.

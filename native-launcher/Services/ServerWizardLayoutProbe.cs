@@ -34,7 +34,7 @@ public static class ServerWizardLayoutProbe
         {
             var window=new MainWindow(skipStartup:true)
             {
-                Width=size.Item1,Height=size.Item2,ShowInTaskbar=false,
+                Width=size.Item1,Height=size.Item2,WindowState=WindowState.Normal,ShowInTaskbar=false,
                 ShowActivated=false,Left=-10000,Top=-10000
             };
             try

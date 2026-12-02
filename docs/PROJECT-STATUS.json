@@ -465,6 +465,22 @@
     "r65_windows_native_release_source_commit": "2bb905f2fd2331435350d3ae594c38de51791e48",
     "r65_windows_native_release_sha256": "ca1ba88c7a2879e6f25928050fdadb1d27a75b34f570938b39a1ea81e9db9198",
     "r65_desktop_start_icon_shortcuts_verified": true,
-    "r65_existing_v024_rollback_retained": true
+    "r65_existing_v024_rollback_retained": true,
+    "r66_source_no_scroll_eight_workspaces": true,
+    "r66_source_maximized_fullscreen_f11_escape": true,
+    "r66_source_native_inline_ssh_shell": true,
+    "r66_source_sshnet_octaldigit_permission_fix": true,
+    "r66_source_bounded_release_and_client_paging": true,
+    "r66_source_24_real_wpf_geometry_gate": true,
+    "r66_lenovo_net9_24_view_wpf_geometry_pass": true,
+    "r66_lenovo_net9_12_view_ssh_wizard_geometry_pass": true,
+    "r66_lenovo_net9_synthetic_native_selftest_pass": true,
+    "r66_lenovo_net9_ui_readability_pass": true,
+    "r66_dotnet10_ci_compilation_verified": false,
+    "r66_public_0_2_6_prerelease_published": false,
+    "r66_lenovo_v026_installed": false,
+    "r66_live_dell_ssh_password_bootstrap_verified": false,
+    "r66_live_dell_inline_console_verified": false,
+    "r66_dell_configuration_changed": false
   }
 }

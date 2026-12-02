@@ -45,11 +45,13 @@ class SshOnboardingPolicy(unittest.TestCase):
         self.assertIn('ServerSudoPassword.Password',CODE)
 
     def test_ui_can_discover_untrusted_fingerprint_before_password_setup(self):
-        for name in ('ReadHostFingerprint','BootstrapSshKey','ServerLoginPassword',
+        for name in ('ReadHostFingerprint','ServerLoginPassword',
                      'ServerSudoPassword','UseSystemSudo'):
             self.assertIn(name,WINDOW)
             self.assertIn(name,CODE)
-        self.assertIn('Did you independently confirm',CODE)
+        self.assertIn('BootstrapSshKey',CODE)
+        self.assertIn('WizardFirstUseConfirmed.IsChecked!=true',CODE)
+        self.assertIn('string.Equals(pinned,WizardObservedFingerprint.Text',CODE)
         self.assertIn('SaveSettings();',CODE)
 
 if __name__=='__main__':

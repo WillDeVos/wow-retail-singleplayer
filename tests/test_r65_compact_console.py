@@ -37,7 +37,7 @@ class R65Acceptance(unittest.TestCase):
   self.assertIn('OpenSshConsole',UI)
   self.assertIn('if (!_serverSessionVerified)',CODE)
   self.assertIn('ReadRemoteProfile();',CODE)
-  self.assertIn('new SshConsoleWindow(profile)',CODE)
+  self.assertIn('console.ConnectToAsync(profile)',CODE)
   self.assertIn('RemoteServer.Validate(profile)',CONSOLE)
   self.assertIn('RemoteServer.Info(_profile)',CONSOLE)
   self.assertIn('RemoteServer.Pin(client, _profile)',CONSOLE)
@@ -75,5 +75,5 @@ class R65Acceptance(unittest.TestCase):
                "ServerFingerprint","ServerLoginPassword","ServerKeyPath"):
    self.assertIn('Name="'+name+'"',UI)
   self.assertIn('PinnedServerClientBuild',MODEL)
-  self.assertIn('AppVersion = "0.2.5-native-preview"',MODEL)
+  self.assertIn('AppVersion = "0.2.6-native-preview"',MODEL)
 if __name__=="__main__":unittest.main()

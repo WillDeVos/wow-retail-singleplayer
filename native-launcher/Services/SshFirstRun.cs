@@ -166,7 +166,7 @@ public sealed class SshFirstRun
                 if (!sftp.Exists(sshFolder))
                     sftp.CreateDirectory(sshFolder);
                 if (target.Platform=="Linux")
-                    sftp.ChangePermissions(sshFolder, Convert.ToInt16("700",8));
+                    sftp.ChangePermissions(sshFolder, (short)700);
 
                 var existing="";
                 if (sftp.Exists(authorized))
@@ -189,7 +189,7 @@ public sealed class SshFirstRun
                     output.Flush();
                 }
                 if (target.Platform=="Linux")
-                    sftp.ChangePermissions(authorized,Convert.ToInt16("600",8));
+                    sftp.ChangePermissions(authorized,(short)600);
                 sftp.Disconnect();
             }
 

@@ -2,6 +2,8 @@ using System.Diagnostics;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Media;
 using Microsoft.Win32;
 using WoWRetailLauncher.Models;
 using WoWRetailLauncher.Services;
@@ -29,6 +31,17 @@ public partial class MainWindow : Window
     private bool _fingerprintPanelOpen;
     private bool _hostKeyChanged;
     private bool _launcherUpdateBusy;
+    private bool _workbenchFullscreen;
+    private WindowState _windowBeforeFullscreen = WindowState.Maximized;
+    private int _assetPage;
+    private ReleaseAsset[] _assetFiltered = Array.Empty<ReleaseAsset>();
+    private const int AssetPageSize = 6;
+    private CopyChoice[] _savedCopyChoices = Array.Empty<CopyChoice>();
+    private int _savedCopyPage;
+    private const int SavedCopyPageSize = 4;
+    private StorageChoice[] _destinationChoices = Array.Empty<StorageChoice>();
+    private int _destinationPage;
+    private const int DestinationPageSize = 2;
     private NativeLauncherUpdate? _latestNativeUpdate;
 
     public MainWindow() : this(false) { }
@@ -50,6 +63,7 @@ public partial class MainWindow : Window
         DownloadPlatform.SelectedIndex = 0;
         ServerService.SelectedIndex = 0;
         InitializeServerWizard();
+        UpdateWorkbenchNavigation();
         LocalServerPath.Text = string.IsNullOrWhiteSpace(_settings.LocalServerDirectory)
             ? Path.Combine(LocalSettings.Home, "servers") : _settings.LocalServerDirectory;
         BackupFolder.Text = string.IsNullOrWhiteSpace(_settings.BackupDirectory)
@@ -71,6 +85,78 @@ public partial class MainWindow : Window
             }
             SaveSettings();
         };
+    }
+
+    private static readonly string[] WorkbenchTitles={
+        "Overview","My client","Releases & updates","Server & SSH",
+        "SSH console","Backups & restore","Player accounts","Settings & source"};
+    private static readonly string[] WorkbenchDescriptions={
+        "One view of your saved game, readiness and recommended actions",
+        "Discover, verify and select client versions without duplicating them",
+        "Find SHA-256 verified binaries and manage launcher updates",
+        "Connect your private host with pinned SSH identity",
+        "Use an authenticated, pinned-key SSH terminal without leaving the launcher",
+        "Preserve your game server and restore only into a new folder",
+        "Manage local or protected remote TrinityCore accounts",
+        "Review version, source code and security settings"};
+
+    private void NavigateWorkbench(object sender,RoutedEventArgs e)
+    {
+        if(sender is Button button && int.TryParse(button.Tag?.ToString(),out var target)
+           && target>=0 && target<MainTabs.Items.Count)
+        {
+            if(target==4)
+            {
+                OpenSshConsole(sender,e);
+                return;
+            }
+            MainTabs.SelectedIndex=target;
+        }
+    }
+    private void UpdateWorkbenchNavigation()
+    {
+        if(MainTabs is null || WorkspaceTitle is null || NavOverview is null) return;
+        var index=Math.Clamp(MainTabs.SelectedIndex,0,WorkbenchTitles.Length-1);
+        WorkspaceTitle.Text=WorkbenchTitles[index];
+        WorkspaceSubtitle.Text=WorkbenchDescriptions[index];
+        var buttons=new[]{NavOverview,NavClient,NavReleases,NavServers,NavConsole,NavBackups,NavPlayers,NavSettings};
+        for(var i=0;i<buttons.Length;i++)
+        {
+            buttons[i].Background=i==index?new SolidColorBrush(Color.FromRgb(221,187,120)):
+                Brushes.Transparent;
+            buttons[i].Foreground=i==index?new SolidColorBrush(Color.FromRgb(20,32,46)):
+                (Brush)Application.Current.Resources["Foreground"];
+        }
+    }
+    private void OpenBackups(object sender,RoutedEventArgs e)=>MainTabs.SelectedItem=BackupsTab;
+    private void OpenPlayers(object sender,RoutedEventArgs e)=>MainTabs.SelectedItem=AccountsTab;
+
+    private void ToggleFullScreen(object sender,RoutedEventArgs e)
+    {
+        if(!_workbenchFullscreen)
+        {
+            _windowBeforeFullscreen=WindowState;
+            WindowState=WindowState.Normal;
+            WindowStyle=WindowStyle.None;
+            WindowState=WindowState.Maximized;
+            _workbenchFullscreen=true;
+        }
+        else
+        {
+            WindowState=WindowState.Normal;
+            WindowStyle=WindowStyle.SingleBorderWindow;
+            WindowState=_windowBeforeFullscreen;
+            _workbenchFullscreen=false;
+        }
+        FullScreenButton.Content=_workbenchFullscreen?"Exit fullscreen  Esc":"Fullscreen  F11";
+    }
+    private void MainWindowKeyDown(object sender,KeyEventArgs e)
+    {
+        if(e.Key==Key.F11 || (e.Key==Key.Escape && _workbenchFullscreen))
+        {
+            ToggleFullScreen(sender,new RoutedEventArgs());
+            e.Handled=true;
+        }
     }
 
     private static string GiB(long bytes) => $"{bytes/(1024.0*1024*1024):N1} GiB";
@@ -133,29 +219,30 @@ public partial class MainWindow : Window
         {
             NextStepTitle.Text="Find or select your existing game";
             NextStepExplanation.Text="We search your drives for a previously verified copy before asking for another large download or copy.";
-            NextStepButton.Content="Open my client"; return;
+            NextStepButton.Content="Open my client";RailNextAction.Text=NextStepTitle.Text; return;
         }
         if (!configured || !hasKey)
         {
             NextStepTitle.Text="Connect your own server";
             NextStepExplanation.Text="Your game is preserved. Add a server and verify its SSH identity; you won't need to copy the game again.";
-            NextStepButton.Content="Configure server"; return;
+            NextStepButton.Content="Configure server";RailNextAction.Text=NextStepTitle.Text; return;
         }
         if (!_serverSessionVerified)
         {
             NextStepTitle.Text="Check your saved server connection";
             NextStepExplanation.Text="Your previous settings were found, but connection health has not been tested during this launch.";
-            NextStepButton.Content="Test server connection"; return;
+            NextStepButton.Content="Test server connection";RailNextAction.Text=NextStepTitle.Text; return;
         }
         if (!compatible)
         {
             NextStepTitle.Text="Find matching server components";
             NextStepExplanation.Text="File copying cannot fix a retail/server build mismatch. Check verified releases and compatibility before gameplay.";
-            NextStepButton.Content="View compatible releases"; return;
+            NextStepButton.Content="View compatible releases";RailNextAction.Text=NextStepTitle.Text; return;
         }
         NextStepTitle.Text="Review game readiness";
         NextStepExplanation.Text="Your copy and SSH connection are configured. Exact realm, authentication and gameplay checks remain required before play.";
         NextStepButton.Content="Review server";
+        RailNextAction.Text=NextStepTitle.Text;
     }
 
     private void ContinueSetup(object sender,RoutedEventArgs e)
@@ -216,7 +303,9 @@ public partial class MainWindow : Window
         _inspection=await Task.Run(()=>_client.InspectOriginal(path));
         ClientInspectionLabel.Text=$"Retail {_inspection.Version} · {_inspection.FileCount:N0} files · {GiB(_inspection.TotalBytes)}";
         var offers=await Task.Run(()=>_client.SuggestDestinations(_inspection));
-        DestinationList.ItemsSource=offers.Select(o=>new StorageChoice(o)).ToArray();
+        _destinationChoices=offers.Select(o=>new StorageChoice(o)).ToArray();
+        _destinationPage=0;
+        DisplayDestinationPage();
         if (string.IsNullOrWhiteSpace(CopyDestination.Text))
         {
             var best=offers.FirstOrDefault(x=>x.EnoughSpace);
@@ -325,7 +414,9 @@ public partial class MainWindow : Window
     private void RefreshCopiesInternal()
     {
         var entries=_client.DiscoverPreservedCopies(CopyDestination.Text,_settings.SelectedClientCopy);
-        SavedCopiesList.ItemsSource=entries.Select(x=>new CopyChoice(x)).ToArray();
+        _savedCopyChoices=entries.Select(x=>new CopyChoice(x)).ToArray();
+        _savedCopyPage=0;
+        DisplayCopyPage();
         var last=entries.FirstOrDefault(x=>x.FullSha256Verified
             && string.Equals(x.CopyRoot,_settings.SelectedClientCopy,StringComparison.OrdinalIgnoreCase))
             ?? entries.FirstOrDefault(x=>x.FullSha256Verified);
@@ -342,6 +433,40 @@ public partial class MainWindow : Window
         }
         RefreshSetupGuide();
     }
+    private void DisplayCopyPage()
+    {
+        if(SavedCopiesList==null || ClientCopyPageLabel==null)return;
+        var pages=Math.Max(1,(_savedCopyChoices.Length+SavedCopyPageSize-1)/SavedCopyPageSize);
+        _savedCopyPage=Math.Clamp(_savedCopyPage,0,pages-1);
+        SavedCopiesList.ItemsSource=_savedCopyChoices.Skip(_savedCopyPage*SavedCopyPageSize)
+            .Take(SavedCopyPageSize).ToArray();
+        ClientCopyPageLabel.Text=$"Page {_savedCopyPage+1}/{pages} · {_savedCopyChoices.Length} copies";
+    }
+    private void PreviousCopyPage(object sender,RoutedEventArgs e){_savedCopyPage--;DisplayCopyPage();}
+    private void NextCopyPage(object sender,RoutedEventArgs e){_savedCopyPage++;DisplayCopyPage();}
+
+    private void DisplayDestinationPage()
+    {
+        if(DestinationList==null || DestinationPageLabel==null)return;
+        var pages=Math.Max(1,(_destinationChoices.Length+DestinationPageSize-1)/DestinationPageSize);
+        _destinationPage=Math.Clamp(_destinationPage,0,pages-1);
+        DestinationList.ItemsSource=_destinationChoices.Skip(_destinationPage*DestinationPageSize)
+            .Take(DestinationPageSize).ToArray();
+        DestinationPageLabel.Text=$"Page {_destinationPage+1}/{pages}";
+    }
+    private void PreviousDestinationPage(object sender,RoutedEventArgs e){_destinationPage--;DisplayDestinationPage();}
+    private void NextDestinationPage(object sender,RoutedEventArgs e){_destinationPage++;DisplayDestinationPage();}
+
+    private void AssetsListResized(object sender,SizeChangedEventArgs e)
+    {
+        if(AssetsList?.View is not GridView view || view.Columns.Count!=4)return;
+        var width=Math.Max(300,AssetsList.ActualWidth-34);
+        view.Columns[0].Width=Math.Floor(width*.18);
+        view.Columns[1].Width=Math.Floor(width*.15);
+        view.Columns[2].Width=Math.Floor(width*.52);
+        view.Columns[3].Width=Math.Floor(width*.15);
+    }
+
     private void RefreshCopies(object sender,RoutedEventArgs e) => RefreshCopiesInternal();
 
     private void FindExistingCopy(object sender,RoutedEventArgs e)
@@ -496,6 +621,7 @@ public partial class MainWindow : Window
     {
         if (e.Source!=MainTabs) return;
         if (MainTabs.SelectedItem==ClientTab) RefreshCopiesInternal();
+        UpdateWorkbenchNavigation();
         RefreshSetupGuide();
     }
 
@@ -558,9 +684,30 @@ public partial class MainWindow : Window
         if (AssetsList==null || ReleaseSelector==null || DownloadPlatform==null) return;
         var release=ReleaseSelector.SelectedItem as ProjectRelease;
         var platform=Platform(DownloadPlatform);
-        AssetsList.ItemsSource=release?.Assets.Where(a=>platform=="All"
+        _assetFiltered=release?.Assets.Where(a=>platform=="All"
             || a.Platform==platform || a.Platform=="Universal").ToArray()
             ?? Array.Empty<ReleaseAsset>();
+        _assetPage=0;
+        DisplayAssetPage();
+    }
+    private void DisplayAssetPage()
+    {
+        if(AssetsList==null || AssetPageLabel==null) return;
+        var pageCount=Math.Max(1,(_assetFiltered.Length+AssetPageSize-1)/AssetPageSize);
+        _assetPage=Math.Clamp(_assetPage,0,pageCount-1);
+        AssetsList.ItemsSource=_assetFiltered.Skip(_assetPage*AssetPageSize)
+            .Take(AssetPageSize).ToArray();
+        AssetPageLabel.Text=$"Page {_assetPage+1} of {pageCount}  |  {_assetFiltered.Length} available assets";
+    }
+    private void PreviousAssetPage(object sender,RoutedEventArgs e)
+    {
+        _assetPage--;
+        DisplayAssetPage();
+    }
+    private void NextAssetPage(object sender,RoutedEventArgs e)
+    {
+        _assetPage++;
+        DisplayAssetPage();
     }
 
     private async void DownloadAsset(object sender,RoutedEventArgs e)
@@ -739,18 +886,29 @@ public partial class MainWindow : Window
         if(!_advancedServerOpen)SetWizardStep(_wizardStep);
     }
 
-    private void OpenSshConsole(object sender,RoutedEventArgs e)
+    private async void OpenSshConsole(object sender,RoutedEventArgs e)
     {
         try
         {
-            // Console must only use key-authenticated SSH with an EXACT pinned host key.
             if (!_serverSessionVerified)
-                throw new InvalidOperationException("Test your SSH connection before opening the console.");
+            {
+                MainTabs.SelectedItem=ServersTab;
+                WizardFeedback.Text="Test your pinned-key SSH connection before opening the console.";
+                Status("SSH console: connect your server securely first.");
+                return;
+            }
             var profile=ReadRemoteProfile();
-            var terminal=new SshConsoleWindow(profile){Owner=this};
-            terminal.Show();
+            MainTabs.SelectedItem=ConsoleTab;
+            if(ConsoleTab.Content is not SshConsolePanel console)
+                throw new InvalidOperationException("The embedded SSH console is unavailable.");
+            await console.ConnectToAsync(profile);
         }
-        catch(Exception ex) {WizardFeedback.Text="SSH console not ready: "+ex.Message;}
+        catch(Exception ex)
+        {
+            Status("SSH console: "+ex.Message);
+            MainTabs.SelectedItem=ServersTab;
+            WizardFeedback.Text="SSH console not ready: "+ex.Message;
+        }
     }
 
     private void WizardBack(object sender,RoutedEventArgs e)
@@ -927,12 +1085,16 @@ public partial class MainWindow : Window
                 +"Your login password was NOT saved.";
             _serverSessionVerified=true;
             SetWizardStep(3);
+            WizardFeedback.Foreground=(Brush)Application.Current.Resources["Green"];
             WizardFeedback.Text="Key-only SSH login verified. Your one-time password has not been saved.";
             RefreshSetupGuide();
         }
         catch(Exception ex)
         {
-            WizardFeedback.Text="First-time sign-in failed: "+ex.Message;
+            WizardFeedback.Foreground=Brushes.Salmon;
+            WizardFeedback.Text=ex is ArgumentOutOfRangeException
+                ? "SSH permissions could not be configured. This launcher version needs an update; do not retry an obsolete executable."
+                : "First-time sign-in failed: "+ex.Message;
             ServerLog.Text=WizardFeedback.Text;
         }
         finally
