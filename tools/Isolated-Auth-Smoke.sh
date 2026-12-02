@@ -25,22 +25,38 @@ for tool in mysqld mysql mysqladmin openssl python3; do
 done
 root="$(mktemp -d "$RUNNER_TEMP/wowrs-auth-qa-XXXXXXXX")"
 chmod 700 "$root"
+# Unique private MySQL scratch child under standard distro data area,
+# only on a DISPOSABLE GitHub-hosted runner; no owner host data touched.
+mysql_datadir="/var/lib/mysql/wowrs-auth-qa-$GITHUB_RUN_ID"
+if [[ ! "$GITHUB_RUN_ID" =~ ^[0-9]{6,15}$ || ! -d /var/lib/mysql ||
+      -L /var/lib/mysql || -e "$mysql_datadir" || -L "$mysql_datadir" ]]; then
+  echo "REFUSE_NONISOLATED_DISPOSABLE_MYSQL_DATA_DIRECTORY" >&2; exit 16
+fi
 mysqld_pid=''
 bnet_pid=''
 cleanup() {
   set +e
   if [[ -n "$bnet_pid" ]]; then kill "$bnet_pid" 2>/dev/null; wait "$bnet_pid" 2>/dev/null; fi
   if [[ -n "$mysqld_pid" ]]; then kill "$mysqld_pid" 2>/dev/null; wait "$mysqld_pid" 2>/dev/null; fi
+  if [[ "$mysql_datadir" =~ ^/var/lib/mysql/wowrs-auth-qa-[0-9]{6,15}$ &&
+        ! -L "$mysql_datadir" && -d "$mysql_datadir" ]]; then
+    find "$mysql_datadir" -xdev -mindepth 1 -delete
+    sudo rmdir -- "$mysql_datadir"
+  fi
   rm -rf -- "$root"
 }
 trap cleanup EXIT
-mkdir -m 700 "$root/mysql-data"
-mysqld --no-defaults --initialize-insecure --datadir="$root/mysql-data" --user="$(id -un)" \
-  --log-error="$root/mysql-init.log" >"$root/mysql-init.stderr" 2>&1 ||
+# Elevated mkdir/rmdir ONLY for a uniquely named child on ephemeral GitHub runner.
+sudo install -d -m 0700 -o "$(id -un)" -g "$(id -gn)" -- "$mysql_datadir"
+test -d "$mysql_datadir" && test -w "$mysql_datadir"
+test "$(stat -c '%u' "$mysql_datadir")" -eq "$(id -u)"
+test -z "$(find "$mysql_datadir" -mindepth 1 -maxdepth 1 -print -quit)"
+mysqld --no-defaults --initialize-insecure --datadir="$mysql_datadir" --user="$(id -un)" \
+  --log-error="$mysql_datadir/mysql-init.log" >"$root/mysql-init.stderr" 2>&1 ||
   {
     # Never print raw logs: private logs may contain paths or runtime configuration.
     # Emit only numeric MySQL error IDs and fixed, nonsecret category labels.
-    python3 - "$root/mysql-init.log" "$root/mysql-init.stderr" <<'PYMYSQL'
+    python3 - "$mysql_datadir/mysql-init.log" "$root/mysql-init.stderr" <<'PYMYSQL'
 import json,re,sys
 from pathlib import Path
 data="\n".join(Path(x).read_text(encoding="utf-8",errors="replace")[:32768]
@@ -59,13 +75,13 @@ PYMYSQL
     echo "ISOLATED_MYSQL_INIT_FAILED" >&2
     exit 20
   }
-mysqld --no-defaults --datadir="$root/mysql-data" --socket="$root/mysql.sock" \
-  --pid-file="$root/mysql.pid" --bind-address=127.0.0.1 --port=33077 \
-  --skip-name-resolve --log-error="$root/mysql.log" >/dev/null 2>&1 &
+mysqld --no-defaults --datadir="$mysql_datadir" --socket="$mysql_datadir/mysql.sock" \
+  --pid-file="$mysql_datadir/mysql.pid" --bind-address=127.0.0.1 --port=33077 \
+  --skip-name-resolve --log-error="$mysql_datadir/mysql.log" >/dev/null 2>&1 &
 mysqld_pid=$!
 ok=0
 for attempt in $(seq 1 50); do
-  if mysqladmin --no-defaults --protocol=socket --socket="$root/mysql.sock" -uroot ping >/dev/null 2>&1; then ok=1; break; fi
+  if mysqladmin --no-defaults --protocol=socket --socket="$mysql_datadir/mysql.sock" -uroot ping >/dev/null 2>&1; then ok=1; break; fi
   kill -0 "$mysqld_pid" 2>/dev/null || break
   sleep .3
 done
@@ -82,12 +98,12 @@ PY
 rootpass="$(cat "$root/root.secret")"
 apppass="$(cat "$root/app.secret")"
 printf "ALTER USER 'root'@'localhost' IDENTIFIED BY '%s';\n" "$rootpass" |
-  mysql --no-defaults --protocol=socket --socket="$root/mysql.sock" -uroot >/dev/null
+  mysql --no-defaults --protocol=socket --socket="$mysql_datadir/mysql.sock" -uroot >/dev/null
 cat > "$root/mysql-root.cnf" <<EOF
 [client]
 user=root
 password=$rootpass
-socket=$root/mysql.sock
+socket=$mysql_datadir/mysql.sock
 EOF
 chmod 600 "$root/mysql-root.cnf"
 unset rootpass

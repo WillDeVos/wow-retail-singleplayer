@@ -2,6 +2,14 @@
 
 **There is no downloadable game-ready binary Release yet.** These are development changes, not claims that the retail client can log into a working worldserver. Versioned end-user Releases will be published only after both platform builds, licensing, data handling, real runtime QA and compatible-client acceptance.
 
+## 2 December 2026 — R35: Isolate MySQL 8.4 data within the disposable runner's standard permitted data area
+
+**Real failure addressed:** [R34 owner-only auth run 46814280323](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46814280323) again validated the original pinned eight-file GPL/ELF/SHA256 archive, executable startup and source-matched auth SQL. Fresh MySQL 8.4 initialization failed, with sanitized category filesystem_write_failed (no numeric MY error IDs). No SQL tables or network listener were created.
+
+**R35 source recovery:** Avoid weakening AppArmor or reusing the default system database. Create one new, empty, owner-controlled runner-user MySQL datadir under /var/lib/mysql/wowrs-auth-qa-RUNID on a disposable standard GitHub-hosted Ubuntu runner. Allow elevated operations ONLY to create the narrowly named owned directory and remove that EMPTY directory after nonprivileged recursive file cleanup; guard RUNID digits, parent symlinks, existing paths, ownership and emptiness. The MySQL server itself runs unprivileged with unique localhost-only 33077, matching private Unix socket, PID and logs inside the scratch datadir, with separate temporary passwords and an auth-only schema. Original source/GPL/hash, SQL, service-listener, cleanup and no-client guards remain.
+
+**Not yet accepted:** The R35 real hosted MySQL initialization and bnetserver listener must independently pass before marking auth successful. R34 regular Windows+Ubuntu source CI including PowerShell AST parser is green; separate original full Windows runtime test continues independently. No DELL, LENOVO or owner DB changes.
+
 ## 2 December 2026 — R34: Native Ubuntu source-built QA passes; recover Windows parser and diagnose MySQL
 
 **Verified native Ubuntu:** Original pinned TrinityCore full build [46755150406](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46755150406) completed SUCCESS. Both worldserver and bnetserver compiled on Ubuntu 26.04, actual --version passed, and the original source/GPL/ELF/SHA256 eight-file Ed25519 shared-helper QA archive was verified, extracted privately, linked correctly and started with --version again. This is native binary QA, not playable retail login.
