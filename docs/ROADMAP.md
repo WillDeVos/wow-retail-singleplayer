@@ -1,10 +1,10 @@
-## R67 — readably guided post-SSH server preparation
+## R67 — readably guided post-SSH server preparation (v0.2.7 released and installed)
 
-- **Source built locally:** dark WPF ComboBox popup and release selector + dark asset table headers, tested at runtime for contrast and selected release text; trusted fingerprint option adjacent to the primary confirmation action.
-- **Source built locally:** real read-only existing Linux server inspection after successful SSH sign-in, followed by contextual service, staging, backup, account and release actions without returning to Overview.
+- **Windows CI and installed executable verified:** dark WPF ComboBox popup and release selector + dark asset table headers, tested at runtime for contrast and selected release text; trusted fingerprint option adjacent to the primary confirmation action.
+- **Windows source and synthetic QA verified; live Linux pending:** real read-only existing Linux server inspection after successful SSH sign-in, followed by contextual service, staging, backup, account and release actions without returning to Overview.
 - **Critical behavioral correction:** mismatched retail and TrinityCore build numbers do not gate preparation, backups, account management or safe server operations; they still prohibit any claim of compatible gameplay.
 - **Manual command safety:** the staging-folder create action uses pinned-key SSH.NET SFTP after a Yes/No confirmation and creates only its private folder, never installing packages automatically.
-- **QA:** 45 focused regression tests, populated final-step server geometry and read-only inventory parser; official .NET 10 CI and owner installed Linux inventory acceptance are next gates.
+- **QA:** 45 focused regression tests, 32 desktop layouts, 12 populated wizard views, actual dark ComboBox popup/release selector/header contrast, four inventory parser checks and five installed native EXE modes passed. Official .NET 10 CI and v0.2.7 release verified; live Linux inventory and staging acceptance remain pending.
 - **Future:** published compatible server binaries, optional richer per-folder existing-install discovery, full visual high-DPI QA, and actual verified authenticated gameplay when server supports the client.
 
 ## R66 — one-window desktop workbench, no scrolling, usable SSH first login

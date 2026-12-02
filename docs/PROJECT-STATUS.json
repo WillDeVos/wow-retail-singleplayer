@@ -510,10 +510,22 @@
     "r67_source_safe_inventory_parser_selftest": true,
     "r67_live_linux_server_inspection_verified": false,
     "r67_live_staging_folder_create_verified": false,
-    "r67_dotnet10_ci_compilation_verified": false,
-    "r67_public_0_2_7_prerelease_published": false,
-    "r67_lenovo_v027_installed": false,
+    "r67_dotnet10_ci_compilation_verified": true,
+    "r67_public_0_2_7_prerelease_published": true,
+    "r67_lenovo_v027_installed": true,
     "r67_dell_services_changed": false,
-    "r67_gameplay_compatibility_verified": false
+    "r67_gameplay_compatibility_verified": false,
+    "r67_hosted_32_view_geometry_pass": true,
+    "r67_hosted_12_view_populated_ssh_wizard_pass": true,
+    "r67_hosted_dark_popup_release_and_grid_contrast_pass": true,
+    "r67_hosted_four_case_inventory_test_pass": true,
+    "r67_installed_5_native_qa_modes_passed": true,
+    "r67_windows_native_workflow_run": 46962416843,
+    "r67_release_source_commit": "f670d02006d5cb78b9bac6ae7bc5f1d7a2d5a274",
+    "r67_release_sha256": "afd533470c16b2172e9b6c6edfdcad0f19a267e36697c749e82703f3cda5d717",
+    "r67_release_exe_bytes": 146109966,
+    "r67_desktop_and_start_menu_shortcuts_verified": true,
+    "r67_v026_v025_v024_rollback_preserved": true,
+    "r67_verified_retail_client_files_preserved": 1780
   }
 }

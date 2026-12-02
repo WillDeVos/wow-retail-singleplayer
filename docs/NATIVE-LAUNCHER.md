@@ -1,10 +1,10 @@
-## R67 post-SSH server readiness flow (source candidate)
+## R67 post-SSH server readiness flow (v0.2.7 verified Windows release)
 
 **Feedback addressed:** On v0.2.6, release selection in a white Windows native ComboBox with inherited light TextBlock foreground became unreadable, asset table headers had the same issue, the second fingerprint-verification path was far from the primary CTA, and successful SSH returned to the wrong workspace when a client-version mismatch existed.
 
 **Usability changes:** full dark popup/selection and explicit release title template, actual visual-tree contrast QA for selected release text and grid headers; independent fingerprint verification adjacent to the trust/Continue action. Once the pinned-key SSH check succeeds, the launcher *stays* on Servers and performs fixed, read-only standard host/service discovery, showing actual actions to prepare staging, inspect configured services, back up data and accounts, or find verified server packages. Unchanged settings preserve SSH verified state. Incompatible retail builds are a gameplay warning, **not** a server preparation blocker.
 
-**Limitations:** Known service checks are not a full discovery of arbitrary installations; failed or missing checks must be reported as unknown/not found, not as absent. The inspection never uses sudo or changes the host. Staging a private empty folder requires explicit confirmation, and staging a release requires a checksum-backed package (which may not yet be published). No live remote inspection, service installation or game play claim is made for this source candidate.
+**Release acceptance:** Windows [.NET 10 run 46962416843](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46962416843), release [v0.2.7-native-preview](https://github.com/WillDeVos/wow-retail-singleplayer/releases/tag/v0.2.7-native-preview), source f670d02006d5cb78b9bac6ae7bc5f1d7a2d5a274 and SHA-256 afd533470c16b2172e9b6c6edfdcad0f19a267e36697c749e82703f3cda5d717. All 32 native layout views, 12 populated wizard views, 4 safe inventory parser tests, actual WPF popup/title/header contrast, synthetic client/backup QA passed; exact published EXE installed and retested on LENOVO. v0.2.6/0.2.5/0.2.4 rollback executables and saved game client preserved. Known unit detection is not discovery of arbitrary installations. **Live DELL inventory, private SFTP staging action and gameplay remain unverified**; no host services were changed.
 
 ## R66 unified desktop control center (v0.2.6 verified Windows release)
 
