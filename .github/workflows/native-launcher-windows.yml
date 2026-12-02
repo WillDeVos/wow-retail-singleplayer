@@ -95,6 +95,7 @@ jobs:
             throw 'REFUSE_HUNG_NATIVE_WPF_FROZEN_SELFTEST_90SEC_TIMEOUT'
           }
           if ($process.ExitCode -ne 0 -or -not (Test-Path $report)) {
+            if (Test-Path $report) { Write-Host ('SYNTHETIC_QA_DIAGNOSTIC: '+(Get-Content $report -Raw)) }
             throw ('NATIVE_FROZEN_RUNTIME_QA_FAILED_'+$process.ExitCode)
           }
           $qa=Get-Content $report -Raw | ConvertFrom-Json

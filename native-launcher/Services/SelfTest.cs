@@ -47,16 +47,22 @@ public static class SelfTest
                 1024,"https://github.com/WillDeVos/wow-retail-singleplayer/releases/download/test/fixture.exe",
                 new string('a',64),"Launcher","Windows");
             var withoutDigest=trusted with { Sha256=null };
+            // The test fixtures must move forward as the launcher's own version changes.
+            // A same-version release must never count as an update.
+            var installed=SelfUpdater.NativePreviewVersion("v"+LauncherConstants.AppVersion)
+                ?? throw new InvalidOperationException("Launcher version format is invalid.");
+            var future=$"v{installed.Major}.{installed.Minor}.{installed.Build+1}-native-preview";
+            var newerUnverified=$"v{installed.Major}.{installed.Minor}.{installed.Build+2}-native-preview";
             var candidate=ReleaseClient.FindLatestNativeUpdate(new[]
             {
-                new ProjectRelease("v0.2.4-native-preview","valid",true,DateTimeOffset.UtcNow,
+                new ProjectRelease(future,"valid",true,DateTimeOffset.UtcNow,
                     "",new[]{trusted}),
-                new ProjectRelease("v0.2.5-native-preview","missing digest",true,DateTimeOffset.UtcNow,
+                new ProjectRelease(newerUnverified,"missing digest",true,DateTimeOffset.UtcNow,
                     "",new[]{withoutDigest}),
-                new ProjectRelease("v0.2.2-native-preview","old",true,DateTimeOffset.UtcNow,
-                    "",new[]{trusted})
+                new ProjectRelease("v"+LauncherConstants.AppVersion,"same version",true,
+                    DateTimeOffset.UtcNow,"",new[]{trusted})
             },LauncherConstants.AppVersion);
-            if(candidate?.Release.Tag!="v0.2.4-native-preview")
+            if(candidate?.Release.Tag!=future)
                 throw new InvalidOperationException("Verified release selection or downgrade prevention failed.");
             if (!SshFirstRun.SyntheticKeySerializationCheck())
                 throw new InvalidOperationException(

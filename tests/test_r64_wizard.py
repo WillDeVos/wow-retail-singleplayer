@@ -44,6 +44,11 @@ class WizardAcceptance(unittest.TestCase):
   self.assertIn('SshFirstRun.PreviewFingerprintAsync',CODE)
   self.assertIn('_sshFirstRun.InstallKeyAsync',CODE)
   self.assertIn('ServerLoginPassword.Clear();',CODE)
+ def test_selftest_future_version_tracks_app_version(self):
+  code=(ROOT/"native-launcher/Services/SelfTest.cs").read_text("utf-8")
+  self.assertIn('var installed=SelfUpdater.NativePreviewVersion("v"+LauncherConstants.AppVersion)',code)
+  self.assertIn('var future=$"v{installed.Major}.{installed.Minor}.{installed.Build+1}-native-preview";',code)
+  self.assertIn('if(candidate?.Release.Tag!=future)',code)
  def test_xml_and_event_sources(self):
   ns={"w":"http://schemas.microsoft.com/winfx/2006/xaml/presentation"}
   tree=ET.fromstring(UI)
