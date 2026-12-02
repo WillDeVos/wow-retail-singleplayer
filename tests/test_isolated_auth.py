@@ -52,6 +52,9 @@ class IsolatedAuthPolicyTests(unittest.TestCase):
         self.assertIn("--no-defaults --initialize-insecure",s)
         self.assertIn("--datadir=\"$root/mysql-data\"",s)
         self.assertIn("trap cleanup EXIT",s)
+        self.assertIn("mysql_init_error_ids",s)
+        self.assertIn("mysql_init_categories",s)
+        self.assertIn("raw_logs_exposed",s)
         self.assertNotIn("DROP DATABASE",s)
 
     def test_network_loopback_only_and_no_client_or_worldserver(self):

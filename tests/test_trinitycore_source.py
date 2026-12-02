@@ -167,6 +167,9 @@ class SourceTrackerTests(unittest.TestCase):
         self.assertIn("REFUSE_AMBIGUOUS_MYSQL_DLL_DIGESTS_IN_LINKED_INSTALLATION",stage)
         self.assertIn("MYSQL_DLL_NOT_WINDOWS_AMD64_PE",stage)
         self.assertIn("matched_mysql84_sha256",stage)
+        self.assertEqual(stage.count("$servers=@("),1)
+        self.assertEqual(stage.count("$dependencies=@("),1)
+        self.assertIn("MYSQL_DLL_NOT_WINDOWS_AMD64_PE",stage)
         self.assertIn("REFUSE_OPENSSL_DLL_LIBRARY_SOURCE_MISMATCH",stage)
         self.assertIn("REFUSE_RUNTIME_DLL_COLLISION_",stage)
         self.assertNotIn("Start-BitsTransfer",stage)
@@ -207,6 +210,17 @@ class SourceTrackerTests(unittest.TestCase):
         self.assertIn("timeout 30s",workflow)
         self.assertNotIn("curl ",workflow)
         self.assertNotIn("wget ",workflow)
+    def test_windows_powershell_scripts_are_parsed_before_expensive_build(self):
+        root=Path(__file__).resolve().parents[1]
+        normal=(root/".github/workflows/ci.yml").read_text(encoding="utf-8")
+        full=(root/".github/workflows/trinitycore-upstream.yml").read_text(encoding="utf-8")
+        for text in (normal,full):
+            self.assertIn("System.Management.Automation.Language.Parser",text)
+            self.assertIn("Stage-WindowsServerRuntime.ps1",text)
+            self.assertIn("POWERSHELL_RUNTIME_SCRIPT_SYNTAX_ERROR_",text)
+        self.assertLess(full.index("Parse Windows native runtime PowerShell scripts"),full.index("Compile real Windows worldserver and bnetserver"))
+        self.assertLess(normal.index("Parse Windows native runtime PowerShell scripts"),normal.index("Configure original C++17 module"))
+
     def test_exact_fork_upstream_and_pin_success(self):
         result=current_status(self.policy_obj(),reader=self.reader())
         self.assertTrue(result.fork_is_official)

@@ -98,6 +98,19 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 2
+      - name: Parse Windows native runtime PowerShell scripts before expensive builds
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          foreach ($script in @('tools/Stage-WindowsServerRuntime.ps1','tools/Inspect-WindowsServerImports.ps1','tools/Install-BoostHostedBits.ps1')) {
+            $tokens=$null
+            $parseErrors=$null
+            [void][System.Management.Automation.Language.Parser]::ParseFile((Join-Path $PWD $script),[ref]$tokens,[ref]$parseErrors)
+            if ($parseErrors.Count -gt 0) {
+              foreach ($parseError in $parseErrors) { Write-Host ("POWERSHELL_PARSE_ERROR {0}: {1}" -f $script,$parseError.Message) }
+              throw ('POWERSHELL_RUNTIME_SCRIPT_SYNTAX_ERROR_'+$script)
+            }
+          }
       - name: Verify hosted Windows x64 platform
         shell: pwsh
         run: |

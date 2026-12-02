@@ -36,8 +36,29 @@ cleanup() {
 trap cleanup EXIT
 mkdir -m 700 "$root/mysql-data"
 mysqld --no-defaults --initialize-insecure --datadir="$root/mysql-data" --user="$(id -un)" \
-  --log-error="$root/mysql-init.log" >/dev/null 2>&1 ||
-  { echo "ISOLATED_MYSQL_INIT_FAILED" >&2; exit 20; }
+  --log-error="$root/mysql-init.log" >"$root/mysql-init.stderr" 2>&1 ||
+  {
+    # Never print raw logs: private logs may contain paths or runtime configuration.
+    # Emit only numeric MySQL error IDs and fixed, nonsecret category labels.
+    python3 - "$root/mysql-init.log" "$root/mysql-init.stderr" <<'PYMYSQL'
+import json,re,sys
+from pathlib import Path
+data="\n".join(Path(x).read_text(encoding="utf-8",errors="replace")[:32768]
+    for x in sys.argv[1:] if Path(x).is_file()).lower()
+codes=sorted(set(re.findall(r"\[my-(\d{6})\]",data)))[:12]
+labels={
+ "filesystem_permission_or_confinement":("permission denied","apparmor","operation not permitted","access denied"),
+ "data_directory_not_empty":("data directory has files","data directory exists"),
+ "filesystem_write_failed":("cannot create","can't create","cannot write"),
+ "unknown_mysql_option":("unknown option","unknown variable"),
+ "missing_runtime_resource":("no such file or directory","not found","cannot open"),
+}
+categories=[key for key,terms in labels.items() if any(term in data for term in terms)]
+print(json.dumps({"mysql_init_error_ids":codes,"mysql_init_categories":categories or ["other_redacted"],"raw_logs_exposed":False},sort_keys=True))
+PYMYSQL
+    echo "ISOLATED_MYSQL_INIT_FAILED" >&2
+    exit 20
+  }
 mysqld --no-defaults --datadir="$root/mysql-data" --socket="$root/mysql.sock" \
   --pid-file="$root/mysql.pid" --bind-address=127.0.0.1 --port=33077 \
   --skip-name-resolve --log-error="$root/mysql.log" >/dev/null 2>&1 &

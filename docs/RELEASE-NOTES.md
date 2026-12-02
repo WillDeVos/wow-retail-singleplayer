@@ -2,6 +2,16 @@
 
 **There is no downloadable game-ready binary Release yet.** These are development changes, not claims that the retail client can log into a working worldserver. Versioned end-user Releases will be published only after both platform builds, licensing, data handling, real runtime QA and compatible-client acceptance.
 
+## 2 December 2026 — R34: Native Ubuntu source-built QA passes; recover Windows parser and diagnose MySQL
+
+**Verified native Ubuntu:** Original pinned TrinityCore full build [46755150406](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46755150406) completed SUCCESS. Both worldserver and bnetserver compiled on Ubuntu 26.04, actual --version passed, and the original source/GPL/ELF/SHA256 eight-file Ed25519 shared-helper QA archive was verified, extracted privately, linked correctly and started with --version again. This is native binary QA, not playable retail login.
+
+**Actual native Windows failure:** Source-built Windows [46756240803](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46756240803) compiled both real PE executables but failed BEFORE DLL staging due to a malformed PowerShell script (ParserError line 91). The R33 file had a truncated MySQL expression and duplicated content. R34 restores the complete last-good R32 script, adds strict CMake-linked MySQL 8.4 DLL source/AMD64/SHA256 checks, and adds official PowerShell AST ParseFile checks to BOTH regular Windows CI and the native full-server workflow before costly compilation.
+
+**Actual MySQL initialization failure:** Owner-only, source-matched isolated Ubuntu bnetserver trial [46813469179](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46813469179) passed provenance, eight archive hashes, native dependencies, both executable startup checks and pinned auth SQL checkout, but disposable MySQL 8.4 --initialize-insecure failed before any SQL import or listener (ISOLATED_MYSQL_INIT_FAILED, exit 20). R34 adds output of only sanitized numeric MySQL error IDs and allowlisted nonsecret categories to identify the genuine cause without exposing raw logs or weakening isolation.
+
+**Status:** R34 source needs hosted CI confirmation; Windows real loader and MySQL auth acceptance remain FALSE until rerun. No DELL, LENOVO, personal DB or proprietary game assets touched.
+
 ## 1 December 2026 — R33: Windows MySQL 8.4 DLL selected from exact CMake link dependency
 
 **Verified native failure:** In full server Windows run [46753364402](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46753364402), official MSVC dumpbin /DEPENDENTS confirmed that both original server EXEs import libmysql.dll. Unlike first-party openssl_ed25519.dll, already present beside the executable, libmysql.dll was not in the checked adjacent/System32 locations. CMake selected original MySQL Server 8.4.13 at C:/Program Files/MySQL/MySQL Server 8.4/lib/libmysql.lib. Actual worldserver.exe --version still exited 0xC0000135.

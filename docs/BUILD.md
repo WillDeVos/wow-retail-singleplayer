@@ -106,3 +106,7 @@ Native Windows TrinityCore builds also produce openssl_ed25519.dll from the pinn
 ## R33: source-matched native MySQL runtime for Windows
 
 The pinned TrinityCore Windows full source build links CMake MYSQL_LIBRARY:FILEPATH=C:/Program Files/MySQL/MySQL Server 8.4/lib/libmysql.lib (verified MySQL Server 8.4.13). Actual Microsoft dumpbin reports libmysql.dll in BOTH server PE direct imports. R33 stages the matching official installed DLL only from that root's lib/bin directories, checking source candidate SHA256 agreement, file reparse protection, AMD64 PE identity and existing destination hash collision rules. No network download, production deployment, or unverified runtime acceptance. Rerun full source-built native Windows --version smoke to confirm.
+
+## R34 Windows script AST parser and Linux native QA acceptance
+
+Original pinned Linux run 46755150406 passed full source build, original eight-file GPL/SHA256 source archive and relocated --version for both worldserver and bnetserver. Native Windows R33 run 46756240803 compiled both EXEs but its staging PowerShell was malformed before loader checks. R34 restores it from clean R32, applies CMake-linked MySQL 8.4 DLL matching and SHA256/AMD64 safeguards, and adds official System.Management.Automation.Language.Parser verification to normal Windows and full native CI before C++ compilation. Isolated MySQL failure diagnostics print only sanitized numeric IDs/categories. Neither Windows actual loader nor private auth listener accepted yet.

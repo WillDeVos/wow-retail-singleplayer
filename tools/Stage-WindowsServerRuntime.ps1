@@ -82,54 +82,13 @@ try {
 $ed25519Sha=(Get-FileHash -LiteralPath $ed25519Path -Algorithm SHA256).Hash
 
 
-# R30 official dumpbin identifies libmysql.dll imported by both native servers.
-# CMake found the matching MySQL 8.4.13 import library in the official image.
-# Refuse PATH search and unrelated downloads: use that exact install tree.
-$mysqlMatch=[regex]::Match($cacheText, '(?m)^MYSQL_LIBRARY:FILEPATH=(C:/Program Files/MySQL/MySQL Server 8\.4/lib/libmysql\.lib)\r?
-$dirs=@()
-foreach ($server in $servers) {
-    $found=@(Get-ChildItem -LiteralPath $build -Filter ($server+'.exe') -Recurse -File)
-    if ($found.Count -ne 1) {throw ("EXPECTED_ONE_64BIT_SERVER_BINARY_"+$server)}
-    $dirs+= $found[0].Directory.FullName
-}
-$dirs=@($dirs|Sort-Object -Unique)
-$dependencies=@($boostDlls)+@($opensslDlls)+@($ed25519Dll)+@($mysqlDll)
-foreach ($dir in $dirs) {
-    if (-not $dir.StartsWith($temp,[StringComparison]::OrdinalIgnoreCase)) {
-        throw 'REFUSE_RUNTIME_DLL_STAGE_OUTSIDE_RUNNER_TEMP'
-    }
-    foreach ($dll in $dependencies) {
-        $dst=Join-Path $dir $dll.Name
-        if (Test-Path -LiteralPath $dst) {
-            if ((Get-FileHash -LiteralPath $dst -Algorithm SHA256).Hash -cne
-                (Get-FileHash -LiteralPath $dll.FullName -Algorithm SHA256).Hash) {
-                throw ("REFUSE_RUNTIME_DLL_COLLISION_"+$dll.Name)
-            }
-        } else {
-            Copy-Item -LiteralPath $dll.FullName -Destination $dst -ErrorAction Stop
-        }
-    }
-}
-"Native Windows QA runtime DLLs staged only beside ephemeral server executables: Boost $($boostDlls.Count), OpenSSL $($opensslDlls.Count), first-party Ed25519 1, CMake-matched MySQL 8.4 1, destinations $($dirs.Count)." |
-    Out-File -LiteralPath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
-[pscustomobject]@{
-    status='DISPOSABLE_WINDOWS_QA_ONLY'
-    boost_version='1.84.0'
-    boost_toolset='vc143-x64'
-    boost_dlls=$boostDlls.Count
-    openssl_dlls=$opensslDlls.Count
-    pinned_firstparty_ed25519_dlls=1
-    firstparty_sha256=$ed25519Sha.ToLowerInvariant()
-    matched_mysql84_dlls=1
-    matched_mysql84_sha256=$mysqlSha.ToLowerInvariant()
-    copied_to_binary_directories=$dirs.Count
-    production_runtime_verified=$false
-} | ConvertTo-Json -Compress
-)
-if (-not $mysqlMatch.Success) {
+# R34: only the MySQL 8.4 client DLL from this pinned CMake-linked installation.
+$mysqlExpected='C:/Program Files/MySQL/MySQL Server 8.4/lib/libmysql.lib'
+$mysqlCacheLines=@(Get-Content -LiteralPath $cache)
+if ($mysqlCacheLines -cnotcontains ('MYSQL_LIBRARY:FILEPATH='+$mysqlExpected)) {
     throw 'REFUSE_UNMATCHED_CMAKE_LINKED_MYSQL84_IMPORT_LIBRARY'
 }
-$mysqlLink=$mysqlMatch.Groups[1].Value.Replace('/','\')
+$mysqlLink=Join-Path $env:ProgramFiles 'MySQL\MySQL Server 8.4\lib\libmysql.lib'
 if (-not (Test-Path -LiteralPath $mysqlLink -PathType Leaf)) {
     throw 'REFUSE_MISSING_CMAKE_LINKED_MYSQL84_IMPORT_LIBRARY'
 }
@@ -178,7 +137,7 @@ foreach ($server in $servers) {
     $dirs+= $found[0].Directory.FullName
 }
 $dirs=@($dirs|Sort-Object -Unique)
-$dependencies=@($boostDlls)+@($opensslDlls)+@($ed25519Dll)
+$dependencies=@($boostDlls)+@($opensslDlls)+@($ed25519Dll)+@($mysqlDll)
 foreach ($dir in $dirs) {
     if (-not $dir.StartsWith($temp,[StringComparison]::OrdinalIgnoreCase)) {
         throw 'REFUSE_RUNTIME_DLL_STAGE_OUTSIDE_RUNNER_TEMP'
@@ -195,7 +154,7 @@ foreach ($dir in $dirs) {
         }
     }
 }
-"Native Windows QA runtime DLLs staged only beside ephemeral server executables: Boost $($boostDlls.Count), OpenSSL $($opensslDlls.Count), first-party Ed25519 1, destinations $($dirs.Count)." |
+"Native Windows QA runtime DLLs staged only beside ephemeral server executables: Boost $($boostDlls.Count), OpenSSL $($opensslDlls.Count), first-party Ed25519 1, CMake-matched MySQL 8.4 1, destinations $($dirs.Count)." |
     Out-File -LiteralPath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
 [pscustomobject]@{
     status='DISPOSABLE_WINDOWS_QA_ONLY'
@@ -205,6 +164,8 @@ foreach ($dir in $dirs) {
     openssl_dlls=$opensslDlls.Count
     pinned_firstparty_ed25519_dlls=1
     firstparty_sha256=$ed25519Sha.ToLowerInvariant()
+    matched_mysql84_dlls=1
+    matched_mysql84_sha256=$mysqlSha.ToLowerInvariant()
     copied_to_binary_directories=$dirs.Count
     production_runtime_verified=$false
 } | ConvertTo-Json -Compress

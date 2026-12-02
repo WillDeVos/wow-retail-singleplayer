@@ -7,7 +7,7 @@
     "retail-client",
     "customizations"
   ],
-  "latest_handover": "docs/handovers/2026-12-01-r33-cmake-matched-windows-mysql84-runtime-staging.md",
+  "latest_handover": "docs/handovers/2026-12-02-r34-windows-parser-and-mysql-init-diagnostics.md",
   "topology_wizard": {
     "plan_generator_implemented": true,
     "supported_layouts": [
@@ -114,7 +114,7 @@
     "ubuntu_r23_full_binary_startup_success": true,
     "r24_qa_package_run": "https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46737873545",
     "ubuntu_qa_archive_validator_source_defined": true,
-    "ubuntu_qa_archive_validator_hosted_verified": false,
+    "ubuntu_qa_archive_validator_hosted_verified": true,
     "ubuntu_qa_archive_staging_on_dell_verified": false,
     "ubuntu_qa_package_actual_success_run": "https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46737873545",
     "ubuntu_qa_one_day_artifact_name": "trinitycore-ubuntu26-sourcebuilt-executables-QA-NOT-RELEASE",
@@ -150,9 +150,9 @@
     "r26_completed_both_full_server_trial_url": "https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46745907167",
     "r30_actual_missing_ed25519_module_identified": true,
     "r31_ed25519_qa_module_packaging_source_defined": true,
-    "r31_ed25519_qa_module_packaging_hosted_verified": false,
+    "r31_ed25519_qa_module_packaging_hosted_verified": true,
     "r31_relocatable_qa_rpath_source_defined": true,
-    "r31_relocatable_qa_binary_runtime_hosted_verified": false,
+    "r31_relocatable_qa_binary_runtime_hosted_verified": true,
     "r31_owner_selected_source_run_verified_gate_defined": true,
     "r31_owner_selected_run_actual_bnet_auth_verified": false,
     "r30_failed_auth_run": "https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46753358678",
@@ -163,6 +163,17 @@
     "r33_windows_mysql84_exact_linked_dll_staging_defined": true,
     "r33_windows_mysql84_exe_startup_hosted_verified": false,
     "r33_windows_mysql84_sole_root_cause_proven": false,
-    "r30_windows_completed_dumpbin_job": "https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46753364402"
+    "r30_windows_completed_dumpbin_job": "https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46753364402",
+    "r34_original_ubuntu_relocated_binary_success_url": "https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46755150406",
+    "r34_windows_native_stage_parser_error_url": "https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46756240803",
+    "r34_owner_auth_mysql_init_error_url": "https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46813469179",
+    "r34_native_windows_staging_syntax_failure_proven": true,
+    "r34_disposable_mysql_initialization_failure_proven": true,
+    "r34_windows_staging_source_reconstructed": true,
+    "r34_early_native_powershell_parser_source_defined": true,
+    "r34_safe_mysql_init_error_ids_source_defined": true,
+    "r34_early_native_powershell_parser_hosted_verified": false,
+    "r34_windows_native_executable_version_hosted_verified": false,
+    "r34_owner_auth_mysql_initialization_recovered": false
   }
 }
