@@ -1,5 +1,11 @@
 # WoW Retail Single-Player
 
+## New native Windows launcher (.NET 10 WPF)
+
+A first-party, fully open-source **native Windows x64 desktop launcher** is implemented under [native-launcher](native-launcher), with a standard free Windows hosted source-build/actual-binary QA and optional public prerelease workflow. It is designed to ship as ONE self-contained EXE with bundled .NET runtime, no Python, no WSL and no Scheduled Tasks. It includes game detection/disk-space destination selection, independent versioned SHA256 client copying, GitHub component updates, remote Windows/Linux SSH/SFTP controls, local backup/restore and SOAP player management. **Native EXE build QA is pending at this source milestone.** Do not confuse the existing earlier Python-bundled preview EXE with this native build. No client or game files are distributed.
+
+[Native launcher architecture and source build guide](docs/NATIVE-LAUNCHER.md)
+
 An independent, community-accessible engineering project exploring a locally operated, solo-friendly game server built around the open-source [TrinityCore](https://github.com/TrinityCore/TrinityCore) framework.
 
 **Status: early development.** Original C++ solo-balance calculations, unit tests, documentation and experimental build scripts exist. No installable full-server binaries are included in this repository. Independent hosted QA has now compiled and started both original server executables on Windows and Ubuntu, and run a real disposable localhost bnetserver against 39 authentic auth tables; compatible retail client login, a running worldserver with real data, actual playable single-player gameplay and autobalance integration remain unverified. No proprietary game content is distributed.
@@ -34,7 +40,7 @@ Start [START-LAUNCHER-WINDOWS.cmd](START-LAUNCHER-WINDOWS.cmd) on Windows with P
 3. **Client third:** verify the independently installed retail client version and compatibility before claiming integration.
 4. **Customizations fourth:** solo-friendly encounters, accessibility, controller support, navigation and native gameplay improvements.
 
-See [ROADMAP](docs/ROADMAP.md), [ARCHITECTURE](docs/ARCHITECTURE.md), [BUILD](docs/BUILD.md) and the [latest publication handover](docs/handovers/2026-12-02-r54-real-native-standalone-launcher-windows11-and-public-prerelease.md
+See [ROADMAP](docs/ROADMAP.md), [ARCHITECTURE](docs/ARCHITECTURE.md), [BUILD](docs/BUILD.md) and the [latest publication handover](docs/handovers/2026-12-02-r55-native-dotnet-wpf-all-in-one-launcher-source-and-release-gate.md
 
 **Portable Windows launcher preview (source-built, standalone EXE):** [Download v0.1.0 launcher](https://github.com/WillDeVos/wow-retail-singleplayer/releases/download/v0.1.0-launcher-preview/WoW-Retail-Singleplayer.exe). First-launch original detection/Browse, actual free/required storage display, chosen local full SHA256 verified game copy, pause/resume and old version selection, no Scheduled Tasks/Python installation. **Launcher-only preview: no supported 12.1.7.71240 retail server/login yet.**). Use the read-only public main sync check after each push.
 

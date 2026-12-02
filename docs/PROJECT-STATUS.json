@@ -7,7 +7,7 @@
     "retail-client",
     "customizations"
   ],
-  "latest_handover": "docs/handovers/2026-12-02-r54-real-native-standalone-launcher-windows11-and-public-prerelease.md",
+  "latest_handover": "docs/handovers/2026-12-02-r55-native-dotnet-wpf-all-in-one-launcher-source-and-release-gate.md",
   "topology_wizard": {
     "plan_generator_implemented": true,
     "supported_layouts": [
@@ -366,5 +366,22 @@
     "r54_public_release_exe_size_bytes": 13272395,
     "r54_owner_real_71240_gameplay_verified": false,
     "r54_lenovo_legacy_71240_one_time_hash_finalized": false
+  },
+  "native_launcher": {
+    "r55_dotnet10_wpf_source_implemented": true,
+    "r55_singlefile_selfcontained_win_x64_build_workflow_defined": true,
+    "r55_pinned_bundled_sshnet_2026_0_1": true,
+    "r55_firstlaunch_client_discovery_diskspace_and_sha256_copy_source": true,
+    "r55_scheduled_tasks_or_python_runtime_required": false,
+    "r55_release_feed_hash_verified_downloads_source": true,
+    "r55_builtin_native_selfupdate_rollback_source": true,
+    "r55_windows_linux_pinned_ssh_remote_control_source": true,
+    "r55_restricted_soap_account_admin_source": true,
+    "r55_isolated_server_file_backup_restore_source": true,
+    "r55_linux_four_schema_remote_backup_source": true,
+    "r55_actual_selfcontained_native_exe_compiled_and_executed": false,
+    "r55_actual_public_native_binary_release_published": false,
+    "r55_windows_linux_full_server_public_release_published": false,
+    "r55_ret_client_71240_server_70961_login_verified": false
   }
 }

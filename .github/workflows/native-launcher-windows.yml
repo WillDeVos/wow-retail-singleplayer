@@ -1,0 +1,184 @@
+name: Native .NET 10 Windows launcher — WPF GUI, single EXE and release
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - native-launcher/**
+      - .github/workflows/native-launcher-windows.yml
+  workflow_dispatch:
+    inputs:
+      publish_release:
+        description: 'Owner only: publish the tested open-source launcher as a public PRE-RELEASE'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wowrs-native-windows-launcher
+  cancel-in-progress: false
+
+jobs:
+  source-built-windows:
+    name: .NET 10 WPF Windows x64, actual frozen synthetic-client QA
+    runs-on: windows-2022
+    timeout-minutes: 40
+    steps:
+      - name: Checkout public code without persisted credentials
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+
+      - name: Refuse proprietary client assets in public source
+        shell: pwsh
+        run: |
+          $tracked=git ls-files
+          if ($tracked | Select-String -Pattern '(^|/)(_retail_|World of Warcraft|Data/data|private/|secrets/)|\.(mpq|casc|dbc|db2|blp|mmap|vmap|pfx|pem|p12|key|sqlite|7z)$') {
+            throw 'REFUSE_PUBLIC_PROPRIETARY_OR_PRIVATE_GAME_DATA'
+          }
+          if (Test-Path tools/Preserve-RetailClient.ps1 -PathType Leaf) {
+            throw 'REFUSE_SCHEDULED_TASK_DEPENDENCY_IN_NATIVE_PUBLIC_LAUNCHER'
+          }
+
+      - name: Install official long-term support .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Verify native Windows and pinned SSH.NET dependency
+        shell: pwsh
+        run: |
+          if (-not [Environment]::Is64BitOperatingSystem -or -not $IsWindows) {
+            throw 'REFUSE_NON_WINDOWS_X64_BUILD'
+          }
+          if (-not (Select-String -Path native-launcher/WoWRetailLauncher.csproj -SimpleMatch 'SSH.NET" Version="2026.0.1"')) {
+            throw 'REFUSE_UNPINNED_SSH_PACKAGE'
+          }
+          dotnet --version
+          dotnet restore native-launcher/WoWRetailLauncher.csproj --runtime win-x64
+          if ($LASTEXITCODE -ne 0) { throw 'REFUSE_NATIVE_WPF_NUGET_RESTORE' }
+
+      - name: Publish self-contained single-file Windows WPF GUI
+        shell: pwsh
+        run: |
+          dotnet publish native-launcher/WoWRetailLauncher.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:PublishTrimmed=false -o "$env:RUNNER_TEMP/native-win64" --no-restore
+          if ($LASTEXITCODE -ne 0) { throw 'REFUSE_NATIVE_WPF_COMPILE_FAILURE' }
+
+      - name: Verify actual AMD64 PE and execute frozen native GUI synthetic QA
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $exe=Join-Path $env:RUNNER_TEMP 'native-win64/WoW-Retail-Singleplayer.exe'
+          if (-not (Test-Path -LiteralPath $exe -PathType Leaf)) { throw 'MISSING_NATIVE_GUI_EXE' }
+          $bytes=[IO.File]::ReadAllBytes($exe)
+          if ($bytes.Length -lt 100000 -or [BitConverter]::ToUInt16($bytes,0) -ne 0x5a4d) {
+            throw 'NOT_NATIVE_WINDOWS_PE'
+          }
+          $offset=[BitConverter]::ToInt32($bytes,0x3c)
+          if ([BitConverter]::ToUInt32($bytes,$offset) -ne 0x4550 -or
+              [BitConverter]::ToUInt16($bytes,$offset+4) -ne 0x8664) {
+            throw 'NOT_WINDOWS_X64_MACHINE'
+          }
+          $report=Join-Path $env:RUNNER_TEMP 'native-frozen-selftest.json'
+          $process=Start-Process -FilePath $exe -ArgumentList @('--self-test-report',('"' + $report + '"')) -PassThru -Wait
+          if ($process.ExitCode -ne 0 -or -not (Test-Path $report)) {
+            throw ('NATIVE_FROZEN_RUNTIME_QA_FAILED_'+$process.ExitCode)
+          }
+          $qa=Get-Content $report -Raw | ConvertFrom-Json
+          if (!$qa.Passed -or !$qa.FullSha256Copy -or !$qa.BackupAndRestore -or
+              !$qa.NoScheduledTasks -or $qa.RealGameDataUsed -or $qa.CopiedFiles -ne 3) {
+            throw ('REFUSE_UNVERIFIED_FULL_COPY_BACKUP_RESTORE: '+($qa|ConvertTo-Json -Compress))
+          }
+          Write-Host 'ACTUAL_NATIVE_WPF_SINGLE_EXE_SYNTHETIC_GAME_COPY_SHA256_AND_RESTORE_GREEN'
+
+      - name: Package native launcher, GPL license and exact source provenance
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $out='native-release'
+          New-Item -ItemType Directory -Force -Path $out | Out-Null
+          $exe=Join-Path $env:RUNNER_TEMP 'native-win64/WoW-Retail-Singleplayer.exe'
+          Copy-Item -LiteralPath $exe -Destination "$out/WoW-Retail-Singleplayer-Native-win-x64.exe"
+          Copy-Item -LiteralPath COPYING -Destination "$out/COPYING"
+          Copy-Item -LiteralPath native-launcher/THIRD-PARTY-NOTICES.md -Destination "$out/THIRD-PARTY-NOTICES.md"
+          $hash=(Get-FileHash "$out/WoW-Retail-Singleplayer-Native-win-x64.exe" -Algorithm SHA256).Hash.ToLowerInvariant()
+          [IO.File]::WriteAllText("$out/SHA256SUMS",($hash+'  WoW-Retail-Singleplayer-Native-win-x64.exe'+[Environment]::NewLine))
+          $provenance=[ordered]@{
+            source_repo='WillDeVos/wow-retail-singleplayer'
+            source_commit=$env:GITHUB_SHA
+            original_trinitycore_pin='2ce3ec2216f642850f1aa6c9a7a93c99f07666e9'
+            release='v0.2.0-native-preview'
+            platform='windows-x64'
+            framework='.NET 10 WPF'
+            self_contained_single_exe=$true
+            runtime_installer_required=$false
+            python_required=$false
+            scheduled_tasks_required=$false
+            bundled_sshnet='2026.0.1'
+            actual_exe_synthetic_copy_sha256_qa=$true
+            actual_exe_synthetic_backup_restore_qa=$true
+            contains_blizzard_game_data=$false
+            real_retail_world_login_verified=$false
+          }
+          [IO.File]::WriteAllText("$out/PROVENANCE.json",($provenance | ConvertTo-Json -Depth 4))
+          Write-Host ('NATIVE_WINDOWS_LAUNCHER_SHA256='+$hash)
+
+      - name: Upload source-built native single EXE and GPL evidence only
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: wowrs-native-windows-launcher-sourcebuilt-qa
+          path: native-release/
+          retention-days: 7
+          if-no-files-found: error
+
+  publish-native-prerelease:
+    name: Owner-only native launcher PRE-RELEASE after real Windows QA
+    needs: source-built-windows
+    if: github.event_name == 'workflow_dispatch' && inputs.publish_release && github.actor == 'WillDeVos' && github.ref == 'refs/heads/main' && github.repository == 'WillDeVos/wow-retail-singleplayer'
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: write
+    steps:
+      - name: Download exact tested job output
+        uses: actions/download-artifact@v4
+        with:
+          name: wowrs-native-windows-launcher-sourcebuilt-qa
+          path: native-release
+      - name: Validate full release hash, source commit and GPL provenance
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd native-release
+          sha256sum -c SHA256SUMS
+          python3 - <<'PY'
+          import json,os
+          p=json.load(open('PROVENANCE.json'))
+          assert p['source_commit']==os.environ['GITHUB_SHA']
+          assert p['self_contained_single_exe'] and not p['contains_blizzard_game_data']
+          assert p['actual_exe_synthetic_copy_sha256_qa']
+          assert p['actual_exe_synthetic_backup_restore_qa']
+          PY
+      - name: Publish original first-party native Windows PRE-RELEASE (NOT gameplay)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if gh release view v0.2.0-native-preview -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "RELEASE_EXISTS: cannot overwrite an existing published artifact"
+            exit 1
+          fi
+          gh release create v0.2.0-native-preview \
+            native-release/WoW-Retail-Singleplayer-Native-win-x64.exe \
+            native-release/SHA256SUMS \
+            native-release/PROVENANCE.json \
+            native-release/COPYING \
+            native-release/THIRD-PARTY-NOTICES.md \
+            -R "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "Native open-source Windows launcher v0.2.0 — verified first-launch preview" \
+            --notes "Native WPF/.NET 10 Windows x64 self-contained EXE. Built-in private client discovery, SHA256 verified copy, GitHub releases, SSH/SFTP server management, SOAP player accounts and safe file backup/restore. Only synthetic-client QA performed. This is NOT a compatible retail WoW server or authenticated gameplay release." \
+            --prerelease

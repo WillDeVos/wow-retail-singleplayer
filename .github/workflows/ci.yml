@@ -56,7 +56,7 @@ jobs:
           python tools/verify_tdb_archive.py
       - name: Test custom launcher version and account safeguards
         shell: bash
-        run: python -m unittest -v tests.test_launcher tests.test_client_copies tests.test_launcher_first_run
+        run: python -m unittest -v tests.test_launcher tests.test_client_copies tests.test_launcher_first_run tests.test_native_launcher
       - name: Test GitHub update, backup and recovery safeguards
         run: python -m unittest -v tests.test_updates tests.test_db_tools
       - name: Test three-topology private setup wizard
@@ -142,7 +142,7 @@ jobs:
           python tools/verify_tdb_archive.py
       - name: Test custom launcher version and account safeguards
         shell: pwsh
-        run: python -m unittest -v tests.test_launcher tests.test_client_copies tests.test_launcher_first_run
+        run: python -m unittest -v tests.test_launcher tests.test_client_copies tests.test_launcher_first_run tests.test_native_launcher
       - name: Test GitHub update, backup and recovery safeguards
         run: python -m unittest -v tests.test_updates tests.test_db_tools
       - name: Test three-topology private setup wizard
