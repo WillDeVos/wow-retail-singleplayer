@@ -9,7 +9,7 @@ if [[ "$GITHUB_ACTIONS" != true || "$RUNNER_OS" != Linux ||
       ! "$GITHUB_RUN_ID" =~ ^[0-9]{6,15}$ || -z "$RUNNER_TEMP" ]]; then
   echo 'REFUSE_NON_OWNER_NON_HOSTED_FOUR_DB_QA' >&2; exit 11
 fi
-if [[ $# != 2 ]]; then
+if [[ $# != 2 && $# != 3 ]]; then
   echo 'USAGE_FOUR_DB_SOURCE_AND_OFFICIAL_ARCHIVE' >&2; exit 12
 fi
 source_dir="$1"
@@ -227,3 +227,12 @@ print(json.dumps({"qa":"DISPOSABLE_ORIGINAL_FOURDB_BACKUP_RESTORE",
                   "retail_client_login_verified":False},sort_keys=True))
 PYTHON
 echo 'Four original isolated MySQL schemas backed up with local SHA256, restored to four separate ephemeral schemas, and verified for tables plus exact sampled row parity; no owner database touched.' >> "$GITHUB_STEP_SUMMARY"
+if [[ $# == 3 ]]; then
+  bin_dir="$3"
+  test -x "$bin_dir/bin/worldserver" ||
+    { echo 'REFUSE_MISSING_ORIGINAL_SOURCE_BUILT_WORLDSERVER' >&2; exit 33; }
+  test -f "$bin_dir/config/worldserver.conf.dist" ||
+    { echo 'REFUSE_MISSING_ORIGINAL_PINNED_WORLDSERVER_CONFIG' >&2; exit 34; }
+  python3 tools/Worldserver-Database-Only-QA.py     --binary "$bin_dir/bin/worldserver"     --template "$bin_dir/config/worldserver.conf.dist"     --scratch "$work" --source "$source_dir"     --socket "$datadir/mysql.sock" --secret "$work/root.secret"     --mysql-client-config "$work/mysql-client.cnf" --run-id "$GITHUB_RUN_ID"
+  echo 'Original source-built worldserver --update-databases-only exited successfully against all four private restored-capable databases; no game world or client started.' >> "$GITHUB_STEP_SUMMARY"
+fi

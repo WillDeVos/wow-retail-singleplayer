@@ -20,7 +20,7 @@ REQUIRED = [
     "launcher/app.py", "launcher/admin.py", "launcher/portal.py",
     "launcher/versioning.py", "Launch-WoW-Singleplayer.pyw",
     "START-LAUNCHER-WINDOWS.cmd", "config/server-build.example.json",
-    "tests/test_launcher.py", "tests/test_updates.py", "tests/test_db_tools.py", "docs/UPDATES.md", "docs/RELEASE-NOTES.md", "launcher/update_feed.py", "launcher/update_install.py", "launcher/update_cli.py", "launcher/db_tools.py", "tools/Download-GitHubAssetBits.ps1", "config/trinitycore-source.json", "docs/TRINITYCORE-FORK.md", ".github/workflows/trinitycore-upstream.yml", "tools/trinitycore_source.py", "tools/Sync-TrinityCoreFork.ps1", "tests/test_trinitycore_source.py", "tools/build-linux.sh", "tools/Install-BoostHostedBits.ps1", "tools/Stage-WindowsServerRuntime.ps1", "docs/QA-UBUNTU-OWNER.md", "tools/verify_ubuntu_qa.py", "tests/test_ubuntu_qa.py", "tools/Isolated-Auth-Smoke.sh", "tools/Inspect-WindowsServerImports.ps1", "tests/test_isolated_auth.py", "docs/AUTH-RUNTIME-QA.md", ".github/workflows/isolated-auth-smoke.yml", "config/trinitydb-master-release.json", "tools/verify_tdb_archive.py", "tests/test_tdb_archive.py", "docs/TDB-MASTER-DATA.md", ".github/workflows/official-master-tdb-archive-qa.yml", "tools/inspect_tdb_7z_listing.py", "tests/test_tdb_listing.py", ".github/workflows/official-master-fourdb-qa.yml", "tools/Isolated-FourDB-Smoke.sh", "tests/test_fourdb_qa.py"
+    "tests/test_launcher.py", "tests/test_updates.py", "tests/test_db_tools.py", "docs/UPDATES.md", "docs/RELEASE-NOTES.md", "launcher/update_feed.py", "launcher/update_install.py", "launcher/update_cli.py", "launcher/db_tools.py", "tools/Download-GitHubAssetBits.ps1", "config/trinitycore-source.json", "docs/TRINITYCORE-FORK.md", ".github/workflows/trinitycore-upstream.yml", "tools/trinitycore_source.py", "tools/Sync-TrinityCoreFork.ps1", "tests/test_trinitycore_source.py", "tools/build-linux.sh", "tools/Install-BoostHostedBits.ps1", "tools/Stage-WindowsServerRuntime.ps1", "docs/QA-UBUNTU-OWNER.md", "tools/verify_ubuntu_qa.py", "tests/test_ubuntu_qa.py", "tools/Isolated-Auth-Smoke.sh", "tools/Inspect-WindowsServerImports.ps1", "tests/test_isolated_auth.py", "docs/AUTH-RUNTIME-QA.md", ".github/workflows/isolated-auth-smoke.yml", "config/trinitydb-master-release.json", "tools/verify_tdb_archive.py", "tests/test_tdb_archive.py", "docs/TDB-MASTER-DATA.md", ".github/workflows/official-master-tdb-archive-qa.yml", "tools/inspect_tdb_7z_listing.py", "tests/test_tdb_listing.py", ".github/workflows/official-master-fourdb-qa.yml", "tools/Isolated-FourDB-Smoke.sh", "tests/test_fourdb_qa.py", ".github/workflows/worldserver-database-only-qa.yml", "tools/Worldserver-Database-Only-QA.py", "tests/test_worldserver_db_only.py"
 ]
 
 def check():
@@ -160,6 +160,10 @@ def check():
         "r41_fourdb_original_logical_backup_source_defined",
         "r41_fourdb_separate_restore_source_defined",
         "r41_fourdb_sha256_and_sample_data_parity_source_defined",
+        "r41_fourdb_backup_restore_hosted_verified",
+        "r41_fourdb_sampled_data_parity_hosted_verified",
+        "r42_real_native_source_built_worldserver_db_only_qa_defined",
+        "r42_disposable_fourdb_no_game_port_policy_defined",
         "windows_boost_bits_installer_verified_r22",
         "windows_boost_cmake_config_discovery_r22_failed",
         "windows_boost_exact_x64_config_discovery_source",
@@ -196,10 +200,13 @@ def check():
         "r39_full_world_hotfix_database_imported",
         "r40_fourdb_independent_backup_restore_hosted_verified",
         "r40_production_dell_four_schema_ready",
-        "r41_fourdb_backup_restore_hosted_verified",
-        "r41_fourdb_sampled_data_parity_hosted_verified",
         "r41_owner_dell_four_schema_recovery_verified",
         "r41_real_worldserver_and_retail_session_verified",
+        "r42_original_compiled_worldserver_qa_binary_rebuilt",
+        "r42_real_worldserver_four_schema_connections_hosted_verified",
+        "r42_original_worldserver_database_only_exit_zero_verified",
+        "r42_exact_world_database_revision_verified",
+        "r42_real_game_world_and_client_login_verified",
 
         "windows_boost_full_build_after_recovery_verified",
 

@@ -7,7 +7,7 @@
     "retail-client",
     "customizations"
   ],
-  "latest_handover": "docs/handovers/2026-12-02-r41-fourdb-backup-restore-and-data-parity-rehearsal.md",
+  "latest_handover": "docs/handovers/2026-12-02-r42-source-built-original-worldserver-four-db-database-only-acceptance.md",
   "topology_wizard": {
     "plan_generator_implemented": true,
     "supported_layouts": [
@@ -226,9 +226,18 @@
     "r41_fourdb_original_logical_backup_source_defined": true,
     "r41_fourdb_separate_restore_source_defined": true,
     "r41_fourdb_sha256_and_sample_data_parity_source_defined": true,
-    "r41_fourdb_backup_restore_hosted_verified": false,
-    "r41_fourdb_sampled_data_parity_hosted_verified": false,
+    "r41_fourdb_backup_restore_hosted_verified": true,
+    "r41_fourdb_sampled_data_parity_hosted_verified": true,
     "r41_owner_dell_four_schema_recovery_verified": false,
-    "r41_real_worldserver_and_retail_session_verified": false
+    "r41_real_worldserver_and_retail_session_verified": false,
+    "r41_real_hosted_backup_restore_run": "https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46818719025",
+    "r41_exact_sampled_row_count_tables": 24,
+    "r42_real_native_source_built_worldserver_db_only_qa_defined": true,
+    "r42_disposable_fourdb_no_game_port_policy_defined": true,
+    "r42_original_compiled_worldserver_qa_binary_rebuilt": false,
+    "r42_real_worldserver_four_schema_connections_hosted_verified": false,
+    "r42_original_worldserver_database_only_exit_zero_verified": false,
+    "r42_exact_world_database_revision_verified": false,
+    "r42_real_game_world_and_client_login_verified": false
   }
 }

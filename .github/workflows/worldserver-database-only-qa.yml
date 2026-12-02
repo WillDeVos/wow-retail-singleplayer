@@ -1,0 +1,122 @@
+name: Owner-only native original worldserver four-DB socket-only startup proof
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: "Successful owner-dispatched source-pinned Ubuntu QA binary package run"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: original-master-worldserver-fourdb-only
+  cancel-in-progress: false
+
+jobs:
+  real-source-built-worldserver-fourdb:
+    if: github.actor == 'WillDeVos' && github.ref == 'refs/heads/main' && github.repository == 'WillDeVos/wow-retail-singleplayer'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 50
+    steps:
+      - name: Checkout trusted owner open-source orchestrator without credentials
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+
+      - name: Check pinned source and database-only probe safety
+        shell: bash
+        run: |
+          set -euo pipefail
+          . /etc/os-release
+          test "$ID" = ubuntu
+          test "$VERSION_ID" = 26.04
+          test "$(uname -m)" = x86_64
+          python3 tools/trinitycore_source.py --offline --json
+          python3 tools/verify_tdb_archive.py
+          python3 -m unittest -q tests.test_worldserver_db_only tests.test_fourdb_qa tests.test_tdb_archive tests.test_ubuntu_qa
+          python3 tools/check_docs.py
+          bash -n tools/Isolated-FourDB-Smoke.sh
+
+      - name: Install original native runtime, disposable MySQL, ACL and verified archive reader
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            mysql-server acl 7zip libboost-all-dev libssl-dev libmysqlclient-dev \
+            libbz2-dev libreadline-dev libncurses-dev zlib1g-dev patchelf file
+          for command in mysqld mysql mysqldump gh 7z ldd; do
+            command -v "$command" >/dev/null
+          done
+
+      - name: Verify genuine approved native binary artifact, official TDB and full isolated four-DB database-only start
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_RUN_ID: ${{ inputs.source_run_id }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "WillDeVos/wow-retail-singleplayer"
+          test "$GITHUB_ACTOR" = "WillDeVos"
+          test "$GITHUB_REF" = "refs/heads/main"
+          [[ "$GITHUB_RUN_ID" =~ ^[0-9]{6,15}$ ]]
+          [[ "$SOURCE_RUN_ID" =~ ^[0-9]{6,15}$ ]] || { echo 'REFUSE_UNTRUSTED_OR_INVALID_BINARY_RUN'; exit 11; }
+          gh api "repos/WillDeVos/wow-retail-singleplayer/actions/runs/$SOURCE_RUN_ID" |
+            python3 -c 'import json,sys;r=json.load(sys.stdin);assert r["conclusion"]=="success" and r["event"]=="workflow_dispatch" and r.get("head_branch")=="main" and r.get("actor",{}).get("login")=="WillDeVos" and r.get("head_repository",{}).get("full_name")=="WillDeVos/wow-retail-singleplayer" and r["path"].endswith(".github/workflows/trinitycore-upstream.yml"),"REFUSE_UNTRUSTED_REAL_EXECUTABLE_RUN"'
+          scratch="$(mktemp -d "$RUNNER_TEMP/original-worldserver-fourdb-$GITHUB_RUN_ID-XXXXXXXX")"
+          chmod 700 "$scratch"
+          stage="$HOME/trinitycore-worldserver-db-only-$GITHUB_RUN_ID"
+          test ! -e "$stage" && test ! -L "$stage"
+          trap 'rm -rf -- "$scratch" "$stage"' EXIT
+          gh run download "$SOURCE_RUN_ID" --repo WillDeVos/wow-retail-singleplayer \
+            --name trinitycore-ubuntu26-sourcebuilt-executables-QA-NOT-RELEASE --dir "$scratch"
+          archive_qa="$scratch/trinitycore-sourcebuilt-ubuntu26-QA-NOT-RELEASE.tar.gz"
+          test -f "$archive_qa"
+          python3 tools/verify_ubuntu_qa.py --archive "$archive_qa"
+          python3 tools/verify_ubuntu_qa.py --archive "$archive_qa" --dest "$stage" --apply
+          (cd "$stage" && sha256sum -c SHA256SUMS)
+          for exe in worldserver bnetserver; do
+            test -x "$stage/bin/$exe"
+            ldd "$stage/bin/$exe" > "$scratch/ldd-$exe.txt"
+            if grep -Fq 'not found' "$scratch/ldd-$exe.txt"; then
+              echo 'REFUSE_MISSING_ORIGINAL_NATIVE_SOURCE_EXECUTABLE_DEPENDENCY' >&2
+              exit 16
+            fi
+            timeout 30s "$stage/bin/$exe" --version > "$scratch/version-$exe.txt" 2>&1
+            test -s "$scratch/version-$exe.txt"
+          done
+          # Original release metadata AND original actual archive bytes are verified.
+          gh api repos/TrinityCore/TrinityCore/releases/tags/TDB1210.26091 > "$scratch/release.json"
+          python3 tools/verify_tdb_archive.py --release-json "$scratch/release.json"
+          timeout 600s gh release download TDB1210.26091 --repo TrinityCore/TrinityCore \
+            --pattern TDB_full_1210.26091_2026_09_09.7z --dir "$scratch"
+          archive="$scratch/TDB_full_1210.26091_2026_09_09.7z"
+          python3 tools/verify_tdb_archive.py --archive "$archive" --release-json "$scratch/release.json"
+          timeout 120s 7z l -slt -bd "$archive" > "$scratch/listing.slt"
+          python3 tools/inspect_tdb_7z_listing.py --listing "$scratch/listing.slt" > "$scratch/inspection.json"
+          python3 - "$scratch/inspection.json" <<'PYTHON'
+          import json,sys
+          from pathlib import Path
+          listing=json.loads(Path(sys.argv[1]).read_text())
+          exact={"TDB_full_world_1210.26091_2026_09_09.sql",
+                 "TDB_full_hotfixes_1210.26091_2026_09_09.sql"}
+          if {item["name"] for item in listing["sql_files"]} != exact or listing["sql_entry_count"]!=2:
+              raise SystemExit("REFUSE_WRONG_OFFICIAL_MASTER_SQL_ARCHIVE_LAYOUT")
+          PYTHON
+          timeout 300s 7z t -bd "$archive" > "$scratch/7z-integrity.txt"
+          grep -Fq 'Everything is Ok' "$scratch/7z-integrity.txt"
+          pin="$(grep -Ex '[0-9a-f]{40}' config/upstream.lock)"
+          mkdir -m 700 "$scratch/source"
+          git -C "$scratch/source" init -q
+          git -C "$scratch/source" remote add origin https://github.com/WillDeVos/TrinityCore.git
+          git -C "$scratch/source" fetch --no-tags --depth=1 origin "$pin"
+          git -C "$scratch/source" checkout --detach FETCH_HEAD
+          test "$(git -C "$scratch/source" rev-parse HEAD)" = "$pin"
+          test -f "$scratch/source/sql/base/dev/DO_NOT_IMPORT_THESE_FILES.txt"
+          # EXACT full original SQL imports + independent real backup/restore FIRST;
+          # then native original worldserver --update-databases-only ONLY.
+          bash tools/Isolated-FourDB-Smoke.sh "$scratch/source" "$archive" "$stage"
