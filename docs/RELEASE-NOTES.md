@@ -1,3 +1,9 @@
+## December 2, 2026 — R65 compact no-scroll server wizard, explicit private-LAN trust and embedded SSH console (0.2.5 source candidate)
+
+Owner screenshot of v0.2.4 showed wizard controls inaccessible below the scroll area and a confusing "Copy Linux console command" step. The R65 source replaces the entire Servers page ScrollViewer with a five-row fixed Grid, keeping Back/Continue and Advanced tools visible; advanced settings switch the content panel rather than extending below. The host-key page offers opt-in, warned trust on first use or stronger independent verification, pins the exact observed key and blocks changes to existing known-host identity. A native owned SSH.NET ShellStream console supports line-oriented shell commands without external terminal dependency. No interactive pre-trust console exists because it cannot securely verify its own SSH server identity. Game files and DELL services are unchanged.
+
+**Release/installation status:** SOURCE CANDIDATE. Windows hosted compilation, real WPF layout acceptance, Linux SSH live connection, published 0.2.5 EXE and LENOVO installation must be verified before marking shipped.
+
 ## December 2, 2026 — R64 guided Linux/Windows server wizard and native icon (v0.2.4 source candidate)
 
 Owner screenshots revealed that the selected Linux ComboBox option was white on white, and first-time SSH login failed with a generic technical error because a host fingerprint had not been independently verified. R64 replaces the long two-column server form with a four-step task-oriented wizard (server details, verified identity, one-time secure sign-in or existing SSH key, and connection test). The SSH identity check remains fail-closed: the user must compare the observed fingerprint through a separate trusted channel; the wizard never assumes trust from its own network preview.

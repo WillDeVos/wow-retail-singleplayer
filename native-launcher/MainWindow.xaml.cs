@@ -25,10 +25,14 @@ public partial class MainWindow : Window
     private bool _serverSessionVerified;
     private int _wizardStep;
     private string? _observedEndpoint;
+    private bool _advancedServerOpen;
+    private bool _hostKeyChanged;
     private bool _launcherUpdateBusy;
     private NativeLauncherUpdate? _latestNativeUpdate;
 
-    public MainWindow()
+    public MainWindow() : this(false) { }
+
+    internal MainWindow(bool skipStartup)
     {
         InitializeComponent();
         SettingsVersionLabel.Text="Native launcher version: "+LauncherConstants.AppVersion;
@@ -49,9 +53,10 @@ public partial class MainWindow : Window
             ? Path.Combine(LocalSettings.Home, "servers") : _settings.LocalServerDirectory;
         BackupFolder.Text = string.IsNullOrWhiteSpace(_settings.BackupDirectory)
             ? Path.Combine(LocalSettings.Home, "backups") : _settings.BackupDirectory;
-        Loaded += async (_,_) => await FirstLaunchAsync();
+        if (!skipStartup) Loaded += async (_,_) => await FirstLaunchAsync();
         Closing += (_,e) =>
         {
+            if(skipStartup) return;
             if (_copyCancellation!=null)
             {
                 if (MessageBox.Show(this,
@@ -642,6 +647,8 @@ public partial class MainWindow : Window
         }
     }
 
+    internal void SetWizardForQa(int step) => SetWizardStep(step);
+
     private static readonly string[] WizardTitles={
         "Step 1 of 4 — Server details",
         "Step 2 of 4 — Verify identity",
@@ -676,7 +683,14 @@ public partial class MainWindow : Window
         WizardIdentityPanel.Visibility=_wizardStep==1?Visibility.Visible:Visibility.Collapsed;
         WizardSignInPanel.Visibility=_wizardStep==2?Visibility.Visible:Visibility.Collapsed;
         WizardVerifyPanel.Visibility=_wizardStep==3?Visibility.Visible:Visibility.Collapsed;
+        WizardAdvancedPanel.Visibility=Visibility.Collapsed;
+        _advancedServerOpen=false;
+        WizardAdvancedButton.Content="Advanced tools";
+        WizardBackButton.Visibility=Visibility.Visible;
+        WizardNextButton.Visibility=Visibility.Visible;
         WizardBackButton.IsEnabled=_wizardStep>0;
+        WizardOpenConsoleButton.IsEnabled=_serverSessionVerified
+            && File.Exists(ServerKeyPath.Text.Trim());
         WizardNextButton.Content=_wizardStep switch{
             0=>"Continue to identity verification",
             1=>"Fingerprint verified — Continue",
@@ -686,6 +700,36 @@ public partial class MainWindow : Window
         WizardConnectionSummary.Text=_serverSessionVerified
             ?"SSH authenticated successfully. Your details are saved."
             :"SSH connection has not yet been verified in this session.";
+    }
+
+    private void ToggleServerAdvanced(object sender,RoutedEventArgs e)
+    {
+        _advancedServerOpen=!_advancedServerOpen;
+        WizardConnectionPanel.Visibility=Visibility.Collapsed;
+        WizardIdentityPanel.Visibility=Visibility.Collapsed;
+        WizardSignInPanel.Visibility=Visibility.Collapsed;
+        WizardVerifyPanel.Visibility=Visibility.Collapsed;
+        WizardAdvancedPanel.Visibility=_advancedServerOpen?Visibility.Visible:Visibility.Collapsed;
+        WizardBackButton.Visibility=_advancedServerOpen?Visibility.Collapsed:Visibility.Visible;
+        WizardNextButton.Visibility=_advancedServerOpen?Visibility.Collapsed:Visibility.Visible;
+        WizardAdvancedButton.Content=_advancedServerOpen?"Back to setup":"Advanced tools";
+        WizardStepLabel.Text=_advancedServerOpen?"Advanced tools":WizardTitles[_wizardStep];
+        WizardStepDescription.Text=_advancedServerOpen?"Optional server operations":WizardDescriptions[_wizardStep];
+        if(!_advancedServerOpen)SetWizardStep(_wizardStep);
+    }
+
+    private void OpenSshConsole(object sender,RoutedEventArgs e)
+    {
+        try
+        {
+            // Console must only use key-authenticated SSH with an EXACT pinned host key.
+            if (!_serverSessionVerified)
+                throw new InvalidOperationException("Test your SSH connection before opening the console.");
+            var profile=ReadRemoteProfile();
+            var terminal=new SshConsoleWindow(profile){Owner=this};
+            terminal.Show();
+        }
+        catch(Exception ex) {WizardFeedback.Text="SSH console not ready: "+ex.Message;}
     }
 
     private void WizardBack(object sender,RoutedEventArgs e)
@@ -713,6 +757,7 @@ public partial class MainWindow : Window
                     _observedEndpoint=null;
                     WizardObservedFingerprint.Text="Select Read fingerprint to begin.";
                     WizardFingerprintConfirmed.IsChecked=false;
+                    WizardFirstUseConfirmed.IsChecked=false;
                     // Do not carry a previous server's trusted identity to a new endpoint.
                     if(!string.Equals(_settings.ServerHost,target.Host,StringComparison.OrdinalIgnoreCase)
                        || _settings.ServerSshPort!=target.Port
@@ -721,18 +766,34 @@ public partial class MainWindow : Window
                 }
                 SaveSettings();
                 SetWizardStep(1);
-                WizardFeedback.Text="Next: read the fingerprint, verify it through your own server, then confirm.";
+                WizardFeedback.Text="Detecting server identity; choose explicit first-use trust or independently verify.";
+                ReadHostFingerprint(sender,e);
             }
             else if(_wizardStep==1)
             {
                 var pinned=ServerFingerprint.Text.Trim();
+                if(_hostKeyChanged)
+                    throw new InvalidOperationException("The saved SSH host key has changed. Check the real server before making any new trust decision.");
                 if(_observedEndpoint!=WizardEndpoint() ||
                    !WizardObservedFingerprint.Text.StartsWith("SHA256:",StringComparison.Ordinal))
-                    throw new InvalidOperationException("First select Read fingerprint above. No password is sent during this check.");
-                if(WizardFingerprintConfirmed.IsChecked!=true)
-                    throw new InvalidOperationException("Confirm that you checked the fingerprint on the server console or another trusted channel.");
-                if(!string.Equals(pinned,WizardObservedFingerprint.Text,StringComparison.Ordinal))
-                    throw new InvalidOperationException("The trusted fingerprint does not match the observed host key. Check the server's identity before continuing.");
+                    throw new InvalidOperationException("The server identity has not been read yet. Use Read server identity.");
+                if(WizardFingerprintConfirmed.IsChecked==true)
+                {
+                    if(!string.Equals(pinned,WizardObservedFingerprint.Text,StringComparison.Ordinal))
+                        throw new InvalidOperationException("The trusted fingerprint does not match the observed host key.");
+                    _settings.ServerHostTrustMethod="independently-verified";
+                }
+                else
+                {
+                    if(WizardFingerprintConfirmed.IsChecked!=true &&
+                       WizardFirstUseConfirmed.IsChecked!=true)
+                        throw new InvalidOperationException("Choose Trust this private server or verify its fingerprint independently.");
+                    if(WizardFirstUseConfirmed.IsChecked==true)
+                    {
+                        ServerFingerprint.Text=WizardObservedFingerprint.Text;
+                        _settings.ServerHostTrustMethod="explicit-trust-on-first-use";
+                    }
+                }
                 SaveSettings();
                 SetWizardStep(2);
                 WizardFeedback.Text="Identity confirmed. Enter your one-time password, or select an existing SSH key.";
@@ -789,6 +850,16 @@ public partial class MainWindow : Window
             _observedEndpoint=WizardEndpoint();
             WizardObservedFingerprint.Text=observed;
             WizardFingerprintConfirmed.IsChecked=false;
+            WizardFirstUseConfirmed.IsChecked=false;
+            _hostKeyChanged=!string.IsNullOrWhiteSpace(_settings.ServerHostKeySha256)
+                && string.Equals(_settings.ServerHost,target.Host,StringComparison.OrdinalIgnoreCase)
+                && _settings.ServerSshPort==target.Port
+                && !string.Equals(_settings.ServerHostKeySha256,observed,StringComparison.Ordinal);
+            if(_hostKeyChanged)
+            {
+                WizardFeedback.Text="WARNING: The saved SSH host key differs from the server. Connection is blocked. Inspect this change independently.";
+                return;
+            }
             WizardFeedback.Text="Fingerprint received. Independently confirm it using the server console before continuing.";
             ServerLog.Text="Server presented fingerprint: "+observed+"\n\n"
                 +"IMPORTANT: Independently verify it with the server owner before typing it in "
@@ -815,14 +886,13 @@ public partial class MainWindow : Window
             if (File.Exists(target.KeyPath))
                 throw new InvalidOperationException("A private key is already configured. Test it first, "
                     +"or clear the key path to create a fresh dedicated launcher key.");
+            var firstUse=_settings.ServerHostTrustMethod=="explicit-trust-on-first-use";
             if (MessageBox.Show(this,
-                "Before entering your password, you must have verified the host fingerprint "
-                +"OUTSIDE this launcher (for example via the server console).\n\n"
-                +"Server: "+target.Host+"\n"
-                +"Expected SHA256 fingerprint: "+target.HostKeySha256+"\n\n"
-                +"Did you independently confirm this fingerprint?",
-                "Trust verified server and create SSH key",
-                MessageBoxButton.YesNo,MessageBoxImage.Warning)!=MessageBoxResult.Yes)
+                firstUse
+                ? "You chose trust on first use for this private server. A network impersonator present now could capture your SSH password. The launcher will pin the observed SHA256 host key for all future connections.\n\nContinue with one-time password sign-in to "+target.Host+"?"
+                : "This host key was independently verified. Connect to "+target.Host+" with its pinned SHA256 fingerprint?",
+                "Confirm SSH server identity",MessageBoxButton.YesNo,
+                MessageBoxImage.Warning)!=MessageBoxResult.Yes)
                 return;
             ServerLog.Text="Connecting with one-time password, installing public key "
                 +"and testing key-only login…";

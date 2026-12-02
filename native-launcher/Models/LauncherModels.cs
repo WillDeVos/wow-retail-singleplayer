@@ -60,6 +60,7 @@ public sealed class LauncherSettings
     public string ServerSshKeyPath { get; set; } = "";
     public string ServerRemoteDirectory { get; set; } = "wowrs-staged";
     public string ServerHostKeySha256 { get; set; } = "";
+    public string ServerHostTrustMethod { get; set; } = "";
     public string ServerReleaseVersion { get; set; } = "";
     public string LocalServerDirectory { get; set; } = "";
     public string BackupDirectory { get; set; } = "";
@@ -74,5 +75,5 @@ public static class LauncherConstants
     public const string Manifest = ".wowrs-copy-manifest.jsonl";
     public const string Lock = ".wowrs-copy.lock";
     public const long CapacityReserve = 5L * 1024 * 1024 * 1024;
-    public const string AppVersion = "0.2.4-native-preview";
+    public const string AppVersion = "0.2.5-native-preview";
 }

@@ -14,6 +14,25 @@ public partial class App : Application
             Shutdown(SelfUpdater.Apply(e.Args));
             return;
         }
+        if (e.Args.Length==2 && e.Args[0]=="--server-layout-report")
+        {
+            ShutdownMode=ShutdownMode.OnExplicitShutdown;
+            try
+            {
+                var report=ServerWizardLayoutProbe.Run();
+                var path=System.IO.Path.GetFullPath(e.Args[1]);
+                if(System.IO.File.Exists(path))
+                    throw new InvalidOperationException("Refusing to overwrite server layout report.");
+                System.IO.File.WriteAllText(path,System.Text.Json.JsonSerializer.Serialize(report));
+                Shutdown(report.Passed?0:1);
+            }
+            catch(Exception ex)
+            {
+                Console.Error.WriteLine(ex.Message);
+                Shutdown(2);
+            }
+            return;
+        }
         if (e.Args.Length==2 && e.Args[0]=="--ui-readability-report")
         {
             ShutdownMode=ShutdownMode.OnExplicitShutdown;

@@ -17,7 +17,14 @@ The project has four priorities: a reliable open-source release process; a compa
 
 The launcher must not require Python, Windows Scheduled Tasks, PowerShell configuration, or building from source to perform normal user tasks. Contributors can build all open-source pieces themselves. All user-facing binary packages must have checksum, license, source provenance and runtime tests.
 
-Internal engineering handovers are maintained in a private archive and are not part of this public documentation.## R64 — guided server setup, accessibility and desktop branding
+Internal engineering handovers are maintained in a private archive and are not part of this public documentation.## R65 — compact wizard and native SSH console
+
+- **Source candidate:** Fixed-grid wizard without a Servers page scrollbar; buttons visible regardless of active step; Advanced tools opens its own central panel.
+- **Source candidate:** Explicit trust-on-first-use for known private-LAN host, with warning and exact SHA-256 pin; optional out-of-band verified host trust, never silent.
+- **Source candidate:** Owned native WPF SSH shell window using pinned-key SSH.NET ShellStream, bounded memory, Older/Latest pages and no external terminal application. Basic line-oriented commands only, no full VT emulation.
+- **Not completed:** Full ANSI/xterm.js renderer, validated real DELL login, 100/125/150% DPI owner acceptance, retail/server compatibility or actual gameplay.
+
+## R64 — guided server setup, accessibility and desktop branding
 
 - **Shipped/verified:** Multi-size icon embedded in the v0.2.4 Windows EXE; Desktop and Start shortcuts updated and checked on LENOVO.
 - **Shipped/verified as UI/source only:** Four-page guided wizard, inline feedback, Back/Continue, fingerprint preview and fail-closed pin, key/password sign-in, connection-test page and collapsed advanced controls. Real remote authentication still requires acceptance.

@@ -443,6 +443,14 @@
     "r64_owner_original_icon_embedded_and_shortcuts_verified": true,
     "r64_ci_windows_native_run": 46911558202,
     "r64_original_win32_icon_extract_qa_passed": true,
-    "r64_dell_configuration_changed": false
+    "r64_dell_configuration_changed": false,
+    "r65_no_scroll_server_wizard_source": true,
+    "r65_optin_tofu_with_hostkey_changed_block_source": true,
+    "r65_embedded_native_line_console_source": true,
+    "r65_windows_gui_compilation_verified": false,
+    "r65_live_dell_ssh_console_verified": false,
+    "r65_native_0_2_5_public_prerelease_published": false,
+    "r65_lenovo_v025_installed": false,
+    "r65_dell_modified": false
   }
 }

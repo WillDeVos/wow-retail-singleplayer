@@ -1,0 +1,47 @@
+<Window x:Class="WoWRetailLauncher.SshConsoleWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="WoW Retail Single-Player — SSH console"
+        Icon="Assets/wowrs.ico" Width="980" Height="640"
+        MinWidth="780" MinHeight="480" WindowStartupLocation="CenterOwner">
+  <Grid Margin="14">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="*"/>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="Auto"/>
+    </Grid.RowDefinitions>
+    <DockPanel Grid.Row="0" Margin="0,0,0,10">
+      <Button Content="Disconnect" Click="DisconnectConsole" DockPanel.Dock="Right"/>
+      <StackPanel>
+        <TextBlock Name="ConsoleHost" FontSize="18" FontWeight="SemiBold" Foreground="{StaticResource Gold}"/>
+        <TextBlock Name="ConsoleStatus" FontSize="12" Foreground="{StaticResource Secondary}"
+                   Text="Connecting through verified SSH identity and key..."/>
+      </StackPanel>
+    </DockPanel>
+    <Border Grid.Row="1" Background="#0A1120" BorderBrush="#50647B"
+            BorderThickness="1" CornerRadius="7" Padding="10">
+      <TextBox Name="ConsoleOutput" FontFamily="Consolas" FontSize="13"
+               IsReadOnly="True" TextWrapping="Wrap" AcceptsReturn="True"
+               BorderThickness="0" Background="#0A1120" Foreground="#E4F0E7"
+               VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled"
+               AutomationProperties.Name="SSH shell output" />
+    </Border>
+    <WrapPanel Grid.Row="2" Margin="0,8,0,8">
+      <Button Content="Older output" Click="ConsoleOlder"/>
+      <Button Content="Latest output" Click="ConsoleLatest"/>
+      <Button Content="Copy visible output" Click="ConsoleCopy"/>
+      <Button Content="Interrupt (Ctrl+C)" Click="ConsoleInterrupt"/>
+    </WrapPanel>
+    <DockPanel Grid.Row="3">
+      <Button Name="ConsoleSendButton" DockPanel.Dock="Right" Content="Send command"
+              Click="ConsoleSend" IsEnabled="False"/>
+      <TextBox Name="ConsoleInput" FontFamily="Consolas" FontSize="14" Padding="10,8"
+               IsEnabled="False" KeyDown="ConsoleInputKeyDown"
+               AutomationProperties.Name="SSH shell command input"/>
+    </DockPanel>
+    <TextBlock Grid.Row="4" Margin="0,8,0,0" FontSize="12" Foreground="{StaticResource Secondary}"
+               Text="Commands run on your own server. Basic line-oriented shell: full-screen terminal apps are not supported. No shell output or command history is saved."/>
+  </Grid>
+</Window>

@@ -18,16 +18,18 @@ This application is a graphical Windows 11/x64 desktop program built from open-s
 
 On every normal application start, the launcher reads official GitHub release metadata without installing anything. It identifies newer native Windows launcher versions only when a release contains an exact-name Windows executable and GitHub SHA-256 digest; it also reports whether checksum-backed component packages are published. The current retail game copy and server are untouched by this read-only check. Select **Install** to approve downloading, verification, rollback preservation and restarting the native launcher. Previous Python previews never count as a native update.
 
-## Guided server setup wizard
+## Compact, no-scroll server setup and embedded SSH console (R65)
 
-**Servers** uses a four-step wizard instead of showing the entire SSH form at once. The existing managed client copy is never duplicated or modified.
+The **Servers** page uses a fixed-grid, four-stage wizard. The Back, Continue, Save details and Advanced tools actions remain visible without needing any page scrollbar. The Advanced tools button switches the central content view instead of extending it below the window.
 
-1. **Server details:** select Linux or Windows, enter the host/IP and SSH username, and keep port 22 unless your server uses another port. The selected OS is explicitly dark text on a light ComboBox; native Windows GUI contrast testing covers the actual Linux selection.
-2. **Verify identity:** choose **Read fingerprint from server**. The fingerprint is **untrusted** until compared with the fingerprint on the server's own console or supplied by an independently authenticated administrator. The wizard provides a copyable Linux command to list the host key fingerprints. Enter the independently confirmed fingerprint and check the confirmation box; the wizard refuses to continue when it does not match the observed key.
-3. **Secure sign-in:** provide the server SSH password once, or select an existing private key. Password-assisted setup appends a dedicated public key without replacing existing keys and verifies private-key-only sign-in. Passwords are never saved.
-4. **Connection test:** the launcher tests SSH and reports the result. A successfully authenticated server can then be managed using the explicitly collapsed **Advanced server tools** section. Service installation, database migrations, compatibility and actual gameplay remain separate responsibilities.
+1. **Server details:** Linux/Windows, hostname/IP, SSH username and port.
+2. **Recognize server:** the launcher reads the untrusted observed SSH host fingerprint without sending your password. On a private LAN, **explicit trust on first use** is available: the user must tick the checkbox and is warned that a present network impersonator cannot be detected by first-use trust. The exact observed SHA-256 key is then pinned and any later key change is blocked. For stronger identity assurance, expand optional server-console verification and independently compare the same fingerprint. No fingerprint is accepted silently.
+3. **Secure sign-in:** the launcher uses the one-time SSH account password to append a dedicated public key and verifies key-only login, or uses an existing local private key. No SSH password is saved.
+4. **Connection test:** after successful pinned-key SSH authentication, **Open SSH console** launches an owned native WPF window inside the custom launcher. It connects through the existing SSH.NET engine and only to a saved pinned host. No separate PuTTY/terminal installation is required.
 
-The Back button works without destroying saved settings. The wizard reuses an existing verified client and saved server details, but never silently accepts an untrusted SSH fingerprint. Advanced settings expose staging folders, Linux sudo actions and preconfigured service controls only when requested. A failed connection presents the error inline and indicates the next corrective action.
+The native console supports a persistent interactive shell, command input, copy visible output, interrupt, disconnect, and explicit Older/Latest output paging instead of a visible scrollbar. It intentionally supports **line-oriented commands**, not full-screen curses/vim/htop or full ANSI/VT terminal emulation. The console keeps a bounded in-memory output buffer that is cleared on close. It does not write command history or passwords to disk. Commands execute on the user's own remote server with that account's permissions.
+
+**Security limitation:** an SSH console connected to a host cannot independently validate that same host's identity. First-use trust is a deliberate user-accepted compromise for a private LAN, not equivalent to verifying the fingerprint via a trusted server console. An unexpected host-key change is never automatically accepted. Actual DELL authentication and live terminal acceptance remain unverified.
 
 The executable also embeds an original, multi-resolution application icon that Windows Explorer, taskbar, Start menu and Desktop shortcuts can display. No Blizzard artwork is included.
 
