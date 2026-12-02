@@ -214,6 +214,14 @@ def check():
         "r51_master_archive_never_used_for_portal_or_launch",
         "r51_separate_writable_working_copy_task_defined",
         "r51_recurring_windows_client_watcher_source_defined",
+        "r51_recurring_windows_client_watcher_installed",
+        "r52_owner_native_windows_automatic_client_watcher_verified",
+        "r52_watcher_logon_30min_daily_schedule_verified",
+        "r52_watcher_last_run_completed_without_error",
+        "r52_source_pinned_snapshots_helper_verified_on_lenovo",
+        "r52_owner_same_version_copy_duplicate_prevented",
+        "r52_staged_r51_script_source_sha256_and_ast_verified",
+        "r52_r51_windows_ubuntu_hosted_ci_success",
         "windows_boost_bits_installer_verified_r22",
         "windows_boost_cmake_config_discovery_r22_failed",
         "windows_boost_exact_x64_config_discovery_source",
@@ -279,7 +287,9 @@ def check():
         "r51_real_writable_play_copy_created",
         "r51_real_71240_server_login_accepted",
         "r51_last_working_pair_live_verified",
-        "r51_recurring_windows_client_watcher_installed",
+        "r52_owner_71240_full_sha256_verified",
+        "r52_owner_play_copy_verified",
+        "r52_actual_71240_compatible_worldserver_login_verified",
     )):
         raise ValueError("Unverified full server build/upstream merge/gameplay claimed")
     if not all(name in readme for name in (

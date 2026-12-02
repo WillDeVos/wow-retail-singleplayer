@@ -7,7 +7,7 @@
     "retail-client",
     "customizations"
   ],
-  "latest_handover": "docs/handovers/2026-12-02-r51-versioned-retail-client-preservation-and-launcher-vault.md",
+  "latest_handover": "docs/handovers/2026-12-02-r52-live-lenovo-client-vault-watcher-verified.md",
   "topology_wizard": {
     "plan_generator_implemented": true,
     "supported_layouts": [
@@ -328,6 +328,16 @@
     "r51_real_71240_server_login_accepted": false,
     "r51_last_working_pair_live_verified": false,
     "r51_recurring_windows_client_watcher_source_defined": true,
-    "r51_recurring_windows_client_watcher_installed": false
+    "r51_recurring_windows_client_watcher_installed": true,
+    "r52_owner_native_windows_automatic_client_watcher_verified": true,
+    "r52_watcher_logon_30min_daily_schedule_verified": true,
+    "r52_watcher_last_run_completed_without_error": true,
+    "r52_source_pinned_snapshots_helper_verified_on_lenovo": true,
+    "r52_owner_same_version_copy_duplicate_prevented": true,
+    "r52_staged_r51_script_source_sha256_and_ast_verified": true,
+    "r52_r51_windows_ubuntu_hosted_ci_success": true,
+    "r52_owner_71240_full_sha256_verified": false,
+    "r52_owner_play_copy_verified": false,
+    "r52_actual_71240_compatible_worldserver_login_verified": false
   }
 }
