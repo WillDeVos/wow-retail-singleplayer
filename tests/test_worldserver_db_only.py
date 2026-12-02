@@ -33,7 +33,8 @@ class OriginalWorldserverOnlyTests(unittest.TestCase):
             configured = output.read_text(encoding="utf-8")
             for category in probe.CATEGORIES:
                 self.assertIn(f"wowrs_{category}_46818719025", configured)
-            self.assertIn("Updates.EnableDatabases = 0", configured)
+            self.assertIn("Updates.EnableDatabases = 15", configured)
+            self.assertIn("wowrs_world_46818719025", configured)
             self.assertIn('BindIP = "127.0.0.1"', configured)
             self.assertIn("Console.Enable = 0", configured)
             self.assertIn(".;/var/lib/mysql/wowrs-fourdb-fixture/mysql.sock;root;", configured)
@@ -64,6 +65,9 @@ class OriginalWorldserverOnlyTests(unittest.TestCase):
         self.assertIn("timeout=150", s)
         self.assertIn('source / "sql/base/dev/DO_NOT_IMPORT_THESE_FILES.txt"', s)
         self.assertIn("SELECT core_revision FROM wowrs_world_", s)
+        self.assertIn("only_disposable_schema_migrations", s)
+        self.assertIn("schema_migration_failed", s)
+        self.assertIn("mysql_error_codes", s)
         self.assertIn("world_database_core_revision_matches_binary", s)
         self.assertIn('"world_network_listener_started": False', s)
         self.assertIn('"game_world_loaded": False', s)
@@ -71,6 +75,16 @@ class OriginalWorldserverOnlyTests(unittest.TestCase):
         self.assertIn('"owner_database_touched": False', s)
         self.assertIn("REFUSE_NON_OWNER_NON_STANDARD_HOSTED", s)
         self.assertNotIn("systemctl", s)
+
+    def test_sanitized_original_mysql_schema_error_codes_only(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path=Path(temp)/"worldserver-private.log"
+            path.write_text("ERROR 1054 Unknown column test; secret_pass=do_not_log",encoding="utf-8")
+            receipt=probe.classify_error(path)
+            self.assertIn("schema_missing_column",receipt["diagnostic_categories"])
+            self.assertIn("1054",receipt["mysql_error_codes"])
+            self.assertNotIn("do_not_log",str(receipt))
+            self.assertFalse(receipt["log_contents_exposed"])
 
     def test_owner_only_proven_native_archived_binary_origin(self):
         s = WF.read_text(encoding="utf-8")

@@ -117,6 +117,11 @@ jobs:
           git -C "$scratch/source" checkout --detach FETCH_HEAD
           test "$(git -C "$scratch/source" rev-parse HEAD)" = "$pin"
           test -f "$scratch/source/sql/base/dev/DO_NOT_IMPORT_THESE_FILES.txt"
+          # Original source-tracked schema updates from this immutable fork are required
+          # after importing the September official full TDB into disposable databases.
+          grep -Fq 'Updates.EnableDatabases = 15' "$stage/config/worldserver.conf.dist"
+          grep -Fq 'if (!UpdateDatabases())' "$scratch/source/src/server/database/Database/DatabaseLoader.cpp"
+          grep -Fq 'MYSQL_PROTOCOL_SOCKET' "$scratch/source/src/server/database/Database/MySQLConnection.cpp"
           # Match exact original C++ MySQL driver's explicit dot-host Unix-socket branch.
           grep -Fq 'if (host != ".")' "$scratch/source/src/server/database/Database/MySQLConnection.cpp"
           grep -Fq 'MYSQL_PROTOCOL_SOCKET' "$scratch/source/src/server/database/Database/MySQLConnection.cpp"

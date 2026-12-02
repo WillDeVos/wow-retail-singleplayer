@@ -7,7 +7,7 @@
     "retail-client",
     "customizations"
   ],
-  "latest_handover": "docs/handovers/2026-12-02-r43-exact-original-cpp-mysql-unix-socket-worldserver-preflight.md",
+  "latest_handover": "docs/handovers/2026-12-02-r44-source-pinned-official-sql-updater-native-worldserver-recovery.md",
   "topology_wizard": {
     "plan_generator_implemented": true,
     "supported_layouts": [
@@ -234,14 +234,21 @@
     "r41_exact_sampled_row_count_tables": 24,
     "r42_real_native_source_built_worldserver_db_only_qa_defined": true,
     "r42_disposable_fourdb_no_game_port_policy_defined": true,
-    "r42_original_compiled_worldserver_qa_binary_rebuilt": false,
+    "r42_original_compiled_worldserver_qa_binary_rebuilt": true,
     "r42_real_worldserver_four_schema_connections_hosted_verified": false,
     "r42_original_worldserver_database_only_exit_zero_verified": false,
     "r42_exact_world_database_revision_verified": false,
     "r42_real_game_world_and_client_login_verified": false,
     "r43_exact_original_cpp_mysql_socket_driver_verified": true,
     "r43_explicit_dot_host_and_private_socket_config_defined": true,
-    "r43_binary_db_only_executed_against_four_real_schemas": false,
-    "r43_original_real_worldserver_db_only_exit_zero": false
+    "r43_binary_db_only_executed_against_four_real_schemas": true,
+    "r43_original_real_worldserver_db_only_exit_zero": false,
+    "r42_new_original_ubuntu_source_build_url": "https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46822343359",
+    "r43_first_original_worldserver_database_only_failed_schema": true,
+    "r43_failed_native_source_built_worldserver_run": "https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46823613408",
+    "r44_source_pinned_official_mysql_schema_migration_defined": true,
+    "r44_only_disposable_schema_migrations_allowed": true,
+    "r44_real_native_worldserver_after_official_updates_verified": false,
+    "r44_original_source_schema_updates_applied_hosted_verified": false
   }
 }

@@ -34,7 +34,7 @@ def config_from_original(template, dest, root, source, run_id, password, socket)
         db = f"wowrs_{category}_{run_id}"
         values[DATABASE_KEYS[category]] = f'".;{socket};root;{password};{db}"'
     values.update({
-        "Updates.EnableDatabases": "0",  # No automatic source update migration
+        "Updates.EnableDatabases": "15",  # Original source-pinned updater on disposable 4 DBs ONLY
         "DataDir": f'"{root / "empty-owner-assets"}"',
         "LogsDir": f'"{root}"',
         "BindIP": '"127.0.0.1"',
@@ -64,12 +64,17 @@ def classify_error(logfile):
     categories = {
         "config_or_argument": ("missing configuration", "unknown option", "not recognized"),
         "database_connection": ("can't connect to mysql", "unable to connect", "mysql server has gone away", "access denied"),
+        "schema_missing_table": ("unknown table", "table doesn't exist", "doesn't exist", "error 1146"),
+        "schema_missing_column": ("unknown column", "error 1054"),
+        "schema_migration_failed": ("could not update the", "applying of file", "updatefetcher", "automatic database updates"),
         "database_schema": ("unknown table", "unknown column", "incorrect database", "doesn't exist", "unknown database", "sql error"),
         "owner_assets_missing": ("dbc", "db2", "map data", "unable to find data"),
         "missing_binary_dependency": ("cannot open shared object file", "not found"),
     }
     hits = [label for label, terms in categories.items() if any(term in text for term in terms)]
+    errors = sorted(set(re.findall(r"(?:error|errno|code)\s*[:= ]\s*(\d{3,5})", text)))[:12]
     return {"diagnostic_categories": hits or ["redacted_unclassified"],
+            "mysql_error_codes": errors,
             "log_contents_exposed": False}
 
 def main():
@@ -148,7 +153,9 @@ def main():
         "four_schema_database_connections_verified": True,
         "database_only_flag_used": True,
         "world_database_core_revision_matches_binary": True,
-        "database_migration_automatic": False,
+        "database_migration_automatic": True,
+        "migration_source_pin": PIN,
+        "only_disposable_schema_migrations": True,
         "mysql_unix_socket_only": True,
         "world_network_listener_started": False,
         "game_world_loaded": False,
