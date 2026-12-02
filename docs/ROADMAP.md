@@ -5,7 +5,7 @@ The project has four priorities: a reliable open-source release process; a compa
 | Component | Available now | Next goal |
 | --- | --- | --- |
 | Native Windows launcher | Native .NET 10 WPF v0.2.0 preview released, built/tested as a standalone Windows executable; first-run client copies, updates, backups and SSH UI | Verify SSH password-to-key first-time setup on disposable Linux and Windows hosts, then publish an accepted native launcher release |
-| Client version management | Read-only original discovery, storage checks, independent checksum-verified copies | Test 140 GB copy on a real Windows client through the native launcher; maintain multiple compatible versions |
+| Client version management | Read-only original discovery, storage checks, independent checksum-verified copies; existing archive verification under PR review | Verify the existing R51 archive without duplicating it, then test a genuine playable copy only when source/server compatibility is established |
 | Original Windows and Linux server | Original TrinityCore source builds and isolated database-only tests verified | Package reviewed binaries with full source, configs and license details; prove matching live realm/client login |
 | Windows extractors | Original four extractor programs built on hosted Windows and privately staged for QA | Verify use against an appropriate original client and correct source build without sharing game assets |
 | Database and backups | Source-defined four-schema backup, restore and migration QA | Add guided, confirmed server updates and actual recovery testing before allowing production changes |

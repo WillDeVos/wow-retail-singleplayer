@@ -406,6 +406,13 @@
     "r58_selftest_threadpool_dispatch_fix_source": true,
     "r58_native_frozen_selftest_hard_timeout_source": true,
     "r58_actual_frozen_exe_sha256_backup_restore_verified": false,
-    "r58_native_launcher_binary_release_published": false
+    "r58_native_launcher_binary_release_published": false,
+    "r61_existing_r51_readonly_archive_inspector_source_on_pr": true,
+    "r61_private_receipt_and_manifest_sha256_source_checked": true,
+    "r61_archive_per_file_sha256_recheck_source": true,
+    "r61_native_frozen_synthetic_tamper_test_source": true,
+    "r61_pr_native_frozen_windows_executable_accepted": false,
+    "r61_owner_real_r51_archive_sha256_accepted": false,
+    "r61_feature_in_published_v0_2_0_preview": false
   }
 }
