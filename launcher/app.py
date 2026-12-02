@@ -4,11 +4,12 @@ import argparse
 import subprocess
 from pathlib import Path
 from launcher.versioning import compare, load_client,load_server_manifest,choose_matching_client
-from launcher.client_vault import (
-    read_vault, choose_client, require_snapshot_launch,
-    standard_windows_vault_root, standard_windows_play_root,
-    queue_snapshot_on_windows, discover_original_client,
+from launcher.client_copies import (
+    CopyError, CopyPaused, capacity, copy_client, candidates,
+    discover_originals, inventory, list_copies, new_copy_path,
+    profile, require_verified_copy,
 )
+from launcher.preferences import load_settings, save_settings
 from launcher.admin import AdminError,SoapSession,SSHTunnel
 from launcher.portal import apply,restore
 from tools.setup_wizard import endpoint
@@ -18,14 +19,16 @@ def start(client="",manifest=""):
     from tkinter import ttk,filedialog,messagebox as msg
     ui=tk.Tk();ui.title("WoW Retail Single-Player — Custom Launcher (client vault)");ui.geometry("860x790")
     var=lambda s="":tk.StringVar(value=s)
-    detected_original=discover_original_client() if not client else Path(client)
-    selected_original=str(detected_original) if detected_original else ""
-    cp=var("");sp=var(manifest);host=var("127.0.0.1");layout=var("windows-all")
-    loader=var();info=var("Select your client and server.");exp=tk.BooleanVar()
-    original_client_root=var(selected_original)
-    vault_root=var(str(standard_windows_vault_root()))
-    play_root=var(str(standard_windows_play_root()))
-    vault_status=var("Client preservation not checked; only source-built verified copies may be launched.")
+    prefs=load_settings()
+    discovered=discover_originals()
+    detected_original=(client or prefs.get("original") or
+        (str(discovered[0]) if len(discovered)==1 else ""))
+    cp=var(prefs.get("selected", ""));sp=var(manifest)
+    host=var("127.0.0.1");layout=var("windows-all")
+    loader=var();info=var("Select a copied client and server.");exp=tk.BooleanVar()
+    original_client_root=var(detected_original)
+    copies_root=var(prefs.get("copies", ""))
+    vault_status=var("First launch: find retail game, inspect storage and choose where to copy it.")
     au=var();ap=var();email=var();pwd=var();confirmation=var();alias=var();port=var("7878")
     action=var("Create player")
     st={"client":None,"version":None,"server":None,"original":None,"backup":None,"tunnel":None}
@@ -38,100 +41,168 @@ def start(client="",manifest=""):
         ttk.Entry(parent,textvariable=val,show="*" if secret else "",width=56).grid(row=n,column=1,sticky="ew",pady=6)
     def button(parent,n,title,action):
         ttk.Button(parent,text=title,command=action).grid(row=n,column=0,columnspan=3,sticky="w",pady=5)
-    vault_tab=ttk.Frame(tabs,padding=10)
-    tabs.insert(1,vault_tab,text="Safe client snapshots")
+    # Launcher-owned first-run wizard: no separate executable, process or Task Scheduler.
+    import queue,threading
+    messages=queue.Queue()
+    vault_state={"plan":None,"options":(),"running":False,"pause":None,
+                 "last_target":None,"scan_path":None}
+    vault_tab=ttk.Frame(tabs,padding=12)
+    tabs.insert(1,vault_tab,text="First launch & client copies")
     vault_tab.columnconfigure(1,weight=1)
-    vault_state={"snapshots":(), "decision":None}
-    ttk.Label(vault_tab,text="Protect your client from Battle.net updates",
+    ttk.Label(vault_tab,text="1. Find your existing retail client",
         font=("Segoe UI",12,"bold")).grid(row=0,column=0,columnspan=3,sticky="w")
-    ttk.Label(vault_tab,text="Battle.net keeps the original; we only copy into your own independent versioned vault. "
-        "No game data or account information is ever uploaded to GitHub.",
-        wraplength=755,justify="left").grid(row=1,column=0,columnspan=3,sticky="w",pady=8)
-    field(vault_tab,2,"Original Battle.net game folder (READ ONLY)",original_client_root)
-    field(vault_tab,3,"Preserved archives (independent physical disk)",vault_root)
-    field(vault_tab,4,"Writable play copies (separate from archive)",play_root)
-    ttk.Label(vault_tab,textvariable=vault_status,wraplength=750,
-        justify="left").grid(row=5,column=0,columnspan=3,sticky="w",pady=10)
-    def inspect_vault():
-        original_version=None
-        official=None
+    ttk.Label(vault_tab,text="The original World of Warcraft installation stays untouched. "
+        "We create a separately verified playable copy at the location you choose.",
+        wraplength=760,justify="left").grid(row=1,column=0,columnspan=3,sticky="w",pady=8)
+    field(vault_tab,2,"Original retail game folder (read only)",original_client_root)
+    def browse_original():
+        location=filedialog.askdirectory(title="Locate your existing World of Warcraft retail game",
+            initialdir=original_client_root.get() or str(Path.home()))
+        if location:
+            original_client_root.set(location)
+            inspect_original_click()
+    ttk.Button(vault_tab,text="Browse…",command=browse_original).grid(row=2,column=2)
+    if len(discovered)>1 and not detected_original:
+        vault_status.set("Several retail installs were found. Use Browse to choose the original.")
+    ttk.Label(vault_tab,text="2. Choose where your playable copy will live",
+        font=("Segoe UI",12,"bold")).grid(row=3,column=0,columnspan=3,sticky="w",pady=8)
+    field(vault_tab,4,"Copy destination (any drive with sufficient free space)",copies_root)
+    def browse_destination():
+        location=filedialog.askdirectory(title="Choose drive/folder to store our WoW playable copies",
+            initialdir=copies_root.get() or str(Path.home()))
+        if location:
+            copies_root.set(location)
+            inspect_capacity()
+    ttk.Button(vault_tab,text="Browse…",command=browse_destination).grid(row=4,column=2)
+    recommendation=var("Scan your retail installation to see required space and available drives.")
+    ttk.Label(vault_tab,textvariable=recommendation,wraplength=760,
+        justify="left").grid(row=5,column=0,columnspan=3,sticky="w",pady=7)
+    def gb(n):return f"{n/(1024**3):,.1f} GiB"
+    def inspect_capacity():
+        plan=vault_state["plan"]
+        if not plan:
+            recommendation.set("Choose your original game folder and press Inspect first.")
+            return None
+        if not copies_root.get().strip():
+            recommendation.set("Choose a destination. We can suggest one with enough space.")
+            return None
         try:
-            if original_client_root.get():
-                official=Path(original_client_root.get())
-                _,original_version=load_client(str(official))
-            if sp.get():
-                st["server"]=load_server_manifest(Path(sp.get()))
-        except (ValueError,OSError) as exc:
-            vault_status.set("Original/receipt inspection refused: "+str(exc))
-        path=Path(vault_root.get()) if vault_root.get().strip() else Path(".")
-        snapshots=read_vault(path,path.parent/"operations",official_root=official)
-        decision=choose_client(original_version,st.get("server"),snapshots)
-        vault_state["snapshots"]=snapshots;vault_state["decision"]=decision
-        lines=["Original: "+str(original_version or "UNKNOWN"),
-               "Saved snapshots: "+str(len(snapshots)),
-               "Verified: "+str(sum(x.verified for x in snapshots))]
-        lines.extend(
-            x.version+" | "+x.phase+(" [SEALED]" if x.verified else " [NOT READY]")
-            for x in snapshots[-6:]
-        )
-        lines.append(decision.reason)
-        vault_status.set("\n".join(lines))
-        return decision
-    def select_preserved():
-        decision=inspect_vault()
-        if decision.snapshot is None:
-            msg.showwarning("No certified preserved client",decision.reason)
+            check=capacity(plan,Path(copies_root.get()))
+            status="Enough disk space" if check.sufficient else "INSUFFICIENT SPACE — select another drive"
+            location="Same volume as the original" if check.same_volume else "Different volume from the original"
+            recommendation.set(f"Game: {gb(check.game_bytes)} | Free: {gb(check.free)} | "
+                f"Required (including reserve): {gb(check.required)}\n{status} · {location}.")
+            return check
+        except (CopyError,OSError) as exc:
+            recommendation.set("Copy destination refused: "+str(exc))
+            return None
+    def inspect_original_click():
+        if vault_state["running"]:
             return
-        play=Path(play_root.get())
-        working=read_vault(play,play.parent/"operations",
-            official_root=Path(original_client_root.get()) if original_client_root.get() else None)
-        ready=choose_client(decision.current_version,st.get("server"),working)
-        if ready.snapshot is None:
-            msg.showwarning("Writable play copy required",
-                "A verified matching archived version exists but a separate writable play copy is not ready. "
-                "Use the button below to prepare a play copy. Archived masters are never launched.")
+        path=original_client_root.get().strip()
+        if not path:
+            vault_status.set("No retail client found automatically. Click Browse and select its game folder.")
+            tabs.select(vault_tab)
             return
-        cp.set(str(ready.snapshot.root))
+        vault_status.set("Inspecting original client version and total file sizes (read only)…")
+        vault_state["scan_path"]=path
+        def worker():
+            try:
+                plan=inventory(Path(path))
+                options=candidates(plan)
+                messages.put(("copy_scan",path,plan,options))
+            except (CopyError,OSError) as exc:
+                messages.put(("copy_scan_error",str(exc)))
+        threading.Thread(target=worker,daemon=True).start()
+    button(vault_tab,6,"Inspect client and recommend destination",inspect_original_click)
+    copy_pct=tk.DoubleVar(value=0.0)
+    ttk.Progressbar(vault_tab,variable=copy_pct,maximum=100,mode="determinate").grid(
+        row=7,column=0,columnspan=3,sticky="ew",pady=10)
+    ttk.Label(vault_tab,textvariable=vault_status,wraplength=750,
+        justify="left").grid(row=8,column=0,columnspan=3,sticky="w",pady=7)
+    ttk.Label(vault_tab,text="3. Copy and verify your own game files",
+        font=("Segoe UI",12,"bold")).grid(row=9,column=0,columnspan=3,sticky="w",pady=8)
+    def copy_worker(plan,target,resume):
+        try:
+            result=copy_client(plan,target,resume=resume,pause=vault_state["pause"],
+                progress=lambda event:messages.put(("copy_progress",event)))
+            messages.put(("copy_finished",result))
+        except (CopyPaused,CopyError,OSError) as exc:
+            messages.put(("copy_interrupted",str(exc)))
+        except Exception as exc:
+            messages.put(("copy_interrupted","Copy failed safely: "+str(exc)[:240]))
+    def start_copy(resume=False):
+        if vault_state["running"]:
+            msg.showwarning("Copy active","A game copy is already being verified.")
+            return
+        plan=vault_state["plan"]
+        if plan is None:
+            msg.showwarning("First inspect retail client","Choose the original game and press Inspect.")
+            return
+        check=inspect_capacity()
+        if not check or not check.sufficient:
+            msg.showerror("Disk space","Choose a location with enough free space for the entire game.")
+            return
+        if resume:
+            partials=[p for p in list_copies(check.parent)
+                if not p.verified and p.version==plan.version
+                and p.phase in ("COPYING","PAUSED","FAILED_NOT_ACCEPTED")]
+            if not partials:
+                msg.showinfo("No incomplete copy","No matching copy is available to resume.")
+                return
+            target=partials[-1].root
+        else:
+            target=new_copy_path(plan,check.parent)
+            if not msg.askyesno("Create your private playable copy?",
+                f"Original (read only):\n{plan.source}\n\nNew playing copy:\n{target}\n\n"
+                f"Required: {gb(check.required)}   Free: {gb(check.free)}\n\n"
+                "No Windows Scheduled Tasks or other apps will be required. "
+                "The copy is not playable until all file checksums pass."):
+                return
+        vault_state.update({"running":True,"pause":threading.Event(),"last_target":target})
+        save_settings(original=str(plan.source),copies=str(check.parent),selected=cp.get())
+        vault_status.set(("Resuming" if resume else "Copying")+
+            " inside the launcher. Keep it open; Pause stops safely.")
+        threading.Thread(target=copy_worker,args=(plan,target,resume),daemon=True).start()
+    button(vault_tab,10,"Create playable copy here",lambda:start_copy(False))
+    button(vault_tab,11,"Resume interrupted copy",lambda:start_copy(True))
+    def pause_copy():
+        event=vault_state.get("pause")
+        if event and vault_state["running"]:
+            event.set()
+            vault_status.set("Pause requested. Finishing the current write safely…")
+    button(vault_tab,12,"Pause copying (resume later)",pause_copy)
+    def select_copy():
+        all_copies=[item for item in list_copies(Path(copies_root.get()))
+                    if item.verified] if copies_root.get().strip() else []
+        if not all_copies:
+            msg.showwarning("No completed copy","Copy and verify a local retail client first.")
+            tabs.select(vault_tab)
+            return
+        accepted=None
+        if sp.get():
+            try:
+                accepted=load_server_manifest(Path(sp.get()))
+            except (ValueError,OSError) as exc:
+                vault_status.set("Server build receipt rejected: "+str(exc))
+        compatible=([item for item in all_copies
+            if accepted and compare(item.version,accepted).can_launch])
+        if compatible:
+            chosen=compatible[-1]
+            note="Matches the currently accepted server build."
+        else:
+            chosen=all_copies[-1]
+            note="Copy is verified, but a compatible server/connection loader is not proven."
+        cp.set(str(chosen.root))
+        save_settings(original=original_client_root.get(),copies=copies_root.get(),
+                      selected=str(chosen.root))
         refresh()
-        msg.showinfo("Safe play copy selected",
-            "The original Battle.net install and preserved master archive remain untouched.")
-    button(vault_tab,6,"Check original, server and saved copies",inspect_vault)
-    button(vault_tab,7,"Select verified working copy matching the server",select_preserved)
-    def preserve_click():
-        if not original_client_root.get() or not vault_root.get():
-            msg.showerror("Missing folders","Choose the original game and an independent physical drive vault.")
-            return
-        vault_status.set("Queuing versioned independent copy with Windows Scheduled Tasks…")
-        def background():
-            try:
-                result=queue_snapshot_on_windows(Path(original_client_root.get()),Path(vault_root.get()))
-                messages.put(("vault",result["qa"]+" — "+
-                    str(result.get("version",""))+"; no original files changed"))
-            except (OSError,ValueError) as exc:
-                messages.put(("vault","Preservation refused: "+str(exc)))
-        threading.Thread(target=background,daemon=True).start()
-    button(vault_tab,8,"Preserve official client (independent Scheduled Task)",preserve_click)
-    def prepare_working_copy():
-        decision=inspect_vault()
-        if decision.snapshot is None:
-            msg.showwarning("No accepted archived version",decision.reason)
-            return
-        if not play_root.get().strip():
-            msg.showwarning("Missing working folder","Choose the separate writable playing-copy directory.")
-            return
-        vault_status.set("Scheduling a separate writable play copy of the archived master…")
-        def background():
-            try:
-                result=queue_snapshot_on_windows(decision.snapshot.root,Path(play_root.get()))
-                messages.put(("vault",result["qa"]+" — play copy "+str(result.get("version",""))))
-            except (OSError,ValueError) as exc:
-                messages.put(("vault","Working-copy creation refused: "+str(exc)))
-        threading.Thread(target=background,daemon=True).start()
-    button(vault_tab,9,"Create writable play copy from the verified master",prepare_working_copy)
-    ttk.Label(vault_tab,text="A copy is NOT eligible for play until its entire file inventory "
-        "and all SHA256 hashes match. Auto-updates to the original never overwrite "
-        "a prior sealed snapshot. Server/protocol acceptance is required separately.",
-        wraplength=750,justify="left").grid(row=10,column=0,columnspan=3,sticky="w",pady=8)
+        vault_status.set(f"Selected playable client {chosen.version}:\n{chosen.root}\n{note}")
+    button(vault_tab,13,"Use an existing fully verified copy",select_copy)
+    ttk.Label(vault_tab,text="The original installation is never launched or overwritten. "
+        "Only SHA-256 verified copies can be selected. A separate compatible server "
+        "and connection loader are still required for actual gameplay.",
+        wraplength=760,justify="left").grid(row=14,column=0,columnspan=3,sticky="w",pady=8)
     def refresh():
         st["client"]=None;st["version"]=None;st["server"]=None
         try:
@@ -148,10 +219,7 @@ def start(client="",manifest=""):
               font=("Segoe UI",12,"bold")).grid(row=0,column=0,columnspan=3,sticky="w")
     field(play,1,"Selected VERIFIED writable play copy",cp)
     def pick_client():
-        path=filedialog.askdirectory(title="Choose installed client folder")
-        if path:
-            if not st["original"]:st["original"]=cp.get()
-            cp.set(path);refresh()
+        select_copy()
     ttk.Button(play,text="Browse…",command=pick_client).grid(row=1,column=2)
     field(play,2,"Server build receipt (.json)",sp)
     def pick_manifest():
@@ -161,23 +229,10 @@ def start(client="",manifest=""):
     ttk.Label(play,textvariable=info,wraplength=760,justify="left").grid(
         row=3,column=0,columnspan=3,sticky="w",pady=8)
     button(play,4,"Check exact client/server versions",refresh)
-    def sync():
-        if not st["server"] or not st["server"].version:
-            msg.showwarning("Unknown version","No supported server version declared.");return
-        path=filedialog.askdirectory(title="Select an ALREADY INSTALLED matching game")
-        if not path:return
-        try:
-            exe=choose_matching_client(path,st["server"])
-            if not st["original"]:st["original"]=cp.get()
-            cp.set(str(exe.parent));refresh()
-            msg.showinfo("Local client selected","Matching installed client selected; no files downloaded or modified.")
-        except (ValueError,OSError) as exc:msg.showerror("Sync refused",str(exc))
-    button(play,5,"Select certified versioned working copy",select_preserved)
-    def restore_choice():
-        if st["original"]:cp.set(st["original"]);st["original"]=None;refresh()
-    button(play,6,"Restore previous UI selection (NEVER launch original)",restore_choice)
-    ttk.Checkbutton(play,text="EXPERIMENTAL: I accept that mismatched builds may break gameplay",
-                    variable=exp).grid(row=7,column=0,columnspan=3,sticky="w",pady=5)
+    button(play,5,"Select an existing verified playable copy",select_copy)
+    button(play,6,"Open the client copy setup",lambda:tabs.select(vault_tab))
+    ttk.Label(play,text="Only fully verified local copies with matching accepted server builds can launch.",
+        wraplength=760).grid(row=7,column=0,columnspan=3,sticky="w",pady=5)
     ttk.Label(play,text="Server layout").grid(row=8,column=0,sticky="w")
     ttk.Combobox(play,textvariable=layout,state="readonly",
          values=["windows-all","windows-client-windows-server","windows-client-ubuntu-server"],
@@ -189,20 +244,13 @@ def start(client="",manifest=""):
         if not st["client"] or not st["server"]:raise ValueError("Select valid client + server manifest.")
         endpoint(host.get(),mode())
         outcome=compare(st["version"],st["server"])
-        if outcome.state=="unknown":raise ValueError(outcome.message)
-        experiment=outcome.state=="mismatch" and exp.get()
-        if outcome.state=="mismatch" and not experiment:
-            raise ValueError(outcome.recommended_action)
-        if experiment and not msg.askyesno("VERSION MISMATCH — HIGH RISK",
-            outcome.message+"\n"+outcome.recommended_action+"\nAttempt anyway?"):
-            raise ValueError("Experimental connection rejected.")
-        return outcome,experiment
+        if not outcome.can_launch:
+            raise ValueError(outcome.message+"\n"+outcome.recommended_action)
+        return outcome,False
     def portal_apply():
         try:
             result,experiment=preflight()
-            require_snapshot_launch(st["client"],Path(play_root.get()),
-                Path(play_root.get()).parent/"operations",
-                Path(original_client_root.get()) if original_client_root.get() else None,st["server"])
+            require_verified_copy(st["client"],Path(copies_root.get()),st["version"])
             if not msg.askyesno("Back up and change only Config.wtf?",
                 "This backs up your file privately, then edits only SET portal. "
                 "It never modifies Wow.exe.\n"+result.message):return
@@ -230,14 +278,9 @@ def start(client="",manifest=""):
     ttk.Button(play,text="Browse…",command=pick_loader).grid(row=12,column=2)
     def play_click():
         try:
-            # Never run the Blizzard-managed original installation: only an accepted copy.
-            decision=inspect_vault()
-            if decision.should_preserve_current and original_client_root.get():
-                preserve_click()
+            # A user-owned copied client is mandatory, even if a manifest is forged.
             result,_=preflight()
-            require_snapshot_launch(st["client"],Path(play_root.get()),
-                Path(play_root.get()).parent/"operations",
-                Path(original_client_root.get()) if original_client_root.get() else None,st["server"])
+            require_verified_copy(st["client"],Path(copies_root.get()),st["version"])
             if not st["server"].connection_loader_verified:
                 raise ValueError("No compatible client connection loader verified by server receipt.")
             exe=Path(loader.get()).resolve()
@@ -316,7 +359,6 @@ def start(client="",manifest=""):
     restore_receipt=var()
     stopped=tk.BooleanVar(value=False)
     update_state={"release":None,"assets":[],"stage":None}
-    messages=queue.Queue()
     ttk.Label(updates,text="Updates from verified public GitHub Releases",
               font=("Segoe UI",12,"bold")).grid(row=0,column=0,columnspan=3,sticky="w")
     ttk.Label(updates,text="The official Blizzard retail client is updated ONLY by Blizzard. "
@@ -427,8 +469,54 @@ def start(client="",manifest=""):
         try:
             while True:
                 result=messages.get_nowait()
-                if result[0]=="vault":
-                    vault_status.set(result[1]);inspect_vault()
+                if result[0]=="copy_scan":
+                    _,path,plan,options=result
+                    if path != original_client_root.get().strip():
+                        continue
+                    vault_state["plan"]=plan
+                    vault_state["options"]=options
+                    if not copies_root.get().strip():
+                        sufficient=[option for option in options if option.sufficient]
+                        if sufficient:
+                            copies_root.set(str(sufficient[0].parent))
+                    inspect_capacity()
+                    vault_status.set(f"Found retail {plan.version}: {plan.count:,} files, "
+                        f"{gb(plan.bytes)}. Choose a destination with enough space, "
+                        "then click Create playable copy. No files have been modified.")
+                elif result[0]=="copy_scan_error":
+                    vault_state["plan"]=None
+                    vault_status.set("Retail client inspection refused: "+result[1]+
+                        " Use Browse to choose another folder.")
+                elif result[0]=="copy_progress":
+                    data=result[1]
+                    maximum=max(1,data["bytes_total"])
+                    percent=min(100.0,100.0*data["bytes_done"]/maximum)
+                    copy_pct.set(percent)
+                    vault_status.set(f"{data['phase']} — {percent:.1f}% | "
+                        f"{gb(data['bytes_done'])} / {gb(data['bytes_total'])} | "
+                        f"{data['files_done']:,} / {data['files_total']:,} files. "
+                        "Keep launcher open; Pause saves resumable progress.")
+                elif result[0]=="copy_finished":
+                    item=result[1]
+                    vault_state["running"]=False
+                    vault_state["pause"]=None
+                    copy_pct.set(100.0)
+                    cp.set(str(item.root))
+                    save_settings(original=original_client_root.get(),
+                        copies=copies_root.get(),selected=str(item.root))
+                    refresh()
+                    vault_status.set(f"VERIFIED: {item.version} — {item.total:,} files, "
+                        f"{gb(item.bytes_total)} SHA-256 checked. Game copy is safe and independent: "
+                        f"{item.root}. Real gameplay requires a compatible verified server.")
+                    msg.showinfo("Playable client copy verified",
+                        "The full game copy is saved at your chosen location and every file "
+                        "passed SHA-256 verification. Your Battle.net original was untouched. "
+                        "Gameplay also requires a compatible server.")
+                elif result[0]=="copy_interrupted":
+                    vault_state["running"]=False
+                    vault_state["pause"]=None
+                    vault_status.set(result[1]+" The copy remains incomplete, "
+                        "not launchable; choose Resume copy after checking the original version.")
                 elif result[0]=="error":
                     release_state.set("Update check/staging refused: "+result[1])
                 elif result[0]=="check":
@@ -449,23 +537,72 @@ def start(client="",manifest=""):
     ttk.Label(ui,text="SOURCE PREVIEW: no complete compatible server or proprietary connection loader is shipped.",
               foreground="#805b1a").pack(anchor="w",padx=15,pady=6)
     def close():
+        if vault_state["running"]:
+            if not msg.askyesno("Game copy in progress",
+                "Closing will interrupt the copy safely. No partial client will be launched. "
+                "Open the launcher again and press Resume. Close now?"):
+                return
+            if vault_state.get("pause"):
+                vault_state["pause"].set()
         if st["tunnel"]:st["tunnel"].stop()
         ap.set("");pwd.set("");confirmation.set("")
         ui.destroy()
     ui.protocol("WM_DELETE_WINDOW",close)
-    if cp.get() or sp.get():refresh()
-    def vault_startup_check():
-        decision=inspect_vault()
-        if decision.should_preserve_current and original_client_root.get() and vault_root.get():
-            preserve_click()
-    if original_client_root.get() and vault_root.get():
-        ui.after(700,vault_startup_check)
+    def first_launch():
+        valid_saved=None
+        if cp.get() and copies_root.get():
+            valid_saved=profile(Path(cp.get()))
+            if not valid_saved or not valid_saved.verified:
+                cp.set("")
+        if cp.get() or sp.get():refresh()
+        if not valid_saved:
+            tabs.select(vault_tab)
+        if original_client_root.get():
+            inspect_original_click()
+        else:
+            vault_status.set("No unambiguous retail installation detected. "
+                "Click Browse to select the original World of Warcraft game folder.")
+    ui.after(300,first_launch)
     ui.mainloop()
 
 def main(argv=None):
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--client-path",default="")
     parser.add_argument("--server-manifest",default="")
-    args=parser.parse_args(argv);start(args.client_path,args.server_manifest)
+    parser.add_argument("--self-test-report",default="",
+        help="Source-only packaged executable QA: write a JSON local synthetic-copy receipt")
+    args=parser.parse_args(argv)
+    if args.self_test_report:
+        from tempfile import TemporaryDirectory
+        import json
+        with TemporaryDirectory(prefix="wowrs-launcher-selftest-") as temp:
+            base=Path(temp)
+            original=base/"synthetic-retail"
+            (original/"_retail_").mkdir(parents=True)
+            (original/"Data"/"data").mkdir(parents=True)
+            (original/"_retail_"/"Wow.exe").write_bytes(b"synthetic fixture only")
+            (original/"Data"/"data"/"data.000").write_bytes(b"synthetic test data only")
+            (original/".build.info").write_text(
+                "Branch!STRING:0|Active!DEC:1|Version!STRING:0|Product!STRING:0\n"
+                "eu|1|12.1.5.70961|wow\n",encoding="utf-8")
+            from unittest.mock import patch
+            from launcher.client_copies import (
+                inventory,copy_client,new_copy_path,require_verified_copy)
+            plan=inventory(original)
+            with patch("launcher.client_copies.RESERVE_BYTES",1):
+                target=new_copy_path(plan,base/"playable")
+                receipt=copy_client(plan,target)
+            assert receipt.verified and receipt.version=="12.1.5.70961"
+            assert require_verified_copy(receipt.exe,target.parent).verified
+            report={"qa":"WINDOWS_PORTABLE_LAUNCHER_BUILTIN_COPY_FULL_SHA256",
+                    "copy_verified":True,"files":plan.count,
+                    "version":receipt.version,"scheduled_tasks_used":False,
+                    "publisher_game_files_used":False,"gui_module_imported":True}
+        destination=Path(args.self_test_report).expanduser().absolute()
+        if destination.exists() or not destination.parent.is_dir():
+            raise ValueError("Self-test report destination must be a new local file.")
+        destination.write_text(json.dumps(report,sort_keys=True),encoding="utf-8")
+        return
+    start(args.client_path,args.server_manifest)
 
 if __name__=="__main__":main()

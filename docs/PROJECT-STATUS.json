@@ -7,7 +7,7 @@
     "retail-client",
     "customizations"
   ],
-  "latest_handover": "docs/handovers/2026-12-02-r52-live-lenovo-client-vault-watcher-verified.md",
+  "latest_handover": "docs/handovers/2026-12-02-r53-single-exe-first-launch-discovery-disk-picker-and-verified-play-copy.md",
   "topology_wizard": {
     "plan_generator_implemented": true,
     "supported_layouts": [
@@ -338,6 +338,21 @@
     "r52_r51_windows_ubuntu_hosted_ci_success": true,
     "r52_owner_71240_full_sha256_verified": false,
     "r52_owner_play_copy_verified": false,
-    "r52_actual_71240_compatible_worldserver_login_verified": false
+    "r52_actual_71240_compatible_worldserver_login_verified": false,
+    "r53_public_first_run_launcher_uses_only_in_process_copy": true,
+    "r53_first_launch_auto_detect_or_browse_retail_client": true,
+    "r53_first_launch_checks_actual_original_file_size": true,
+    "r53_copy_location_user_selectable_with_actual_free_space": true,
+    "r53_single_versioned_play_copy_full_sha256": true,
+    "r53_copy_pause_and_resume_without_task_scheduler": true,
+    "r53_completed_copies_persist_across_game_auto_updates": true,
+    "r53_original_battlenet_install_never_modified": true,
+    "r53_no_scheduled_tasks_required_for_public_launcher": true,
+    "r53_old_recurring_watcher_unregistered_on_lenovo": true,
+    "r53_one_time_r51_checksum_job_left_to_preserve_data": true,
+    "r53_source_ci_portable_windows_onefile_exe_defined": true,
+    "r53_frozen_windows_exe_real_host_verified": false,
+    "r53_real_71240_server_login_accepted": false,
+    "r53_first_71240_legacy_snapshot_full_hash_complete": false
   }
 }

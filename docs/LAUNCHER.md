@@ -1,3 +1,21 @@
+# R53 current first-launch setup: everything in ONE launcher
+
+This flow replaces the older R51 scheduled-task/two-copy model documented historically below.
+
+**First launch:** The custom launcher automatically checks common World of Warcraft retail installation folders. If none or more than one exists, the player selects the installed retail directory using Browse. The game folder must contain _retail_/Wow.exe and its complete Data directory.
+
+The launcher scans the complete original install without modifying it. It displays the detected exact retail version, total game file count and size, **required storage including a 5 GiB free-space reserve**, real free disk space on the selected destination drive, and whether that location is on the original volume. A drive with enough capacity is proposed when available, but a player can Browse and choose any other suitable location.
+
+After explicit confirmation, a new uniquely named versioned full copy is created under the chosen destination. Copying, file-by-file SHA256 validation, progress display, Pause and Resume happen IN THE LAUNCHER via a worker thread. **No Windows Scheduled Tasks, PowerShell helpers, WSL or additional utilities are required.** Incomplete/failed copies remain unlaunchable and resumable when the original has not changed. The launcher never overwrites an existing version or modifies the managed Battle.net installation.
+
+Once all files, source and destination digests, inventory and client versions pass, the launcher seals the copy and remembers it across launches. A Blizzard update to the original does not change older independently copied versions. The game can launch ONLY from a verified copy selected by the player whose build matches an independently verified server and loader. Copying build 12.1.7.71240 preserves it, but does NOT make current original TrinityCore build 12.1.5.70961 support it.
+
+**Portable Windows EXE:** The public workflow builds one GUI EXE from first-party Python/Tk via PyInstaller 6.22.3 on standard free Windows2022 runners, includes Python internally and needs no separate interpreter. An actual native AMD64 frozen-EXE synthetic copy+SHA256 acceptance is required before calling the artifact ready. No Blizzard files ship in the binary.
+
+The previous recurring scheduled watcher on owner LENOVO has been unregistered. Its earlier one-time 71240 copy checksum job is retained only while verifying the prior 140 GB copy; it is not part of this public launcher or a requirement for other users.
+
+---
+
 # Launcher: immutable archives, separate playable copies and server-build selection (R51)
 
 The prior "installed game folder" workflow is deprecated. The Python/Tk custom launcher now has a **Safe client snapshots** tab. It discovers an unambiguous original retail installation for read-only inspection (on Windows), checks private snapshot receipts, and queues owner-local Windows Scheduled Tasks to preserve new builds as independent copies on a different physical disk. A matching pristine archive can be copied into a SECOND writable working directory; all game settings and portal edits are confined there. It never writes to the original Battle.net installation and will not select an unsealed archive for play. No game files leave the owner's machine.

@@ -1,0 +1,153 @@
+name: Portable Windows launcher — built-in retail copy and first-launch QA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - launcher/**
+      - tests/test_client_copies.py
+      - tests/test_launcher_first_run.py
+      - Launch-WoW-Singleplayer.pyw
+      - .github/workflows/portable-launcher-windows.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wowrs-portable-launcher-windows
+  cancel-in-progress: false
+
+jobs:
+  portable-firstparty-launcher:
+    name: Native Windows 2022 single-file GUI built from public source
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - name: Checkout code without persisted credentials
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Reject proprietary game files and obsolete task scripts
+        shell: pwsh
+        run: |
+          $tracked=git ls-files
+          if ($tracked | Select-String -Pattern '(^|/)(_retail_|World of Warcraft|Data/data|private/|secrets/)|\.(exe|dll|mpq|casc|dbc|db2|blp|mmap|vmap|pfx|pem|p12|key|sqlite|zip|7z)$') {
+            throw 'REFUSE_PROPRIETARY_CLIENT_ASSET_IN_PUBLIC_LAUNCHER'
+          }
+          if ((Test-Path tools/Preserve-RetailClient.ps1) -or (Test-Path tools/Register-ClientVaultWatcher.ps1)) {
+            throw 'REFUSE_SCHEDULED_TASK_CLIENT_COPIER'
+          }
+
+      - name: Test first-run discovery, space, full copy, pause/resume and launcher
+        shell: pwsh
+        run: |
+          python --version
+          python -m unittest -v tests.test_client_copies tests.test_launcher_first_run tests.test_launcher
+          if ($LASTEXITCODE -ne 0) { throw 'REFUSE_FIRST_RUN_COPY_ENGINE_TESTS' }
+          python tools/check_docs.py
+          if ($LASTEXITCODE -ne 0) { throw 'REFUSE_LAUNCHER_SOURCE_DOCUMENTATION' }
+
+      - name: Install pinned PyInstaller bundled Python/Tk packager
+        shell: pwsh
+        run: |
+          python -m pip install --disable-pip-version-check --user pyinstaller==6.22.3
+          if ($LASTEXITCODE -ne 0) { throw 'REFUSE_PYINSTALLER_DEPENDENCY_INSTALL' }
+          python -m PyInstaller --version
+          if ($LASTEXITCODE -ne 0) { throw 'REFUSE_MISSING_PYINSTALLER' }
+
+      - name: Build native standalone Windows GUI EXE without console
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $work=Join-Path $env:RUNNER_TEMP 'pyinstaller-work'
+          $dist=Join-Path $env:RUNNER_TEMP 'standalone'
+          $spec=Join-Path $env:RUNNER_TEMP 'pyinstaller-spec'
+          New-Item -ItemType Directory -Force -Path $work,$dist,$spec | Out-Null
+          $buildArgs=@('--noconfirm','--clean','--onefile','--windowed','--noupx',
+                  '--name','WoW-Retail-Singleplayer','--workpath',$work,
+                  '--distpath',$dist,'--specpath',$spec,'Launch-WoW-Singleplayer.pyw')
+          python -m PyInstaller @buildArgs
+          if ($LASTEXITCODE -ne 0) { throw 'REFUSE_SINGLE_EXE_WINDOWS_LAUNCHER_BUILD' }
+          $exe=Join-Path $dist 'WoW-Retail-Singleplayer.exe'
+          if (-not (Test-Path -LiteralPath $exe -PathType Leaf)) { throw 'REFUSE_MISSING_PORTABLE_EXE' }
+          $bytes=[IO.File]::ReadAllBytes($exe)
+          if ($bytes.Length -lt 8192 -or [BitConverter]::ToUInt16($bytes,0) -ne 0x5a4d) {
+            throw 'REFUSE_NOT_WINDOWS_MZ_EXE'
+          }
+          $offset=[BitConverter]::ToInt32($bytes,0x3c)
+          if ($offset -lt 64 -or $offset -gt ($bytes.Length-8) -or
+              [BitConverter]::ToUInt32($bytes,$offset) -ne 0x4550 -or
+              [BitConverter]::ToUInt16($bytes,$offset+4) -ne 0x8664) {
+            throw 'REFUSE_NOT_NATIVE_WINDOWS_AMD64_PE'
+          }
+          Write-Host 'FIRSTPARTY_SINGLE_EXE_NATIVE_WINDOWS_AMD64_VERIFIED'
+
+      - name: Run actual FROZEN EXE — copy and SHA256 synthetic client
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $exe=Join-Path $env:RUNNER_TEMP 'standalone/WoW-Retail-Singleplayer.exe'
+          $report=Join-Path $env:RUNNER_TEMP 'wowrs-launcher-native-selftest.json'
+          if (Test-Path -LiteralPath $report) { throw 'REFUSE_PREEXISTING_FAKE_QA_REPORT' }
+          $process=Start-Process -FilePath $exe -ArgumentList @('--self-test-report',('"' + $report + '"')) -PassThru -Wait
+          if ($process.ExitCode -ne 0 -or -not (Test-Path -LiteralPath $report -PathType Leaf)) {
+            throw 'REFUSE_FROZEN_LAUNCHER_NOT_EXECUTED'
+          }
+          $qa=Get-Content -LiteralPath $report -Raw | ConvertFrom-Json
+          if ($qa.qa -cne 'WINDOWS_PORTABLE_LAUNCHER_BUILTIN_COPY_FULL_SHA256' -or
+              $qa.copy_verified -ne $true -or
+              $qa.publisher_game_files_used -ne $false -or
+              $qa.scheduled_tasks_used -ne $false -or
+              [int]$qa.files -ne 3) {
+            throw 'REFUSE_FROZEN_NATIVE_COPY_ENGINE_ATTESTATION'
+          }
+          Write-Host 'FROZEN_WINDOWS_SINGLE_EXE_COPY_AND_FULL_SHA256_VERIFIED'
+
+      - name: Assemble public launcher bundle with provenance, no client bytes
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $bundle=Join-Path $PWD 'portable-launcher-bundle'
+          New-Item -ItemType Directory -Path $bundle -ErrorAction Stop | Out-Null
+          $exe=Join-Path $env:RUNNER_TEMP 'standalone/WoW-Retail-Singleplayer.exe'
+          Copy-Item -LiteralPath $exe -Destination (Join-Path $bundle 'WoW-Retail-Singleplayer.exe')
+          Copy-Item -LiteralPath COPYING -Destination (Join-Path $bundle 'COPYING')
+          $note=@(
+            'WoW Retail Single-Player — OPEN-SOURCE LAUNCHER PREVIEW'
+            'Double-click WoW-Retail-Singleplayer.exe; no Python install required.'
+            'First launch: find YOUR own retail installation and inspect free disk space.'
+            'Choose where to store an independently copied and verified playable client.'
+            'All copy, SHA256, pause/resume, selection and updates checks run in the launcher.'
+            'NO Windows Scheduled Tasks, proprietary game bytes, game downloads or public client uploads.'
+            'A compatible original TrinityCore server and connection loader are still required for gameplay.'
+          )
+          [IO.File]::WriteAllLines((Join-Path $bundle 'README-FIRST.txt'),[string[]]$note)
+          $sha=(Get-FileHash -LiteralPath (Join-Path $bundle 'WoW-Retail-Singleplayer.exe') -Algorithm SHA256).Hash.ToLowerInvariant()
+          [IO.File]::WriteAllText((Join-Path $bundle 'SHA256SUMS'),($sha+'  WoW-Retail-Singleplayer.exe'+[Environment]::NewLine))
+          $provenance=[ordered]@{
+            source_repo='WillDeVos/wow-retail-singleplayer'
+            source_revision=$env:GITHUB_SHA
+            original_trinitycore_source='2ce3ec2216f642850f1aa6c9a7a93c99f07666e9'
+            pyinstaller='6.22.3'
+            windows_amd64_source_built=$true
+            single_exe_launcher=$true
+            python_install_required=$false
+            native_scheduled_tasks_required=$false
+            synthetic_client_full_sha256_qa_passed=$true
+            game_client_files_included=$false
+            retail_login_and_gameplay_verified=$false
+          }
+          [IO.File]::WriteAllText((Join-Path $bundle 'PROVENANCE.json'),($provenance|ConvertTo-Json -Depth 4))
+          if (@(Get-ChildItem -LiteralPath $bundle -File).Count -ne 5) { throw 'REFUSE_UNEXPECTED_PUBLIC_LAUNCHER_CONTENT' }
+          Write-Host ("SOURCE_BUILT_PORTABLE_GUI_EXE_SHA256="+$sha)
+
+      - name: Publish only first-party standalone launcher to GitHub Actions
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: wow-retail-singleplayer-portable-windows-launcher-preview
+          path: portable-launcher-bundle/
+          if-no-files-found: error
+          retention-days: 7

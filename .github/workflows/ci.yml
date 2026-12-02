@@ -56,7 +56,7 @@ jobs:
           python tools/verify_tdb_archive.py
       - name: Test custom launcher version and account safeguards
         shell: bash
-        run: python -m unittest -v tests.test_launcher tests.test_client_vault tests.test_client_snapshot_policy
+        run: python -m unittest -v tests.test_launcher tests.test_client_copies tests.test_launcher_first_run
       - name: Test GitHub update, backup and recovery safeguards
         run: python -m unittest -v tests.test_updates tests.test_db_tools
       - name: Test three-topology private setup wizard
@@ -142,21 +142,7 @@ jobs:
           python tools/verify_tdb_archive.py
       - name: Test custom launcher version and account safeguards
         shell: pwsh
-        run: python -m unittest -v tests.test_launcher tests.test_client_vault tests.test_client_snapshot_policy
-      - name: Parse native owner-client scheduled copy worker source safely
-        shell: pwsh
-        run: |
-          $ErrorActionPreference='Stop'
-          $tokens=$null; $errors=$null
-          [void][Management.Automation.Language.Parser]::ParseFile(
-              (Join-Path $PWD 'tools/Preserve-RetailClient.ps1'),
-              [ref]$tokens,[ref]$errors)
-          if ($errors.Count -gt 0) { throw 'INVALID_VERSIONED_CLIENT_ARCHIVE_WORKER_POWERSHELL' }
-          $tokens=$null; $errors=$null
-          [void][Management.Automation.Language.Parser]::ParseFile(
-              (Join-Path $PWD 'tools/Register-ClientVaultWatcher.ps1'),
-              [ref]$tokens,[ref]$errors)
-          if ($errors.Count -gt 0) { throw 'INVALID_RETAIL_CLIENT_VAULT_WATCHER_POWERSHELL' }
+        run: python -m unittest -v tests.test_launcher tests.test_client_copies tests.test_launcher_first_run
       - name: Test GitHub update, backup and recovery safeguards
         run: python -m unittest -v tests.test_updates tests.test_db_tools
       - name: Test three-topology private setup wizard

@@ -20,7 +20,7 @@ REQUIRED = [
     "launcher/app.py", "launcher/admin.py", "launcher/portal.py",
     "launcher/versioning.py", "Launch-WoW-Singleplayer.pyw",
     "START-LAUNCHER-WINDOWS.cmd", "config/server-build.example.json",
-    "tests/test_launcher.py", "tests/test_updates.py", "tests/test_db_tools.py", "docs/UPDATES.md", "docs/RELEASE-NOTES.md", "launcher/update_feed.py", "launcher/update_install.py", "launcher/update_cli.py", "launcher/db_tools.py", "tools/Download-GitHubAssetBits.ps1", "config/trinitycore-source.json", "docs/TRINITYCORE-FORK.md", ".github/workflows/trinitycore-upstream.yml", "tools/trinitycore_source.py", "tools/Sync-TrinityCoreFork.ps1", "tests/test_trinitycore_source.py", "tools/build-linux.sh", "tools/Install-BoostHostedBits.ps1", "tools/Stage-WindowsServerRuntime.ps1", "docs/QA-UBUNTU-OWNER.md", "tools/verify_ubuntu_qa.py", "tests/test_ubuntu_qa.py", "tools/Isolated-Auth-Smoke.sh", "tools/Inspect-WindowsServerImports.ps1", "tests/test_isolated_auth.py", "docs/AUTH-RUNTIME-QA.md", ".github/workflows/isolated-auth-smoke.yml", "config/trinitydb-master-release.json", "tools/verify_tdb_archive.py", "tests/test_tdb_archive.py", "docs/TDB-MASTER-DATA.md", ".github/workflows/official-master-tdb-archive-qa.yml", "tools/inspect_tdb_7z_listing.py", "tests/test_tdb_listing.py", ".github/workflows/official-master-fourdb-qa.yml", "tools/Isolated-FourDB-Smoke.sh", "tests/test_fourdb_qa.py", ".github/workflows/worldserver-database-only-qa.yml", "tools/Worldserver-Database-Only-QA.py", "tests/test_worldserver_db_only.py", "tools/Verify-Migrated-FourDB-Restore.py", "tests/test_migrated_restore.py", ".github/workflows/pinned-windows-extractors-qa.yml", "tests/test_original_extractors.py", "tools/Package-Original-WindowsExtractors.ps1", "tests/test_original_extractor_archive.py", "config/pinned-retail-client-build.json", "tools/Inspect-OriginalRetailBuild.ps1", "tests/test_original_client_build_gate.py", "launcher/client_vault.py", "tools/Preserve-RetailClient.ps1", "tests/test_client_vault.py", "tests/test_client_snapshot_policy.py", "docs/CLIENT-VERSION-VAULT.md", "tools/Register-ClientVaultWatcher.ps1"
+    "tests/test_launcher.py", "tests/test_updates.py", "tests/test_db_tools.py", "docs/UPDATES.md", "docs/RELEASE-NOTES.md", "launcher/update_feed.py", "launcher/update_install.py", "launcher/update_cli.py", "launcher/db_tools.py", "tools/Download-GitHubAssetBits.ps1", "config/trinitycore-source.json", "docs/TRINITYCORE-FORK.md", ".github/workflows/trinitycore-upstream.yml", "tools/trinitycore_source.py", "tools/Sync-TrinityCoreFork.ps1", "tests/test_trinitycore_source.py", "tools/build-linux.sh", "tools/Install-BoostHostedBits.ps1", "tools/Stage-WindowsServerRuntime.ps1", "docs/QA-UBUNTU-OWNER.md", "tools/verify_ubuntu_qa.py", "tests/test_ubuntu_qa.py", "tools/Isolated-Auth-Smoke.sh", "tools/Inspect-WindowsServerImports.ps1", "tests/test_isolated_auth.py", "docs/AUTH-RUNTIME-QA.md", ".github/workflows/isolated-auth-smoke.yml", "config/trinitydb-master-release.json", "tools/verify_tdb_archive.py", "tests/test_tdb_archive.py", "docs/TDB-MASTER-DATA.md", ".github/workflows/official-master-tdb-archive-qa.yml", "tools/inspect_tdb_7z_listing.py", "tests/test_tdb_listing.py", ".github/workflows/official-master-fourdb-qa.yml", "tools/Isolated-FourDB-Smoke.sh", "tests/test_fourdb_qa.py", ".github/workflows/worldserver-database-only-qa.yml", "tools/Worldserver-Database-Only-QA.py", "tests/test_worldserver_db_only.py", "tools/Verify-Migrated-FourDB-Restore.py", "tests/test_migrated_restore.py", ".github/workflows/pinned-windows-extractors-qa.yml", "tests/test_original_extractors.py", "tools/Package-Original-WindowsExtractors.ps1", "tests/test_original_extractor_archive.py", "config/pinned-retail-client-build.json", "tools/Inspect-OriginalRetailBuild.ps1", "tests/test_original_client_build_gate.py", "docs/CLIENT-VERSION-VAULT.md", "launcher/client_copies.py", "launcher/preferences.py", "tests/test_client_copies.py", "tests/test_launcher_first_run.py", ".github/workflows/portable-launcher-windows.yml",
 ]
 
 def check():
@@ -222,6 +222,18 @@ def check():
         "r52_owner_same_version_copy_duplicate_prevented",
         "r52_staged_r51_script_source_sha256_and_ast_verified",
         "r52_r51_windows_ubuntu_hosted_ci_success",
+        "r53_public_first_run_launcher_uses_only_in_process_copy",
+        "r53_first_launch_auto_detect_or_browse_retail_client",
+        "r53_first_launch_checks_actual_original_file_size",
+        "r53_copy_location_user_selectable_with_actual_free_space",
+        "r53_single_versioned_play_copy_full_sha256",
+        "r53_copy_pause_and_resume_without_task_scheduler",
+        "r53_completed_copies_persist_across_game_auto_updates",
+        "r53_original_battlenet_install_never_modified",
+        "r53_no_scheduled_tasks_required_for_public_launcher",
+        "r53_old_recurring_watcher_unregistered_on_lenovo",
+        "r53_one_time_r51_checksum_job_left_to_preserve_data",
+        "r53_source_ci_portable_windows_onefile_exe_defined",
         "windows_boost_bits_installer_verified_r22",
         "windows_boost_cmake_config_discovery_r22_failed",
         "windows_boost_exact_x64_config_discovery_source",
@@ -290,6 +302,9 @@ def check():
         "r52_owner_71240_full_sha256_verified",
         "r52_owner_play_copy_verified",
         "r52_actual_71240_compatible_worldserver_login_verified",
+        "r53_frozen_windows_exe_real_host_verified",
+        "r53_real_71240_server_login_accepted",
+        "r53_first_71240_legacy_snapshot_full_hash_complete",
     )):
         raise ValueError("Unverified full server build/upstream merge/gameplay claimed")
     if not all(name in readme for name in (

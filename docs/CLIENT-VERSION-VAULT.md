@@ -1,3 +1,13 @@
+# R53 current design: one launcher, user-chosen playable copies
+
+R53 supersedes earlier R51/R52 Task Scheduler and mandatory two-full-copy architecture. Every user needs only our custom launcher. It detects a retail installation or offers Browse, checks exact installed build and all game file sizes, displays available/required space and lets the user choose a storage location. After confirmation the in-process copy manager creates one new versioned local playable copy with full SHA256 per file, progress, pause/resume and local persistent settings. No Windows Scheduled Tasks or PowerShell scripts are required for new users.
+
+Only a complete verified play copy is eligible for launching, and only with a real matching client/server/connection-loader acceptance. Previous versions remain saved when Blizzard updates the original. Multiple copies are optional; no mandatory second 140-GB archive is needed. The current LENOVO legacy watcher is removed, with only the old one-time 71240 full-copy integrity check temporarily retained so existing game bytes are not discarded. No game files are published.
+
+Read LAUNCHER.md for the current player instructions. The older technical design below is preserved as historical context, not as current setup requirements.
+
+---
+
 # Preserve every retail build without changing Battle.net — R51 research and design
 
 **Status, 2 December 2026:** First independent owner-local retail 12.1.7.71240 snapshot on LENOVO started with a native Windows Scheduled Task and finished its initial full copy/size/count checks of **1,780 files / 140,594,443,987 bytes** onto a separate physical NVMe F disk. The last observed state was **FULL_SHA256_IN_PROGRESS** (80 files processed, zero failure); NEVER describe this as sealed or launch-ready until the task's state reads VERIFIED_FULL_FILE_SHA256. This snapshot includes only locally preserved owner game bytes. No client data is uploaded or tracked here.
