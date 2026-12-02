@@ -21,7 +21,9 @@ class OriginalWindowsExtractorSafetyTests(unittest.TestCase):
         self.assertIn("runs-on: windows-2022",s)
         self.assertIn("persist-credentials: false",s)
         self.assertIn("permissions:\n  contents: read",s)
-        self.assertNotIn("actions/upload-artifact",s)
+        self.assertIn("retention-days: 1",s)
+        self.assertIn("trinitycore-original-windows-extractors-QA-NOT-RELEASE",s)
+        self.assertNotIn("actions/create-release",s)
         self.assertNotIn("github.event_name == 'schedule'",s)
 
     def test_exact_pinned_source_matches_original_repo_policy(self):

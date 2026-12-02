@@ -20,7 +20,7 @@ REQUIRED = [
     "launcher/app.py", "launcher/admin.py", "launcher/portal.py",
     "launcher/versioning.py", "Launch-WoW-Singleplayer.pyw",
     "START-LAUNCHER-WINDOWS.cmd", "config/server-build.example.json",
-    "tests/test_launcher.py", "tests/test_updates.py", "tests/test_db_tools.py", "docs/UPDATES.md", "docs/RELEASE-NOTES.md", "launcher/update_feed.py", "launcher/update_install.py", "launcher/update_cli.py", "launcher/db_tools.py", "tools/Download-GitHubAssetBits.ps1", "config/trinitycore-source.json", "docs/TRINITYCORE-FORK.md", ".github/workflows/trinitycore-upstream.yml", "tools/trinitycore_source.py", "tools/Sync-TrinityCoreFork.ps1", "tests/test_trinitycore_source.py", "tools/build-linux.sh", "tools/Install-BoostHostedBits.ps1", "tools/Stage-WindowsServerRuntime.ps1", "docs/QA-UBUNTU-OWNER.md", "tools/verify_ubuntu_qa.py", "tests/test_ubuntu_qa.py", "tools/Isolated-Auth-Smoke.sh", "tools/Inspect-WindowsServerImports.ps1", "tests/test_isolated_auth.py", "docs/AUTH-RUNTIME-QA.md", ".github/workflows/isolated-auth-smoke.yml", "config/trinitydb-master-release.json", "tools/verify_tdb_archive.py", "tests/test_tdb_archive.py", "docs/TDB-MASTER-DATA.md", ".github/workflows/official-master-tdb-archive-qa.yml", "tools/inspect_tdb_7z_listing.py", "tests/test_tdb_listing.py", ".github/workflows/official-master-fourdb-qa.yml", "tools/Isolated-FourDB-Smoke.sh", "tests/test_fourdb_qa.py", ".github/workflows/worldserver-database-only-qa.yml", "tools/Worldserver-Database-Only-QA.py", "tests/test_worldserver_db_only.py", "tools/Verify-Migrated-FourDB-Restore.py", "tests/test_migrated_restore.py", ".github/workflows/pinned-windows-extractors-qa.yml", "tests/test_original_extractors.py"
+    "tests/test_launcher.py", "tests/test_updates.py", "tests/test_db_tools.py", "docs/UPDATES.md", "docs/RELEASE-NOTES.md", "launcher/update_feed.py", "launcher/update_install.py", "launcher/update_cli.py", "launcher/db_tools.py", "tools/Download-GitHubAssetBits.ps1", "config/trinitycore-source.json", "docs/TRINITYCORE-FORK.md", ".github/workflows/trinitycore-upstream.yml", "tools/trinitycore_source.py", "tools/Sync-TrinityCoreFork.ps1", "tests/test_trinitycore_source.py", "tools/build-linux.sh", "tools/Install-BoostHostedBits.ps1", "tools/Stage-WindowsServerRuntime.ps1", "docs/QA-UBUNTU-OWNER.md", "tools/verify_ubuntu_qa.py", "tests/test_ubuntu_qa.py", "tools/Isolated-Auth-Smoke.sh", "tools/Inspect-WindowsServerImports.ps1", "tests/test_isolated_auth.py", "docs/AUTH-RUNTIME-QA.md", ".github/workflows/isolated-auth-smoke.yml", "config/trinitydb-master-release.json", "tools/verify_tdb_archive.py", "tests/test_tdb_archive.py", "docs/TDB-MASTER-DATA.md", ".github/workflows/official-master-tdb-archive-qa.yml", "tools/inspect_tdb_7z_listing.py", "tests/test_tdb_listing.py", ".github/workflows/official-master-fourdb-qa.yml", "tools/Isolated-FourDB-Smoke.sh", "tests/test_fourdb_qa.py", ".github/workflows/worldserver-database-only-qa.yml", "tools/Worldserver-Database-Only-QA.py", "tests/test_worldserver_db_only.py", "tools/Verify-Migrated-FourDB-Restore.py", "tests/test_migrated_restore.py", ".github/workflows/pinned-windows-extractors-qa.yml", "tests/test_original_extractors.py", "tools/Package-Original-WindowsExtractors.ps1", "tests/test_original_extractor_archive.py"
 ]
 
 def check():
@@ -187,6 +187,12 @@ def check():
         "r46_native_worldserver_source_revision_attested",
         "r47_owner_only_original_windows_extractor_build_defined",
         "r47_exact_four_original_tool_targets_source_defined",
+        "r47_windows_four_original_extractors_native_compiled",
+        "r48_owner_only_source_built_windows_extractor_archive_defined",
+        "r48_original_pe_imports_recursive_provenance_verified_in_source",
+        "r48_original_extractor_archive_sha256_manifest_source_defined",
+        "r48_gpl_and_third_party_license_gate_defined",
+        "r48_one_day_qa_extractor_artifact_source_defined",
         "windows_boost_bits_installer_verified_r22",
         "windows_boost_cmake_config_discovery_r22_failed",
         "windows_boost_exact_x64_config_discovery_source",
@@ -237,9 +243,12 @@ def check():
         "r45_original_game_world_and_retail_client_started",
         "r46_owner_dell_full_worldserver_running",
         "r46_retail_client_login_and_gameplay_verified",
-        "r47_windows_four_original_extractors_native_compiled",
         "r47_real_owner_client_assets_extracted",
         "r47_real_owner_game_world_loaded",
+        "r48_owner_only_real_windows_extractor_qa_archive_hosted_verified",
+        "r48_extractor_zip_contents_sha256_hosted_verified",
+        "r48_real_owner_lenovo_extractor_package_staged_verified",
+        "r48_real_owner_game_files_extracted",
     )):
         raise ValueError("Unverified full server build/upstream merge/gameplay claimed")
     if not all(name in readme for name in (

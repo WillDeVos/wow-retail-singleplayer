@@ -56,6 +56,7 @@ jobs:
           python -m unittest -v tests.test_worldserver_db_only
           python -m unittest -v tests.test_migrated_restore
           python -m unittest -v tests.test_original_extractors
+          python -m unittest -v tests.test_original_extractor_archive
           python tools/verify_tdb_archive.py
           bash -n tools/build-linux.sh
       - name: Read current public GitHub fork/master metadata

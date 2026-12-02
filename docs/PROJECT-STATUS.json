@@ -7,7 +7,7 @@
     "retail-client",
     "customizations"
   ],
-  "latest_handover": "docs/handovers/2026-12-02-r47-real-original-fourdb-green-and-windows-extractor-build-gate.md",
+  "latest_handover": "docs/handovers/2026-12-02-r48-original-windows-extractor-owner-qa-archive.md",
   "topology_wizard": {
     "plan_generator_implemented": true,
     "supported_layouts": [
@@ -274,8 +274,18 @@
     "r46_post_migration_exact_row_parity_sample_tables": 24,
     "r47_owner_only_original_windows_extractor_build_defined": true,
     "r47_exact_four_original_tool_targets_source_defined": true,
-    "r47_windows_four_original_extractors_native_compiled": false,
+    "r47_windows_four_original_extractors_native_compiled": true,
     "r47_real_owner_client_assets_extracted": false,
-    "r47_real_owner_game_world_loaded": false
+    "r47_real_owner_game_world_loaded": false,
+    "r47_actual_original_windows_extractor_build_success": "https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46828346215",
+    "r48_owner_only_source_built_windows_extractor_archive_defined": true,
+    "r48_original_pe_imports_recursive_provenance_verified_in_source": true,
+    "r48_original_extractor_archive_sha256_manifest_source_defined": true,
+    "r48_gpl_and_third_party_license_gate_defined": true,
+    "r48_one_day_qa_extractor_artifact_source_defined": true,
+    "r48_owner_only_real_windows_extractor_qa_archive_hosted_verified": false,
+    "r48_extractor_zip_contents_sha256_hosted_verified": false,
+    "r48_real_owner_lenovo_extractor_package_staged_verified": false,
+    "r48_real_owner_game_files_extracted": false
   }
 }

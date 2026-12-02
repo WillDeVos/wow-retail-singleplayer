@@ -30,6 +30,13 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'REFUSE_STALE_OR_UNTRUSTED_ORIGINAL_SOURCE_DOCS' }
           python -m unittest -q tests.test_original_extractors
           if ($LASTEXITCODE -ne 0) { throw 'REFUSE_ORIGINAL_EXTRACTOR_BUILD_SAFETY_TESTS' }
+          python -m unittest -q tests.test_original_extractor_archive
+          if ($LASTEXITCODE -ne 0) { throw 'REFUSE_ORIGINAL_EXTRACTOR_ARCHIVE_TESTS' }
+          $tokens=$null; $parseErrors=$null
+          [void][Management.Automation.Language.Parser]::ParseFile(
+            (Join-Path $PWD 'tools/Package-Original-WindowsExtractors.ps1'),
+            [ref]$tokens,[ref]$parseErrors)
+          if ($parseErrors.Count -gt 0) { throw 'REFUSE_ORIGINAL_EXTRACTOR_POWERSHELL_SYNTAX_ERRORS' }
           $original=@(Get-Content config/upstream.lock | Where-Object { $_ -cmatch '^[0-9a-f]{40}$' })
           if ($original.Count -ne 1 -or $original[0] -cne '2ce3ec2216f642850f1aa6c9a7a93c99f07666e9') {
             throw 'REFUSE_UNREVIEWED_OR_COMMENTED_SOURCE_PIN'
@@ -114,3 +121,22 @@ jobs:
             ('Original source-built native Windows extractor '+$name+'.exe: PE AMD64 and SHA256 verified') >> $env:GITHUB_STEP_SUMMARY
           }
           'No Blizzard client, owner maps/DB2, extracted data, private files, public executable artifacts, or game world were used or published. Source-built tool executable delivery requires later isolated owner-side staging verification.' >> $env:GITHUB_STEP_SUMMARY
+
+      - name: Package ONLY the four original GPL Windows source-built tools and approved runtime imports
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $root=Join-Path $env:RUNNER_TEMP ('wowrs-original-windows-extractor-'+$env:GITHUB_RUN_ID)
+          $archive=Join-Path $env:RUNNER_TEMP ('trinitycore-original-windows-extractors-qa-'+$env:GITHUB_RUN_ID+'.zip')
+          & ./tools/Package-Original-WindowsExtractors.ps1 -BuildDirectory (Join-Path $root 'build') -SourceDirectory (Join-Path $root 'source') -DestinationArchive $archive
+          if (-not (Test-Path -LiteralPath $archive -PathType Leaf)) {
+            throw 'REFUSE_MISSING_ORIGINAL_PINNED_GPL_EXTRACTOR_ARCHIVE'
+          }
+
+      - name: Upload source-built GPL tools ONLY as an expiring one-day owner QA artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: trinitycore-original-windows-extractors-QA-NOT-RELEASE
+          path: ${{ runner.temp }}/trinitycore-original-windows-extractors-qa-${{ github.run_id }}.zip
+          retention-days: 1
+          if-no-files-found: error
