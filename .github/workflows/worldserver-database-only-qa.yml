@@ -37,7 +37,7 @@ jobs:
           test "$(uname -m)" = x86_64
           python3 tools/trinitycore_source.py --offline --json
           python3 tools/verify_tdb_archive.py
-          python3 -m unittest -q tests.test_worldserver_db_only tests.test_fourdb_qa tests.test_tdb_archive tests.test_ubuntu_qa
+          python3 -m unittest -q tests.test_worldserver_db_only tests.test_fourdb_qa tests.test_migrated_restore tests.test_tdb_archive tests.test_ubuntu_qa
           python3 tools/check_docs.py
           bash -n tools/Isolated-FourDB-Smoke.sh
 
@@ -125,7 +125,8 @@ jobs:
           # Original CMake GitRevision::GetHash is 12 chars, NOT full 40.
           grep -Fq 'rev-parse --short=12 HEAD' "$scratch/source/cmake/genrev.cmake"
           grep -Fq 'return TRINITY_GIT_COMMIT_HASH;' "$scratch/source/src/common/GitRevision.cpp"
-          test "$(git -C "$scratch/source" rev-parse --short=12 HEAD)" = "$(cut -c1-12 config/upstream.lock)"
+          # upstream.lock intentionally begins with policy comments; use ONLY validated full SHA line.
+          test "$(git -C "$scratch/source" rev-parse --short=12 HEAD)" = "$(grep -Ex '[0-9a-f]{40}' config/upstream.lock | cut -c1-12)"
           # Match exact original C++ MySQL driver's explicit dot-host Unix-socket branch.
           grep -Fq 'if (host != ".")' "$scratch/source/src/server/database/Database/MySQLConnection.cpp"
           grep -Fq 'MYSQL_PROTOCOL_SOCKET' "$scratch/source/src/server/database/Database/MySQLConnection.cpp"

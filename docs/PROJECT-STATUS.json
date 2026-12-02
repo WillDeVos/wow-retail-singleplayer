@@ -7,7 +7,7 @@
     "retail-client",
     "customizations"
   ],
-  "latest_handover": "docs/handovers/2026-12-02-r45-original-cmake-12-character-worldserver-revision-attestation.md",
+  "latest_handover": "docs/handovers/2026-12-02-r46-comment-safe-original-pin-post-migration-four-db-restore.md",
   "topology_wizard": {
     "plan_generator_implemented": true,
     "supported_layouts": [
@@ -255,6 +255,15 @@
     "r45_original_binary_attestation_source_defined": true,
     "r45_real_original_worldserver_full_workflow_green": false,
     "r45_real_world_db_short12_revision_attested": false,
-    "r45_original_game_world_and_retail_client_started": false
+    "r45_original_game_world_and_retail_client_started": false,
+    "r45_workflow_original_sha_comment_preflight_failed": true,
+    "r45_failed_preflight_run": "https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46826167127",
+    "r46_commented_source_lock_safe_short_pin_preflight_defined": true,
+    "r46_post_original_source_migration_logical_backup_defined": true,
+    "r46_four_post_migration_recovery_parity_tests_defined": true,
+    "r46_real_original_worldserver_full_workflow_green": false,
+    "r46_original_source_migrated_postrestore_hosted_verified": false,
+    "r46_owner_dell_full_worldserver_running": false,
+    "r46_retail_client_login_and_gameplay_verified": false
   }
 }

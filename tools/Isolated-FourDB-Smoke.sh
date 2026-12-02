@@ -235,4 +235,9 @@ if [[ $# == 3 ]]; then
     { echo 'REFUSE_MISSING_ORIGINAL_PINNED_WORLDSERVER_CONFIG' >&2; exit 34; }
   python3 tools/Worldserver-Database-Only-QA.py     --binary "$bin_dir/bin/worldserver"     --template "$bin_dir/config/worldserver.conf.dist"     --scratch "$work" --source "$source_dir"     --socket "$datadir/mysql.sock" --secret "$work/root.secret"     --mysql-client-config "$work/mysql-client.cnf" --run-id "$GITHUB_RUN_ID"
   echo 'Original source-built worldserver --update-databases-only exited successfully against all four private restored-capable databases; no game world or client started.' >> "$GITHUB_STEP_SUMMARY"
+  # R46: ALSO back up and restore the POST-source-migration state, not only
+  # pre-migration R41 snapshots. The original source-binary revision check
+  # above MUST succeed before these writes are attempted.
+  python3 tools/Verify-Migrated-FourDB-Restore.py     --run-id "$GITHUB_RUN_ID" --scratch "$work" --mysql-client-config "$work/mysql-client.cnf"
+  echo 'POST-migration independent four-schema MySQL logical backups, SHA256 and all sampled row parity verified; no owner database touched.' >> "$GITHUB_STEP_SUMMARY"
 fi
