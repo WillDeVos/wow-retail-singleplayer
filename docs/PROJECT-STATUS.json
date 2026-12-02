@@ -53,7 +53,7 @@
     "native_ssh_optional_sudo_live_server_accepted": false,
     "requires_python_or_scheduled_tasks": false,
     "native_wpf_preview_release_published": true,
-    "native_wpf_preview_release_tag": "v0.2.0-native-preview",
+    "native_wpf_preview_release_tag": "v0.2.2-native-preview",
     "native_wpf_preview_release_source_commit": "3655c048fc6b822de1d7af7db3d0c578a9c5ad41",
     "native_wpf_preview_release_sha256": "3074312d74bf830a8802d7fa076073ffb4e8e6a9a33aabe7de1b5b6aff5cf2e9",
     "native_wpf_preview_windows_hosted_selftest_success": true
@@ -415,7 +415,7 @@
     "r61_real_retail_71240_compatible_game_login_verified": false,
     "r62_one_click_opt_in_native_preview_update_source_implemented": true,
     "r62_native_wpf_frozen_windows_synthetic_qa_verified": true,
-    "r62_native_0_2_2_public_prerelease_published": false,
+    "r62_native_0_2_2_public_prerelease_published": true,
     "r62_live_self_update_end_to_end_verified": false,
     "r62_remote_ssh_disposable_host_verified": false,
     "r62_local_server_backup_location_persistence_source_implemented": true

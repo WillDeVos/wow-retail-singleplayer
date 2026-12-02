@@ -1,14 +1,14 @@
 # Native Windows launcher
 
-This application is a graphical Windows 11/x64 desktop program built from open-source C# using .NET 10/WPF. A published self-contained EXE embeds its runtime and SSH.NET. Players do not need Python, a compiler or Windows Scheduled Tasks.
+This application is a graphical Windows 11/x64 desktop program built from open-source C# using .NET 10/WPF. A published self-contained EXE embeds its runtime and SSH.NET. Players do not need Python, a compiler or a separate runtime installation.
 
 ## What you can do
 
 | Screen | Purpose |
 | --- | --- |
-| Overview | See your selected client, server and release status |
-| My Client | Find or browse the retail game, inspect version/space, create or resume a separate verified copy |
-| Releases & Updates | See the actual packages published for Windows/Linux, download and verify before staging |
+| Overview | See detected client/server state and the next setup action, without repeating completed steps |
+| My Client | Find and reuse already verified copies across drives; create or resume a new independent copy only when needed |
+| Releases & Updates | See actual Windows/Linux packages, download and verify them, or check/install newer native Windows launcher previews |
 | Servers | Save SSH details, set up key sign-in using an initial password, test the server and manage preconfigured services |
 | Backups & Restore | Back up server files and safely restore to a new folder; database backup is a separate action |
 | Players | Manage accounts through a configured protected TrinityCore SOAP endpoint or SSH tunnel |
@@ -30,7 +30,7 @@ For Windows servers, the remote account must have an appropriately configured Op
 
 ## Download or build
 
-The [native Windows v0.2.0 preview](https://github.com/WillDeVos/wow-retail-singleplayer/releases/tag/v0.2.0-native-preview) is available as a self-contained EXE with SHA-256 checksums and GPL/third-party notices. Its Windows build and synthetic-game self-test passed. The older v0.1.0 preview bundles Python. Real remote password setup and actual retail gameplay remain unverified.
+The [native Windows v0.2.2 preview](https://github.com/WillDeVos/wow-retail-singleplayer/releases/tag/v0.2.2-native-preview) is available as a self-contained EXE with SHA-256 checksums and GPL/third-party notices. Its Windows build and synthetic-game self-test passed. The older v0.1.0 preview bundles Python. Real remote password setup and actual retail gameplay remain unverified.
 
 Contributors can build the open-source launcher on Windows with .NET 10 SDK:
 
