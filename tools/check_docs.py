@@ -164,6 +164,8 @@ def check():
         "r41_fourdb_sampled_data_parity_hosted_verified",
         "r42_real_native_source_built_worldserver_db_only_qa_defined",
         "r42_disposable_fourdb_no_game_port_policy_defined",
+        "r43_exact_original_cpp_mysql_socket_driver_verified",
+        "r43_explicit_dot_host_and_private_socket_config_defined",
         "windows_boost_bits_installer_verified_r22",
         "windows_boost_cmake_config_discovery_r22_failed",
         "windows_boost_exact_x64_config_discovery_source",
@@ -207,6 +209,8 @@ def check():
         "r42_original_worldserver_database_only_exit_zero_verified",
         "r42_exact_world_database_revision_verified",
         "r42_real_game_world_and_client_login_verified",
+        "r43_binary_db_only_executed_against_four_real_schemas",
+        "r43_original_real_worldserver_db_only_exit_zero",
 
         "windows_boost_full_build_after_recovery_verified",
 

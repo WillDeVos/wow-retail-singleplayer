@@ -24,7 +24,7 @@ DATABASE_KEYS = {
 class ProbeRefused(ValueError):
     pass
 
-def config_from_original(template, dest, root, source, run_id, password):
+def config_from_original(template, dest, root, source, run_id, password, socket):
     if not re.fullmatch(r"[0-9]{6,15}", run_id):
         raise ProbeRefused("REFUSE_INVALID_HOSTED_RUN_ID")
     if any(x in password for x in (';', '"', '\n', '\r')) or len(password) != 40:
@@ -32,7 +32,7 @@ def config_from_original(template, dest, root, source, run_id, password):
     values = {}
     for category in CATEGORIES:
         db = f"wowrs_{category}_{run_id}"
-        values[DATABASE_KEYS[category]] = f'"localhost;3306;root;{password};{db}"'
+        values[DATABASE_KEYS[category]] = f'".;{socket};root;{password};{db}"'
     values.update({
         "Updates.EnableDatabases": "0",  # No automatic source update migration
         "DataDir": f'"{root / "empty-owner-assets"}"',
@@ -113,10 +113,10 @@ def main():
         raise ProbeRefused("REFUSE_UNPINNED_ORIGINAL_TRINITYCORE_SOURCE")
     password = secret.read_text(encoding="utf-8")
     info = config_from_original(template, root / "worldserver-db-only.conf", root,
-                                source, args.run_id, password)
+                                source, args.run_id, password, sock)
     (root / "empty-owner-assets").mkdir(mode=0o700, exist_ok=False)
     process_env = dict(env)
-    process_env["MYSQL_UNIX_PORT"] = str(sock)
+    process_env.pop("MYSQL_UNIX_PORT", None)  # Original C++ socket option uses explicit path
     process_env["HOME"] = str(root)
     command = [str(binary), "--config", str(root / "worldserver-db-only.conf"),
                "--config-dir", str(root), "--update-databases-only"]

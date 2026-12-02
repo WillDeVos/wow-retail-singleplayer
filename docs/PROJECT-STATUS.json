@@ -7,7 +7,7 @@
     "retail-client",
     "customizations"
   ],
-  "latest_handover": "docs/handovers/2026-12-02-r42-source-built-original-worldserver-four-db-database-only-acceptance.md",
+  "latest_handover": "docs/handovers/2026-12-02-r43-exact-original-cpp-mysql-unix-socket-worldserver-preflight.md",
   "topology_wizard": {
     "plan_generator_implemented": true,
     "supported_layouts": [
@@ -238,6 +238,10 @@
     "r42_real_worldserver_four_schema_connections_hosted_verified": false,
     "r42_original_worldserver_database_only_exit_zero_verified": false,
     "r42_exact_world_database_revision_verified": false,
-    "r42_real_game_world_and_client_login_verified": false
+    "r42_real_game_world_and_client_login_verified": false,
+    "r43_exact_original_cpp_mysql_socket_driver_verified": true,
+    "r43_explicit_dot_host_and_private_socket_config_defined": true,
+    "r43_binary_db_only_executed_against_four_real_schemas": false,
+    "r43_original_real_worldserver_db_only_exit_zero": false
   }
 }

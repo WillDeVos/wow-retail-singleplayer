@@ -2,6 +2,14 @@
 
 **There is no downloadable game-ready binary Release yet.** These are development changes, not claims that the retail client can log into a working worldserver. Versioned end-user Releases will be published only after both platform builds, licensing, data handling, real runtime QA and compatible-client acceptance.
 
+## 2 December 2026 — R43: Original TrinityCore C++ explicit MySQL socket driver adopted
+
+**Original source verified:** TrinityCore original immutable fork MySQLConnection.cpp at source pin 2ce3ec2216f642850f1aa6c9a7a93c99f07666e9 has a first-party explicit Unix socket mode: database host a single period (.) means set host to localhost, take the second connection field as the socket path, set MYSQL_PROTOCOL_SOCKET, and pass the exact unix_socket into mysql_real_connect. This is stronger than the R42 initial MYSQL_UNIX_PORT environment-variable inference.
+
+**Implemented correction:** R43 changes only the database-only original worldserver configuration to use dot-host and the real per-run-id private socket pathname explicitly for all four independent MySQL connections. The helper also clears MYSQL_UNIX_PORT to avoid relying on process defaults. The owner-only native workflow independently greps the exact pinned original C++ source for the three required socket-mode constructs; if upstream code differs, it refuses the test. Local synthetic template tests assert four explicit socket connection strings, the original private auth/characters/world/hotfix naming and no migration/realm startup. R41 source import+restore and all owner-safe precautions remain unchanged.
+
+**Runtime boundary:** R41 902-table import plus complete four separate SHA256 backups/restores and 24 sampled exact row comparisons passed in owner-only hosted run 46818719025. R42 Windows and Ubuntu source CI passed in run 46822965368. Native source-built worldserver four real DB-connection exit-zero proof remains pending a fresh approved original Ubuntu C++ QA artifact and owner-only DB-only workflow. No DELL, real world listener, retail client or private game content touched.
+
 ## 2 December 2026 — R42: Real original source-built worldserver four-DB-only startup gate
 
 **NEW VERIFIED R41 backup+restore:** [Owner-only Ubuntu MySQL restoration job 46818719025](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46818719025) SUCCESS. Original source auth 39, characters 132, official master TDB world 249, hotfixes 482 tables. Four separate logical backups generated, SHA256 verified, independently restored to four *new* MySQL schemas; exact original-versus-restored counts match for all 902 tables and 6 sampled tables per schema (24 sampled tables). No DELL, player account, public database artifact, or retail client touched.

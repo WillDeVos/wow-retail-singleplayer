@@ -117,6 +117,10 @@ jobs:
           git -C "$scratch/source" checkout --detach FETCH_HEAD
           test "$(git -C "$scratch/source" rev-parse HEAD)" = "$pin"
           test -f "$scratch/source/sql/base/dev/DO_NOT_IMPORT_THESE_FILES.txt"
+          # Match exact original C++ MySQL driver's explicit dot-host Unix-socket branch.
+          grep -Fq 'if (host != ".")' "$scratch/source/src/server/database/Database/MySQLConnection.cpp"
+          grep -Fq 'MYSQL_PROTOCOL_SOCKET' "$scratch/source/src/server/database/Database/MySQLConnection.cpp"
+          grep -Fq 'unix_socket = m_connectionInfo.port_or_socket.c_str()' "$scratch/source/src/server/database/Database/MySQLConnection.cpp"
           # EXACT full original SQL imports + independent real backup/restore FIRST;
           # then native original worldserver --update-databases-only ONLY.
           bash tools/Isolated-FourDB-Smoke.sh "$scratch/source" "$archive" "$stage"

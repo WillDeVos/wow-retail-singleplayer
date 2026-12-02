@@ -28,7 +28,7 @@ class OriginalWorldserverOnlyTests(unittest.TestCase):
             template.write_text(value, encoding="utf-8")
             output = root / "worldserver.conf"
             result = probe.config_from_original(template, output, root, root,
-                                                 "46818719025", "A"*40)
+                                                 "46818719025", "A"*40, Path("/var/lib/mysql/wowrs-fourdb-fixture/mysql.sock"))
             self.assertEqual(result["original_template_keys_verified"], len(keys))
             configured = output.read_text(encoding="utf-8")
             for category in probe.CATEGORIES:
@@ -36,7 +36,7 @@ class OriginalWorldserverOnlyTests(unittest.TestCase):
             self.assertIn("Updates.EnableDatabases = 0", configured)
             self.assertIn('BindIP = "127.0.0.1"', configured)
             self.assertIn("Console.Enable = 0", configured)
-            self.assertIn("localhost;3306;root;", configured)
+            self.assertIn(".;/var/lib/mysql/wowrs-fourdb-fixture/mysql.sock;root;", configured)
             self.assertEqual(output.stat().st_mode & 0o777, 0o600)
 
     def test_missing_duplicate_or_malicious_template_fails_closed(self):
@@ -49,17 +49,18 @@ class OriginalWorldserverOnlyTests(unittest.TestCase):
                 template.write_text(bad, encoding="utf-8")
                 with self.assertRaisesRegex(probe.ProbeRefused, "CONFIG_TEMPLATE_MISMATCH"):
                     probe.config_from_original(template, root / "out.conf",
-                                               root, root, "46818719025", "A"*40)
+                                               root, root, "46818719025", "A"*40, Path("/var/lib/mysql/wowrs-fourdb-fixture/mysql.sock"))
             template.write_text(value, encoding="utf-8")
             for password in (";", 'some"bad', "short"):
                 with self.assertRaisesRegex(probe.ProbeRefused, "UNSAFE_EPHEMERAL_MYSQL_PASSWORD"):
                     probe.config_from_original(template, root / "out.conf",
-                                               root, root, "46818719025", password)
+                                               root, root, "46818719025", password, Path("/var/lib/mysql/wowrs-fourdb-fixture/mysql.sock"))
 
     def test_actual_real_binary_database_only_command_and_fail_closed(self):
         s = SCRIPT.read_text(encoding="utf-8")
         self.assertIn('"--update-databases-only"', s)
-        self.assertIn('process_env["MYSQL_UNIX_PORT"]', s)
+        self.assertIn('process_env.pop("MYSQL_UNIX_PORT", None)', s)
+        self.assertIn("MYSQL_PROTOCOL_SOCKET", WF.read_text(encoding="utf-8"))
         self.assertIn("timeout=150", s)
         self.assertIn('source / "sql/base/dev/DO_NOT_IMPORT_THESE_FILES.txt"', s)
         self.assertIn("SELECT core_revision FROM wowrs_world_", s)
