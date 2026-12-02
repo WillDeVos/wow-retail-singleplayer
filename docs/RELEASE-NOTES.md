@@ -1,5 +1,11 @@
 # What's new
 
+## December 2, 2026 — R61 source review: recognize existing client archives (NOT RELEASED)
+
+Pull request #19 adds a **read-only archive inspector** to the native Windows launcher. It can select an existing versioned R51 client archive and, only after the prior preservation receipt reports completion, compare every file SHA-256 with the independent private manifest. Nothing is copied, deleted, launched, scheduled or changed on a remote server. Archives are **not** automatically treated as playable game copies.
+
+This feature is **source code under review**. The currently downloadable v0.2.0 native launcher does not contain R61; native Windows executable tests and real client-archive inspection must pass before a new public preview may be released. The installed retail client is still not verified compatible with the pinned game server.
+
 ## December 2, 2026 — Native Windows launcher preview in development
 
 The project is moving from its earlier Python-bundled prototype to a **self-contained Windows .NET 10 launcher**. You will not need to install Python or a compiler to use a verified release.

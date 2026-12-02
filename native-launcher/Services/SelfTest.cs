@@ -12,6 +12,57 @@ public static class SelfTest
         bool BackupAndRestore, bool NoScheduledTasks, bool RealGameDataUsed,
         int CopiedFiles, string? Failure);
 
+
+    private static void CheckSyntheticLegacyArchive(string tempRoot, ClientInspection original)
+    {
+        // Host-tested native executable exercises R51 format using synthetic game data.
+        var vault = Path.Combine(tempRoot, "synthetic-legacy-vault");
+        var copy = Path.Combine(vault, "ClientSnapshots", "retail-12.1.5.70961-20261202");
+        var ops = Path.Combine(vault, "operations");
+        Directory.CreateDirectory(copy);
+        Directory.CreateDirectory(ops);
+        var records = new List<object>();
+        foreach (var file in original.Files)
+        {
+            var from = Path.Combine(original.OriginalRoot, file.RelativePath);
+            var to = Path.Combine(copy, file.RelativePath);
+            Directory.CreateDirectory(Path.GetDirectoryName(to)!);
+            File.Copy(from, to);
+            records.Add(new {
+                relative_path = file.RelativePath,
+                bytes = file.Length,
+                sha256 = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(to))).ToLowerInvariant()
+            });
+        }
+        var manifest = Path.Combine(ops, "R51-synthetic-SHA256SUMS.json");
+        File.WriteAllText(manifest, JsonSerializer.Serialize(records));
+        var state = Path.Combine(ops, "R51-snapshot-state.json");
+        File.WriteAllText(state, JsonSerializer.Serialize(new {
+            schema=1, purpose="INDEPENDENT_OWNER_RETAIL_CLIENT_VERSIONED_SNAPSHOT",
+            source_version=original.Version, phase="VERIFIED_FULL_FILE_SHA256",
+            destination=copy, source_files=original.FileCount, source_bytes=original.TotalBytes,
+            verified_files=original.FileCount, verified_bytes=original.TotalBytes,
+            verified_complete=true, safe_for_launcher=true,
+            full_copy_independent_from_original_disk=true,
+            automatic_deletion_allowed=false, manifest,
+            manifest_sha256=Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(manifest))).ToLowerInvariant()
+        }));
+        var reader = new LegacySnapshotManager(_ => original.Version);
+        var result = reader.VerifyReadOnly(copy, null, CancellationToken.None);
+        if (!result.FullyReverified || result.Files != 3 || result.Bytes != original.TotalBytes)
+            throw new InvalidOperationException("Synthetic sealed legacy snapshot verification failed.");
+        // Tampered historical bytes must not pass even with an unchanged valid receipt.
+        var changed = Path.Combine(copy, "Data", "data", "0000.data");
+        var sameLengthBytes = File.ReadAllBytes(changed);
+        sameLengthBytes[0] ^= 0x40; // exact same byte count: digest, not length, must detect tampering
+        File.WriteAllBytes(changed, sameLengthBytes);
+        var rejected = false;
+        try { reader.VerifyReadOnly(copy, null, CancellationToken.None); }
+        catch (InvalidOperationException) { rejected = true; }
+        if (!rejected)
+            throw new InvalidOperationException("Tampered legacy archive incorrectly trusted.");
+    }
+
     public static async Task<Result> RunAsync()
     {
         var root=Path.Combine(Path.GetTempPath(),"wowrs-native-selftest-"+Guid.NewGuid().ToString("N"));
@@ -36,6 +87,7 @@ public static class SelfTest
             if (receipt.TotalFiles!=3 || verified?.FullSha256Verified!=true
                 || verified.VerifiedBytes!=inspection.TotalBytes)
                 throw new InvalidOperationException("Native WPF standalone retail SHA-256 copy failed.");
+            CheckSyntheticLegacyArchive(root,inspection);
             if (!SshFirstRun.SyntheticKeySerializationCheck())
                 throw new InvalidOperationException(
                     "Synthetic SSH first-login RSA key serialization test failed.");

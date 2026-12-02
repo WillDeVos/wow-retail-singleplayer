@@ -11,6 +11,7 @@ namespace WoWRetailLauncher;
 public partial class MainWindow : Window
 {
     private readonly ClientManager _client = new();
+    private readonly LegacySnapshotManager _legacy = new();
     private readonly ReleaseClient _releasesClient = new();
     private readonly RemoteServer _remote = new();
     private readonly ServerBackups _backups = new();
@@ -18,6 +19,7 @@ public partial class MainWindow : Window
     private readonly LauncherSettings _settings = LocalSettings.Load();
     private ClientInspection? _inspection;
     private CancellationTokenSource? _copyCancellation;
+    private CancellationTokenSource? _legacyCancellation;
     private IReadOnlyList<ProjectRelease> _releases = Array.Empty<ProjectRelease>();
     private string? _stagedFile;
     private ReleaseAsset? _stagedAsset;
@@ -54,6 +56,7 @@ public partial class MainWindow : Window
                 }
                 _copyCancellation.Cancel();
             }
+            _legacyCancellation?.Cancel();
             SaveSettings();
         };
     }
@@ -229,6 +232,45 @@ public partial class MainWindow : Window
         }
     }
     private void RefreshCopies(object sender,RoutedEventArgs e) => RefreshCopiesInternal();
+
+    private void CancelLegacySnapshot(object sender,RoutedEventArgs e)
+        => _legacyCancellation?.Cancel();
+
+    private async void BrowseLegacySnapshot(object sender,RoutedEventArgs e)
+    {
+        if (_legacyCancellation != null) return;
+        var picker = new OpenFolderDialog {
+            Title = "Select the existing R51 ClientSnapshots/retail-VERSION-DATE archive"
+        };
+        if (picker.ShowDialog(this) != true) return;
+        _legacyCancellation = new CancellationTokenSource();
+        BrowseLegacySnapshotButton.IsEnabled = false;
+        LegacyArchiveStatus.Text = "Checking the private R51 receipt and archive, read-only...";
+        try
+        {
+            var progress = new Progress<CopyProgress>(p =>
+                LegacyArchiveStatus.Text = $"Read-only {p.Percent:N1}% · {p.VerifiedFiles:N0}/{p.TotalFiles:N0} files · {p.CurrentFile}");
+            var result = await Task.Run(() => _legacy.VerifyReadOnly(
+                picker.FolderName, progress, _legacyCancellation.Token));
+            LegacyArchiveStatus.Text = result.FullyReverified
+                ? $"R51 archive independently verified: {result.Version} · {result.Files:N0} files · {GiB(result.Bytes)}. "
+                  + "No files written; archive remains separate from playable copies."
+                : $"R51 archive NOT verified ({result.Phase}). Do not launch or duplicate until the original R51 job is sealed.";
+            Status(result.Message);
+        }
+        catch (OperationCanceledException)
+        {
+            LegacyArchiveStatus.Text = "Read-only archive check cancelled. No snapshot files changed.";
+        }
+        catch (Exception ex) { Fail("R51 archive remains unaccepted", ex); }
+        finally
+        {
+            _legacyCancellation.Dispose();
+            _legacyCancellation = null;
+            BrowseLegacySnapshotButton.IsEnabled = true;
+        }
+    }
+
 
     private void SelectCopy(object sender,RoutedEventArgs e)
     {

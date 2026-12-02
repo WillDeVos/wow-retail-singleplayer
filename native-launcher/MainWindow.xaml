@@ -118,6 +118,19 @@
               <Button Content="Select verified copy" Click="SelectCopy"/>
               <Button Content="Check client/server compatibility" Click="CheckCompatibility"/>
             </WrapPanel>
+            <Border BorderBrush="#596A80" BorderThickness="1" CornerRadius="9" Padding="12" Margin="0,18,0,4">
+              <StackPanel>
+                <TextBlock Style="{StaticResource SectionTitle}">Import an existing R51 archive (read-only)</TextBlock>
+                <TextBlock TextWrapping="Wrap" Foreground="{StaticResource Secondary}" Margin="0,4,0,8"
+                    Text="Have an older ClientSnapshots folder? Inspect it without duplicating 140 GB. Only a completed R51 seal and every original per-file SHA-256 can pass. The archival copy is never selected for gameplay."/>
+                <WrapPanel>
+                  <Button Name="BrowseLegacySnapshotButton" Content="Browse and verify R51 archive..." Click="BrowseLegacySnapshot"/>
+                  <Button Content="Cancel archive verification" Click="CancelLegacySnapshot"/>
+                </WrapPanel>
+                <TextBlock Name="LegacyArchiveStatus" Foreground="{StaticResource Secondary}" TextWrapping="Wrap"
+                    Margin="0,8,0,0" Text="No R51 archive checked."/>
+              </StackPanel>
+            </Border>
             <TextBlock Name="ClientStatus" Foreground="{StaticResource Secondary}"
                        Margin="0,10" Text="A complete SHA-256 verified copy is required before launching."/>
           </StackPanel>
