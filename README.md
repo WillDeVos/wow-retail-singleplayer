@@ -40,7 +40,7 @@ Start [START-LAUNCHER-WINDOWS.cmd](START-LAUNCHER-WINDOWS.cmd) on Windows with P
 3. **Client third:** verify the independently installed retail client version and compatibility before claiming integration.
 4. **Customizations fourth:** solo-friendly encounters, accessibility, controller support, navigation and native gameplay improvements.
 
-See [ROADMAP](docs/ROADMAP.md), [ARCHITECTURE](docs/ARCHITECTURE.md), [BUILD](docs/BUILD.md) and the [latest publication handover](docs/handovers/2026-12-02-r56-native-wpf-compiled-imports-first-hosted-recovery.md
+See [ROADMAP](docs/ROADMAP.md), [ARCHITECTURE](docs/ARCHITECTURE.md), [BUILD](docs/BUILD.md) and the [latest publication handover](docs/handovers/2026-12-02-r57-native-wpf-selfupdate-cs0201-and-windows-test-dependency-recovery.md
 
 **Portable Windows launcher preview (source-built, standalone EXE):** [Download v0.1.0 launcher](https://github.com/WillDeVos/wow-retail-singleplayer/releases/download/v0.1.0-launcher-preview/WoW-Retail-Singleplayer.exe). First-launch original detection/Browse, actual free/required storage display, chosen local full SHA256 verified game copy, pause/resume and old version selection, no Scheduled Tasks/Python installation. **Launcher-only preview: no supported 12.1.7.71240 retail server/login yet.**). Use the read-only public main sync check after each push.
 

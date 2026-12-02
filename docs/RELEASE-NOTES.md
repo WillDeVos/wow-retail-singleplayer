@@ -1,3 +1,7 @@
+## 2 December 2026 — R57: Actual native self-update C# compiler and Windows Python source-test dependency recovery
+
+Real Windows 2022 native dotnet 10 compiler run 46848565824 got past SSH.NET restore and framework imports, then failed on an invalid standalone null-coalescing throw expression (CS0201) in native-launcher/Services/SelfUpdater.cs line55. R57 replaces this with a legal explicit Process.Start null check. General hosted Windows project CI run 46848565657 independently failed because source-only tests/test_native_launcher.py imported PyYAML on Windows runner where it is not installed; R57 makes the optional YAML parser fallback to dependency-free text assertions. Source tests are green offline; native EXE and release are still NOT accepted until real hosted build and frozen EXE synthetic QA pass. Source/server immutable pin unchanged, no Blizzard data, account material, remote production or owner client changed.
+
 ## 2 December 2026 — R56: Native WPF real hosted compiler recovery after first restore
 
 Actual free Windows2022 dotnet 10 SDK + pinned SSH.NET NuGet restore passed in real hosted workflow run 46848083746. Compilation initially stopped on missing System.Net.Http/IO implicit namespace imports (CS0246), not game code or runtime. R56 adds explicit firstparty GlobalUsings.cs for standard framework namespaces; source contract remains truthful with no native executable accepted until follow-up hosted compile and frozen-executable synthetic-client QA pass. No Blizzard files, production server or old client copies touched.

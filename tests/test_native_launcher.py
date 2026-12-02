@@ -3,7 +3,10 @@ import re
 import unittest
 from pathlib import Path
 import xml.etree.ElementTree as ET
-import yaml
+try:
+    import yaml
+except ModuleNotFoundError:
+    yaml=None
 
 ROOT=Path(__file__).resolve().parents[1]
 N=ROOT/"native-launcher"
@@ -83,9 +86,11 @@ class NativeLauncherSourceSafetyTests(unittest.TestCase):
         self.assertIn('account set password',a)
 
     def test_windows_free_runner_real_frozen_exe_compiled_and_executed(self):
-        y=yaml.safe_load(BUILD)
-        job=y['jobs']['source-built-windows']
-        self.assertEqual(job['runs-on'],'windows-2022')
+        if yaml is not None:
+            y=yaml.safe_load(BUILD)
+            self.assertEqual(y['jobs']['source-built-windows']['runs-on'],'windows-2022')
+        else:
+            self.assertIn('runs-on: windows-2022',BUILD)
         self.assertIn('dotnet publish native-launcher/WoWRetailLauncher.csproj',BUILD)
         self.assertIn('NATIVE_FROZEN_RUNTIME_QA_FAILED',BUILD)
         self.assertIn('Actual',BUILD.replace('actual','Actual'))

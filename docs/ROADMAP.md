@@ -202,3 +202,7 @@ The new source-native C#/.NET 10 WPF application and first-party hosted Windows 
 ## R56 native Windows build recovery
 
 Real .NET 10 SDK and NuGet SSH.NET 2026.0.1 restore now observed on standard free Windows2022; first native C# publish blocked only by missing conventional framework imports (CS0246) fixed in R56 source. Repeat hosted Windows native WPF compile and execute frozen selftest on synthetic game bytes; do not claim downloadable EXE or gameplay until real run succeeds.
+
+## R57 native build compiler and Windows source CI correction
+
+Second native Windows2022 dotnet 10 compile run 46848565824 passed restored package imports and exposed standalone C# CS0201 self-update expression; general Windows CI run 46848565657 exposed a Python source-test dependency on missing PyYAML. Both fixed narrowly, repeat both hosted free Windows checks, only publish binary after genuine compiled executable SHA256 copy/backup selftest.

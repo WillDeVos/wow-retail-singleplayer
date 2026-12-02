@@ -52,7 +52,8 @@ public static class SelfUpdater
         psi.ArgumentList.Add(current);
         psi.ArgumentList.Add(downloaded);
         psi.ArgumentList.Add(expectedHash);
-        Process.Start(psi) ?? throw new InvalidOperationException("Cannot start the native internal update helper.");
+        if (Process.Start(psi) is null)
+            throw new InvalidOperationException("Cannot start the native internal update helper.");
         // The helper waits for THIS process to exit before touching its executable.
         System.Windows.Application.Current.Shutdown();
     }
