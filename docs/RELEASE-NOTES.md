@@ -1,5 +1,15 @@
 # What's new
 
+## December 2, 2026 — Easier setup and safer client preservation (native v0.2.1 / v0.2.2 previews)
+
+The native launcher now finds already SHA-256 verified retail copies across local drives and remembers the chosen copy. The home screen reflects what is already configured and suggests one practical next action. Players can select an existing verified copy without making another large copy. If the current original has already been preserved, the launcher discourages unnecessary duplicate copying.
+
+The **[v0.2.1 native Windows preview](https://github.com/WillDeVos/wow-retail-singleplayer/releases/tag/v0.2.1-native-preview)** was built, checksum-verified and published. Its source-backed frozen Windows executable passed synthetic client-copy, verified-copy rediscovery, and file-backup/restore tests. The native launcher removes irrelevant developer setup terminology and improves selected tab and list-row contrast.
+
+The newer **v0.2.2 source update** implements one-click checking for newer published native Windows previews, verification of release SHA-256 before install, a rollback executable, single-select release browsing, and saved local server/backup folder settings. Its Windows executable CI passed, but publication and a real end-to-end update test are separate acceptance steps. Server-side operation still requires a genuine compatible server.
+
+**Not ready:** the observed retail build 12.1.7.71240 still does not match the pinned original TrinityCore build 12.1.5.70961. No authenticated world login has been demonstrated, and the launcher does not ship Blizzard client data.
+
 ## December 2, 2026 — Native Windows launcher preview in development
 
 The project is moving from its earlier Python-bundled prototype to a **self-contained Windows .NET 10 launcher**. You will not need to install Python or a compiler to use a verified release.

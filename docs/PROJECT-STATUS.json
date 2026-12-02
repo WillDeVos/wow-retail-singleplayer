@@ -406,6 +406,18 @@
     "r58_selftest_threadpool_dispatch_fix_source": true,
     "r58_native_frozen_selftest_hard_timeout_source": true,
     "r58_actual_frozen_exe_sha256_backup_restore_verified": false,
-    "r58_native_launcher_binary_release_published": false
+    "r58_native_launcher_binary_release_published": false,
+    "r61_native_0_2_1_public_prerelease_published": true,
+    "r61_real_frozen_windows_synthetic_copy_discovery_qa_passed": true,
+    "r61_auto_discovery_of_verified_preexisting_copy_source_implemented": true,
+    "r61_dynamic_setup_guidance_source_implemented": true,
+    "r61_real_retail_copy_verified_by_owner_launcher": true,
+    "r61_real_retail_71240_compatible_game_login_verified": false,
+    "r62_one_click_opt_in_native_preview_update_source_implemented": true,
+    "r62_native_wpf_frozen_windows_synthetic_qa_verified": true,
+    "r62_native_0_2_2_public_prerelease_published": false,
+    "r62_live_self_update_end_to_end_verified": false,
+    "r62_remote_ssh_disposable_host_verified": false,
+    "r62_local_server_backup_location_persistence_source_implemented": true
   }
 }
