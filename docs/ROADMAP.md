@@ -19,7 +19,7 @@ The launcher must not require Python, Windows Scheduled Tasks, PowerShell config
 
 Internal engineering handovers are maintained in a private archive and are not part of this public documentation.## R64 — guided server setup, accessibility and desktop branding
 
-- **Source implemented / pending hosted QA:** Native Windows .ico embedded in EXE and WPF window; Desktop and Start shortcuts should use executable icon.
-- **Source implemented / pending hosted QA:** Four-page guided remote server wizard, inline feedback, back/next navigation, fingerprint preview and independently verified pin, one-time SSH login or existing private key, connection verification, advanced controls collapsed.
-- **Source implemented / pending hosted QA:** Explicit dark-on-light ComboBox selected item and dropdown styling; real-WPF GUI contrast acceptance expanded to Linux OS value and menu item.
+- **Shipped/verified:** Multi-size icon embedded in the v0.2.4 Windows EXE; Desktop and Start shortcuts updated and checked on LENOVO.
+- **Shipped/verified as UI/source only:** Four-page guided wizard, inline feedback, Back/Continue, fingerprint preview and fail-closed pin, key/password sign-in, connection-test page and collapsed advanced controls. Real remote authentication still requires acceptance.
+- **Shipped/verified:** Dark-on-light ComboBox selection and Linux value, 16.46:1 contrast, hosted and LENOVO native executable QA passing.
 - **Not completed:** Disposable remote SSH bootstrap acceptance, verified server deployment, compatibility with owner's retail 12.1.7.71240, real gameplay login and RP6. No DELL server modification authorized by this source-only stage.

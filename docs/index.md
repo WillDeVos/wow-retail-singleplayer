@@ -19,7 +19,7 @@ The native Windows launcher is a self-contained .NET 10/WPF application under ac
 - [Current project updates](RELEASE-NOTES.html)
 - [Roadmap](ROADMAP.html)
 
-The [native Windows v0.2.3 preview](https://github.com/WillDeVos/wow-retail-singleplayer/releases/tag/v0.2.3-native-preview) is downloadable now. It does not include a playable server. The older v0.1.0 preview bundles Python and is not the recommended native version.
+The [native Windows v0.2.4 preview](https://github.com/WillDeVos/wow-retail-singleplayer/releases/tag/v0.2.4-native-preview) is downloadable now. It does not include a playable server. The older v0.1.0 preview bundles Python and is not the recommended native version.
 
 ## Contributor resources
 

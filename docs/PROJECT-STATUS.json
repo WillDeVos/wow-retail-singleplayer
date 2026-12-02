@@ -434,10 +434,15 @@
     "r64_combobox_selection_contrast_source_fixed": true,
     "r64_original_multires_icon_source_included": true,
     "r64_ssh_fingerprint_failclosed_wizard_source": true,
-    "r64_actual_windows_wpf_wizard_qa_passed": false,
-    "r64_native_0_2_4_public_prerelease_published": false,
-    "r64_lenovo_v024_installed": false,
+    "r64_actual_windows_wpf_wizard_qa_passed": true,
+    "r64_native_0_2_4_public_prerelease_published": true,
+    "r64_lenovo_v024_installed": true,
     "r64_live_remote_server_authenticated": false,
-    "r64_live_gameplay_verified": false
+    "r64_live_gameplay_verified": false,
+    "r64_actual_linux_selected_combo_contrast_ratio": 16.46,
+    "r64_owner_original_icon_embedded_and_shortcuts_verified": true,
+    "r64_ci_windows_native_run": 46911558202,
+    "r64_original_win32_icon_extract_qa_passed": true,
+    "r64_dell_configuration_changed": false
   }
 }
