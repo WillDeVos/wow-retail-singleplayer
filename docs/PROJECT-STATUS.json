@@ -7,7 +7,7 @@
     "retail-client",
     "customizations"
   ],
-  "latest_handover": "docs/handovers/2026-12-02-r39-official-master-tdb-hosted-archive-inspection.md",
+  "latest_handover": "docs/handovers/2026-12-02-r40-verified-master-archive-to-disposable-four-schema-sql-import.md",
   "topology_wizard": {
     "plan_generator_implemented": true,
     "supported_layouts": [
@@ -206,9 +206,17 @@
     "r39_official_tdb_live_release_api_verifier_defined": true,
     "r39_hosted_official_master_archive_download_and_qa_defined": true,
     "r39_sevenzip_entry_path_verification_defined": true,
-    "r39_actual_official_tdb_sha256_hosted_verified": false,
-    "r39_actual_tdb_archive_integrity_hosted_verified": false,
-    "r39_actual_tdb_sql_filenames_hosted_verified": false,
-    "r39_full_world_hotfix_database_imported": false
+    "r39_actual_official_tdb_sha256_hosted_verified": true,
+    "r39_actual_tdb_archive_integrity_hosted_verified": true,
+    "r39_actual_tdb_sql_filenames_hosted_verified": true,
+    "r39_full_world_hotfix_database_imported": false,
+    "r39_official_tdb_archive_acceptance_url": "https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46817509077",
+    "r39_world_sql_name": "TDB_full_world_1210.26091_2026_09_09.sql",
+    "r39_hotfix_sql_name": "TDB_full_hotfixes_1210.26091_2026_09_09.sql",
+    "r40_official_archive_two_sql_entry_layout_accepted": true,
+    "r40_owner_only_four_schema_streamed_import_source_defined": true,
+    "r40_fourdb_hosted_original_sql_live_verified": false,
+    "r40_fourdb_independent_backup_restore_hosted_verified": false,
+    "r40_production_dell_four_schema_ready": false
   }
 }

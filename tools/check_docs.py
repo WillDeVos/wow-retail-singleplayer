@@ -20,7 +20,7 @@ REQUIRED = [
     "launcher/app.py", "launcher/admin.py", "launcher/portal.py",
     "launcher/versioning.py", "Launch-WoW-Singleplayer.pyw",
     "START-LAUNCHER-WINDOWS.cmd", "config/server-build.example.json",
-    "tests/test_launcher.py", "tests/test_updates.py", "tests/test_db_tools.py", "docs/UPDATES.md", "docs/RELEASE-NOTES.md", "launcher/update_feed.py", "launcher/update_install.py", "launcher/update_cli.py", "launcher/db_tools.py", "tools/Download-GitHubAssetBits.ps1", "config/trinitycore-source.json", "docs/TRINITYCORE-FORK.md", ".github/workflows/trinitycore-upstream.yml", "tools/trinitycore_source.py", "tools/Sync-TrinityCoreFork.ps1", "tests/test_trinitycore_source.py", "tools/build-linux.sh", "tools/Install-BoostHostedBits.ps1", "tools/Stage-WindowsServerRuntime.ps1", "docs/QA-UBUNTU-OWNER.md", "tools/verify_ubuntu_qa.py", "tests/test_ubuntu_qa.py", "tools/Isolated-Auth-Smoke.sh", "tools/Inspect-WindowsServerImports.ps1", "tests/test_isolated_auth.py", "docs/AUTH-RUNTIME-QA.md", ".github/workflows/isolated-auth-smoke.yml", "config/trinitydb-master-release.json", "tools/verify_tdb_archive.py", "tests/test_tdb_archive.py", "docs/TDB-MASTER-DATA.md", ".github/workflows/official-master-tdb-archive-qa.yml", "tools/inspect_tdb_7z_listing.py", "tests/test_tdb_listing.py"
+    "tests/test_launcher.py", "tests/test_updates.py", "tests/test_db_tools.py", "docs/UPDATES.md", "docs/RELEASE-NOTES.md", "launcher/update_feed.py", "launcher/update_install.py", "launcher/update_cli.py", "launcher/db_tools.py", "tools/Download-GitHubAssetBits.ps1", "config/trinitycore-source.json", "docs/TRINITYCORE-FORK.md", ".github/workflows/trinitycore-upstream.yml", "tools/trinitycore_source.py", "tools/Sync-TrinityCoreFork.ps1", "tests/test_trinitycore_source.py", "tools/build-linux.sh", "tools/Install-BoostHostedBits.ps1", "tools/Stage-WindowsServerRuntime.ps1", "docs/QA-UBUNTU-OWNER.md", "tools/verify_ubuntu_qa.py", "tests/test_ubuntu_qa.py", "tools/Isolated-Auth-Smoke.sh", "tools/Inspect-WindowsServerImports.ps1", "tests/test_isolated_auth.py", "docs/AUTH-RUNTIME-QA.md", ".github/workflows/isolated-auth-smoke.yml", "config/trinitydb-master-release.json", "tools/verify_tdb_archive.py", "tests/test_tdb_archive.py", "docs/TDB-MASTER-DATA.md", ".github/workflows/official-master-tdb-archive-qa.yml", "tools/inspect_tdb_7z_listing.py", "tests/test_tdb_listing.py", ".github/workflows/official-master-fourdb-qa.yml", "tools/Isolated-FourDB-Smoke.sh", "tests/test_fourdb_qa.py"
 ]
 
 def check():
@@ -151,6 +151,11 @@ def check():
         "r39_official_tdb_live_release_api_verifier_defined",
         "r39_hosted_official_master_archive_download_and_qa_defined",
         "r39_sevenzip_entry_path_verification_defined",
+        "r39_actual_official_tdb_sha256_hosted_verified",
+        "r39_actual_tdb_archive_integrity_hosted_verified",
+        "r39_actual_tdb_sql_filenames_hosted_verified",
+        "r40_official_archive_two_sql_entry_layout_accepted",
+        "r40_owner_only_four_schema_streamed_import_source_defined",
         "windows_boost_bits_installer_verified_r22",
         "windows_boost_cmake_config_discovery_r22_failed",
         "windows_boost_exact_x64_config_discovery_source",
@@ -184,10 +189,10 @@ def check():
         "r38_local_tdb_archive_sha256_verified",
         "r38_four_schemas_hosted_verified",
         "r38_real_worldserver_session_verified",
-        "r39_actual_official_tdb_sha256_hosted_verified",
-        "r39_actual_tdb_archive_integrity_hosted_verified",
-        "r39_actual_tdb_sql_filenames_hosted_verified",
         "r39_full_world_hotfix_database_imported",
+        "r40_fourdb_hosted_original_sql_live_verified",
+        "r40_fourdb_independent_backup_restore_hosted_verified",
+        "r40_production_dell_four_schema_ready",
 
         "windows_boost_full_build_after_recovery_verified",
 

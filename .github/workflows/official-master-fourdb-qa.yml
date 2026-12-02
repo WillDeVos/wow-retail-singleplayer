@@ -1,0 +1,87 @@
+name: Owner-only native Ubuntu original TrinityCore four-database SQL acceptance
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: original-master-fourdb-isolated-import
+  cancel-in-progress: false
+
+jobs:
+  original-fourdb-sql-only:
+    if: github.actor == 'WillDeVos' && github.ref == 'refs/heads/main' && github.repository == 'WillDeVos/wow-retail-singleplayer'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 45
+    steps:
+      - name: Checkout trusted owner open-source orchestrator without credentials
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+
+      - name: Verify exact standard hosted runner, immutable TDB release and safe source QA
+        shell: bash
+        run: |
+          set -euo pipefail
+          . /etc/os-release
+          test "$ID" = ubuntu
+          test "$VERSION_ID" = 26.04
+          test "$(uname -m)" = x86_64
+          python3 tools/trinitycore_source.py --offline --json
+          python3 tools/verify_tdb_archive.py
+          bash -n tools/Isolated-FourDB-Smoke.sh
+          python3 -m unittest -q tests.test_fourdb_qa tests.test_tdb_archive tests.test_tdb_listing
+          python3 tools/check_docs.py
+
+      - name: Install original distro MySQL 8.4 ACL and read-only 7zip tool on disposable runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends mysql-server acl 7zip
+          command -v mysqld
+          command -v mysql
+          command -v 7z
+          command -v gh
+
+      - name: Verify live official master release download exact pinned source and import four PRIVATE disposable SQL schemas
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "WillDeVos/wow-retail-singleplayer"
+          test "$GITHUB_ACTOR" = "WillDeVos"
+          test "$GITHUB_REF" = "refs/heads/main"
+          work="$(mktemp -d "$RUNNER_TEMP/wowrs-original-fourdb-$GITHUB_RUN_ID-XXXXXXXX")"
+          chmod 700 "$work"
+          trap 'rm -rf -- "$work"' EXIT
+          archive="$work/TDB_full_1210.26091_2026_09_09.7z"
+          gh api repos/TrinityCore/TrinityCore/releases/tags/TDB1210.26091 > "$work/release.json"
+          python3 tools/verify_tdb_archive.py --release-json "$work/release.json"
+          timeout 600s gh release download TDB1210.26091 --repo TrinityCore/TrinityCore --pattern TDB_full_1210.26091_2026_09_09.7z --dir "$work"
+          python3 tools/verify_tdb_archive.py --archive "$archive" --release-json "$work/release.json"
+          timeout 120s 7z l -slt -bd "$archive" > "$work/listing.slt"
+          python3 tools/inspect_tdb_7z_listing.py --listing "$work/listing.slt" > "$work/inspection.json"
+          python3 - "$work/inspection.json" <<'PYTHON'
+          import json,sys
+          from pathlib import Path
+          listing=json.loads(Path(sys.argv[1]).read_text())
+          exact={"TDB_full_world_1210.26091_2026_09_09.sql",
+                 "TDB_full_hotfixes_1210.26091_2026_09_09.sql"}
+          names={entry["name"] for entry in listing["sql_files"]}
+          if names != exact or listing["sql_entry_count"] != 2:
+              raise SystemExit("REFUSE_UNEXPECTED_ORIGINAL_TDB_WORLD_HOTFIX_LAYOUT")
+          PYTHON
+          timeout 300s 7z t -bd "$archive" > "$work/stream-integrity.txt"
+          grep -Fq 'Everything is Ok' "$work/stream-integrity.txt"
+          pin="$(grep -Ex '[0-9a-f]{40}' config/upstream.lock)"
+          mkdir -m 700 "$work/trinitycore-original-source"
+          git -C "$work/trinitycore-original-source" init -q
+          git -C "$work/trinitycore-original-source" remote add origin https://github.com/WillDeVos/TrinityCore.git
+          git -C "$work/trinitycore-original-source" fetch --no-tags --depth=1 origin "$pin"
+          git -C "$work/trinitycore-original-source" checkout --detach FETCH_HEAD
+          test "$(git -C "$work/trinitycore-original-source" rev-parse HEAD)" = "$pin"
+          bash tools/Isolated-FourDB-Smoke.sh "$work/trinitycore-original-source" "$archive"
