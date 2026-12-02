@@ -1,4 +1,4 @@
-## December 2, 2026 — R68 source candidate: compact contextual UX (native v0.2.8)
+## December 2, 2026 — R68 verified native v0.2.8 release: compact contextual UX
 
 **Why:** owner requested fewer buttons, compact cards, an innovative but discoverable next action and research-based native desktop management UX before another test. R67 had 78 direct XAML Button declarations and eight visible navigation destinations; Overview and Server repeated functions across many competing gold buttons.
 
@@ -6,7 +6,7 @@
 
 **Implemented:** five top-level navigation choices, one primary Home action, a visible labeled Tools menu (Ctrl+K) containing all secondary destinations, an adaptive safe post-SSH action with a separate More server actions menu, conditional copy/pagination/update controls, smaller chrome and content-sized cards. Existing pinned SSH, independent fingerprint verification, backups/accounts/downloads/client SHA256 management and nonblocking compatibility semantics are preserved. Secondary menu command contrast and all operations' reachability are checked by a new *actual WPF UX-density executable report*.
 
-**Source status (until official release):** 52 focused regression tests and .NET 9 developer compile; actual native R68 density plus original R67 WPF checks pass locally. Official .NET 10 Windows CI, published v0.2.8, installed LENOVO binary and owner live visual/DELL acceptance are not yet verified by this source candidate. v0.2.7 installed executable and earlier rollbacks remain untouched at the source stage.
+**Verified release and LENOVO install:** [v0.2.8-native-preview](https://github.com/WillDeVos/wow-retail-singleplayer/releases/tag/v0.2.8-native-preview), official successful [.NET 10 Windows run 46966655243](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46966655243), source a34f009cd79aa7a16e0e2ce72d21a2b465d6f97a. Exact EXE SHA-256 808dfc40a673b822e3799acb5add9e4131833dfb8aa648e2d931739552cefb20 (146,122,254 bytes). Hosted 52 Python regression tests, 32/32 real WPF workspace views, 12/12 real populated SSH wizard views, contrast, four inventory parser checks and new native UX-density/reachability tests all passed. Exact published .NET 10 EXE independently retested with all six native QA modes before **and after** replacing the canonical launcher on LENOVO. Desktop and Start shortcuts preserve the embedded icon and target the canonical EXE; v0.2.7, v0.2.6, v0.2.5 and v0.2.4 rollbacks and verified 1,780-file retail client preserved. Original retail and DELL services/databases untouched. **Actual owner screen/DPI acceptance, live DELL inspection and gameplay compatibility remain unverified.**
 
 ## December 2, 2026 — R67 source candidate: readable release selection and real post-SSH server setup
 

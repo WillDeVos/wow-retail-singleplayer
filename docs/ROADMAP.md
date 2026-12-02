@@ -6,7 +6,7 @@
 - [x] Move discoverable low-frequency actions into named dark menus; keep all real SSH, backup, player, update and server operations.
 - [x] Hide paging, resume and update controls when irrelevant, maintain clipboard/fullscreen and no-scroll desktop behavior.
 - [x] Test native WPF action density, menu text contrast, adaptive server action, reachable secondary workspaces, page geometry and existing security gates locally.
-- [ ] Official .NET 10 Windows CI, release provenance and safe installation.
+- [x] Official .NET 10 Windows CI, release provenance and safe v0.2.8 installation verified; six native QA modes passed on the installed EXE.
 - [ ] Owner screenshot acceptance at 1920x1080 and 125%/150% DPI, real DELL read-only inspection, validated server paths.
 
 ## R67 — readably guided post-SSH server preparation (v0.2.7 released and installed)

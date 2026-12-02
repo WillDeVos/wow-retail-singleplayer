@@ -539,10 +539,23 @@
     "r68_source_ux_guidelines_review": "docs/UX-R68-COMPACT-CONTROL-CENTER.md",
     "r68_source_net9_compile_pass": true,
     "r68_native_ux_density_report_pass": true,
-    "r68_official_net10_ci_verified": false,
-    "r68_public_0_2_8_prerelease_published": false,
-    "r68_lenovo_v028_installed": false,
+    "r68_official_net10_ci_verified": true,
+    "r68_public_0_2_8_prerelease_published": true,
+    "r68_lenovo_v028_installed": true,
     "r68_live_dell_readonly_inventory_verified": false,
-    "r68_gameplay_verified": false
+    "r68_gameplay_verified": false,
+    "r68_windows_ci_run": 46966655243,
+    "r68_release_source_sha": "a34f009cd79aa7a16e0e2ce72d21a2b465d6f97a",
+    "r68_release_sha256": "808dfc40a673b822e3799acb5add9e4131833dfb8aa648e2d931739552cefb20",
+    "r68_release_executable_bytes": 146122254,
+    "r68_hosted_52_python_regressions_pass": true,
+    "r68_hosted_32_workbench_views_pass": true,
+    "r68_hosted_12_server_wizard_views_pass": true,
+    "r68_hosted_ux_density_report_pass": true,
+    "r68_installed_six_native_executable_modes_passed": true,
+    "r68_desktop_start_shortcuts_verified": true,
+    "r68_v027_to_v024_rollbacks_preserved": true,
+    "r68_saved_retail_client_1780_files_unchanged": true,
+    "r68_dell_configuration_changed": false
   }
 }

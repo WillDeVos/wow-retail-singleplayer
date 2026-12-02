@@ -63,3 +63,15 @@ These are design inspirations, not assertions that our launcher already has equi
 The redesign has native WPF and synthetic QA only until the actual owner tests the new installed EXE. The real DELL Linux SSH read-only inspection has not been exercised. The contextual server choice depends on discovery of *known* managed service units and could miss installations in other paths; "not found" must never mean "no existing server." Any future installer/deployment workflow must inspect an owner-selected existing server directory, check dependencies, require backups and separate explicit approval before mutations. Test with actual owner screenshots at 1920x1080, plus Windows 125%/150% DPI, keyboard menu navigation, remote Linux scan and scan-error recovery; do not claim visual acceptance on the basis of synthetic size checks alone.
 
 R68 is a UX and guided workflow change, not a compatible TrinityCore release or playable server. The safe version mismatch policy remains unchanged.
+
+## Final release and installation evidence
+
+- Public source revision: a34f009cd79aa7a16e0e2ce72d21a2b465d6f97a
+- Official .NET 10 Windows CI success: https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46966655243
+- Public, checksum-backed prerelease: https://github.com/WillDeVos/wow-retail-singleplayer/releases/tag/v0.2.8-native-preview
+- Exact published native Windows self-contained EXE: SHA-256 808dfc40a673b822e3799acb5add9e4131833dfb8aa648e2d931739552cefb20, 146,122,254 bytes.
+- Hosted and installed executable: all six native QA reports passed (synthetic self-test, actual WPF readability, 12-step populated SSH wizard, 32-view workbench, safe inventory parser, new compact UX-density report). Desktop/Start shortcuts target the exact installed SHA-256 executable.
+- Canonical installed path: F:\WoW-Retail-Singleplayer\Launcher\WoW-Retail-Singleplayer.exe
+- Verified exact v0.2.7 rollback: F:\WoW-Retail-Singleplayer\Launcher\WoW-Retail-Singleplayer.previous-v0.2.7.exe
+- Prior v0.2.6, v0.2.5, v0.2.4 rollbacks, v0.2.7 evidence folder, install audit and full 1,780-file client receipt retained. Original retail untouched; DELL services and databases unchanged.
+- The owner has **not yet** accepted the new live UI visually or exercised a real DELL SSH discovery with this release. These remain follow-up acceptance tasks; the QA checks are local/synthetic proof only.

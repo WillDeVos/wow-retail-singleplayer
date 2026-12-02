@@ -1,6 +1,6 @@
 # Using the Windows launcher
 
-Download the [native Windows v0.2.7 preview](https://github.com/WillDeVos/wow-retail-singleplayer/releases/tag/v0.2.7-native-preview) (self-contained .NET 10 executable; no Python, compiler or separate runtime installation). Its synthetic-data tests passed, but live remote SSH setup and gameplay are still experimental. The old v0.1.0 preview bundles Python.
+Download the [native Windows v0.2.8 preview](https://github.com/WillDeVos/wow-retail-singleplayer/releases/tag/v0.2.8-native-preview) (self-contained .NET 10 executable; no Python, compiler or separate runtime installation). Its synthetic-data tests passed, but live remote SSH setup and gameplay are still experimental. The old v0.1.0 preview bundles Python.
 
 ## First launch
 
