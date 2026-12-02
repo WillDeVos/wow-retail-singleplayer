@@ -7,7 +7,7 @@
     "retail-client",
     "customizations"
   ],
-  "latest_handover": "docs/handovers/2026-12-02-r57-native-wpf-selfupdate-cs0201-and-windows-test-dependency-recovery.md",
+  "latest_handover": "docs/handovers/2026-12-02-r58-native-wpf-frozen-selftest-dispatcher-recovery.md",
   "topology_wizard": {
     "plan_generator_implemented": true,
     "supported_layouts": [
@@ -388,6 +388,12 @@
     "r56_recovery_native_compilation_verified": false,
     "r57_actual_csharp_selfupdate_cs0201_fixed_source": true,
     "r57_windows_unit_tests_do_not_require_pyyaml": true,
-    "r57_native_gui_compile_verified": false
+    "r57_native_gui_compile_verified": true,
+    "r58_native_wpf_pe_amd64_compiled_hosted_run": "https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46849179153",
+    "r58_frozen_selftest_wpf_dispatcher_deadlock_observed": true,
+    "r58_selftest_threadpool_dispatch_fix_source": true,
+    "r58_native_frozen_selftest_hard_timeout_source": true,
+    "r58_actual_frozen_exe_sha256_backup_restore_verified": false,
+    "r58_native_launcher_binary_release_published": false
   }
 }

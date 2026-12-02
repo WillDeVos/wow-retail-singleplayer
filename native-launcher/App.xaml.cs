@@ -19,7 +19,7 @@ public partial class App : Application
             ShutdownMode = ShutdownMode.OnExplicitShutdown;
             try
             {
-                var report = SelfTest.RunAsync().GetAwaiter().GetResult();
+                var report = Task.Run(SelfTest.RunAsync).GetAwaiter().GetResult();
                 var json = System.Text.Json.JsonSerializer.Serialize(report);
                 var index = Array.IndexOf(e.Args, "--self-test-report");
                 if (index >= 0)

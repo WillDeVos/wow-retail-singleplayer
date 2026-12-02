@@ -85,6 +85,12 @@ class NativeLauncherSourceSafetyTests(unittest.TestCase):
         self.assertIn('account create',a)
         self.assertIn('account set password',a)
 
+    def test_wpf_startup_selftest_runs_on_worker_without_dispatcher_deadlock(self):
+        s=(N/'App.xaml.cs').read_text()
+        self.assertIn('Task.Run(SelfTest.RunAsync).GetAwaiter().GetResult()',s)
+        self.assertNotIn('SelfTest.RunAsync().GetAwaiter().GetResult()',s)
+        self.assertIn('REFUSE_HUNG_NATIVE_WPF_FROZEN_SELFTEST_90SEC_TIMEOUT',BUILD)
+
     def test_windows_free_runner_real_frozen_exe_compiled_and_executed(self):
         if yaml is not None:
             y=yaml.safe_load(BUILD)

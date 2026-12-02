@@ -83,7 +83,11 @@ jobs:
             throw 'NOT_WINDOWS_X64_MACHINE'
           }
           $report=Join-Path $env:RUNNER_TEMP 'native-frozen-selftest.json'
-          $process=Start-Process -FilePath $exe -ArgumentList @('--self-test-report',('"' + $report + '"')) -PassThru -Wait
+          $process=Start-Process -FilePath $exe -ArgumentList @('--self-test-report',('"' + $report + '"')) -PassThru
+          if (-not $process.WaitForExit(90000)) {
+            $process.Kill()
+            throw 'REFUSE_HUNG_NATIVE_WPF_FROZEN_SELFTEST_90SEC_TIMEOUT'
+          }
           if ($process.ExitCode -ne 0 -or -not (Test-Path $report)) {
             throw ('NATIVE_FROZEN_RUNTIME_QA_FAILED_'+$process.ExitCode)
           }

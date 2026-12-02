@@ -205,4 +205,6 @@ Real .NET 10 SDK and NuGet SSH.NET 2026.0.1 restore now observed on standard fre
 
 ## R57 native build compiler and Windows source CI correction
 
-Second native Windows2022 dotnet 10 compile run 46848565824 passed restored package imports and exposed standalone C# CS0201 self-update expression; general Windows CI run 46848565657 exposed a Python source-test dependency on missing PyYAML. Both fixed narrowly, repeat both hosted free Windows checks, only publish binary after genuine compiled executable SHA256 copy/backup selftest.
+Second native Windows2022 dotnet 10 compile run 46848565824 passed restored package imports and exposed standalone C# CS0201 self-update expression; general Windows CI run 46848565657 exposed a Python source-test dependency on missing PyYAML. Both fixed narrowly, repeat both hosted free Windows checks, only publish binary after genuine compiled executable SHA256 copy/backup selftest.\n\n## R58 native self-contained GUI executable real runtime acceptance recovery
+
+R57 original hosted Windows 2022 .NET10 WPF binary compilation is NOW genuinely green (workflow 46849179153); the frozen executable synthetic test stalled due WPF SynchronizationContext. R58 threadpool dispatch and 90-second hard timeout are source-implemented. Next repeat real free Windows runner; require frozen EXE three-file synthetic SHA256 client-copy, backup and isolated restore receipts before owner-only native public v0.2.0-native-preview. No server/game login or native source client compatibility claim until separately verified.
