@@ -50,6 +50,7 @@ jobs:
           python -m unittest -v tests.test_fourdb_qa
           python -m unittest -v tests.test_worldserver_db_only
           python -m unittest -v tests.test_migrated_restore
+          python -m unittest -v tests.test_original_extractors
           python tools/verify_tdb_archive.py
       - name: Test custom launcher version and account safeguards
         shell: bash
@@ -133,6 +134,7 @@ jobs:
           python -m unittest -v tests.test_fourdb_qa
           python -m unittest -v tests.test_worldserver_db_only
           python -m unittest -v tests.test_migrated_restore
+          python -m unittest -v tests.test_original_extractors
           python tools/verify_tdb_archive.py
       - name: Test custom launcher version and account safeguards
         shell: pwsh

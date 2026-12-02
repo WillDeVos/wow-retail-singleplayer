@@ -1,0 +1,116 @@
+name: Owner-only native Windows original TrinityCore retail data extractors C++ QA
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: original-master-retail-extractors-windows-owner-qa
+  cancel-in-progress: false
+
+jobs:
+  source-pinned-windows-extractor-compile:
+    if: github.actor == 'WillDeVos' && github.ref == 'refs/heads/main' && github.repository == 'WillDeVos/wow-retail-singleplayer'
+    runs-on: windows-2022
+    timeout-minutes: 65
+    steps:
+      - name: Checkout only approved public owner orchestration without Git credentials
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+
+      - name: Validate source pin, exact tool manifests, and offline safety tests
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          if (-not [Environment]::Is64BitOperatingSystem) { throw 'REFUSE_NON_X64_WINDOWS_EXTRACTOR_RUNNER' }
+          python tools/check_docs.py
+          if ($LASTEXITCODE -ne 0) { throw 'REFUSE_STALE_OR_UNTRUSTED_ORIGINAL_SOURCE_DOCS' }
+          python -m unittest -q tests.test_original_extractors
+          if ($LASTEXITCODE -ne 0) { throw 'REFUSE_ORIGINAL_EXTRACTOR_BUILD_SAFETY_TESTS' }
+          $original=@(Get-Content config/upstream.lock | Where-Object { $_ -cmatch '^[0-9a-f]{40}$' })
+          if ($original.Count -ne 1 -or $original[0] -cne '2ce3ec2216f642850f1aa6c9a7a93c99f07666e9') {
+            throw 'REFUSE_UNREVIEWED_OR_COMMENTED_SOURCE_PIN'
+          }
+
+      - name: Clone exact reviewed public owner fork original TrinityCore source
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $pin=@(Get-Content config/upstream.lock | Where-Object { $_ -cmatch '^[0-9a-f]{40}$' })
+          if ($pin.Count -ne 1) { throw 'REFUSE_UNTRUSTED_ORIGINAL_SOURCE_PIN' }
+          $root=Join-Path $env:RUNNER_TEMP ('wowrs-original-windows-extractor-'+$env:GITHUB_RUN_ID)
+          if (Test-Path -LiteralPath $root) { throw 'REFUSE_EXISTING_EXTRACTOR_BUILD_PATH' }
+          New-Item -ItemType Directory -Path $root | Out-Null
+          $src=Join-Path $root 'source'
+          git clone --filter=blob:none --single-branch --branch master https://github.com/WillDeVos/TrinityCore.git $src
+          if ($LASTEXITCODE -ne 0) { throw 'REFUSE_ORIGINAL_FORK_SOURCE_CLONE_FAILURE' }
+          git -C $src checkout --detach $pin[0]
+          if ($LASTEXITCODE -ne 0) { throw 'REFUSE_PINNED_ORIGINAL_FORK_SOURCE_CHECKOUT_FAILURE' }
+          git -C $src submodule update --init --recursive
+          if ($LASTEXITCODE -ne 0) { throw 'REFUSE_ORIGINAL_SOURCE_SUBMODULES_NOT_VERIFIED' }
+          if ((git -C $src rev-parse HEAD).Trim() -cne $pin[0]) { throw 'REFUSE_ORIGINAL_FORK_SOURCE_HASH_MISMATCH' }
+          $names=@('map_extractor','vmap4_extractor','vmap4_assembler','mmaps_generator')
+          foreach($name in $names) {
+            if (-not (Test-Path (Join-Path $src ('src/tools/'+$name+'/CMakeLists.txt')))) {
+              throw ('REFUSE_MISSING_ORIGINAL_FIRSTPARTY_EXTRACTOR_'+$name)
+            }
+          }
+          if (-not (Test-Path (Join-Path $src 'contrib/extractor.bat'))) { throw 'REFUSE_MISSING_ORIGINAL_FIRSTPARTY_EXTRACTOR_SCRIPT' }
+          [IO.File]::WriteAllText((Join-Path $root 'pinned-source-sha.txt'),$pin[0]+[Environment]::NewLine)
+          'Exact original first-party Windows extractor C++ sources and source pin: PASS' >> $env:GITHUB_STEP_SUMMARY
+
+      - name: Stage SHA256-verified original Windows Boost 1.84 via Microsoft BITS
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          & ./tools/Install-BoostHostedBits.ps1
+          # The verified installer passes Boost_DIR through GITHUB_ENV for NEXT step.
+
+      - name: Configure ONLY original Windows C++ extractors on free hosted Windows x64
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $root=Join-Path $env:RUNNER_TEMP ('wowrs-original-windows-extractor-'+$env:GITHUB_RUN_ID)
+          if (-not $env:Boost_DIR -or -not (Test-Path (Join-Path $env:Boost_DIR 'BoostConfig.cmake'))) {
+            throw 'REFUSE_UNVERIFIED_WINDOWS_BOOST_CMAKE'
+          }
+          cmake -S (Join-Path $root 'source') -B (Join-Path $root 'build') -G 'Visual Studio 17 2022' -A x64 -DSERVERS=OFF -DTOOLS=ON -DSCRIPTS=static -DCOPY_CONF=OFF "-DBoost_DIR=$env:Boost_DIR" "-DBOOST_ROOT=$env:BOOST_ROOT"
+          if ($LASTEXITCODE -ne 0) { throw 'REFUSE_ORIGINAL_NATIVE_WINDOWS_EXTRACTOR_CMAKE_CONFIGURATION_FAILED' }
+
+      - name: Compile four ORIGINAL source-pinned map, vmap, and movement extractors
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $build=Join-Path $env:RUNNER_TEMP ('wowrs-original-windows-extractor-'+$env:GITHUB_RUN_ID+'\build')
+          cmake --build $build --config Release --target mapextractor vmap4extractor vmap4assembler mmaps_generator --parallel 2
+          if ($LASTEXITCODE -ne 0) { throw 'REFUSE_ORIGINAL_WINDOWS_EXTRACTOR_COMPILATION_FAILED' }
+
+      - name: Verify four original Windows x64 extractor PE files and original source SHA receipt
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $root=Join-Path $env:RUNNER_TEMP ('wowrs-original-windows-extractor-'+$env:GITHUB_RUN_ID)
+          $build=Join-Path $root 'build'
+          $names=@('mapextractor','vmap4extractor','vmap4assembler','mmaps_generator')
+          foreach($name in $names) {
+            $files=@(Get-ChildItem -LiteralPath $build -Recurse -File -Filter ($name+'.exe'))
+            if ($files.Count -ne 1) { throw ('REFUSE_MISSING_OR_DUPLICATE_ORIGINAL_WINDOWS_EXTRACTOR_'+$name) }
+            $stream=[IO.File]::OpenRead($files[0].FullName)
+            try {
+              $reader=[IO.BinaryReader]::new($stream)
+              if ($reader.ReadUInt16() -ne 0x5A4D) { throw 'REFUSE_BAD_ORIGINAL_EXTRACTOR_MZ' }
+              [void]$stream.Seek(0x3c,[IO.SeekOrigin]::Begin)
+              $offset=$reader.ReadInt32()
+              [void]$stream.Seek($offset,[IO.SeekOrigin]::Begin)
+              if ($reader.ReadUInt32() -ne 0x00004550 -or $reader.ReadUInt16() -ne 0x8664) {
+                throw 'REFUSE_NON_NATIVE_WINDOWS_PE_AMD64_EXTRACTOR'
+              }
+            } finally { $stream.Dispose() }
+            $sha=(Get-FileHash -LiteralPath $files[0].FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+            if ($sha -cnotmatch '^[0-9a-f]{64}$') { throw 'REFUSE_INVALID_ORIGINAL_WINDOWS_EXTRACTOR_SHA256' }
+            ('Original source-built native Windows extractor '+$name+'.exe: PE AMD64 and SHA256 verified') >> $env:GITHUB_STEP_SUMMARY
+          }
+          'No Blizzard client, owner maps/DB2, extracted data, private files, public executable artifacts, or game world were used or published. Source-built tool executable delivery requires later isolated owner-side staging verification.' >> $env:GITHUB_STEP_SUMMARY

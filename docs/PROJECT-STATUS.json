@@ -7,7 +7,7 @@
     "retail-client",
     "customizations"
   ],
-  "latest_handover": "docs/handovers/2026-12-02-r46-comment-safe-original-pin-post-migration-four-db-restore.md",
+  "latest_handover": "docs/handovers/2026-12-02-r47-real-original-fourdb-green-and-windows-extractor-build-gate.md",
   "topology_wizard": {
     "plan_generator_implemented": true,
     "supported_layouts": [
@@ -237,7 +237,7 @@
     "r42_original_compiled_worldserver_qa_binary_rebuilt": true,
     "r42_real_worldserver_four_schema_connections_hosted_verified": true,
     "r42_original_worldserver_database_only_exit_zero_verified": true,
-    "r42_exact_world_database_revision_verified": false,
+    "r42_exact_world_database_revision_verified": true,
     "r42_real_game_world_and_client_login_verified": false,
     "r43_exact_original_cpp_mysql_socket_driver_verified": true,
     "r43_explicit_dot_host_and_private_socket_config_defined": true,
@@ -261,9 +261,21 @@
     "r46_commented_source_lock_safe_short_pin_preflight_defined": true,
     "r46_post_original_source_migration_logical_backup_defined": true,
     "r46_four_post_migration_recovery_parity_tests_defined": true,
-    "r46_real_original_worldserver_full_workflow_green": false,
-    "r46_original_source_migrated_postrestore_hosted_verified": false,
+    "r46_real_original_worldserver_full_workflow_green": true,
+    "r46_original_source_migrated_postrestore_hosted_verified": true,
     "r46_owner_dell_full_worldserver_running": false,
-    "r46_retail_client_login_and_gameplay_verified": false
+    "r46_retail_client_login_and_gameplay_verified": false,
+    "r46_native_worldserver_source_revision_attested": true,
+    "r46_real_verified_4db_and_migration_run": "https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46826738586",
+    "r46_post_migration_tables_auth": 39,
+    "r46_post_migration_tables_characters": 132,
+    "r46_post_migration_tables_world": 251,
+    "r46_post_migration_tables_hotfixes": 482,
+    "r46_post_migration_exact_row_parity_sample_tables": 24,
+    "r47_owner_only_original_windows_extractor_build_defined": true,
+    "r47_exact_four_original_tool_targets_source_defined": true,
+    "r47_windows_four_original_extractors_native_compiled": false,
+    "r47_real_owner_client_assets_extracted": false,
+    "r47_real_owner_game_world_loaded": false
   }
 }
