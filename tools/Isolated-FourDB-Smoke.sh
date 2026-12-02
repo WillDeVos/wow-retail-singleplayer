@@ -164,3 +164,66 @@ print(json.dumps({"qa":"DISPOSABLE_ORIGINAL_FOURDB_SQL_IMPORT","schema_counts":r
                   sort_keys=True))
 PYTHON
 echo 'Original pinned auth/characters + verified official full world/hotfix SQL: all four isolated disposable MySQL schemas imported; no server or client.' >> "$GITHUB_STEP_SUMMARY"
+
+# R41: exercise true logical BACKUP AND RESTORE of each new disposable database.
+# These dump files NEVER leave the runner; no existing DELL/player data exists here.
+command -v mysqldump >/dev/null || { echo 'MISSING_REAL_MYSQL_DUMP_CLIENT' >&2; exit 28; }
+for category in auth characters world hotfixes; do
+  from_db="wowrs_"$category"_"$GITHUB_RUN_ID
+  restore_db="wowrs_restore_"$category"_"$GITHUB_RUN_ID
+  [[ "$restore_db" =~ ^wowrs_restore_(auth|characters|world|hotfixes)_[0-9]{6,15}$ ]] ||
+    { echo 'REFUSE_UNSAFE_RESTORE_DATABASE_NAME' >&2; exit 29; }
+  dump="$work/$category.sql"
+  mysqldump --defaults-extra-file="$work/mysql-client.cnf" --single-transaction \
+    --routines --events --triggers --hex-blob --set-gtid-purged=OFF \
+    --max-allowed-packet=256M "$from_db" > "$dump" 2>"$work/$category-backup.stderr" ||
+    { echo "FOURDB_LOGICAL_BACKUP_FAILED_$category" >&2; exit 30; }
+  test -s "$dump" || { echo "FOURDB_EMPTY_BACKUP_$category" >&2; exit 31; }
+  sha256sum "$dump" > "$work/$category.sha256"
+  (cd "$work" && sha256sum -c "$category.sha256") >/dev/null
+  mysql --defaults-extra-file="$work/mysql-client.cnf" -e \
+    "CREATE DATABASE $restore_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;" >/dev/null
+  mysql --defaults-extra-file="$work/mysql-client.cnf" --max-allowed-packet=256M \
+    "$restore_db" < "$dump" >"$work/$category-restore.log" 2>&1 ||
+    { report_sql_error "$work/$category-restore.log"; echo "FOURDB_LOGICAL_RESTORE_FAILED_$category" >&2; exit 32; }
+done
+# Independent restored structure and nonempty ACTUAL data parity samples.
+python3 - "$work/mysql-client.cnf" "$GITHUB_RUN_ID" <<'PYTHON'
+import json,re,subprocess,sys
+config,runid=sys.argv[1:]
+assert re.fullmatch(r"[0-9]{6,15}",runid)
+def mysql(query):
+    proc=subprocess.run(["mysql",f"--defaults-extra-file={config}","-N","-B","-e",query],
+                        capture_output=True,text=True,check=True)
+    return proc.stdout.strip()
+receipt={}
+for category in ("auth","characters","world","hotfixes"):
+    original=f"wowrs_{category}_{runid}"
+    restored=f"wowrs_restore_{category}_{runid}"
+    query=lambda db:f"SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='{db}';"
+    count_a=int(mysql(query(original)))
+    count_b=int(mysql(query(restored)))
+    if count_a!=count_b or count_a < (30 if category in ("world","hotfixes") else 10):
+        raise SystemExit("REFUSE_RESTORED_TABLE_COUNT_MISMATCH_"+category.upper())
+    select=(f"SELECT TABLE_NAME FROM information_schema.tables WHERE TABLE_SCHEMA='{original}' "
+            "AND TABLE_TYPE='BASE TABLE' ORDER BY TABLE_ROWS DESC,TABLE_NAME ASC LIMIT 6;")
+    sample=[x for x in mysql(select).splitlines() if x]
+    if len(sample)<1 or any(not re.fullmatch(r"[A-Za-z0-9_]+",x) for x in sample):
+        raise SystemExit("REFUSE_UNSAFE_RESTORED_SAMPLE_TABLE_NAME")
+    for table in sample:
+        # Exact COUNT(*) of high-cardinality tables, NOT approximate TABLE_ROWS.
+        before=int(mysql(f"SELECT COUNT(*) FROM {original}.{table};"))
+        after=int(mysql(f"SELECT COUNT(*) FROM {restored}.{table};"))
+        if before!=after:
+            raise SystemExit("REFUSE_RESTORED_DATA_ROW_MISMATCH_"+category.upper())
+    receipt[category]={"table_count":count_b,"sampled_exact_row_count_tables":len(sample)}
+print(json.dumps({"qa":"DISPOSABLE_ORIGINAL_FOURDB_BACKUP_RESTORE",
+                  "backup_sha256_verified":True,
+                  "all_four_restored_separately":True,
+                  "restored_schema_and_sampled_data_parity":receipt,
+                  "source_pin":"2ce3ec2216f642850f1aa6c9a7a93c99f07666e9",
+                  "mysql_socket_only":True,"network_exposure":False,
+                  "owner_database_touched":False,"worldserver_started":False,
+                  "retail_client_login_verified":False},sort_keys=True))
+PYTHON
+echo 'Four original isolated MySQL schemas backed up with local SHA256, restored to four separate ephemeral schemas, and verified for tables plus exact sampled row parity; no owner database touched.' >> "$GITHUB_STEP_SUMMARY"

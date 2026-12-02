@@ -2,6 +2,14 @@
 
 **There is no downloadable game-ready binary Release yet.** These are development changes, not claims that the retail client can log into a working worldserver. Versioned end-user Releases will be published only after both platform builds, licensing, data handling, real runtime QA and compatible-client acceptance.
 
+## 2 December 2026 — R41: Real original four-schema MySQL accepted; logical backup+restore rehearsal
+
+**Newly VERIFIED R40 full SQL import:** [Owner-only hosted native Ubuntu run 46817988289](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46817988289) completed SUCCESS. Official TDB1210.26091 release/download SHA256 verified; pinned original TrinityCore auth/character source schemas and FULL approved upstream world/hotfix SQL streamed into separate new MySQL 8.4 scratch databases. Real information_schema counts: auth 39, characters 132, world 249, hotfixes 482 = 902 real tables. MySQL was socket-only, contained no owner data, and was cleaned up. No worldserver process, DELL data or retail client involved.
+
+**R41 implementation:** On the same owner-only free hosted standard Ubuntu four-schema QA, after independently verifying all four imports, make REAL MySQL mysqldump logical backups of each schema, verify SHA256 of each private dump, restore each to a DIFFERENT new uniquely named temporary database, compare original versus restored table counts and exact row counts of high-cardinality tables, then securely dispose of original and restored scratch data. All four dumps stay in 0700 RUNNER_TEMP, never in the public GitHub repository, downloads, artifacts or owner DELL. Existing MySQL has --skip-networking and private Unix socket only. These additions have source/static CI tests; live backup/restore success remains pending its own hosted acceptance.
+
+**Not yet verified:** Owner DELL full four-database installation/backup, real worldserver started against complete assets, client protocol or gameplay. Original TrinityCore source pin unchanged.
+
 ## 2 December 2026 — R40: Original master archive VERIFIED; disposable four-database SQL acceptance
 
 **R39 real archive PASSED:** [Original owner-only Ubuntu hosted run 46817509077](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46817509077) completed SUCCESS. Official TrinityCore TDB1210.26091 release API metadata and downloaded exact 156449334-byte original SHA256 matched; 7zip original compressed integrity passed. Actual archive has precisely two read-only listed SQL entries: TDB_full_world_1210.26091_2026_09_09.sql (620616140 uncompressed bytes) and TDB_full_hotfixes_1210.26091_2026_09_09.sql (349773790 uncompressed bytes). No SQL was extracted, imported or published in R39. Standard Windows and Ubuntu source CI also passed.

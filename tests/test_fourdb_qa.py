@@ -44,6 +44,20 @@ class FourDBSafetyTests(unittest.TestCase):
         self.assertIn("schema_counts",s)
         self.assertNotIn('< "$source_dir/sql/base/dev/',s)
 
+    def test_real_logical_fourdb_backup_restore_and_data_parity_source(self):
+        s=SCRIPT.read_text()
+        self.assertIn("mysqldump --defaults-extra-file",s)
+        self.assertIn("--single-transaction",s)
+        self.assertIn("--set-gtid-purged=OFF",s)
+        self.assertIn("sha256sum -c",s)
+        self.assertIn("wowrs_restore_",s)
+        self.assertIn("FOURDB_LOGICAL_RESTORE_FAILED_",s)
+        self.assertIn("REFUSE_RESTORED_TABLE_COUNT_MISMATCH_",s)
+        self.assertIn("REFUSE_RESTORED_DATA_ROW_MISMATCH_",s)
+        self.assertIn("SELECT COUNT(*) FROM",s)
+        self.assertIn("all_four_restored_separately",s)
+        self.assertNotIn("upload-artifact",s)
+
     def test_no_client_content_or_live_gameplay_claims(self):
         s=SCRIPT.read_text()
         self.assertIn('"owner_database_touched":False',s)
