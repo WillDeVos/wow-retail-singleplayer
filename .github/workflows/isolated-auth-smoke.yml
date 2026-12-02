@@ -45,7 +45,7 @@ jobs:
           sudo apt-get update -qq
           sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
             libboost-all-dev libssl-dev libmysqlclient-dev mysql-server \
-            libbz2-dev libreadline-dev libncurses-dev zlib1g-dev patchelf file
+            libbz2-dev libreadline-dev libncurses-dev zlib1g-dev patchelf file acl
       - name: Verify original GPL, pinned SHA and actual ELF binary provenance
         run: |
           set -euo pipefail

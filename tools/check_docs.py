@@ -128,6 +128,9 @@ def check():
         "r34_safe_mysql_init_error_ids_source_defined",
         "r35_hosted_mysql_allowed_datadir_source_defined",
         "r35_hosted_mysql_scoped_nonrecursive_cleanup_defined",
+        "r36_r35_parent_dir_access_denied_verified",
+        "r36_scoped_execute_only_parent_acl_source_defined",
+        "r36_parent_acl_restore_on_cleanup_defined",
         "windows_boost_bits_installer_verified_r22",
         "windows_boost_cmake_config_discovery_r22_failed",
         "windows_boost_exact_x64_config_discovery_source",
@@ -164,6 +167,8 @@ def check():
         "r34_owner_auth_mysql_initialization_recovered",
         "r35_hosted_mysql_private_datadir_qa_verified",
         "r35_bnetserver_auth_listener_hosted_verified",
+        "r36_disposable_mysql_initialization_hosted_verified",
+        "r36_real_bnetserver_listener_hosted_verified",
 
         "windows_boost_full_build_after_recovery_verified",
 

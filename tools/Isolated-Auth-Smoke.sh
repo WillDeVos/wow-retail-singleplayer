@@ -20,7 +20,7 @@ if [[ "$(git -C "$source_dir" rev-parse HEAD)" != "$pin" ||
       ! -f "$bin_dir/config/bnetserver.conf.dist" ]]; then
   echo "REFUSE_SOURCE_PIN_OR_REAL_BINARY_MISMATCH" >&2; exit 14
 fi
-for tool in mysqld mysql mysqladmin openssl python3; do
+for tool in mysqld mysql mysqladmin openssl python3 getfacl setfacl; do
   command -v "$tool" >/dev/null || { echo "REQUIRED_NATIVE_MYSQL_OR_TLS_BINARY_MISSING" >&2; exit 15; }
 done
 root="$(mktemp -d "$RUNNER_TEMP/wowrs-auth-qa-XXXXXXXX")"
@@ -32,6 +32,7 @@ if [[ ! "$GITHUB_RUN_ID" =~ ^[0-9]{6,15}$ || ! -d /var/lib/mysql ||
       -L /var/lib/mysql || -e "$mysql_datadir" || -L "$mysql_datadir" ]]; then
   echo "REFUSE_NONISOLATED_DISPOSABLE_MYSQL_DATA_DIRECTORY" >&2; exit 16
 fi
+parent_acl_added=0
 mysqld_pid=''
 bnet_pid=''
 cleanup() {
@@ -43,9 +44,21 @@ cleanup() {
     find "$mysql_datadir" -xdev -mindepth 1 -delete
     sudo rmdir -- "$mysql_datadir"
   fi
+  # Undo ONLY the ACL entry this disposable test added to its parent.
+  if [[ "$parent_acl_added" == 1 ]]; then
+    sudo setfacl -x "u:$(id -un)" /var/lib/mysql
+  fi
   rm -rf -- "$root"
 }
 trap cleanup EXIT
+# Refuse to alter a preexisting named ACL. Grant only execute/traverse to
+# the current hosted runner user, not read/list or write on the parent.
+if sudo getfacl -cp /var/lib/mysql | grep -Eq "^user:$(id -un):"; then
+  echo "REFUSE_EXISTING_MYSQL_PARENT_USER_ACL" >&2; exit 17
+fi
+sudo setfacl -m "u:$(id -un):--x" /var/lib/mysql
+parent_acl_added=1
+test -x /var/lib/mysql || { echo "MYSQL_PARENT_TRAVERSE_NOT_GRANTED" >&2; exit 18; }
 # Elevated mkdir/rmdir ONLY for a uniquely named child on ephemeral GitHub runner.
 sudo install -d -m 0700 -o "$(id -un)" -g "$(id -gn)" -- "$mysql_datadir"
 test -d "$mysql_datadir" && test -w "$mysql_datadir"

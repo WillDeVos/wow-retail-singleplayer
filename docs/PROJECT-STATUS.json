@@ -7,7 +7,7 @@
     "retail-client",
     "customizations"
   ],
-  "latest_handover": "docs/handovers/2026-12-02-r35-hosted-mysql-datadir-confinement-safe-recovery.md",
+  "latest_handover": "docs/handovers/2026-12-02-r36-hosted-mysql-parent-execute-only-acl.md",
   "topology_wizard": {
     "plan_generator_implemented": true,
     "supported_layouts": [
@@ -179,6 +179,12 @@
     "r35_hosted_mysql_scoped_nonrecursive_cleanup_defined": true,
     "r35_hosted_mysql_private_datadir_qa_verified": false,
     "r35_bnetserver_auth_listener_hosted_verified": false,
-    "r35_previous_mysql_write_failure_run": "https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46814280323"
+    "r35_previous_mysql_write_failure_run": "https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46814280323",
+    "r36_r35_parent_dir_access_denied_verified": true,
+    "r36_scoped_execute_only_parent_acl_source_defined": true,
+    "r36_parent_acl_restore_on_cleanup_defined": true,
+    "r36_disposable_mysql_initialization_hosted_verified": false,
+    "r36_real_bnetserver_listener_hosted_verified": false,
+    "r36_r35_failure_run": "https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46814915551"
   }
 }

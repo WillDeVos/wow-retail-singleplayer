@@ -2,6 +2,14 @@
 
 **There is no downloadable game-ready binary Release yet.** These are development changes, not claims that the retail client can log into a working worldserver. Versioned end-user Releases will be published only after both platform builds, licensing, data handling, real runtime QA and compatible-client acceptance.
 
+## 2 December 2026 — R36: Restore scoped MySQL parent traversal during disposable auth QA
+
+**Newly VERIFIED R35 failure:** [Auth run 46814915551](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46814915551) successfully verified the original pinned eight-file Ubuntu source/GPL/ELF/SHA256 QA package and fork SQL checkout, then failed on stat: Permission denied against its own new /var/lib/mysql/wowrs-auth-qa-RUNID directory before initializing MySQL. The MySQL parent directory was not traversable by the unprivileged runner user, despite only scoped scratch child creation. No SQL import, client/account data, DELL server or auth listener changed.
+
+**R36 source fix:** On the standard owner-only disposable Ubuntu GitHub-hosted runner, install signed ACL tooling and refuse any existing named ACL for this exact user. Grant ONLY execute/search permission to the current runner user on /var/lib/mysql, verify traversal, retain exact source integrity and new private 0700 scratch datadir, and remove ONLY the ACL entry this test created during the existing cleanup trap. Do not chmod the parent globally, disable AppArmor or operate on a production host. No elevated recursive deletion. Tests and owner-only/manual workflow guards remain unchanged.
+
+**Acceptance pending:** R36 real MySQL initialization, pinned auth SQL import and genuine local bnetserver listener require a separate successful hosted run. Windows full native executable startup is also a separate acceptance gate.
+
 ## 2 December 2026 — R35: Isolate MySQL 8.4 data within the disposable runner's standard permitted data area
 
 **Real failure addressed:** [R34 owner-only auth run 46814280323](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46814280323) again validated the original pinned eight-file GPL/ELF/SHA256 archive, executable startup and source-matched auth SQL. Fresh MySQL 8.4 initialization failed, with sanitized category filesystem_write_failed (no numeric MY error IDs). No SQL tables or network listener were created.
