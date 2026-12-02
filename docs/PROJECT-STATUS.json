@@ -447,14 +447,24 @@
     "r65_no_scroll_server_wizard_source": true,
     "r65_optin_tofu_with_hostkey_changed_block_source": true,
     "r65_embedded_native_line_console_source": true,
-    "r65_windows_gui_compilation_verified": false,
+    "r65_windows_gui_compilation_verified": true,
     "r65_live_dell_ssh_console_verified": false,
-    "r65_native_0_2_5_public_prerelease_published": false,
-    "r65_lenovo_v025_installed": false,
+    "r65_native_0_2_5_public_prerelease_published": true,
+    "r65_lenovo_v025_installed": true,
     "r65_dell_modified": false,
     "r65_separate_stronger_trust_wizard_panel_source": true,
     "r65_six_view_two_size_real_wpf_geometry_gate_source": true,
     "r65_real_wpf_geometry_probe_measures_last_visible_control": true,
-    "r65_real_wpf_geometry_strict_hosted_passed": false
+    "r65_real_wpf_geometry_strict_hosted_passed": true,
+    "r65_real_wpf_views_checked": 12,
+    "r65_qa_window_sizes": [
+      "1200x860",
+      "1100x800"
+    ],
+    "r65_windows_native_workflow_run": 46917492636,
+    "r65_windows_native_release_source_commit": "2bb905f2fd2331435350d3ae594c38de51791e48",
+    "r65_windows_native_release_sha256": "ca1ba88c7a2879e6f25928050fdadb1d27a75b34f570938b39a1ea81e9db9198",
+    "r65_desktop_start_icon_shortcuts_verified": true,
+    "r65_existing_v024_rollback_retained": true
   }
 }

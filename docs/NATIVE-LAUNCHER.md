@@ -29,7 +29,9 @@ The **Servers** page uses a fixed-grid, four-stage wizard. The Back, Continue, S
 
 The native console supports a persistent interactive shell, command input, copy visible output, interrupt, disconnect, and explicit Older/Latest output paging instead of a visible scrollbar. It intentionally supports **line-oriented commands**, not full-screen curses/vim/htop or full ANSI/VT terminal emulation. The console keeps a bounded in-memory output buffer that is cleared on close. It does not write command history or passwords to disk. Commands execute on the user's own remote server with that account's permissions.
 
-**Security limitation:** an SSH console connected to a host cannot independently validate that same host's identity. First-use trust is a deliberate user-accepted compromise for a private LAN, not equivalent to verifying the fingerprint via a trusted server console. An unexpected host-key change is never automatically accepted. Actual DELL authentication and live terminal acceptance remain unverified.
+**Security limitation:** an SSH console connected to a host cannot independently validate that same host's identity. First-use trust is a deliberate user-accepted compromise for a private LAN, not equivalent to verifying the fingerprint via a trusted server console. An unexpected host-key change is never automatically accepted. Native Windows hosted acceptance and the installed LENOVO executable passed synthetic copy/backup QA, accessibility, icon extraction and strict 12-view layout checks at 1200×860 and 1100×800. The v0.2.5 Windows EXE is SHA-256 verified at ca1ba88c7a2879e6f25928050fdadb1d27a75b34f570938b39a1ea81e9db9198. Previous installed v0.2.4 is preserved for rollback.
+
+Actual DELL authentication and live terminal acceptance remain unverified.
 
 The executable also embeds an original, multi-resolution application icon that Windows Explorer, taskbar, Start menu and Desktop shortcuts can display. No Blizzard artwork is included.
 
@@ -37,7 +39,7 @@ Remote password-bootstrap and sudo/service operations still require real disposa
 
 ## Download or build
 
-The [native Windows v0.2.4 preview](https://github.com/WillDeVos/wow-retail-singleplayer/releases/tag/v0.2.4-native-preview) is available as a self-contained EXE with SHA-256 checksums and GPL/third-party notices. Its Windows build and synthetic-game self-test passed. The older v0.1.0 preview bundles Python. Real remote password setup and actual retail gameplay remain unverified.
+The [native Windows v0.2.5 preview](https://github.com/WillDeVos/wow-retail-singleplayer/releases/tag/v0.2.5-native-preview) is available as a self-contained EXE with SHA-256 checksums and GPL/third-party notices. Its Windows build and synthetic-game self-test passed. The older v0.1.0 preview bundles Python. Real remote password setup and actual retail gameplay remain unverified.
 
 Contributors can build the open-source launcher on Windows with .NET 10 SDK:
 
