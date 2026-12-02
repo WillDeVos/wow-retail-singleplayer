@@ -7,7 +7,7 @@
     "retail-client",
     "customizations"
   ],
-  "latest_handover": "docs/handovers/2026-12-02-r37-native-windows-auth-green-and-character-schema-qa.md",
+  "latest_handover": "docs/handovers/2026-12-02-r38-two-schemas-verified-and-official-tdb-sha256-preflight.md",
   "topology_wizard": {
     "plan_generator_implemented": true,
     "supported_layouts": [
@@ -193,7 +193,15 @@
     "r37_live_auth_success_url": "https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46815462047",
     "r37_characters_base_sql_source_defined": true,
     "r37_dev_world_hotfix_import_banned": true,
-    "r37_characters_sql_hosted_import_verified": false,
-    "r37_four_database_worldserver_started": false
+    "r37_characters_sql_hosted_import_verified": true,
+    "r37_four_database_worldserver_started": false,
+    "r37_characters_verified_tables": 132,
+    "r37_two_sql_runtime_success_url": "https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46816128554",
+    "r38_official_master_tdb_release_metadata_pinned": true,
+    "r38_offline_release_sha256_preflight_source_defined": true,
+    "r38_unverified_dev_world_hotfix_import_banned": true,
+    "r38_local_tdb_archive_sha256_verified": false,
+    "r38_four_schemas_hosted_verified": false,
+    "r38_real_worldserver_session_verified": false
   }
 }

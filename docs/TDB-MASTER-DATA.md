@@ -1,0 +1,28 @@
+# Verified official TrinityCore master world/hotfix database release — readiness only
+
+**Source:** Official upstream TrinityCore/TrinityCore releases, never a GitHub issue comment, arbitrary mirror, or third-party installer.
+
+As verified against GitHub's official Releases API on 2 December 2026, the latest **master-branch** full TrinityCore database archive is:
+
+- Release: TDB1210.26091, published 9 September 2026 UTC.
+- Archive: TDB_full_1210.26091_2026_09_09.7z.
+- Asset size: 156449334 bytes.
+- Official published SHA-256: fc5513334d7534a19f533124a95910193c8150379e5ed8d0db3e547ac2c5a3f5.
+- Official details: https://github.com/TrinityCore/TrinityCore/releases/tag/TDB1210.26091
+- Current immutable local source pin remains 2ce3ec2216f642850f1aa6c9a7a93c99f07666e9.
+
+GitHub's /releases/latest currently returns the separately maintained **3.3.5** branch TDB335.26091; DO NOT accidentally select that file. Choose the most recent TDB12xx release for retail master. The official TrinityCore database guide notes that a master TDB release's numeric version need not equal the exact contemporary supported client version; the full four-database runtime and client protocol still require separate acceptance.
+
+## Fail-closed metadata and local integrity checks
+
+Run python tools/verify_tdb_archive.py to validate the pinned, immutable repository manifest and source lock **offline**. This performs no network access, no download, no extraction, no SQL execution, and no server/client change. To validate a separately acquired private local archive, run:
+
+    python tools/verify_tdb_archive.py --archive /absolute/private/path/TDB_full_1210.26091_2026_09_09.7z
+
+This requires an absolute existing regular file OUTSIDE the public project repository, with the exact official name, byte size and SHA-256. Symlinked paths, renamed files, bad checksums and wrong source/release manifest fail closed. Keep archives outside GitHub; never upload player data, extracted Blizzard assets or the full release to the public repository. Windows downloads must follow the project's reviewed Microsoft BITS policy; using the official GitHub release UI is an owner-initiated alternative. The verifier itself never downloads anything.
+
+**A successful SHA256 check proves archive identity, not SQL trustworthiness, content completeness, entitlement, server startup, or retail client compatibility.** Before import into an authorized DELL isolated instance, manually inspect the official archive for the world and hotfix full SQL files, match source compatibility and license terms, stage NEW individual auth/characters/world/hotfixes databases with private unique credentials, and test a complete four-database backup/restore. TrinityCore's official guide recommends letting a private new worldserver initialize the databases from the appropriately named full SQL files; do not use development-only sql/base/dev/world_database.sql or sql/base/dev/hotfixes_database.sql.
+
+## Verified position in the roadmap
+
+Official original source-built Windows/Ubuntu worldserver and bnetserver have both passed native --version checks. A disposable owner-only Ubuntu test has imported **39 authentic auth tables and 132 authentic characters tables**, run the original bnetserver against the real temporary MySQL auth database and observed 127.0.0.1:21119. World and hotfix databases have NOT been imported; original worldserver has NOT been started with real data, owner DELL has not been modified and real retail client/login/gameplay are NOT verified.

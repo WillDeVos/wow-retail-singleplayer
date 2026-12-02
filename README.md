@@ -17,6 +17,8 @@ Read [Updates and rollback](docs/UPDATES.md), [dated release notes](docs/RELEASE
 Start [START-LAUNCHER-WINDOWS.cmd](START-LAUNCHER-WINDOWS.cmd) on Windows with Python 3, or double-click [Launch-WoW-Singleplayer.pyw](Launch-WoW-Singleplayer.pyw). The desktop GUI checks installed client build versus a verified server receipt, warns about mismatches and recommends reverting to a supported server Release, switches to an already-installed matching client on explicit request, and can back up/restore Config.wtf. The Player accounts tab uses authenticated localhost TrinityCore SOAP or SSH forwarding for account creation and management, WITHOUT needing to type routine console commands. **There is not yet a running compatible server or a certified client connection loader. No Blizzard files ship here.**
 
 [Full launcher instructions and security limits](docs/LAUNCHER.md)
+
+[TrinityCore official TDB master data integrity preflight](docs/TDB-MASTER-DATA.md)
 ## Start here — visitor setup planner
 
 **Windows visitors:** double-click [START-SETUP-WINDOWS.cmd](START-SETUP-WINDOWS.cmd) (requires Python 3), or run python tools/setup_wizard.py --interactive. Select the existing WoW client folder anywhere on your PC, choose your server layout, and get a private connection/account/data-path plan. **The wizard does not yet install a playable server or alter your game.**
@@ -32,7 +34,7 @@ Start [START-LAUNCHER-WINDOWS.cmd](START-LAUNCHER-WINDOWS.cmd) on Windows with P
 3. **Client third:** verify the independently installed retail client version and compatibility before claiming integration.
 4. **Customizations fourth:** solo-friendly encounters, accessibility, controller support, navigation and native gameplay improvements.
 
-See [ROADMAP](docs/ROADMAP.md), [ARCHITECTURE](docs/ARCHITECTURE.md), [BUILD](docs/BUILD.md) and the [latest publication handover](docs/handovers/2026-12-02-r37-native-windows-auth-green-and-character-schema-qa.md). Use the read-only public main sync check after each push.
+See [ROADMAP](docs/ROADMAP.md), [ARCHITECTURE](docs/ARCHITECTURE.md), [BUILD](docs/BUILD.md) and the [latest publication handover](docs/handovers/2026-12-02-r38-two-schemas-verified-and-official-tdb-sha256-preflight.md). Use the read-only public main sync check after each push.
 
 ## C++ calculation module tests
 

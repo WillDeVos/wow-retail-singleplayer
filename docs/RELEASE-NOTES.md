@@ -2,6 +2,14 @@
 
 **There is no downloadable game-ready binary Release yet.** These are development changes, not claims that the retail client can log into a working worldserver. Versioned end-user Releases will be published only after both platform builds, licensing, data handling, real runtime QA and compatible-client acceptance.
 
+## 2 December 2026 — R38: Auth AND characters verified, official master database archive integrity preflight
+
+**Newly VERIFIED genuine second database:** Owner-only standard Ubuntu hosted run [46816128554](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46816128554) completed SUCCESS. Original immutable source pin, eight-file native GPL/SHA256 archive, private MySQL 8.4 scratch isolation, 39 auth tables AND 132 newly imported original character tables passed independently. Original bnetserver connected auth DB and real 127.0.0.1:21119 listener observed. World/hotfix SQL was not imported; worldserver/client gameplay remains UNVERIFIED.
+
+**Verified official data release identity, not contents:** Official upstream TrinityCore GitHub Releases API shows newest master TDB12xx release [TDB1210.26091](https://github.com/TrinityCore/TrinityCore/releases/tag/TDB1210.26091), published 9 September 2026, archive TDB_full_1210.26091_2026_09_09.7z, size 156449334 bytes, GitHub-published SHA256 fc5513334d7534a19f533124a95910193c8150379e5ed8d0db3e547ac2c5a3f5. The globally latest TDB release is TDB335.26091 for a DIFFERENT 3.3.5 branch; do not select it for retail master.
+
+**R38 source implementation:** Immutable official-release metadata bound to the approved TrinityCore source SHA, a standard-library offline validator that fails closed on wrong source/release SHA, wrong size/name, symlinks, public-repo paths and mismatched local archive digest, plus synthetic tampering tests. The tool never downloads, unpacks or imports databases and never accesses client data or owner DELL. New tests are included in normal hosted Windows/Ubuntu and source-watcher QA. Actual official archive contents, world/hotfix import, four-schema backup/restore, real worldserver and client protocol still require separate acceptance. Development-only sql/base/dev world/hotfix schemas remain prohibited.
+
 ## 2 December 2026 — R37: Windows and Ubuntu original binaries plus first REAL auth runtime green
 
 **Verified native builds:** [GitHub-hosted run 46814283693](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46814283693) completed SUCCESS for BOTH full original pinned-source Windows x64 and Ubuntu 26.04 worldserver/bnetserver. Native Windows source-built MySQL 8.4 DLL, Boost 1.84, OpenSSL and Ed25519 staging passed; Microsoft dumpbin verified libmysql.dll present beside both EXEs; actual Windows worldserver.exe and bnetserver.exe --version returned signed=0/0x00000000. No proprietary game data and no real Windows world service started.

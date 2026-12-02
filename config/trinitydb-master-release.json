@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "upstream_repository": "TrinityCore/TrinityCore",
+  "server_branch": "master",
+  "approved_server_source_pin": "2ce3ec2216f642850f1aa6c9a7a93c99f07666e9",
+  "release_tag": "TDB1210.26091",
+  "release_published_utc": "2026-09-09T08:29:20Z",
+  "asset_name": "TDB_full_1210.26091_2026_09_09.7z",
+  "asset_size_bytes": 156449334,
+  "asset_sha256": "fc5513334d7534a19f533124a95910193c8150379e5ed8d0db3e547ac2c5a3f5",
+  "release_url": "https://github.com/TrinityCore/TrinityCore/releases/tag/TDB1210.26091",
+  "archive_download_url": "https://github.com/TrinityCore/TrinityCore/releases/download/TDB1210.26091/TDB_full_1210.26091_2026_09_09.7z",
+  "github_release_digest_verified": true,
+  "local_archive_verified": false,
+  "world_or_hotfix_data_imported": false,
+  "retail_protocol_compatibility_verified": false
+}
