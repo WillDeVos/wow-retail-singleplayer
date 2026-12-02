@@ -198,3 +198,7 @@ The R53 public first-launch in-app-only copy engine is now real native Windows-p
 ## R55 native all-in-one Windows launcher P0
 
 The new source-native C#/.NET 10 WPF application and first-party hosted Windows build/release gate are implemented. First accept real single self-contained native exe build and frozen binary synthetic-copy/backup QA, then user-visible native Windows acceptance. Only after a verified native launcher release move to source-built Windows/Linux server and Windows extractors as separately checksum-audited GPL releases with explicit client build requirements. GUI already defines safe release download/staging, SSH.NET pinned-host Windows/Linux service controls, SOAP player admin, original retail detection/storage/copy, rollback and self-update. Native remote/production acceptance remains pending; never fake 71240 retail source compatibility.
+
+## R56 native Windows build recovery
+
+Real .NET 10 SDK and NuGet SSH.NET 2026.0.1 restore now observed on standard free Windows2022; first native C# publish blocked only by missing conventional framework imports (CS0246) fixed in R56 source. Repeat hosted Windows native WPF compile and execute frozen selftest on synthetic game bytes; do not claim downloadable EXE or gameplay until real run succeeds.

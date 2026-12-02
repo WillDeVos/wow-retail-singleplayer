@@ -7,7 +7,7 @@
     "retail-client",
     "customizations"
   ],
-  "latest_handover": "docs/handovers/2026-12-02-r55-native-dotnet-wpf-all-in-one-launcher-source-and-release-gate.md",
+  "latest_handover": "docs/handovers/2026-12-02-r56-native-wpf-compiled-imports-first-hosted-recovery.md",
   "topology_wizard": {
     "plan_generator_implemented": true,
     "supported_layouts": [
@@ -382,6 +382,9 @@
     "r55_actual_selfcontained_native_exe_compiled_and_executed": false,
     "r55_actual_public_native_binary_release_published": false,
     "r55_windows_linux_full_server_public_release_published": false,
-    "r55_ret_client_71240_server_70961_login_verified": false
+    "r55_ret_client_71240_server_70961_login_verified": false,
+    "r56_first_hosted_dotnet_sdk_restore_passed": true,
+    "r56_initial_missing_csharp_using_errors_fixed_source": true,
+    "r56_recovery_native_compilation_verified": false
   }
 }
