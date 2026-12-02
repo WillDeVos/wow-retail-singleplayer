@@ -122,6 +122,11 @@ public partial class MainWindow : Window
         var index=Math.Clamp(MainTabs.SelectedIndex,0,WorkbenchTitles.Length-1);
         WorkspaceTitle.Text=WorkbenchTitles[index];
         WorkspaceSubtitle.Text=WorkbenchDescriptions[index];
+        NavTools.Background=index>=4
+            ? new SolidColorBrush(Color.FromRgb(221,187,120)):Brushes.Transparent;
+        NavTools.Foreground=index>=4
+            ? new SolidColorBrush(Color.FromRgb(20,32,46))
+            : (Brush)Application.Current.Resources["Foreground"];
         var buttons=new[]{NavOverview,NavClient,NavReleases,NavServers,NavConsole,NavBackups,NavPlayers,NavSettings};
         for(var i=0;i<buttons.Length;i++)
         {
@@ -131,6 +136,43 @@ public partial class MainWindow : Window
                 (Brush)Application.Current.Resources["Foreground"];
         }
     }
+    private static void ShowMenu(Button button)
+    {
+        if(button.ContextMenu is not { } menu) return;
+        menu.PlacementTarget=button;
+        menu.Placement=System.Windows.Controls.Primitives.PlacementMode.Bottom;
+        menu.IsOpen=true;
+    }
+    private void OpenToolsMenu(object sender,RoutedEventArgs e)=>ShowMenu(NavTools);
+    private void OpenContextActionMenu(object sender,RoutedEventArgs e)
+    {
+        if(sender is Button button) ShowMenu(button);
+    }
+    private void OpenSettings(object sender,RoutedEventArgs e)=>MainTabs.SelectedItem=SettingsTab;
+    private void OpenConnectionSettings(object sender,RoutedEventArgs e)
+    {
+        SetWizardStep(0);
+        MainTabs.SelectedItem=ServersTab;
+    }
+    private void PerformRecommendedServerAction(object sender,RoutedEventArgs e)
+    {
+        if(!_serverSessionVerified)
+        {
+            WizardFeedback.Text="Verify SSH before preparing or managing the server.";
+            return;
+        }
+        if(_serverInventory?.ManagedServiceDetected==true)
+            OpenServerManagement(sender,e);
+        else PrepareServerWorkspace(sender,e);
+    }
+    private void UpdateServerRecommendation()
+    {
+        PrepareWorkspaceButton.Content=_serverInventory?.ManagedServiceDetected==true
+            ? "Review installed services"
+            : "Prepare private staging";
+        PrepareWorkspaceButton.IsEnabled=_serverSessionVerified && !_serverInventoryBusy;
+    }
+
     private void OpenBackups(object sender,RoutedEventArgs e)=>MainTabs.SelectedItem=BackupsTab;
     private void OpenPlayers(object sender,RoutedEventArgs e)=>MainTabs.SelectedItem=AccountsTab;
 
@@ -151,10 +193,16 @@ public partial class MainWindow : Window
             WindowState=_windowBeforeFullscreen;
             _workbenchFullscreen=false;
         }
-        FullScreenButton.Content=_workbenchFullscreen?"Exit fullscreen  Esc":"Fullscreen  F11";
+        FullScreenButton.Content=_workbenchFullscreen?"Exit full screen  Esc":"Full screen  F11";
     }
     private void MainWindowKeyDown(object sender,KeyEventArgs e)
     {
+        if(e.Key==Key.K && Keyboard.Modifiers.HasFlag(ModifierKeys.Control))
+        {
+            OpenToolsMenu(NavTools,new RoutedEventArgs());
+            e.Handled=true;
+            return;
+        }
         if(e.Key==Key.F11 || (e.Key==Key.Escape && _workbenchFullscreen))
         {
             ToggleFullScreen(sender,new RoutedEventArgs());
@@ -356,6 +404,8 @@ public partial class MainWindow : Window
                 && _selectedCopy.Version==_inspection.Version
                 && string.Equals(_selectedCopy.OriginalRoot,_inspection.OriginalRoot,StringComparison.OrdinalIgnoreCase);
             CreateCopyButton.IsEnabled=check.EnoughSpace && !alreadySaved && _copyCancellation==null;
+            CreateCopyButton.Visibility=CreateCopyButton.IsEnabled
+                ? Visibility.Visible:Visibility.Collapsed;
             if (alreadySaved)
                 DiskInfo.Text+=" This retail version is already verified; use your saved copy instead of duplicating it.";
         }
@@ -363,6 +413,7 @@ public partial class MainWindow : Window
         {
             DiskInfo.Text="Destination refused: "+ex.Message;
             CreateCopyButton.IsEnabled=false;
+            CreateCopyButton.Visibility=Visibility.Collapsed;
         }
     }
 
@@ -421,6 +472,8 @@ public partial class MainWindow : Window
         _savedCopyChoices=entries.Select(x=>new CopyChoice(x)).ToArray();
         _savedCopyPage=0;
         DisplayCopyPage();
+        ResumeCopyButton.Visibility=entries.Any(x=>!x.FullSha256Verified)
+            ? Visibility.Visible:Visibility.Collapsed;
         var last=entries.FirstOrDefault(x=>x.FullSha256Verified
             && string.Equals(x.CopyRoot,_settings.SelectedClientCopy,StringComparison.OrdinalIgnoreCase))
             ?? entries.FirstOrDefault(x=>x.FullSha256Verified);
@@ -444,6 +497,11 @@ public partial class MainWindow : Window
         _savedCopyPage=Math.Clamp(_savedCopyPage,0,pages-1);
         SavedCopiesList.ItemsSource=_savedCopyChoices.Skip(_savedCopyPage*SavedCopyPageSize)
             .Take(SavedCopyPageSize).ToArray();
+        PreviousCopyPageButton.Visibility=pages>1 && _savedCopyPage>0
+            ? Visibility.Visible:Visibility.Collapsed;
+        NextCopyPageButton.Visibility=pages>1 && _savedCopyPage<pages-1
+            ? Visibility.Visible:Visibility.Collapsed;
+        ClientCopyPageLabel.Visibility=pages>1?Visibility.Visible:Visibility.Collapsed;
         ClientCopyPageLabel.Text=$"Page {_savedCopyPage+1}/{pages} · {_savedCopyChoices.Length} copies";
     }
     private void PreviousCopyPage(object sender,RoutedEventArgs e){_savedCopyPage--;DisplayCopyPage();}
@@ -456,6 +514,11 @@ public partial class MainWindow : Window
         _destinationPage=Math.Clamp(_destinationPage,0,pages-1);
         DestinationList.ItemsSource=_destinationChoices.Skip(_destinationPage*DestinationPageSize)
             .Take(DestinationPageSize).ToArray();
+        PreviousDestinationPageButton.Visibility=pages>1 && _destinationPage>0
+            ? Visibility.Visible:Visibility.Collapsed;
+        NextDestinationPageButton.Visibility=pages>1 && _destinationPage<pages-1
+            ? Visibility.Visible:Visibility.Collapsed;
+        DestinationPageLabel.Visibility=pages>1?Visibility.Visible:Visibility.Collapsed;
         DestinationPageLabel.Text=$"Page {_destinationPage+1}/{pages}";
     }
     private void PreviousDestinationPage(object sender,RoutedEventArgs e){_destinationPage--;DisplayDestinationPage();}
@@ -577,6 +640,7 @@ public partial class MainWindow : Window
             }
             _copyCancellation=new();
             PauseCopyButton.IsEnabled=true;
+            PauseCopyButton.Visibility=Visibility.Visible;
             CreateCopyButton.IsEnabled=false;
             ResumeCopyButton.IsEnabled=false;
             _settings.CopiesDirectory=folder;
@@ -613,6 +677,7 @@ public partial class MainWindow : Window
             _copyCancellation?.Dispose();
             _copyCancellation=null;
             PauseCopyButton.IsEnabled=false;
+            PauseCopyButton.Visibility=Visibility.Collapsed;
             ResumeCopyButton.IsEnabled=true;
             CheckSpaceInternal();
         }
@@ -650,7 +715,11 @@ public partial class MainWindow : Window
             ? "Check for launcher updates"
             : "Install "+_latestNativeUpdate.Release.Tag;
         OverviewInstallUpdateButton.Content=buttonText;
+        OverviewInstallUpdateButton.Visibility=_latestNativeUpdate is null
+            ? Visibility.Collapsed:Visibility.Visible;
         SelfUpdateButton.Content=buttonText;
+        SelfUpdateButton.Visibility=_latestNativeUpdate is null
+            ? Visibility.Collapsed:Visibility.Visible;
     }
 
     private async Task RefreshReleaseListAsync(bool showError)
@@ -705,6 +774,11 @@ public partial class MainWindow : Window
         _assetPage=Math.Clamp(_assetPage,0,pageCount-1);
         AssetsList.ItemsSource=_assetFiltered.Skip(_assetPage*AssetPageSize)
             .Take(AssetPageSize).ToArray();
+        PreviousAssetPageButton.Visibility=pageCount>1 && _assetPage>0
+            ? Visibility.Visible:Visibility.Collapsed;
+        NextAssetPageButton.Visibility=pageCount>1 && _assetPage<pageCount-1
+            ? Visibility.Visible:Visibility.Collapsed;
+        AssetPageLabel.Visibility=pageCount>1?Visibility.Visible:Visibility.Collapsed;
         AssetPageLabel.Text=$"Page {_assetPage+1} of {pageCount}  |  {_assetFiltered.Length} available assets";
     }
     private void PreviousAssetPage(object sender,RoutedEventArgs e)
@@ -803,6 +877,23 @@ public partial class MainWindow : Window
         }
     }
 
+    internal void SetSyntheticConnectedServerForQa(bool withManagedServices)
+    {
+        _serverSessionVerified=true;
+        _serverInspected=true;
+        _serverInventory=ServerInventoryProbe.ParseLinux(
+            "os=Linux\narch=x86_64\ncpus=8\nfree=125G\n"+
+            "world_process=not-seen\nbnet_process=not-seen\n"+
+            "user_world="+(withManagedServices?"active":"not-found")+"\n"+
+            "user_bnet=not-found\nsystem_world=not-found\nsystem_bnet=not-found\n"+
+            "db_service=active\ndb_tools=found\n"+
+            "world_binary=not-seen\nbnet_binary=not-seen\n");
+        SetWizardStep(3);
+        ServerInspectionTitle.Text=withManagedServices
+            ? "Existing services detected":"Ready to prepare a server";
+        ServerInspectionSummary.Text="Synthetic QA data only - no SSH connection";
+        ServerInspectionDetails.Text=_serverInventory.Summary();
+    }
     internal void SetWizardForQa(int step) => SetWizardStep(step);
     internal void OpenFingerprintForQa() => OpenFingerprintVerification(this,new RoutedEventArgs());
     internal void OpenAdvancedForQa() => ToggleServerAdvanced(this,new RoutedEventArgs());
@@ -845,16 +936,19 @@ public partial class MainWindow : Window
         WizardVerifyPanel.Visibility=_wizardStep==3?Visibility.Visible:Visibility.Collapsed;
         WizardAdvancedPanel.Visibility=Visibility.Collapsed;
         _advancedServerOpen=false;
-        WizardAdvancedButton.Content="Advanced tools";
+        WizardAdvancedButton.Content="More options  ▾";
         WizardBackButton.Visibility=Visibility.Visible;
-        WizardNextButton.Visibility=Visibility.Visible;
+        WizardNextButton.Visibility=(_wizardStep==3 && _serverSessionVerified)
+            ? Visibility.Collapsed:Visibility.Visible;
+        WizardReconnectButton.Visibility=(_wizardStep==3 && _serverSessionVerified)
+            ? Visibility.Collapsed:Visibility.Visible;
         WizardTrustedButton.Visibility=_wizardStep==1
             ? Visibility.Visible:Visibility.Collapsed;
         WizardBackButton.IsEnabled=_wizardStep>0;
         WizardOpenConsoleButton.IsEnabled=_serverSessionVerified
             && File.Exists(ServerKeyPath.Text.Trim());
         InspectServerButton.IsEnabled=_serverSessionVerified && !_serverInventoryBusy;
-        PrepareWorkspaceButton.IsEnabled=_serverSessionVerified;
+        UpdateServerRecommendation();
         WizardNextButton.Content=_wizardStep switch{
             0=>"Continue to identity verification",
             1=>"Fingerprint verified — Continue",
@@ -892,9 +986,10 @@ public partial class MainWindow : Window
         WizardVerifyPanel.Visibility=Visibility.Collapsed;
         WizardAdvancedPanel.Visibility=_advancedServerOpen?Visibility.Visible:Visibility.Collapsed;
         WizardBackButton.Visibility=_advancedServerOpen?Visibility.Collapsed:Visibility.Visible;
-        WizardNextButton.Visibility=_advancedServerOpen?Visibility.Collapsed:Visibility.Visible;
+        WizardNextButton.Visibility=_advancedServerOpen?Visibility.Collapsed:
+            (_wizardStep==3 && _serverSessionVerified?Visibility.Collapsed:Visibility.Visible);
         WizardTrustedButton.Visibility=Visibility.Collapsed;
-        WizardAdvancedButton.Content=_advancedServerOpen?"Back to setup":"Advanced tools";
+        WizardAdvancedButton.Content="More options  ▾";
         WizardStepLabel.Text=_advancedServerOpen?"Advanced tools":WizardTitles[_wizardStep];
         WizardStepDescription.Text=_advancedServerOpen?"Optional server operations":WizardDescriptions[_wizardStep];
         if(!_advancedServerOpen)SetWizardStep(_wizardStep);
@@ -1099,6 +1194,13 @@ public partial class MainWindow : Window
                 ? "Existing server services detected"
                 : "Server inspected — ready for preparation";
             ServerInspectionDetails.Text=inventory.Summary();
+            ServerInspectionSummary.Text=inventory.Platform=="Linux"
+                ? $"Linux {inventory.Architecture}  |  {inventory.CpuCount} CPUs  |  "+
+                  $"Free: {inventory.HomeDiskFree}  |  "+
+                  $"World: {inventory.WorldProcess}  |  Database: {inventory.DatabaseService}"
+                : $"Windows  |  {inventory.Os}  |  Advanced discovery requires manual review";
+            UpdateServerRecommendation();
+            WizardReconnectButton.Visibility=Visibility.Collapsed;
             ServerCompatibilityNotice.Text=
                 "Server preparation is available now. Your saved game client "+
                 (_selectedCopy?.Version??"not yet selected")+
@@ -1113,6 +1215,8 @@ public partial class MainWindow : Window
         catch(Exception ex)
         {
             ServerInspectionTitle.Text="Inspection could not complete";
+            ServerInspectionSummary.Text="SSH remains available. The read-only scan failed; select a safe task or rescan.";
+            UpdateServerRecommendation();
             ServerInspectionDetails.Text="SSH works, but the optional inspection failed: "+
                 ex.Message+". You can still prepare a staging folder and manage known services.";
             WizardFeedback.Text="Inspection unavailable. No remote changes were made.";
@@ -1122,6 +1226,7 @@ public partial class MainWindow : Window
         {
             _serverInventoryBusy=false;
             InspectServerButton.IsEnabled=_serverSessionVerified;
+            UpdateServerRecommendation();
         }
     }
 

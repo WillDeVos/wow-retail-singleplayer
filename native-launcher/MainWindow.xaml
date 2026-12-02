@@ -11,10 +11,16 @@
     </ControlTemplate></Setter.Value>
    </Setter>
   </Style>
+  <Style x:Key="QuietAction" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+   <Setter Property="Background" Value="#2C4057"/>
+   <Setter Property="Foreground" Value="#EAF0F8"/>
+   <Setter Property="Padding" Value="10,6"/>
+   <Setter Property="Margin" Value="0,3,7,3"/>
+  </Style>
   <Style x:Key="SidebarAction" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
    <Setter Property="Background" Value="Transparent" />
    <Setter Property="Foreground" Value="{StaticResource Foreground}" />
-   <Setter Property="Padding" Value="15,12" />
+   <Setter Property="Padding" Value="12,10" />
    <Setter Property="Margin" Value="0,2,0,2" />
    <Setter Property="HorizontalContentAlignment" Value="Left" />
    <Setter Property="HorizontalAlignment" Value="Stretch" />
@@ -22,23 +28,24 @@
  </Window.Resources>
  <Grid Name="WorkbenchRoot" Background="{StaticResource WindowBackground}">
   <Grid.RowDefinitions>
-   <RowDefinition Height="76" /><RowDefinition Height="*" /><RowDefinition Height="34" />
+   <RowDefinition Height="68" /><RowDefinition Height="*" /><RowDefinition Height="29" />
   </Grid.RowDefinitions>
   <Grid.ColumnDefinitions>
-   <ColumnDefinition Name="NavigationColumn" Width="205" />
+   <ColumnDefinition Name="NavigationColumn" Width="190" />
    <ColumnDefinition Width="*" />
   </Grid.ColumnDefinitions>
   <Border Grid.Row="0" Grid.ColumnSpan="2" Background="#1B2A3D" BorderBrush="#49617A" BorderThickness="0,0,0,1">
    <Grid Margin="20,9">
     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
     <StackPanel>
-     <TextBlock FontSize="24" FontWeight="Bold" Foreground="{StaticResource Gold}" Text="WoW Retail Single-Player" />
+     <TextBlock FontSize="22" FontWeight="Bold" Foreground="{StaticResource Gold}" Text="WoW Retail Single-Player" />
      <TextBlock FontSize="12" Foreground="{StaticResource Secondary}" Text="Your game • Your server • Your control center" />
     </StackPanel>
     <WrapPanel Grid.Column="1" VerticalAlignment="Center">
-     <Button Content="Scan" Click="RescanSetup" Padding="12,7" />
-     <Button Content="Updates" Click="OpenReleases" Padding="12,7" />
-     <Button Name="FullScreenButton" Content="Fullscreen  F11" Click="ToggleFullScreen" Padding="12,7" AutomationProperties.Name="Toggle fullscreen, F11 or Escape" />
+     <Button Name="FullScreenButton" Content="Full screen  F11" Click="ToggleFullScreen"
+             Style="{StaticResource QuietAction}"
+             ToolTip="Enter full screen. Press F11 to toggle or Escape to exit."
+             AutomationProperties.Name="Toggle fullscreen, F11 or Escape" />
     </WrapPanel>
    </Grid>
   </Border>
@@ -46,30 +53,49 @@
    <DockPanel Margin="12,16,12,10" LastChildFill="True">
     <StackPanel DockPanel.Dock="Bottom">
      <Border Height="1" Background="#3A4B61" Margin="4,12,4,12" />
-     <Button Name="NavSettings" Style="{StaticResource SidebarAction}" Content="Settings &amp; source" Tag="7" Click="NavigateWorkbench" />
-     <TextBlock Text="1920 × 1080 optimized" Foreground="{StaticResource Secondary}" FontSize="11" Margin="12,8,0,0" />
-     <TextBlock Text="F11 = distraction-free" Foreground="{StaticResource Secondary}" FontSize="11" Margin="12,1,0,0" />
+     <Button Name="NavSettings" Style="{StaticResource SidebarAction}"
+             Content="Settings &amp; source" Tag="7" Click="NavigateWorkbench" Visibility="Collapsed" />
+     <TextBlock Text="F11  Full screen | Ctrl+K  Tools"
+                Foreground="{StaticResource Secondary}" FontSize="11"
+                Margin="8,6,0,0" TextWrapping="Wrap" />
     </StackPanel>
     <StackPanel>
      <TextBlock Foreground="{StaticResource Gold}" FontWeight="Bold" FontSize="11" Margin="12,0,0,14" Text="WORKSPACES" />
      <Button Name="NavOverview" Style="{StaticResource SidebarAction}" Content="Overview" Tag="0" Click="NavigateWorkbench" />
      <Button Name="NavClient" Style="{StaticResource SidebarAction}" Content="My client" Tag="1" Click="NavigateWorkbench" />
-     <Button Name="NavReleases" Style="{StaticResource SidebarAction}" Content="Releases &amp; updates" Tag="2" Click="NavigateWorkbench" />
-     <Button Name="NavServers" Style="{StaticResource SidebarAction}" Content="Server &amp; SSH" Tag="3" Click="NavigateWorkbench" />
-     <Button Name="NavConsole" Style="{StaticResource SidebarAction}" Content="SSH console" Tag="4" Click="NavigateWorkbench" /><Button Name="NavBackups" Style="{StaticResource SidebarAction}" Content="Backups &amp; restore" Tag="5" Click="NavigateWorkbench" />
-     <Button Name="NavPlayers" Style="{StaticResource SidebarAction}" Content="Players" Tag="6" Click="NavigateWorkbench" />
+     <Button Name="NavServers" Style="{StaticResource SidebarAction}" Content="Server" Tag="3" Click="NavigateWorkbench" />
+     <Button Name="NavReleases" Style="{StaticResource SidebarAction}" Content="Downloads &amp; updates" Tag="2" Click="NavigateWorkbench" />
+     <Button Name="NavTools" Style="{StaticResource SidebarAction}" Content="Tools and settings  ▾"
+             Click="OpenToolsMenu" ToolTip="Terminal, backups, accounts, settings and rescan (Ctrl+K)">
+      <Button.ContextMenu><ContextMenu Background="#26384F" Foreground="#EAF0F8"
+                                    BorderBrush="#68809B" BorderThickness="1">
+       <MenuItem Header="SSH terminal" Click="OpenSshConsole" />
+       <MenuItem Header="Backups and restore" Click="OpenBackups" />
+       <MenuItem Header="Player accounts" Click="OpenPlayers" />
+       <MenuItem Header="Settings and source" Click="OpenSettings" />
+       <Separator />
+       <MenuItem Header="Rescan saved game and setup" Click="RescanSetup" />
+       <MenuItem Header="Check for launcher updates" Click="SelfUpdate" />
+      </ContextMenu></Button.ContextMenu>
+     </Button>
+     <Button Name="NavConsole" Style="{StaticResource SidebarAction}" Content="SSH console" Tag="4"
+             Click="NavigateWorkbench" Visibility="Collapsed" />
+     <Button Name="NavBackups" Style="{StaticResource SidebarAction}" Content="Backups &amp; restore" Tag="5"
+             Click="NavigateWorkbench" Visibility="Collapsed" />
+     <Button Name="NavPlayers" Style="{StaticResource SidebarAction}" Content="Players" Tag="6"
+             Click="NavigateWorkbench" Visibility="Collapsed" />
      <Border Background="#25374D" CornerRadius="7" Margin="0,18,0,0" Padding="10">
       <StackPanel>
-       <TextBlock Foreground="{StaticResource Gold}" FontSize="12" FontWeight="SemiBold" Text="NEXT BEST ACTION" />
-       <TextBlock Name="RailNextAction" Foreground="{StaticResource Foreground}" FontSize="12" Margin="0,7,0,0" Text="Checking your setup..." TextWrapping="Wrap" />
-       <Button Content="Open next step" Click="ContinueSetup" Padding="8,6" Margin="0,9,0,0" />
+       <TextBlock Foreground="{StaticResource Gold}" FontSize="11" FontWeight="SemiBold" Text="NEXT STEP" />
+       <TextBlock Name="RailNextAction" Foreground="{StaticResource Foreground}" FontSize="12"
+                  Margin="0,6,0,0" Text="Checking your setup..." TextWrapping="Wrap" />
       </StackPanel>
      </Border>
     </StackPanel>
    </DockPanel>
   </Border>
   <Grid Grid.Row="1" Grid.Column="1" Margin="12,10,12,10">
-   <Grid.RowDefinitions><RowDefinition Height="52" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+   <Grid.RowDefinitions><RowDefinition Height="47" /><RowDefinition Height="*" /></Grid.RowDefinitions>
    <Grid Grid.Row="0">
     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
     <StackPanel>
@@ -79,7 +105,7 @@
     <TextBlock Grid.Column="1" Text="Private client • Local control" Foreground="{StaticResource Secondary}" FontSize="12" VerticalAlignment="Center" />
    </Grid>
    <TabControl Grid.Row="1" Name="MainTabs" Style="{StaticResource WorkbenchTabs}" SelectionChanged="TabsChanged"><TabItem Header="Overview" Name="OverviewTab">
-        <Grid Name="OverviewWorkspace" Margin="4"><Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions><UniformGrid Columns="3" Margin="0,4,0,10">
+        <Grid Name="OverviewWorkspace" Margin="4"><Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions><UniformGrid Columns="3" Margin="0,4,0,10">
               <Border Background="{StaticResource Surface}" CornerRadius="12" Padding="18" Margin="0,0,12,0">
                 <StackPanel>
                   <TextBlock Foreground="{StaticResource Gold}" FontWeight="Bold">CLIENT</TextBlock>
@@ -102,74 +128,85 @@
                 </StackPanel>
               </Border>
             </UniformGrid>
-            <Grid Grid.Row="1"><Grid.ColumnDefinitions><ColumnDefinition Width="1.15*" /><ColumnDefinition Width="0.85*" /></Grid.ColumnDefinitions><Border Background="{StaticResource Surface}" CornerRadius="10" BorderBrush="#43556C" BorderThickness="1" Padding="15,10" Margin="4,3,7,3" Grid.Column="0"><StackPanel VerticalAlignment="Top"><StackPanel VerticalAlignment="Top"><Border Background="{StaticResource Surface}" CornerRadius="10" Padding="16" Margin="0,14,0,6">
+            <Grid Grid.Row="1"><Grid.ColumnDefinitions><ColumnDefinition Width="1.15*" /><ColumnDefinition Width="0.85*" /></Grid.ColumnDefinitions><Border Background="{StaticResource Surface}" CornerRadius="10" BorderBrush="#43556C" BorderThickness="1" Padding="15,10" Margin="4,3,7,3" Grid.Column="0" VerticalAlignment="Top"><StackPanel VerticalAlignment="Top"><StackPanel VerticalAlignment="Top"><Border Background="{StaticResource Surface}" CornerRadius="10" Padding="16" Margin="0,14,0,6">
               <StackPanel>
                 <TextBlock Name="NextStepTitle" Foreground="{StaticResource Gold}" FontSize="17" FontWeight="SemiBold" Text="Finding your next step…" />
                 <TextBlock Name="NextStepExplanation" Foreground="{StaticResource Secondary}" Margin="0,7,0,12" Text="We will use what is already configured." />
                 <WrapPanel>
                   <Button Name="NextStepButton" Content="Continue setup" Click="ContinueSetup" />
-                  <Button Content="Scan my setup again" Click="RescanSetup" />
+
                 </WrapPanel>
               </StackPanel>
             </Border>
             <TextBlock Text="READINESS" FontWeight="Bold" Foreground="{StaticResource Gold}" Margin="4,14,0,7" /><TextBlock Name="SetupClientStatus" Foreground="{StaticResource Secondary}" Margin="0,6" Text="Checking your saved clients…" />
             <TextBlock Name="SetupServerStatus" Foreground="{StaticResource Secondary}" Margin="0,6" Text="Checking server configuration…" />
             <TextBlock Name="SetupCompatibilityStatus" Foreground="{StaticResource Secondary}" Margin="0,6" Text="Checking client/server compatibility…" />
-            </StackPanel></StackPanel></Border><Border Background="{StaticResource Surface}" CornerRadius="10" BorderBrush="#43556C" BorderThickness="1" Padding="15,10" Margin="4,3,7,3" Grid.Column="1"><StackPanel VerticalAlignment="Top"><StackPanel VerticalAlignment="Top"><Border BorderBrush="#4B657C" BorderThickness="1" CornerRadius="9" Padding="14" Margin="0,0,0,19">
+            </StackPanel></StackPanel></Border><Border Background="{StaticResource Surface}" CornerRadius="10" BorderBrush="#43556C" BorderThickness="1" Padding="15,10" Margin="4,3,7,3" Grid.Column="1" VerticalAlignment="Top"><StackPanel VerticalAlignment="Top"><StackPanel VerticalAlignment="Top"><Border BorderBrush="#4B657C" BorderThickness="1" CornerRadius="9" Padding="14" Margin="0,0,0,19">
               <StackPanel>
                 <TextBlock Foreground="{StaticResource Gold}" FontWeight="SemiBold" FontSize="16" Text="Software updates" />
                 <TextBlock Name="RuntimeUpdatesSummary" Foreground="{StaticResource Secondary}" Margin="0,7,0,7" Text="Checking launcher and published components at startup…" />
                 <WrapPanel>
-                  <Button Name="OverviewInstallUpdateButton" Content="Check for launcher update" Click="SelfUpdate" />
-                  <Button Content="Browse published packages" Click="OpenReleases" />
+                  <Button Name="OverviewInstallUpdateButton" Visibility="Collapsed" Content="Check for launcher update" Click="SelfUpdate" />
+
                 </WrapPanel>
               </StackPanel>
             </Border>
             <Border BorderBrush="#596A80" BorderThickness="1" CornerRadius="9" Padding="16" Margin="0,16,0,0">
               <TextBlock Name="CompatibilityNote" Foreground="{StaticResource Secondary}" Text="Client build 12.1.7.71240 is not yet a verified match for TrinityCore 12.1.5.70961. Copies are safe; gameplay needs a matching server." />
             </Border>
-          <TextBlock Text="QUICK ACTIONS" FontWeight="Bold" Foreground="{StaticResource Gold}" Margin="5,16,0,7" /><WrapPanel><Button Content="My client" Click="OpenClient" Padding="12,7" /><Button Content="Connect server" Click="OpenServer" Padding="12,7" /><Button Content="Browse releases" Click="OpenReleases" Padding="12,7" /><Button Content="Create backup" Click="OpenBackups" Padding="12,7" /><Button Content="Manage players" Click="OpenPlayers" Padding="12,7" /></WrapPanel></StackPanel></StackPanel></Border></Grid></Grid></TabItem>
+</StackPanel></StackPanel></Border></Grid></Grid></TabItem>
       <TabItem Header="My Client" Name="ClientTab">
-        <Grid Name="ClientWorkspace" Margin="3,0,3,0"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions><Border Background="{StaticResource Surface}" CornerRadius="10" BorderBrush="#43556C" BorderThickness="1" Padding="15,10" Margin="4,3,7,3" Grid.Column="0"><StackPanel VerticalAlignment="Top"><TextBlock Style="{StaticResource SectionTitle}" Margin="0,0,0,8">Find your existing retail client</TextBlock>
+        <Grid Name="ClientWorkspace" Margin="3,0,3,0"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions><Border Background="{StaticResource Surface}" CornerRadius="10" BorderBrush="#43556C" BorderThickness="1" Padding="15,10" Margin="4,3,7,3" Grid.Column="0" VerticalAlignment="Top"><StackPanel VerticalAlignment="Top"><TextBlock Style="{StaticResource SectionTitle}" Margin="0,0,0,8">Find your existing retail client</TextBlock>
             <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,8">We only read your original installation. You can browse if automatic discovery misses it.</TextBlock>
             <StackPanel Margin="0,3,0,5"><TextBox Name="OriginalPath" HorizontalAlignment="Stretch" />
-            <WrapPanel><Button Content="Browse original…" Click="BrowseOriginal" Padding="10,6" />
-              <Button Content="Discover" Click="DiscoverClient" Padding="10,6" />
+            <WrapPanel><Button Content="Choose installed game" Click="BrowseOriginal"
+                      Style="{StaticResource QuietAction}" />
               </WrapPanel></StackPanel><TextBlock Name="ClientInspectionLabel" Foreground="{StaticResource Secondary}" Text="No original retail installation selected." Margin="0,2,0,5" />
             <TextBlock Style="{StaticResource SectionTitle}" Margin="0,0,0,8">My preserved client versions</TextBlock>
-            <ListBox Name="SavedCopiesList" Height="82" Background="{StaticResource Surface}" Foreground="{StaticResource Foreground}" BorderThickness="0" ScrollViewer.VerticalScrollBarVisibility="Hidden" /><WrapPanel Margin="0,3,0,6"><Button Content="Previous" Padding="8,4" Click="PreviousCopyPage" /><TextBlock Name="ClientCopyPageLabel" Text="Page 1 of 1" Foreground="{StaticResource Secondary}" Margin="5,0,8,0" VerticalAlignment="Center" /><Button Content="Next" Padding="8,4" Click="NextCopyPage" /></WrapPanel>
+            <ListBox Name="SavedCopiesList" Height="82" Background="{StaticResource Surface}" Foreground="{StaticResource Foreground}" BorderThickness="0" ScrollViewer.VerticalScrollBarVisibility="Hidden" /><WrapPanel Margin="0,3,0,6"><Button Name="PreviousCopyPageButton" Content="Previous" Style="{StaticResource QuietAction}"
+                             Click="PreviousCopyPage" /><TextBlock Name="ClientCopyPageLabel" Text="Page 1 of 1" Foreground="{StaticResource Secondary}" Margin="5,0,8,0" VerticalAlignment="Center" /><Button Name="NextCopyPageButton" Content="Next" Style="{StaticResource QuietAction}"
+                             Click="NextCopyPage" /></WrapPanel>
             <WrapPanel Margin="0,8,0,0">
-              <Button Content="Find existing verified copy…" Click="FindExistingCopy" />
-              <Button Content="Refresh copies" Click="RefreshCopies" />
-              <Button Content="Select verified copy" Click="SelectCopy" />
-              <Button Content="Check client/server compatibility" Click="CheckCompatibility" />
+              <Button Content="Use selected verified copy" Click="SelectCopy" />
+              <Button Name="ClientMoreActionsButton" Content="More copy actions  ▾"
+                      Style="{StaticResource QuietAction}" Click="OpenContextActionMenu">
+               <Button.ContextMenu><ContextMenu Background="#26384F" Foreground="#EAF0F8"
+                                                 BorderBrush="#68809B" BorderThickness="1">
+                <MenuItem Header="Find my installed game" Click="DiscoverClient" />
+                <MenuItem Header="Find an existing verified copy" Click="FindExistingCopy" />
+                <MenuItem Header="Refresh preserved copies" Click="RefreshCopies" />
+                <MenuItem Header="Check client/server version" Click="CheckCompatibility" />
+               </ContextMenu></Button.ContextMenu>
+              </Button>
             </WrapPanel>
-            </StackPanel></Border><Border Background="{StaticResource Surface}" CornerRadius="10" BorderBrush="#43556C" BorderThickness="1" Padding="15,10" Margin="4,3,7,3" Grid.Column="1"><StackPanel VerticalAlignment="Top"><TextBlock Style="{StaticResource SectionTitle}" Margin="0,0,0,8">Choose where to save your playable copy</TextBlock>
+            </StackPanel></Border><Border Background="{StaticResource Surface}" CornerRadius="10" BorderBrush="#43556C" BorderThickness="1" Padding="15,10" Margin="4,3,7,3" Grid.Column="1" VerticalAlignment="Top"><StackPanel VerticalAlignment="Top"><TextBlock Style="{StaticResource SectionTitle}" Margin="0,0,0,8">Choose where to save your playable copy</TextBlock>
             <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,8">Choose a destination for a new copy, or select an existing verified copy below.</TextBlock>
-            <ListBox Name="DestinationList" Height="36" Background="{StaticResource Surface}" Foreground="{StaticResource Foreground}" BorderThickness="0" SelectionChanged="DestinationSelected" ScrollViewer.VerticalScrollBarVisibility="Hidden" /><WrapPanel Margin="0,3,0,6"><Button Content="Previous" Padding="8,4" Click="PreviousDestinationPage" /><TextBlock Name="DestinationPageLabel" Text="Page 1 of 1" Foreground="{StaticResource Secondary}" Margin="5,0,8,0" VerticalAlignment="Center" /><Button Content="Next" Padding="8,4" Click="NextDestinationPage" /></WrapPanel>
+            <ListBox Name="DestinationList" Height="36" Background="{StaticResource Surface}" Foreground="{StaticResource Foreground}" BorderThickness="0" SelectionChanged="DestinationSelected" ScrollViewer.VerticalScrollBarVisibility="Hidden" /><WrapPanel Margin="0,3,0,6"><Button Name="PreviousDestinationPageButton" Content="Previous"
+                         Style="{StaticResource QuietAction}" Click="PreviousDestinationPage" /><TextBlock Name="DestinationPageLabel" Text="Page 1 of 1" Foreground="{StaticResource Secondary}" Margin="5,0,8,0" VerticalAlignment="Center" /><Button Name="NextDestinationPageButton" Content="Next"
+                         Style="{StaticResource QuietAction}" Click="NextDestinationPage" /></WrapPanel>
             <StackPanel Margin="0,9,0,0"><TextBox Name="CopyDestination" HorizontalAlignment="Stretch" />
-            <WrapPanel><Button Content="Choose folder…" Click="BrowseCopyDestination" Padding="10,6" />
-              <Button Content="Check space" Click="CheckCopySpace" Padding="10,6" />
+            <WrapPanel><Button Content="Choose destination" Click="BrowseCopyDestination"
+                      Style="{StaticResource QuietAction}" />
               </WrapPanel></StackPanel><TextBlock Name="DiskInfo" Foreground="{StaticResource Secondary}" Text="Select an original game before choosing storage." Margin="0,2,0,4" />
             <WrapPanel>
-              <Button Name="CreateCopyButton" Content="Create verified game copy" Click="CreateCopy" />
-              <Button Name="ResumeCopyButton" Content="Resume incomplete copy" Click="ResumeCopy" />
-              <Button Name="PauseCopyButton" Content="Pause copy" Click="PauseCopy" IsEnabled="False" />
+              <Button Name="CreateCopyButton" Visibility="Collapsed" Content="Create verified game copy" Click="CreateCopy" />
+              <Button Name="ResumeCopyButton" Visibility="Collapsed" Content="Resume incomplete copy" Click="ResumeCopy" />
+              <Button Name="PauseCopyButton" Visibility="Collapsed" Content="Pause copy" Click="PauseCopy" IsEnabled="False" />
             </WrapPanel>
             <ProgressBar Name="CopyProgressBar" Height="16" Minimum="0" Maximum="100" Foreground="{StaticResource Green}" Margin="0,4,0,3" />
             <TextBlock Name="CopyProgressLabel" Text="Ready" Foreground="{StaticResource Secondary}" />
             <TextBlock Name="ClientStatus" Foreground="{StaticResource Secondary}" Margin="0,10" Text="A complete SHA-256 verified copy is required before launching." />
           </StackPanel></Border></Grid></TabItem>
       <TabItem Header="Releases &amp; Updates" Name="ReleasesTab">
-        <Grid Name="ReleasesWorkspace" Margin="3,0,3,0"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions><Border Background="{StaticResource Surface}" CornerRadius="10" BorderBrush="#43556C" BorderThickness="1" Padding="15,10" Margin="4,3,7,3" Grid.Column="0"><StackPanel VerticalAlignment="Top"><TextBlock Style="{StaticResource SectionTitle}" Margin="0,0,0,8">Open-source releases and verified updates</TextBlock>
+        <Grid Name="ReleasesWorkspace" Margin="3,0,3,0"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions><Border Background="{StaticResource Surface}" CornerRadius="10" BorderBrush="#43556C" BorderThickness="1" Padding="15,10" Margin="4,3,7,3" Grid.Column="0" VerticalAlignment="Top"><StackPanel VerticalAlignment="Top"><TextBlock Style="{StaticResource SectionTitle}" Margin="0,0,0,8">Open-source releases and verified updates</TextBlock>
             <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,8">
               Browse official WillDeVos/wow-retail-singleplayer releases.
               Packages are downloaded privately and checked against GitHub release SHA-256 before staging.
               Nothing is installed over a running server.
             </TextBlock>
             <WrapPanel>
-              <Button Content="Check latest releases" Click="RefreshReleases" />
-              <Button Content="Open GitHub releases" Click="OpenGitHubReleases" />
+              <Button Content="Refresh" Click="RefreshReleases" Style="{StaticResource QuietAction}"
+                      ToolTip="Check the latest published signed release metadata" />
               <TextBlock Text="Target platform:" VerticalAlignment="Center" Margin="15,0,8,0" />
               <ComboBox Name="DownloadPlatform" Width="140" SelectionChanged="FilterReleases">
                 <ComboBoxItem Content="Windows" IsSelected="True" />
@@ -188,7 +225,7 @@
                 </DataTemplate>
               </ComboBox.ItemTemplate>
             </ComboBox>
-            </StackPanel></Border><Border Background="{StaticResource Surface}" CornerRadius="10" BorderBrush="#43556C" BorderThickness="1" Padding="15,10" Margin="4,3,7,3" Grid.Column="1"><StackPanel VerticalAlignment="Top"><ListView Name="AssetsList" AutomationProperties.Name="Published release assets" SizeChanged="AssetsListResized" Height="192" SelectionMode="Single" Background="{StaticResource Surface}" Foreground="{StaticResource Foreground}" BorderBrush="#3F5570" ScrollViewer.VerticalScrollBarVisibility="Disabled" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+            </StackPanel></Border><Border Background="{StaticResource Surface}" CornerRadius="10" BorderBrush="#43556C" BorderThickness="1" Padding="15,10" Margin="4,3,7,3" Grid.Column="1" VerticalAlignment="Top"><StackPanel VerticalAlignment="Top"><ListView Name="AssetsList" AutomationProperties.Name="Published release assets" SizeChanged="AssetsListResized" Height="192" SelectionMode="Single" Background="{StaticResource Surface}" Foreground="{StaticResource Foreground}" BorderBrush="#3F5570" ScrollViewer.VerticalScrollBarVisibility="Disabled" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
               <ListView.View><GridView>
                 <GridViewColumn Header="Component" Width="155" DisplayMemberBinding="{Binding Component}" />
                 <GridViewColumn Header="Platform" Width="95" DisplayMemberBinding="{Binding Platform}" />
@@ -196,17 +233,27 @@
                 <GridViewColumn Header="Bytes" Width="120" DisplayMemberBinding="{Binding Size}" />
               </GridView></ListView.View>
             </ListView>
-            <WrapPanel Margin="0,6,0,0"><Button Content="Previous assets" Click="PreviousAssetPage" Padding="10,6" /><TextBlock Name="AssetPageLabel" Text="Page 1 of 1" Foreground="{StaticResource Secondary}" VerticalAlignment="Center" Margin="7,0,9,0" /><Button Content="Next assets" Click="NextAssetPage" Padding="10,6" /></WrapPanel><WrapPanel Margin="0,12,0,0">
+            <WrapPanel Margin="0,6,0,0"><Button Name="PreviousAssetPageButton" Content="Previous" Click="PreviousAssetPage"
+                     Style="{StaticResource QuietAction}" /><TextBlock Name="AssetPageLabel" Text="Page 1 of 1" Foreground="{StaticResource Secondary}" VerticalAlignment="Center" Margin="7,0,9,0" /><Button Name="NextAssetPageButton" Content="Next" Click="NextAssetPage"
+                     Style="{StaticResource QuietAction}" /></WrapPanel><WrapPanel Margin="0,12,0,0">
               <Button Content="Download &amp; verify selected asset" Click="DownloadAsset" />
-              <Button Name="SelfUpdateButton" Content="Check for launcher update" Click="SelfUpdate" />
-              <Button Content="Open private download folder" Click="OpenPackageFolder" />
+              <Button Name="SelfUpdateButton" Visibility="Collapsed" Content="Update launcher" Click="SelfUpdate" />
+              <Button Name="ReleaseMoreActionsButton" Content="More release actions  ▾"
+                      Style="{StaticResource QuietAction}" Click="OpenContextActionMenu">
+                <Button.ContextMenu><ContextMenu Background="#26384F"
+                                              Foreground="#EAF0F8" BorderBrush="#68809B" BorderThickness="1">
+                  <MenuItem Header="Check for launcher updates" Click="SelfUpdate" />
+                  <MenuItem Header="Open public GitHub releases" Click="OpenGitHubReleases" />
+                  <MenuItem Header="Open private downloads folder" Click="OpenPackageFolder" />
+                </ContextMenu></Button.ContextMenu>
+              </Button>
             </WrapPanel>
             <ProgressBar Name="DownloadProgressBar" Height="14" Margin="0,15,0,7" Maximum="100" />
             <TextBlock Name="DownloadsLog" Foreground="{StaticResource Secondary}" Text="Release checks and downloads are opt-in. The original game is never downloaded." />
           </StackPanel></Border></Grid></TabItem>
       <TabItem Header="Servers" Name="ServersTab">
         <Grid Margin="14,10" ClipToBounds="True">
-          <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+          <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
           <TextBlock Grid.Row="0" Foreground="{StaticResource Gold}" FontSize="20" FontWeight="SemiBold" Text="Connect your private server" Margin="0,0,0,8" />
           <Border Grid.Row="1" Background="{StaticResource Surface}" CornerRadius="7" Padding="10,7" Margin="0,0,0,7">
             <StackPanel>
@@ -269,30 +316,44 @@
               <StackPanel Name="WizardVerifyPanel" Visibility="Collapsed">
                 <TextBlock Foreground="{StaticResource Gold}" FontSize="16" FontWeight="SemiBold" Text="Check your connection" />
                 <TextBlock Name="WizardConnectionSummary" Foreground="{StaticResource Foreground}" FontSize="14" Text="SSH connection not yet tested." />
-                <WrapPanel Margin="0,3,0,4">
-                  <Button Content="Test SSH connection" Click="TestRemote" />
-                  <Button Name="WizardOpenConsoleButton" Content="Open SSH console" Click="OpenSshConsole" IsEnabled="False" />
+                <WrapPanel Margin="0,4,0,3">
+                  <Button Name="WizardReconnectButton" Content="Verify SSH connection"
+                          Click="TestRemote" AutomationProperties.Name="Test the configured SSH connection" />
+                  <Button Name="WizardOpenConsoleButton" Content="Open SSH console"
+                          Click="OpenSshConsole" IsEnabled="False" Visibility="Collapsed" />
                 </WrapPanel>
-
                 <Border Background="#24354B" BorderBrush="#566A85" BorderThickness="1"
                         CornerRadius="8" Padding="10,7" Margin="0,4,0,0">
                   <StackPanel>
                     <TextBlock Name="ServerInspectionTitle" FontSize="16" FontWeight="SemiBold"
                         Foreground="{StaticResource Gold}" Text="Next: inspect your existing server"/>
+                    <TextBlock Name="ServerInspectionSummary" Foreground="{StaticResource Foreground}"
+                               FontSize="13" TextWrapping="Wrap" Margin="0,3,0,5"
+                               Text="Connect through SSH to see your existing server and the next recommended action." />
                     <TextBlock Name="ServerInspectionDetails" TextWrapping="Wrap" Margin="0,3,0,3"
                         Foreground="{StaticResource Foreground}"
                         Text="After SSH sign-in, scan the server in read-only mode to see installed services, prerequisites and what's missing."/>
-                    <WrapPanel>
-                      <Button Name="InspectServerButton" Content="Scan existing server"
-                          Click="InspectExistingServer" IsEnabled="False"/>
+                    <WrapPanel Margin="0,4,0,2">
                       <Button Name="PrepareWorkspaceButton" Content="Prepare staging folder"
-                          Click="PrepareServerWorkspace" IsEnabled="False"/>
-                      <Button Content="Manage server services" Click="OpenServerManagement"/>
-                    </WrapPanel>
-                    <WrapPanel>
-                      <Button Content="Find server packages" Click="OpenReleases"/>
-                      <Button Content="Backups" Click="OpenBackups"/>
-                      <Button Content="Player accounts" Click="OpenPlayers"/>
+                              Click="PerformRecommendedServerAction" IsEnabled="False"
+                              AutomationProperties.Name="Recommended safe server preparation action" />
+                      <Button Name="ServerMoreActionsButton" Content="More server actions  ▾"
+                              Style="{StaticResource QuietAction}" Click="OpenContextActionMenu"
+                              ToolTip="Server scan, verified packages, terminal, backups and accounts">
+                        <Button.ContextMenu><ContextMenu Background="#26384F"
+                                              Foreground="#EAF0F8" BorderBrush="#68809B" BorderThickness="1">
+                          <MenuItem Header="Scan this server again" Click="InspectExistingServer" />
+                          <MenuItem Header="Prepare private staging folder" Click="PrepareServerWorkspace" />
+                          <MenuItem Header="Manage existing services" Click="OpenServerManagement" />
+                          <MenuItem Header="Open SSH terminal" Click="OpenSshConsole" />
+                          <Separator />
+                          <MenuItem Header="Browse verified server packages" Click="OpenReleases" />
+                          <MenuItem Header="Backups and restore" Click="OpenBackups" />
+                          <MenuItem Header="Player accounts" Click="OpenPlayers" />
+                        </ContextMenu></Button.ContextMenu>
+                      </Button>
+                      <Button Name="InspectServerButton" Content="Scan existing server"
+                              Click="InspectExistingServer" IsEnabled="False" Visibility="Collapsed" />
                     </WrapPanel>
                     <TextBlock Name="ServerCompatibilityNotice" Foreground="{StaticResource Secondary}"
                         TextWrapping="Wrap" Margin="0,4,0,0"
@@ -327,16 +388,24 @@
           <Grid Grid.Row="4">
             <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
             <WrapPanel Grid.Column="0">
-              <Button Name="WizardBackButton" Content="Back" Click="WizardBack" IsEnabled="False" />
-              <Button Name="WizardTrustedButton" Content="Verify through trusted console"
+              <Button Name="WizardBackButton" Content="Back" Style="{StaticResource QuietAction}" Click="WizardBack" IsEnabled="False" />
+              <Button Name="WizardTrustedButton" Content="Verify through trusted console" Style="{StaticResource QuietAction}"
                 Click="OpenFingerprintVerification" Visibility="Collapsed"
                 ToolTip="Compare the observed fingerprint with your server console before continuing." />
               <Button Name="WizardNextButton" Content="Continue" Click="WizardNext" />
             </WrapPanel>
             <TextBlock Name="ServerLog" Grid.Column="1" Visibility="Collapsed" Text="No remote actions performed." />
             <WrapPanel Grid.Column="2">
-              <Button Name="WizardAdvancedButton" Content="Advanced tools" Click="ToggleServerAdvanced" />
-              <Button Content="Save details" Click="SaveServer" />
+              <Button Name="WizardAdvancedButton" Content="More options  ▾"
+                      Style="{StaticResource QuietAction}" Click="OpenContextActionMenu"
+                      ToolTip="Save your settings or access advanced server controls">
+                <Button.ContextMenu><ContextMenu Background="#26384F"
+                                              Foreground="#EAF0F8" BorderBrush="#68809B" BorderThickness="1">
+                  <MenuItem Header="Save connection details" Click="SaveServer" />
+                  <MenuItem Header="Advanced server controls" Click="ToggleServerAdvanced" />
+                  <MenuItem Header="Return to connection details" Click="OpenConnectionSettings" />
+                </ContextMenu></Button.ContextMenu>
+              </Button>
             </WrapPanel>
           </Grid>
         </Grid>

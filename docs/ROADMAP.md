@@ -1,3 +1,14 @@
+## R68 — compact smart desktop UX
+
+- [x] Research official Microsoft Fluent/Win32 UX, NN/g progressive disclosure/complex-app patterns, Portainer environment wizard and Cockpit's operational status surfaces.
+- [x] Consolidate eight visible navigation destinations into five; hide secondary workspaces under discoverable Tools and settings (Ctrl+K).
+- [x] Make Overview and connected Server show one salient primary action each; server action changes based on actual known managed-service detection.
+- [x] Move discoverable low-frequency actions into named dark menus; keep all real SSH, backup, player, update and server operations.
+- [x] Hide paging, resume and update controls when irrelevant, maintain clipboard/fullscreen and no-scroll desktop behavior.
+- [x] Test native WPF action density, menu text contrast, adaptive server action, reachable secondary workspaces, page geometry and existing security gates locally.
+- [ ] Official .NET 10 Windows CI, release provenance and safe installation.
+- [ ] Owner screenshot acceptance at 1920x1080 and 125%/150% DPI, real DELL read-only inspection, validated server paths.
+
 ## R67 — readably guided post-SSH server preparation (v0.2.7 released and installed)
 
 - **Windows CI and installed executable verified:** dark WPF ComboBox popup and release selector + dark asset table headers, tested at runtime for contrast and selected release text; trusted fingerprint option adjacent to the primary confirmation action.

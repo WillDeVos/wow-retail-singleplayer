@@ -1,3 +1,13 @@
+## December 2, 2026 — R68 source candidate: compact contextual UX (native v0.2.8)
+
+**Why:** owner requested fewer buttons, compact cards, an innovative but discoverable next action and research-based native desktop management UX before another test. R67 had 78 direct XAML Button declarations and eight visible navigation destinations; Overview and Server repeated functions across many competing gold buttons.
+
+**External references:** Microsoft's desktop UX/wizards/Fluent onboarding guidelines, Nielsen Norman Group's progressive disclosure and complex application patterns, and the environment-first setup seen in Portainer and status-first server management seen in Cockpit. Full links, source observations and implementation choices: [R68 UX review](UX-R68-COMPACT-CONTROL-CENTER.md).
+
+**Implemented:** five top-level navigation choices, one primary Home action, a visible labeled Tools menu (Ctrl+K) containing all secondary destinations, an adaptive safe post-SSH action with a separate More server actions menu, conditional copy/pagination/update controls, smaller chrome and content-sized cards. Existing pinned SSH, independent fingerprint verification, backups/accounts/downloads/client SHA256 management and nonblocking compatibility semantics are preserved. Secondary menu command contrast and all operations' reachability are checked by a new *actual WPF UX-density executable report*.
+
+**Source status (until official release):** 52 focused regression tests and .NET 9 developer compile; actual native R68 density plus original R67 WPF checks pass locally. Official .NET 10 Windows CI, published v0.2.8, installed LENOVO binary and owner live visual/DELL acceptance are not yet verified by this source candidate. v0.2.7 installed executable and earlier rollbacks remain untouched at the source stage.
+
 ## December 2, 2026 — R67 source candidate: readable release selection and real post-SSH server setup
 
 The owner supplied three screenshots of installed R66 (v0.2.6): barely visible release titles in a light ComboBox dropdown, unreadable white GridView headers, a trusted-server-fingerprint button disconnected from the primary Continue button, and no intuitive next action after successful Linux SSH. The current retail 12.1.7.71240 differs from TrinityCore's pinned 12.1.5.70961; compatibility should block unsupported gameplay, NOT server preparation.

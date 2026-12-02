@@ -1,0 +1,84 @@
+"""R68 redesign safety: fewer visible actions, same capabilities, no scrollbars."""
+import unittest
+from pathlib import Path
+import xml.etree.ElementTree as ET
+ROOT=Path(__file__).resolve().parents[1]
+UI=(ROOT/"native-launcher/MainWindow.xaml").read_text("utf-8")
+APP=(ROOT/"native-launcher/App.xaml").read_text("utf-8")
+CODE=(ROOT/"native-launcher/MainWindow.xaml.cs").read_text("utf-8")
+PROBE=(ROOT/"native-launcher/Services/UxDensityProbe.cs").read_text("utf-8")
+LAYOUT=(ROOT/"native-launcher/Services/WorkbenchLayoutProbe.cs").read_text("utf-8")
+NS="{http://schemas.microsoft.com/winfx/2006/xaml/presentation}"
+TREE=ET.fromstring(UI)
+def named(tag,name):
+ return next(x for x in TREE.iter(NS+tag) if x.get("Name")==name)
+class R68CompactUI(unittest.TestCase):
+ def test_primary_sidebar_five_choices_and_all_tools_reachable(self):
+  for key in ("NavOverview","NavClient","NavServers","NavReleases","NavTools"):
+   self.assertNotEqual(named("Button",key).get("Visibility"),"Collapsed")
+  for key in ("NavConsole","NavBackups","NavPlayers","NavSettings"):
+   self.assertEqual(named("Button",key).get("Visibility"),"Collapsed")
+  tools=named("Button","NavTools")
+  actions={x.get("Header") for x in tools.iter(NS+"MenuItem")}
+  self.assertGreaterEqual(len(actions),6)
+  self.assertTrue({"SSH terminal","Backups and restore","Player accounts",
+                   "Settings and source","Rescan saved game and setup"}.issubset(actions))
+  self.assertIn("Key.K && Keyboard.Modifiers.HasFlag(ModifierKeys.Control)",CODE)
+ def test_overview_has_one_clear_next_action(self):
+  overview=named("TabItem","OverviewTab")
+  self.assertIn("NextStepButton",{x.get("Name") for x in overview.iter(NS+"Button")})
+  self.assertNotIn("QUICK ACTIONS",UI)
+  self.assertNotIn("Open next step",UI)
+  self.assertEqual(named("Button","OverviewInstallUpdateButton").get("Visibility"),"Collapsed")
+  self.assertIn("OverviewInstallUpdateButton.Visibility=_latestNativeUpdate is null",CODE)
+ def test_connected_server_one_primary_plus_progressive_tools(self):
+  panel=named("StackPanel","WizardVerifyPanel")
+  server_buttons=[x for x in panel.iter(NS+"Button") if x.get("Visibility")!="Collapsed"]
+  self.assertEqual({x.get("Name") for x in server_buttons},
+                   {"WizardReconnectButton","PrepareWorkspaceButton","ServerMoreActionsButton"})
+  actions={x.get("Header") for x in panel.iter(NS+"MenuItem")}
+  self.assertTrue({"Scan this server again","Prepare private staging folder",
+                   "Manage existing services","Open SSH terminal",
+                   "Backups and restore","Player accounts"}.issubset(actions))
+  self.assertIn("PerformRecommendedServerAction",CODE)
+  self.assertIn('if(_serverInventory?.ManagedServiceDetected==true)',CODE)
+  self.assertIn('PrepareWorkspaceButton.IsEnabled=_serverSessionVerified',CODE)
+  self.assertIn("WizardReconnectButton.Visibility=(_wizardStep==3 && _serverSessionVerified)",CODE)
+  self.assertIn("WizardNextButton.Visibility=(_wizardStep==3 && _serverSessionVerified)",CODE)
+  self.assertIn('if(!_serverSessionVerified)',CODE)
+ def test_copy_and_release_secondary_actions_not_deleted(self):
+  client=named("TabItem","ClientTab")
+  release=named("TabItem","ReleasesTab")
+  copyactions={x.get("Click") for x in client.iter(NS+"MenuItem")}
+  releaseactions={x.get("Click") for x in release.iter(NS+"MenuItem")}
+  self.assertTrue({"DiscoverClient","FindExistingCopy","RefreshCopies",
+                   "CheckCompatibility"}.issubset(copyactions))
+  self.assertTrue({"SelfUpdate","OpenGitHubReleases","OpenPackageFolder"}.issubset(releaseactions))
+  for key in ("PreviousCopyPageButton","NextCopyPageButton",
+              "PreviousDestinationPageButton","NextDestinationPageButton",
+              "PreviousAssetPageButton","NextAssetPageButton"):
+   self.assertIsNotNone(named("Button",key))
+   self.assertIn(key+".Visibility",CODE)
+  self.assertIn("ResumeCopyButton.Visibility=entries.Any",CODE)
+  self.assertIn("PauseCopyButton.Visibility=Visibility.Collapsed",CODE)
+ def test_compact_panels_but_no_page_scrollbars(self):
+  tabs=list(TREE.iter(NS+"TabItem"))
+  self.assertEqual(len(tabs),8)
+  for tab in tabs:
+   self.assertFalse(any(x.tag==NS+"ScrollViewer" for x in tab.iter()),tab.get("Header"))
+  self.assertLessEqual(UI.count("<Button"),66)
+  self.assertIn('Name="OverviewWorkspace"',UI)
+  self.assertIn('borderBottom<=grid.ActualHeight+1',LAYOUT)
+ def test_menus_use_actual_dark_popup_theme(self):
+  self.assertIn('<Style TargetType="MenuItem">',APP)
+  self.assertIn('IsHighlighted',APP)
+  self.assertIn("tools.IsOpen=true",PROBE)
+  self.assertIn("Contrast(fg.Color,bg.Color)>=4.5",PROBE)
+  self.assertIn("pagesReachable",PROBE)
+  self.assertIn("adaptive=noServices&&hasServices",PROBE)
+ def test_native_ux_density_report_exposed(self):
+  self.assertIn('--ux-density-report',(ROOT/"native-launcher/App.xaml.cs").read_text("utf-8"))
+  self.assertIn("SetSyntheticConnectedServerForQa",CODE)
+  self.assertIn("VisiblePrimaryNavigation",PROBE)
+  self.assertIn("ConnectedServerDirectActions",PROBE)
+if __name__=="__main__":unittest.main()

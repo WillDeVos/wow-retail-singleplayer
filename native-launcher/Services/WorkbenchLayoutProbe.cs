@@ -54,9 +54,12 @@ public static class WorkbenchLayoutProbe
                                 .LastOrDefault(x=>x.Visibility==Visibility.Visible && x.ActualHeight>0);
                             var lastBottom=last is null?0:
                                 last.TranslatePoint(new Point(0,last.ActualHeight),stack).Y;
+                            var borderBottom=border.TranslatePoint(
+                                new Point(0,border.ActualHeight),grid).Y;
                             var itemFit=viewport>0
                                 && stack.DesiredSize.Height<=viewport+1
-                                && lastBottom<=viewport+1;
+                                && lastBottom<=viewport+1
+                                && borderBottom<=grid.ActualHeight+1;
                             fit &=itemFit;
                             detail+=$"{stack.DesiredSize.Height:F0}/{viewport:F0} last={lastBottom:F0} child={last?.Name} ";
                         }

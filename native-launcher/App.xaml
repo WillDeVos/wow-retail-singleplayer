@@ -153,6 +153,28 @@
         </Setter.Value>
       </Setter>
     </Style>
+  <Style TargetType="MenuItem">
+   <Setter Property="Foreground" Value="#EAF0F8"/>
+   <Setter Property="Background" Value="#26384F"/>
+   <Setter Property="Padding" Value="14,10"/>
+   <Setter Property="MinHeight" Value="34"/>
+   <Setter Property="Template">
+    <Setter.Value><ControlTemplate TargetType="MenuItem">
+     <Border x:Name="MenuRow" Background="{TemplateBinding Background}"
+             Padding="{TemplateBinding Padding}">
+      <ContentPresenter ContentSource="Header" VerticalAlignment="Center"/>
+     </Border>
+     <ControlTemplate.Triggers>
+      <Trigger Property="IsHighlighted" Value="True">
+       <Setter TargetName="MenuRow" Property="Background" Value="#455D78"/>
+      </Trigger>
+      <Trigger Property="IsEnabled" Value="False">
+       <Setter Property="Opacity" Value=".6"/>
+      </Trigger>
+     </ControlTemplate.Triggers>
+    </ControlTemplate></Setter.Value>
+   </Setter>
+  </Style>
     <Style TargetType="TextBlock">
       <!-- Never inherit the selected tab header's dark text colour into a dark content pane. -->
       <Setter Property="Foreground" Value="{StaticResource Foreground}"/>

@@ -526,6 +526,23 @@
     "r67_release_exe_bytes": 146109966,
     "r67_desktop_and_start_menu_shortcuts_verified": true,
     "r67_v026_v025_v024_rollback_preserved": true,
-    "r67_verified_retail_client_files_preserved": 1780
+    "r67_verified_retail_client_files_preserved": 1780,
+    "r68_compact_primary_nav_items": 5,
+    "r68_xaml_buttons_before": 78,
+    "r68_xaml_buttons_after": 65,
+    "r68_one_overview_cta_native_verified": true,
+    "r68_two_connected_server_actions_native_verified": true,
+    "r68_secondary_menus_native_verified": true,
+    "r68_ctrl_k_tools_menu_source": true,
+    "r68_adaptive_safe_server_primary_native_verified": true,
+    "r68_wpf_popup_menu_contrast_native_verified": true,
+    "r68_source_ux_guidelines_review": "docs/UX-R68-COMPACT-CONTROL-CENTER.md",
+    "r68_source_net9_compile_pass": true,
+    "r68_native_ux_density_report_pass": true,
+    "r68_official_net10_ci_verified": false,
+    "r68_public_0_2_8_prerelease_published": false,
+    "r68_lenovo_v028_installed": false,
+    "r68_live_dell_readonly_inventory_verified": false,
+    "r68_gameplay_verified": false
   }
 }

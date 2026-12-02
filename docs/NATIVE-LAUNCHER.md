@@ -1,3 +1,7 @@
+## R68 compact contextual launcher UX (source candidate)
+
+See [the full research and implementation audit](UX-R68-COMPACT-CONTROL-CENTER.md). Five visible navigation choices replace the original eight exposed destinations. Tools and settings (Ctrl+K) retains terminal, backups, accounts, rescan and preferences. The connected-server panel shows one adaptive safe action and a More menu with all seven secondary operations instead of a wall of gold buttons. Overview shows a single next action; repeat copy/asset pagination and upgrades are hidden when irrelevant. Existing pinned SSH trust and compatibility rules are unchanged. UI density, secondary command reachability, actual WPF menu contrast and content-sized geometry have native QA gates. Live DELL inventory and visual owner acceptance remain pending.
+
 ## R67 post-SSH server readiness flow (v0.2.7 verified Windows release)
 
 **Feedback addressed:** On v0.2.6, release selection in a white Windows native ComboBox with inherited light TextBlock foreground became unreadable, asset table headers had the same issue, the second fingerprint-verification path was far from the primary CTA, and successful SSH returned to the wrong workspace when a client-version mismatch existed.

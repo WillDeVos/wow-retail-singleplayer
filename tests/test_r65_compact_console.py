@@ -17,7 +17,7 @@ class R65Acceptance(unittest.TestCase):
   self.assertEqual(server[0].tag,NS+"Grid")
   self.assertFalse(any(x.tag==NS+"ScrollViewer" for x in server.iter()))
   rows=server[0].find(NS+"Grid.RowDefinitions")
-  self.assertEqual(len(rows),5)
+  self.assertEqual(len(rows),6)
   for name in ("WizardBackButton","WizardNextButton","WizardAdvancedButton"):
    x=next(x for x in server.iter() if x.attrib.get("Name")==name)
    self.assertEqual(x.tag,NS+"Button")
@@ -75,5 +75,5 @@ class R65Acceptance(unittest.TestCase):
                "ServerFingerprint","ServerLoginPassword","ServerKeyPath"):
    self.assertIn('Name="'+name+'"',UI)
   self.assertIn('PinnedServerClientBuild',MODEL)
-  self.assertIn('AppVersion = "0.2.7-native-preview"',MODEL)
+  self.assertIn('AppVersion = "0.2.8-native-preview"',MODEL)
 if __name__=="__main__":unittest.main()
