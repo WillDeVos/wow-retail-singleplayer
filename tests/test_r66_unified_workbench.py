@@ -52,6 +52,7 @@ class R66UnifiedWorkbench(unittest.TestCase):
                  "_assetFiltered.Skip(","_savedCopyChoices.Skip(","_destinationChoices.Skip("):
    self.assertIn(marker,CODE)
   self.assertIn("AssetsListResized",CODE)
+  self.assertIn('Name="ClientInspectionLabel" Foreground="{StaticResource Secondary}" Text="No original retail installation selected." Margin="0,2,0,5"',UI)
   self.assertIn('Name="SavedCopiesList" Height="110"',UI)
   self.assertIn('Name="AssetsList" SizeChanged="AssetsListResized" Height="265"',UI)
   self.assertIn("ScrollViewer.VerticalScrollBarVisibility=\"Disabled\"",UI)

@@ -6,6 +6,8 @@ The entire native Windows GUI is reorganized as one maximized, 1920×1080-target
 
 **R66 Windows runner first gate:** Initial .NET 10 hosted compilation and synthetic tests succeeded, but the 24-view geometry test rejected narrowly clipped My Client and Releases lists on the runner. Reduced their list heights with explicit paging preserved; subsequent hosted recompilation remains pending.
 
+**Second hosted follow-up (pending):** Releases now passed its Windows runner geometry test. The client pane required a second compacting pass of information-label and progress margins, preserving every action. Local WPF QA passes; final runner recheck remains a release gate.
+
 **Source status and truthful acceptance:** built locally against available .NET 9 SDK as an equivalent native WPF syntax/geometry check, not an official .NET 10 publish. All 24 eight-workspace geometry combinations passed at 1920×1080, 1600×900, 1200×860; all 12 legacy SSH wizard views and readability + synthetic launcher self-test passed. The Windows GitHub CI .NET 10 release compile, real DELL SSH sign-in, server modifications, real gameplay and a published v0.2.6 executable remain **unverified** at this source-candidate stage. The current installed v0.2.5 launcher and saved retail game client are untouched.
 
 ## December 2, 2026 — R65 compact no-scroll server wizard, explicit private-LAN trust and embedded SSH console (0.2.5 source candidate)

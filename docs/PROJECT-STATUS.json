@@ -483,6 +483,7 @@
     "r66_live_dell_inline_console_verified": false,
     "r66_dell_configuration_changed": false,
     "r66_hosted_dotnet10_initial_workbench_geometry_fail": true,
-    "r66_runner_small_screen_compact_list_remediation_source": true
+    "r66_runner_small_screen_compact_list_remediation_source": true,
+    "r66_hosted_client_panel_margin_reduction_source": true
   }
 }

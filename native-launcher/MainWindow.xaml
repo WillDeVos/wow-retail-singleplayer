@@ -135,20 +135,20 @@
             <StackPanel Margin="0,3,0,5"><TextBox Name="OriginalPath" HorizontalAlignment="Stretch" />
             <WrapPanel><Button Content="Browse original…" Click="BrowseOriginal" Padding="10,6" />
               <Button Content="Discover" Click="DiscoverClient" Padding="10,6" />
-              </WrapPanel></StackPanel><TextBlock Name="ClientInspectionLabel" Foreground="{StaticResource Secondary}" Text="No original retail installation selected." Margin="0,6,0,20" />
+              </WrapPanel></StackPanel><TextBlock Name="ClientInspectionLabel" Foreground="{StaticResource Secondary}" Text="No original retail installation selected." Margin="0,2,0,5" />
             <TextBlock Style="{StaticResource SectionTitle}" Margin="0,0,0,8">Choose where to save your playable copy</TextBlock>
             <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,8">Choose a destination for a new copy, or select an existing verified copy below.</TextBlock>
             <ListBox Name="DestinationList" Height="36" Background="{StaticResource Surface}" Foreground="{StaticResource Foreground}" BorderThickness="0" SelectionChanged="DestinationSelected" ScrollViewer.VerticalScrollBarVisibility="Hidden" /><WrapPanel Margin="0,3,0,6"><Button Content="Previous" Padding="8,4" Click="PreviousDestinationPage"/><TextBlock Name="DestinationPageLabel" Text="Page 1 of 1" Foreground="{StaticResource Secondary}" Margin="5,0,8,0" VerticalAlignment="Center"/><Button Content="Next" Padding="8,4" Click="NextDestinationPage"/></WrapPanel>
             <StackPanel Margin="0,9,0,0"><TextBox Name="CopyDestination" HorizontalAlignment="Stretch" />
             <WrapPanel><Button Content="Choose folder…" Click="BrowseCopyDestination" Padding="10,6" />
               <Button Content="Check space" Click="CheckCopySpace" Padding="10,6" />
-              </WrapPanel></StackPanel><TextBlock Name="DiskInfo" Foreground="{StaticResource Secondary}" Text="Select an original game before choosing storage." Margin="0,8,0,15" />
+              </WrapPanel></StackPanel><TextBlock Name="DiskInfo" Foreground="{StaticResource Secondary}" Text="Select an original game before choosing storage." Margin="0,2,0,4" />
             <WrapPanel>
               <Button Name="CreateCopyButton" Content="Create verified game copy" Click="CreateCopy" />
               <Button Name="ResumeCopyButton" Content="Resume incomplete copy" Click="ResumeCopy" />
               <Button Name="PauseCopyButton" Content="Pause copy" Click="PauseCopy" IsEnabled="False" />
             </WrapPanel>
-            <ProgressBar Name="CopyProgressBar" Height="16" Minimum="0" Maximum="100" Foreground="{StaticResource Green}" Margin="0,14,0,7" />
+            <ProgressBar Name="CopyProgressBar" Height="16" Minimum="0" Maximum="100" Foreground="{StaticResource Green}" Margin="0,4,0,3" />
             <TextBlock Name="CopyProgressLabel" Text="Ready" Foreground="{StaticResource Secondary}" />
             </StackPanel></Border><Border Background="{StaticResource Surface}" CornerRadius="10" BorderBrush="#43556C" BorderThickness="1" Padding="15,10" Margin="4,3,7,3" Grid.Column="1"><StackPanel VerticalAlignment="Top"><TextBlock Style="{StaticResource SectionTitle}" Margin="0,0,0,8">My preserved client versions</TextBlock>
             <ListBox Name="SavedCopiesList" Height="110" Background="{StaticResource Surface}" Foreground="{StaticResource Foreground}" BorderThickness="0" ScrollViewer.VerticalScrollBarVisibility="Hidden" /><WrapPanel Margin="0,3,0,6"><Button Content="Previous" Padding="8,4" Click="PreviousCopyPage"/><TextBlock Name="ClientCopyPageLabel" Text="Page 1 of 1" Foreground="{StaticResource Secondary}" Margin="5,0,8,0" VerticalAlignment="Center"/><Button Content="Next" Padding="8,4" Click="NextCopyPage"/></WrapPanel>
