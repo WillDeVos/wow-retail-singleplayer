@@ -48,21 +48,21 @@ class R66UnifiedWorkbench(unittest.TestCase):
  def test_bounded_asset_and_client_page_controls(self):
   for name in ("AssetPageLabel","ClientCopyPageLabel","DestinationPageLabel"):
    self.assertIn('Name="'+name+'"',UI)
-  for marker in ("AssetPageSize = 6","SavedCopyPageSize = 4","DestinationPageSize = 2",
+  for marker in ("AssetPageSize = 4","SavedCopyPageSize = 2","DestinationPageSize = 1",
                  "_assetFiltered.Skip(","_savedCopyChoices.Skip(","_destinationChoices.Skip("):
    self.assertIn(marker,CODE)
   self.assertIn("AssetsListResized",CODE)
   self.assertIn('Name="ClientInspectionLabel" Foreground="{StaticResource Secondary}" Text="No original retail installation selected." Margin="0,2,0,5"',UI)
-  self.assertIn('Name="SavedCopiesList" Height="110"',UI)
-  self.assertIn('Name="AssetsList" SizeChanged="AssetsListResized" Height="265"',UI)
+  self.assertIn('Name="SavedCopiesList" Height="82"',UI)
+  self.assertIn('Name="AssetsList" SizeChanged="AssetsListResized" Height="192"',UI)
   self.assertIn("ScrollViewer.VerticalScrollBarVisibility=\"Disabled\"",UI)
  def test_real_native_wpf_probe_is_registered_for_all_pages(self):
   app=(ROOT/"native-launcher/App.xaml.cs").read_text("utf-8")
   probe=(ROOT/"native-launcher/Services/WorkbenchLayoutProbe.cs").read_text("utf-8")
   self.assertIn("--workbench-layout-report",app)
-  self.assertIn("views==24",probe)
+  self.assertIn("views==32",probe)
   self.assertIn("stack.DesiredSize.Height<=viewport+1",probe)
   self.assertIn("last.TranslatePoint(",probe)
-  for d in ("(1920.0,1080.0)","(1600.0,900.0)","(1200.0,860.0)"):
+  for d in ("(1920.0,1080.0)","(1600.0,900.0)","(1200.0,860.0)","(1024.0,720.0)"):
    self.assertIn(d,probe)
 if __name__=="__main__":unittest.main()

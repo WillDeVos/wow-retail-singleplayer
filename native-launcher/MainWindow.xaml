@@ -1,4 +1,4 @@
-<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:WoWRetailLauncher" x:Class="WoWRetailLauncher.MainWindow" Title="WoW Retail Single-Player — Control Center" Icon="Assets/wowrs.ico" Width="1640" Height="960" MinWidth="1000" MinHeight="700" WindowState="Maximized" WindowStartupLocation="CenterScreen" KeyDown="MainWindowKeyDown">
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:local="clr-namespace:WoWRetailLauncher" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="WoWRetailLauncher.MainWindow" Title="WoW Retail Single-Player — Control Center" Icon="Assets/wowrs.ico" Width="1640" Height="960" MinWidth="1000" MinHeight="700" WindowState="Maximized" WindowStartupLocation="CenterScreen" KeyDown="MainWindowKeyDown">
  <Window.Resources>
   <Style x:Key="WorkbenchTabs" TargetType="TabControl">
    <Setter Property="Background" Value="{StaticResource WindowBackground}" />
@@ -136,9 +136,17 @@
             <WrapPanel><Button Content="Browse original…" Click="BrowseOriginal" Padding="10,6" />
               <Button Content="Discover" Click="DiscoverClient" Padding="10,6" />
               </WrapPanel></StackPanel><TextBlock Name="ClientInspectionLabel" Foreground="{StaticResource Secondary}" Text="No original retail installation selected." Margin="0,2,0,5" />
-            <TextBlock Style="{StaticResource SectionTitle}" Margin="0,0,0,8">Choose where to save your playable copy</TextBlock>
+            <TextBlock Style="{StaticResource SectionTitle}" Margin="0,0,0,8">My preserved client versions</TextBlock>
+            <ListBox Name="SavedCopiesList" Height="82" Background="{StaticResource Surface}" Foreground="{StaticResource Foreground}" BorderThickness="0" ScrollViewer.VerticalScrollBarVisibility="Hidden" /><WrapPanel Margin="0,3,0,6"><Button Content="Previous" Padding="8,4" Click="PreviousCopyPage" /><TextBlock Name="ClientCopyPageLabel" Text="Page 1 of 1" Foreground="{StaticResource Secondary}" Margin="5,0,8,0" VerticalAlignment="Center" /><Button Content="Next" Padding="8,4" Click="NextCopyPage" /></WrapPanel>
+            <WrapPanel Margin="0,8,0,0">
+              <Button Content="Find existing verified copy…" Click="FindExistingCopy" />
+              <Button Content="Refresh copies" Click="RefreshCopies" />
+              <Button Content="Select verified copy" Click="SelectCopy" />
+              <Button Content="Check client/server compatibility" Click="CheckCompatibility" />
+            </WrapPanel>
+            </StackPanel></Border><Border Background="{StaticResource Surface}" CornerRadius="10" BorderBrush="#43556C" BorderThickness="1" Padding="15,10" Margin="4,3,7,3" Grid.Column="1"><StackPanel VerticalAlignment="Top"><TextBlock Style="{StaticResource SectionTitle}" Margin="0,0,0,8">Choose where to save your playable copy</TextBlock>
             <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,8">Choose a destination for a new copy, or select an existing verified copy below.</TextBlock>
-            <ListBox Name="DestinationList" Height="36" Background="{StaticResource Surface}" Foreground="{StaticResource Foreground}" BorderThickness="0" SelectionChanged="DestinationSelected" ScrollViewer.VerticalScrollBarVisibility="Hidden" /><WrapPanel Margin="0,3,0,6"><Button Content="Previous" Padding="8,4" Click="PreviousDestinationPage"/><TextBlock Name="DestinationPageLabel" Text="Page 1 of 1" Foreground="{StaticResource Secondary}" Margin="5,0,8,0" VerticalAlignment="Center"/><Button Content="Next" Padding="8,4" Click="NextDestinationPage"/></WrapPanel>
+            <ListBox Name="DestinationList" Height="36" Background="{StaticResource Surface}" Foreground="{StaticResource Foreground}" BorderThickness="0" SelectionChanged="DestinationSelected" ScrollViewer.VerticalScrollBarVisibility="Hidden" /><WrapPanel Margin="0,3,0,6"><Button Content="Previous" Padding="8,4" Click="PreviousDestinationPage" /><TextBlock Name="DestinationPageLabel" Text="Page 1 of 1" Foreground="{StaticResource Secondary}" Margin="5,0,8,0" VerticalAlignment="Center" /><Button Content="Next" Padding="8,4" Click="NextDestinationPage" /></WrapPanel>
             <StackPanel Margin="0,9,0,0"><TextBox Name="CopyDestination" HorizontalAlignment="Stretch" />
             <WrapPanel><Button Content="Choose folder…" Click="BrowseCopyDestination" Padding="10,6" />
               <Button Content="Check space" Click="CheckCopySpace" Padding="10,6" />
@@ -150,14 +158,6 @@
             </WrapPanel>
             <ProgressBar Name="CopyProgressBar" Height="16" Minimum="0" Maximum="100" Foreground="{StaticResource Green}" Margin="0,4,0,3" />
             <TextBlock Name="CopyProgressLabel" Text="Ready" Foreground="{StaticResource Secondary}" />
-            </StackPanel></Border><Border Background="{StaticResource Surface}" CornerRadius="10" BorderBrush="#43556C" BorderThickness="1" Padding="15,10" Margin="4,3,7,3" Grid.Column="1"><StackPanel VerticalAlignment="Top"><TextBlock Style="{StaticResource SectionTitle}" Margin="0,0,0,8">My preserved client versions</TextBlock>
-            <ListBox Name="SavedCopiesList" Height="110" Background="{StaticResource Surface}" Foreground="{StaticResource Foreground}" BorderThickness="0" ScrollViewer.VerticalScrollBarVisibility="Hidden" /><WrapPanel Margin="0,3,0,6"><Button Content="Previous" Padding="8,4" Click="PreviousCopyPage"/><TextBlock Name="ClientCopyPageLabel" Text="Page 1 of 1" Foreground="{StaticResource Secondary}" Margin="5,0,8,0" VerticalAlignment="Center"/><Button Content="Next" Padding="8,4" Click="NextCopyPage"/></WrapPanel>
-            <WrapPanel Margin="0,8,0,0">
-              <Button Content="Find existing verified copy…" Click="FindExistingCopy" />
-              <Button Content="Refresh copies" Click="RefreshCopies" />
-              <Button Content="Select verified copy" Click="SelectCopy" />
-              <Button Content="Check client/server compatibility" Click="CheckCompatibility" />
-            </WrapPanel>
             <TextBlock Name="ClientStatus" Foreground="{StaticResource Secondary}" Margin="0,10" Text="A complete SHA-256 verified copy is required before launching." />
           </StackPanel></Border></Grid></TabItem>
       <TabItem Header="Releases &amp; Updates" Name="ReleasesTab">
@@ -180,7 +180,7 @@
             <TextBlock Name="ReleasesStatus" Foreground="{StaticResource Secondary}" Margin="0,8" />
             <TextBlock Name="ReleaseUpdateSummary" Foreground="{StaticResource Foreground}" Margin="0,5,0,8" Text="Updates will be checked when the launcher opens." />
             <ComboBox Name="ReleaseSelector" DisplayMemberPath="Title" SelectionChanged="FilterReleases" Margin="0,8" />
-            </StackPanel></Border><Border Background="{StaticResource Surface}" CornerRadius="10" BorderBrush="#43556C" BorderThickness="1" Padding="15,10" Margin="4,3,7,3" Grid.Column="1"><StackPanel VerticalAlignment="Top"><ListView Name="AssetsList" SizeChanged="AssetsListResized" Height="265" SelectionMode="Single" Background="{StaticResource Surface}" Foreground="{StaticResource Foreground}" BorderBrush="#3F5570" ScrollViewer.VerticalScrollBarVisibility="Disabled" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+            </StackPanel></Border><Border Background="{StaticResource Surface}" CornerRadius="10" BorderBrush="#43556C" BorderThickness="1" Padding="15,10" Margin="4,3,7,3" Grid.Column="1"><StackPanel VerticalAlignment="Top"><ListView Name="AssetsList" SizeChanged="AssetsListResized" Height="192" SelectionMode="Single" Background="{StaticResource Surface}" Foreground="{StaticResource Foreground}" BorderBrush="#3F5570" ScrollViewer.VerticalScrollBarVisibility="Disabled" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
               <ListView.View><GridView>
                 <GridViewColumn Header="Component" Width="155" DisplayMemberBinding="{Binding Component}" />
                 <GridViewColumn Header="Platform" Width="95" DisplayMemberBinding="{Binding Platform}" />

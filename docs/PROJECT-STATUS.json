@@ -471,7 +471,7 @@
     "r66_source_native_inline_ssh_shell": true,
     "r66_source_sshnet_octaldigit_permission_fix": true,
     "r66_source_bounded_release_and_client_paging": true,
-    "r66_source_24_real_wpf_geometry_gate": true,
+    "r66_source_24_real_wpf_geometry_gate": false,
     "r66_lenovo_net9_24_view_wpf_geometry_pass": true,
     "r66_lenovo_net9_12_view_ssh_wizard_geometry_pass": true,
     "r66_lenovo_net9_synthetic_native_selftest_pass": true,
@@ -484,6 +484,10 @@
     "r66_dell_configuration_changed": false,
     "r66_hosted_dotnet10_initial_workbench_geometry_fail": true,
     "r66_runner_small_screen_compact_list_remediation_source": true,
-    "r66_hosted_client_panel_margin_reduction_source": true
+    "r66_hosted_client_panel_margin_reduction_source": true,
+    "r66_source_32_real_wpf_geometry_gate": true,
+    "r66_lenovo_net9_32_view_wpf_geometry_pass": true,
+    "r66_bounded_paging_rows_accessible": true,
+    "r66_balanced_client_workspace": true
   }
 }

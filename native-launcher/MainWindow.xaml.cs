@@ -35,13 +35,13 @@ public partial class MainWindow : Window
     private WindowState _windowBeforeFullscreen = WindowState.Maximized;
     private int _assetPage;
     private ReleaseAsset[] _assetFiltered = Array.Empty<ReleaseAsset>();
-    private const int AssetPageSize = 6;
+    private const int AssetPageSize = 4;
     private CopyChoice[] _savedCopyChoices = Array.Empty<CopyChoice>();
     private int _savedCopyPage;
-    private const int SavedCopyPageSize = 4;
+    private const int SavedCopyPageSize = 2;
     private StorageChoice[] _destinationChoices = Array.Empty<StorageChoice>();
     private int _destinationPage;
-    private const int DestinationPageSize = 2;
+    private const int DestinationPageSize = 1;
     private NativeLauncherUpdate? _latestNativeUpdate;
 
     public MainWindow() : this(false) { }

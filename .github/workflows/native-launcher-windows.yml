@@ -149,7 +149,7 @@ jobs:
           }
           Write-Host ('R65_NO_SCROLL_WPF_GEOMETRY_PASS: '+($qa|ConvertTo-Json -Compress))
 
-      - name: Verify native 8-workspace no-scroll workbench at 1920, 1600 and 1200 widths
+      - name: Verify native 8-workspace no-scroll workbench at 1920, 1600, 1200 and compact 1024 widths
         shell: pwsh
         run: |
           $ErrorActionPreference='Stop'
@@ -161,10 +161,10 @@ jobs:
             throw 'R66_NATIVE_DESKTOP_WORKBENCH_GEOMETRY_FAIL'
           }
           $qa=Get-Content $report -Raw | ConvertFrom-Json
-          if (!$qa.Passed -or $qa.ViewsChecked -ne 24 -or !$qa.NavigationVisible -or !$qa.ControlsFit -or !$qa.NoPageScrollbars) {
+          if (!$qa.Passed -or $qa.ViewsChecked -ne 32 -or !$qa.NavigationVisible -or !$qa.ControlsFit -or !$qa.NoPageScrollbars) {
             throw ('R66_CLIPPED_WORKSPACE: '+($qa|ConvertTo-Json -Compress))
           }
-          Write-Host ('R66_NATIVE_WPF_24_VIEW_NO_SCROLL_PASS: '+($qa|ConvertTo-Json -Compress))
+          Write-Host ('R66_NATIVE_WPF_32_VIEW_NO_SCROLL_PASS: '+($qa|ConvertTo-Json -Compress))
 
       - name: Package native launcher, GPL license and exact source provenance
         shell: pwsh
@@ -195,7 +195,7 @@ jobs:
             actual_selected_tab_form_contrast_qa=$true
             actual_linux_combo_selected_text_qa=$true
             embedded_application_icon_qa=$true
-            r66_no_scroll_24_view_wpf_qa=$true
+            r66_no_scroll_32_view_wpf_qa=$true
             r66_ssh_sftp_permission_mode_fixed_source=$true
             r66_embedded_ssh_console_source=$true
             contains_blizzard_game_data=$false
@@ -241,7 +241,7 @@ jobs:
           assert p['actual_selected_tab_form_contrast_qa']
           assert p['actual_linux_combo_selected_text_qa']
           assert p['embedded_application_icon_qa']
-          assert p['r66_no_scroll_24_view_wpf_qa']
+          assert p['r66_no_scroll_32_view_wpf_qa']
           assert p['r66_ssh_sftp_permission_mode_fixed_source']
           assert p['r66_embedded_ssh_console_source']
           PY
@@ -264,5 +264,5 @@ jobs:
             -R "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
             --title "Native Windows launcher v0.2.3 — readable setup and startup checks" \
-            --notes "Native WPF/.NET 10 Windows x64 self-contained EXE. R66 8-workspace unified no-scroll control center, 1920x1080 maximized desktop + F11 fullscreen, docked pinned-key SSH.NET console, SSH.NET SFTP permissions regression fix, 24 actual desktop geometry views verified. Automatic saved-copy discovery, dynamic next-step guidance, readable selection, SHA256 verified copy, GitHub releases, SSH/SFTP server management, SOAP player accounts and safe file backup/restore. Only synthetic-client QA performed. This is NOT a compatible retail WoW server or authenticated gameplay release." \
+            --notes "Native WPF/.NET 10 Windows x64 self-contained EXE. R66 8-workspace unified no-scroll control center, 1920x1080 maximized desktop + F11 fullscreen, docked pinned-key SSH.NET console, SSH.NET SFTP permissions regression fix, 32 actual desktop geometry views verified. Automatic saved-copy discovery, dynamic next-step guidance, readable selection, SHA256 verified copy, GitHub releases, SSH/SFTP server management, SOAP player accounts and safe file backup/restore. Only synthetic-client QA performed. This is NOT a compatible retail WoW server or authenticated gameplay release." \
             --prerelease

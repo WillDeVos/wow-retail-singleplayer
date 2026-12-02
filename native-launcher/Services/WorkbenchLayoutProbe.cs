@@ -17,7 +17,7 @@ public static class WorkbenchLayoutProbe
         var notes=new List<string>();
         var app=Application.Current
             ?? throw new InvalidOperationException("No WPF Application.");
-        foreach(var size in new[]{(1920.0,1080.0),(1600.0,900.0),(1200.0,860.0)})
+        foreach(var size in new[]{(1920.0,1080.0),(1600.0,900.0),(1200.0,860.0),(1024.0,720.0)})
         {
             var window=new MainWindow(skipStartup:true)
             {
@@ -58,7 +58,7 @@ public static class WorkbenchLayoutProbe
                                 && stack.DesiredSize.Height<=viewport+1
                                 && lastBottom<=viewport+1;
                             fit &=itemFit;
-                            detail+=$"{stack.DesiredSize.Height:F0}/{viewport:F0} ";
+                            detail+=$"{stack.DesiredSize.Height:F0}/{viewport:F0} last={lastBottom:F0} child={last?.Name} ";
                         }
                     }
                     controlsFit &=fit;
@@ -70,7 +70,7 @@ public static class WorkbenchLayoutProbe
         }
         // XAML pages are explicitly Grid/Control, never page-level ScrollViewers.
         var noPageScrollbars=true;
-        var passed=navVisible&&controlsFit&&noPageScrollbars && views==24;
+        var passed=navVisible&&controlsFit&&noPageScrollbars && views==32;
         return new Report(passed,views,navVisible,noPageScrollbars,controlsFit,
             string.Join("; ",notes));
     }

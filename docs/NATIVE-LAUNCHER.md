@@ -6,7 +6,7 @@
 
 **Fixed Linux permission error:** v0.2.5 used Convert.ToInt16("700",8) / Convert.ToInt16("600",8) before SftpClient.ChangePermissions, producing numeric 448/384 and an ArgumentOutOfRangeException because SSH.NET expects octal digits, not converted integers. R66 passes (short)700/(short)600; no key or remote permissions have yet been re-applied on DELL. Existing pinned identity, public-key append, remote 0700/0600 permission intent and validation are preserved.
 
-**Local/source QA:** WPF geometry gate checks all eight workspaces at 1920x1080, 1600x900, 1200x860: 24/24 passed on a developer-only .NET 9 build. Existing 12/12 SSH wizard geometry, contrast and synthetic self-test also pass. Official .NET 10 Windows GitHub CI, release publishing, local v0.2.6 installation and owner DELL login are pending at this source-candidate point. v0.2.5 remains the current shipped version until they pass.
+**Local/source QA:** WPF geometry gate checks all eight workspaces at 1920x1080, 1600x900, 1200x860 and 1024x720: 32/32 passed on a developer-only .NET 9 build. Existing 12/12 SSH wizard geometry, contrast and synthetic self-test also pass. Official .NET 10 Windows GitHub CI, release publishing, local v0.2.6 installation and owner DELL login are pending at this source-candidate point. v0.2.5 remains the current shipped version until they pass.
 
 # Native Windows launcher
 
