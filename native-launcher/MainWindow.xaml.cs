@@ -233,10 +233,10 @@ public partial class MainWindow : Window
     }
     private void RefreshCopies(object sender,RoutedEventArgs e) => RefreshCopiesInternal();
 
-    private void CancelLegacySnapshot(object sender, RoutedEventArgs e)
+    private void CancelLegacySnapshot(object sender,RoutedEventArgs e)
         => _legacyCancellation?.Cancel();
 
-    private async void BrowseLegacySnapshot(object sender, RoutedEventArgs e)
+    private async void BrowseLegacySnapshot(object sender,RoutedEventArgs e)
     {
         if (_legacyCancellation != null) return;
         var picker = new OpenFolderDialog {
