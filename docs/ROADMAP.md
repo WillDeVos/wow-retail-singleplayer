@@ -1,11 +1,11 @@
 ## R66 — one-window desktop workbench, no scrolling, usable SSH first login
 
-- **Locally compiled and tested source:** Eight workspaces under one max-size adaptive WPF control center; persistent navigation, F11 fullscreen, dynamic next action, compact two-column panels and explicit list paging instead of scrollbars.
-- **Locally source-tested repair:** Correct SSH.NET permission argument to (short)700 and (short)600, previously converted to 448 and 384 and throwing ArgumentOutOfRangeException(mode).
-- **Locally compiled source:** SSH shell embedded as a control center workspace with exact pinned host key and private key; no external PuTTY or separate window. Full VT/curses and live Linux sign-in acceptance remain not done.
+- **Shipped and verified:** Eight workspaces under one max-size adaptive WPF control center; persistent navigation, F11 fullscreen, dynamic next action, compact two-column panels and explicit list paging instead of scrollbars.
+- **Shipped; live Linux acceptance pending:** Correct SSH.NET permission argument to (short)700 and (short)600, previously converted to 448 and 384 and throwing ArgumentOutOfRangeException(mode).
+- **Shipped; live Linux acceptance pending:** SSH shell embedded as a control center workspace with exact pinned host key and private key; no external PuTTY or separate window. Full VT/curses and live Linux sign-in acceptance remain not done.
 - **Hosted QA correction (retest pending):** The .NET 10 runner exposed tiny clipping in the client and releases lists. Shortened those panes without removing paging or functionality; repeat actual hosted geometry before shipping.
 - **Hosted client-pane second correction (retest pending):** Removed excessive information and progress margins after runner identified the final two-pixel overflow. Continue fail-closed WPF proof.
-- **Native .NET 9 developer test:** 32 real WPF workspace/size checks, 12 legacy SSH wizard checks, synthetic self-test and readability passed. Production .NET 10 Windows CI and tested release are still pending.
+- **Native .NET 10 Windows CI and installed executable:** 32 real WPF workspaces, 12 legacy SSH wizard screens, native synthetic self-test and readability passed. Public v0.2.6 preview and LENOVO installation verified with SHA-256, two rollbacks retained. Actual first-login SSH/DELL server still pending.
 - **Future:** visual QA for 125%/150% DPI, Windows screen reader and keyboard use, eventual full VT console, authenticated server/retail-client compatibility work and real gameplay.
 
 # Roadmap

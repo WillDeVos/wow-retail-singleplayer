@@ -1,4 +1,4 @@
-## R66 unified desktop control center (source candidate)
+## R66 unified desktop control center (v0.2.6 verified Windows release)
 
 **Design:** replace v0.2.5's seven long top-tab pages with a true single-window desktop workbench, recommended initial maximized state and F11 borderless fullscreen (Escape restores). The left rail always exposes Overview, My Client, Releases & Updates, Servers, SSH console, Backups & Restore, Players and Settings & Source. A persistent top status and action bar and context-sensitive next-action card keep setup understandable. Two-column fixed panels use space rather than long form scrolling. Releases and client list controls have explicit Previous/Next pagination so users can reach everything with no scrollbar.
 
@@ -6,7 +6,7 @@
 
 **Fixed Linux permission error:** v0.2.5 used Convert.ToInt16("700",8) / Convert.ToInt16("600",8) before SftpClient.ChangePermissions, producing numeric 448/384 and an ArgumentOutOfRangeException because SSH.NET expects octal digits, not converted integers. R66 passes (short)700/(short)600; no key or remote permissions have yet been re-applied on DELL. Existing pinned identity, public-key append, remote 0700/0600 permission intent and validation are preserved.
 
-**Local/source QA:** WPF geometry gate checks all eight workspaces at 1920x1080, 1600x900, 1200x860 and 1024x720: 32/32 passed on a developer-only .NET 9 build. Existing 12/12 SSH wizard geometry, contrast and synthetic self-test also pass. Official .NET 10 Windows GitHub CI, release publishing, local v0.2.6 installation and owner DELL login are pending at this source-candidate point. v0.2.5 remains the current shipped version until they pass.
+**Release acceptance:** [.NET 10 Windows CI run 46936664335](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46936664335) passed all 32 workbench geometry checks at 1920x1080, 1600x900, 1200x860 and 1024x720, 12 SSH wizard views, contrast, original icon and synthetic copy/backup self-tests. Same executable installed and verified on LENOVO. Source commit 8c1df98280195d5ea15200c872c6db2c14ed062c, SHA-256 92b0328388f9ffe8f4397dece9f6867de7f2dded12a69503ce951e657ab40eda. Both v0.2.5 and v0.2.4 preserved for rollback, verified retail copies untouched. **Live DELL SSH onboarding, VT console applications and retail-compatible gameplay are not verified.**
 
 # Native Windows launcher
 
@@ -49,7 +49,7 @@ Remote password-bootstrap and sudo/service operations still require real disposa
 
 ## Download or build
 
-The [native Windows v0.2.5 preview](https://github.com/WillDeVos/wow-retail-singleplayer/releases/tag/v0.2.5-native-preview) is available as a self-contained EXE with SHA-256 checksums and GPL/third-party notices. Its Windows build and synthetic-game self-test passed. The older v0.1.0 preview bundles Python. Real remote password setup and actual retail gameplay remain unverified.
+The [native Windows v0.2.6 preview](https://github.com/WillDeVos/wow-retail-singleplayer/releases/tag/v0.2.6-native-preview) is available as a self-contained EXE with SHA-256 checksums and GPL/third-party notices. Its Windows build and synthetic-game self-test passed. The older v0.1.0 preview bundles Python. Real remote password setup and actual retail gameplay remain unverified.
 
 Contributors can build the open-source launcher on Windows with .NET 10 SDK:
 

@@ -476,9 +476,9 @@
     "r66_lenovo_net9_12_view_ssh_wizard_geometry_pass": true,
     "r66_lenovo_net9_synthetic_native_selftest_pass": true,
     "r66_lenovo_net9_ui_readability_pass": true,
-    "r66_dotnet10_ci_compilation_verified": false,
-    "r66_public_0_2_6_prerelease_published": false,
-    "r66_lenovo_v026_installed": false,
+    "r66_dotnet10_ci_compilation_verified": true,
+    "r66_public_0_2_6_prerelease_published": true,
+    "r66_lenovo_v026_installed": true,
     "r66_live_dell_ssh_password_bootstrap_verified": false,
     "r66_live_dell_inline_console_verified": false,
     "r66_dell_configuration_changed": false,
@@ -488,6 +488,18 @@
     "r66_source_32_real_wpf_geometry_gate": true,
     "r66_lenovo_net9_32_view_wpf_geometry_pass": true,
     "r66_bounded_paging_rows_accessible": true,
-    "r66_balanced_client_workspace": true
+    "r66_balanced_client_workspace": true,
+    "r66_hosted_32_view_geometry_pass": true,
+    "r66_installed_32_view_geometry_pass": true,
+    "r66_installed_12_view_ssh_wizard_pass": true,
+    "r66_installed_synthetic_selftest_pass": true,
+    "r66_installed_readability_pass": true,
+    "r66_windows_native_workflow_run": 46936664335,
+    "r66_release_source_commit": "8c1df98280195d5ea15200c872c6db2c14ed062c",
+    "r66_release_sha256": "92b0328388f9ffe8f4397dece9f6867de7f2dded12a69503ce951e657ab40eda",
+    "r66_release_exe_bytes": 146069006,
+    "r66_desktop_and_start_menu_shortcuts_verified": true,
+    "r66_v025_and_v024_rollback_preserved": true,
+    "r66_verified_client_files_preserved": 1780
   }
 }
