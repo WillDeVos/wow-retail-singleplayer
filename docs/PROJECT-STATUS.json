@@ -7,7 +7,7 @@
     "retail-client",
     "customizations"
   ],
-  "latest_handover": "docs/handovers/2026-12-02-r50-real-lenovo-source-verified-readonly-client-build-audit.md",
+  "latest_handover": "docs/handovers/2026-12-02-r51-versioned-retail-client-preservation-and-launcher-vault.md",
   "topology_wizard": {
     "plan_generator_implemented": true,
     "supported_layouts": [
@@ -310,6 +310,24 @@
     "r50_original_extractor_live_program_loader_verified": false,
     "r50_owner_extracted_maps_vmaps_mmaps_db2": false,
     "r50_original_worldserver_true_world_loading_verified": false,
-    "r50_lenovo_original_pin_read_only_qa_verified": true
+    "r50_lenovo_original_pin_read_only_qa_verified": true,
+    "r51_owner_lenovo_independent_retail_71240_snapshot_task_started": true,
+    "r51_owner_lenovo_original_retail_copy_to_separate_physical_nvme_verified": true,
+    "r51_owner_lenovo_snapshot_source_file_count": 1780,
+    "r51_owner_lenovo_snapshot_source_total_bytes": 140594443987,
+    "r51_owner_lenovo_copy_inventory_and_size_accepted": true,
+    "r51_owner_lenovo_all_file_sha256_copy_verified": false,
+    "r51_owner_lenovo_snapshot_marked_safe_to_play": false,
+    "r51_owner_lenovo_original_client_modified": false,
+    "r51_source_client_versioned_archive_worker_defined": true,
+    "r51_snapshot_ui_selects_only_verified_working_copies": true,
+    "r51_launcher_autopreserves_when_original_build_changes": true,
+    "r51_master_archive_never_used_for_portal_or_launch": true,
+    "r51_separate_writable_working_copy_task_defined": true,
+    "r51_real_writable_play_copy_created": false,
+    "r51_real_71240_server_login_accepted": false,
+    "r51_last_working_pair_live_verified": false,
+    "r51_recurring_windows_client_watcher_source_defined": true,
+    "r51_recurring_windows_client_watcher_installed": false
   }
 }

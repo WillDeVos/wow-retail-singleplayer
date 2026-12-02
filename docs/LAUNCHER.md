@@ -1,6 +1,16 @@
+# Launcher: immutable archives, separate playable copies and server-build selection (R51)
+
+The prior "installed game folder" workflow is deprecated. The Python/Tk custom launcher now has a **Safe client snapshots** tab. It discovers an unambiguous original retail installation for read-only inspection (on Windows), checks private snapshot receipts, and queues owner-local Windows Scheduled Tasks to preserve new builds as independent copies on a different physical disk. A matching pristine archive can be copied into a SECOND writable working directory; all game settings and portal edits are confined there. It never writes to the original Battle.net installation and will not select an unsealed archive for play. No game files leave the owner's machine.
+
+The launcher compares **exact four-number builds** to a real accepted server and connection-loader manifest. If the official install updates while the server is older, the launcher selects an older, sealed **writable working copy** if one actually exists and is supported. If not, it reports missing accepted compatibility instead of claiming gameplay. On the owner's host the first 12.1.7.71240 archive is currently in final full SHA256 verification and a server accepting this newer build is NOT yet established. The original source itself remains pinned to TrinityCore 12.1.5.70961.
+
+Read the detailed architecture, operational limits, capacity guard, fallback behavior and 71240 server-port options in [Client Version Vault](CLIENT-VERSION-VAULT.md).
+
+---
+
 # Windows launcher: version matching, client profiles and account management (R13)
 
-**Status:** Implemented source-only Python/Tk Windows launcher frontend, with offline unit tests. Full compatible TrinityCore worldserver/bnetserver binaries, a certified client protocol loader, and end-to-end account/gameplay tests DO NOT EXIST yet. A desktop GUI is not a game client connection patcher.
+**Status:** Existing Python/Tk launcher now includes versioned private client archives and separate writable working copies. Full original native server binaries and database-only QA were actually built and validated; complete compatible client protocol/login, gameplay and remote owner DELL deployment have NOT passed. The first 71240 independent archive is in full SHA256 verification and not yet accepted. Never use the original or archive for gameplay. A desktop GUI is not a game client connection patcher.
 
 ## Start the desktop launcher
 
@@ -16,7 +26,7 @@ Select any existing, independently obtained World of Warcraft retail game folder
 - A disagreement between executable and installation metadata produces UNKNOWN, not a guessed version.
 - Compare exact four-part client build to the server build receipt's supported_client_version. Unknown/missing acceptance is UNKNOWN and fails closed.
 - Mismatch shows BOTH versions and explicitly warns authentication, content, saves and gameplay may fail. **RECOMMENDED: restore a supported server Release matching your client, or wait for the next server release.**
-- The **Sync client version to server** button selects a DIFFERENT CLIENT INSTALLATION already owned/installed, verifies it matches, and switches the selected profile. **Restore original client choice** immediately switches back. No downloads, overwrites, copying or patching.
+- The **Select certified versioned working copy** button now selects only a verified writable copy made from a sealed private archive, not the live Blizzard installation. **Restore original client choice** immediately switches back. Historical R13 description only. R51 now schedules independent full private copies; originals are never modified.
 - Optional clearly labeled experimental mismatch acknowledgment PLUS confirmation allows deliberate unsupported testing. It still requires a genuine accepted server receipt and compatible owner-selected connection loader, and never guarantees login.
 
 No version-specific proprietary Blizzard files can be downloaded or redistributed by this public launcher; no automatic client downgrade is available. If desired, official Battle.net can update the visitor's authorized installation, but that may move it farther from the server build.
