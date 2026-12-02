@@ -34,7 +34,8 @@ class LegacySnapshotBridgeSafety(unittest.TestCase):
     def test_synthetic_native_real_file_tamper_rejected(self):
         self.assertIn("CheckSyntheticLegacyArchive(root,inspection)", SELFTEST)
         self.assertIn("reader.VerifyReadOnly(", SELFTEST)
-        self.assertIn('File.AppendAllText(Path.Combine(copy, "Data", "data", "0000.data"), "tampered")', SELFTEST)
+        self.assertIn('sameLengthBytes[0] ^= 0x40', SELFTEST)
+        self.assertIn('File.WriteAllBytes(changed, sameLengthBytes)', SELFTEST)
         self.assertIn("if (!rejected)", SELFTEST)
 
 if __name__=="__main__":
