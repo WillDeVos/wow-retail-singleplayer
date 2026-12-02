@@ -171,6 +171,12 @@ def check():
         "r43_first_original_worldserver_database_only_failed_schema",
         "r44_source_pinned_official_mysql_schema_migration_defined",
         "r44_only_disposable_schema_migrations_allowed",
+        "r42_real_worldserver_four_schema_connections_hosted_verified",
+        "r42_original_worldserver_database_only_exit_zero_verified",
+        "r44_real_native_worldserver_after_official_updates_verified",
+        "r44_original_source_schema_updates_applied_hosted_verified",
+        "r45_original_cmake_short12_revision_source_verified",
+        "r45_original_binary_attestation_source_defined",
         "windows_boost_bits_installer_verified_r22",
         "windows_boost_cmake_config_discovery_r22_failed",
         "windows_boost_exact_x64_config_discovery_source",
@@ -209,18 +215,17 @@ def check():
         "r40_production_dell_four_schema_ready",
         "r41_owner_dell_four_schema_recovery_verified",
         "r41_real_worldserver_and_retail_session_verified",
-        "r42_real_worldserver_four_schema_connections_hosted_verified",
-        "r42_original_worldserver_database_only_exit_zero_verified",
         "r42_exact_world_database_revision_verified",
         "r42_real_game_world_and_client_login_verified",
         "r43_original_real_worldserver_db_only_exit_zero",
-        "r44_real_native_worldserver_after_official_updates_verified",
-        "r44_original_source_schema_updates_applied_hosted_verified",
 
         "windows_boost_full_build_after_recovery_verified",
 
         "upstream_candidate_fixes_reviewed_and_adopted",
-        "production_source_auto_upgrade", "client_login_verified"
+        "production_source_auto_upgrade", "client_login_verified",
+        "r45_real_original_worldserver_full_workflow_green",
+        "r45_real_world_db_short12_revision_attested",
+        "r45_original_game_world_and_retail_client_started",
     )):
         raise ValueError("Unverified full server build/upstream merge/gameplay claimed")
     if not all(name in readme for name in (

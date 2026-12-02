@@ -86,6 +86,21 @@ class OriginalWorldserverOnlyTests(unittest.TestCase):
             self.assertNotIn("do_not_log",str(receipt))
             self.assertFalse(receipt["log_contents_exposed"])
 
+    def test_trinitycore_original_firstparty_twelve_character_git_hash(self):
+        full=probe.PIN
+        expected=full[:12]
+        result=probe.attest_original_git_revision(expected,full)
+        self.assertTrue(result["world_database_core_revision_matches_binary"])
+        self.assertTrue(result["original_pinned_full_source_hash_verified"])
+        self.assertEqual(result["original_firstparty_git_hash_length"],12)
+        for invalid in (full, full[:11], full[:13], full[:12]+"+", "unknown",
+                        "000000000000", full[:12].upper()):
+            with self.subTest(value=invalid), self.assertRaisesRegex(
+                probe.ProbeRefused,"REVISION_MISMATCH"):
+                probe.attest_original_git_revision(invalid,full)
+        with self.assertRaisesRegex(probe.ProbeRefused,"INVALID_ORIGINAL_SOURCE_PIN"):
+            probe.attest_original_git_revision(expected,"0"*39)
+
     def test_owner_only_proven_native_archived_binary_origin(self):
         s = WF.read_text(encoding="utf-8")
         self.assertIn("github.actor == 'WillDeVos'", s)

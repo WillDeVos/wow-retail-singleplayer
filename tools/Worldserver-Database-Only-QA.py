@@ -77,6 +77,21 @@ def classify_error(logfile):
             "mysql_error_codes": errors,
             "log_contents_exposed": False}
 
+def attest_original_git_revision(value, pinned_source_sha=PIN):
+    """Match original first-party cmake/genrev.cmake --short=12 HEAD.
+
+    Dirty source adds '+' in original CMake; source-built QA must be clean.
+    Never substitute vague regex or approximate hash match for verified source.
+    """
+    if not re.fullmatch(r"[a-f0-9]{40}", pinned_source_sha):
+        raise ProbeRefused("REFUSE_INVALID_ORIGINAL_SOURCE_PIN")
+    if value != pinned_source_sha[:12]:
+        raise ProbeRefused("REFUSE_ORIGINAL_WORLDSERVER_DATABASE_VERSION_REVISION_MISMATCH")
+    return {"world_database_core_revision_matches_binary": True,
+            "original_firstparty_git_hash_length": 12,
+            "original_pinned_full_source_hash_verified": True}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--binary", required=True, type=Path)
@@ -144,15 +159,14 @@ def main():
         ["mysql", f"--defaults-extra-file={args.mysql_client_config}", "-N", "-e", query],
         capture_output=True, text=True, check=True)
     revision = version.stdout.strip()
-    if revision != PIN:
-        raise ProbeRefused("REFUSE_ORIGINAL_WORLDSERVER_DATABASE_VERSION_REVISION_MISMATCH")
+    original_revision=attest_original_git_revision(revision)
     print(json.dumps({
         "qa": "SOURCE_PINNED_ORIGINAL_WORLDSERVER_FOUR_DATABASE_ONLY",
         "actual_binary_executed": True,
         "original_source_sha": PIN,
         "four_schema_database_connections_verified": True,
         "database_only_flag_used": True,
-        "world_database_core_revision_matches_binary": True,
+        **original_revision,
         "database_migration_automatic": True,
         "migration_source_pin": PIN,
         "only_disposable_schema_migrations": True,

@@ -122,6 +122,10 @@ jobs:
           grep -Fq 'Updates.EnableDatabases = 15' "$stage/config/worldserver.conf.dist"
           grep -Fq 'if (!UpdateDatabases())' "$scratch/source/src/server/database/Database/DatabaseLoader.cpp"
           grep -Fq 'MYSQL_PROTOCOL_SOCKET' "$scratch/source/src/server/database/Database/MySQLConnection.cpp"
+          # Original CMake GitRevision::GetHash is 12 chars, NOT full 40.
+          grep -Fq 'rev-parse --short=12 HEAD' "$scratch/source/cmake/genrev.cmake"
+          grep -Fq 'return TRINITY_GIT_COMMIT_HASH;' "$scratch/source/src/common/GitRevision.cpp"
+          test "$(git -C "$scratch/source" rev-parse --short=12 HEAD)" = "$(cut -c1-12 config/upstream.lock)"
           # Match exact original C++ MySQL driver's explicit dot-host Unix-socket branch.
           grep -Fq 'if (host != ".")' "$scratch/source/src/server/database/Database/MySQLConnection.cpp"
           grep -Fq 'MYSQL_PROTOCOL_SOCKET' "$scratch/source/src/server/database/Database/MySQLConnection.cpp"

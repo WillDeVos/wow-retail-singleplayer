@@ -7,7 +7,7 @@
     "retail-client",
     "customizations"
   ],
-  "latest_handover": "docs/handovers/2026-12-02-r44-source-pinned-official-sql-updater-native-worldserver-recovery.md",
+  "latest_handover": "docs/handovers/2026-12-02-r45-original-cmake-12-character-worldserver-revision-attestation.md",
   "topology_wizard": {
     "plan_generator_implemented": true,
     "supported_layouts": [
@@ -235,8 +235,8 @@
     "r42_real_native_source_built_worldserver_db_only_qa_defined": true,
     "r42_disposable_fourdb_no_game_port_policy_defined": true,
     "r42_original_compiled_worldserver_qa_binary_rebuilt": true,
-    "r42_real_worldserver_four_schema_connections_hosted_verified": false,
-    "r42_original_worldserver_database_only_exit_zero_verified": false,
+    "r42_real_worldserver_four_schema_connections_hosted_verified": true,
+    "r42_original_worldserver_database_only_exit_zero_verified": true,
     "r42_exact_world_database_revision_verified": false,
     "r42_real_game_world_and_client_login_verified": false,
     "r43_exact_original_cpp_mysql_socket_driver_verified": true,
@@ -248,7 +248,13 @@
     "r43_failed_native_source_built_worldserver_run": "https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46823613408",
     "r44_source_pinned_official_mysql_schema_migration_defined": true,
     "r44_only_disposable_schema_migrations_allowed": true,
-    "r44_real_native_worldserver_after_official_updates_verified": false,
-    "r44_original_source_schema_updates_applied_hosted_verified": false
+    "r44_real_native_worldserver_after_official_updates_verified": true,
+    "r44_original_source_schema_updates_applied_hosted_verified": true,
+    "r44_native_process_zero_postcheck_failed_url": "https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46824781025",
+    "r45_original_cmake_short12_revision_source_verified": true,
+    "r45_original_binary_attestation_source_defined": true,
+    "r45_real_original_worldserver_full_workflow_green": false,
+    "r45_real_world_db_short12_revision_attested": false,
+    "r45_original_game_world_and_retail_client_started": false
   }
 }
