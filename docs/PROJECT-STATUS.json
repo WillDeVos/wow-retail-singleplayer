@@ -53,7 +53,7 @@
     "native_ssh_optional_sudo_live_server_accepted": false,
     "requires_python_or_scheduled_tasks": false,
     "native_wpf_preview_release_published": true,
-    "native_wpf_preview_release_tag": "v0.2.2-native-preview",
+    "native_wpf_preview_release_tag": "v0.2.3-native-preview",
     "native_wpf_preview_release_source_commit": "3655c048fc6b822de1d7af7db3d0c578a9c5ad41",
     "native_wpf_preview_release_sha256": "3074312d74bf830a8802d7fa076073ffb4e8e6a9a33aabe7de1b5b6aff5cf2e9",
     "native_wpf_preview_windows_hosted_selftest_success": true
@@ -423,9 +423,12 @@
     "r63_high_contrast_selected_tab_and_server_labels_source": true,
     "r63_wpf_visual_tree_contrast_probe_source": true,
     "r63_verified_newer_native_release_selection_offline_test_source": true,
-    "r63_actual_wpf_visual_contrast_qa_passed": false,
-    "r63_native_0_2_3_public_prerelease_published": false,
-    "r63_owner_lenovo_executable_installed": false,
-    "r63_real_71240_private_world_login_verified": false
+    "r63_actual_wpf_visual_contrast_qa_passed": true,
+    "r63_native_0_2_3_public_prerelease_published": true,
+    "r63_owner_lenovo_executable_installed": true,
+    "r63_real_71240_private_world_login_verified": false,
+    "r63_live_forward_ui_self_update_verified": false,
+    "r63_contrast_form_label_ratio": 15.47,
+    "r63_contrast_selected_header_ratio": 8.98
   }
 }

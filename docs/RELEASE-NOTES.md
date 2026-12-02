@@ -6,7 +6,7 @@ After owner screenshots showed missing form labels, we corrected the selected-ta
 
 The launcher automatically checks GitHub's published release metadata **when opened**, while client inspection runs. It compares native versions, displays available updates on Overview and Releases, and lists published checksum-backed server/extractor/addon/database/configuration components. Update installation still requires an explicit click and SHA-256 verification; no retail client, remote server, or database is modified during checks.
 
-The release candidate is source-complete but should **not** be presented as a verified downloadable executable until Windows compilation, visual probe, and synthetic QA all pass. The separate installed 12.1.7.71240 retail version remains incompatible with the pinned 12.1.5.70961 server for verified gameplay.
+The **[v0.2.3 native Windows preview](https://github.com/WillDeVos/wow-retail-singleplayer/releases/tag/v0.2.3-native-preview)** is now published and installed on the owner LENOVO. The actual compiled executable passed Windows hosted WPF visual contrast QA and a second local executable visual test: plain and form labels 15.47:1, selected header 8.98:1. Synthetic copy/restore tests passed as well. The original verified client remains untouched. A complete forward update initiated by clicking the older UI is still not verified, so it is not claimed. The separate installed 12.1.7.71240 retail version remains incompatible with the pinned 12.1.5.70961 server for verified gameplay.
 
 ## December 2, 2026 — Easier setup and safer client preservation (native v0.2.1 / v0.2.2 previews)
 
