@@ -11,15 +11,23 @@ public static class SelfUpdater
     private static readonly Regex NativeTag = new(
         @"^v(?<version>\d{1,3}\.\d{1,3}\.\d{1,3})-native-preview$",RegexOptions.Compiled);
 
+    public static Version? NativePreviewVersion(string tag)
+    {
+        if (tag.Length>70) return null;
+        var match=NativeTag.Match(tag);
+        return match.Success && Version.TryParse(match.Groups["version"].Value,out var version)
+            ?version:null;
+    }
+
     public static bool IsNewerNativePreview(string tag,string installed)
     {
-        if (tag.Length>70 || installed.Length>70) return false;
-        var match=NativeTag.Match(tag);
+        if (installed.Length>70) return false;
+        var next=NativePreviewVersion(tag);
         var current=installed.EndsWith("-native-preview",StringComparison.Ordinal)
             ?installed[..^"-native-preview".Length]:installed;
-        return match.Success && Version.TryParse(match.Groups["version"].Value,out var next)
-            && Version.TryParse(current,out var active) && next>active;
+        return next is not null && Version.TryParse(current,out var active) && next>active;
     }
+
     private static string Sha(string file)
     {
         using var stream=File.OpenRead(file);

@@ -4,7 +4,7 @@ The project has four priorities: a reliable open-source release process; a compa
 
 | Component | Available now | Next goal |
 | --- | --- | --- |
-| Native Windows launcher | Native .NET 10 WPF v0.2.1 preview released; verified client-copy discovery and next-step guidance; v0.2.2 published native preview adds one-click opt-in update and saved local paths; frozen Windows synthetic QA passed | Validate a real forward update through the UI, test first-login SSH on disposable hosts, and publish accepted builds |
+| Native Windows launcher | v0.2.2 preview installed and SHA-256 verified; v0.2.3 source fixes unreadable selected-tab contents, improves server labels and checks published updates at startup | Validate a real forward update through the UI, test first-login SSH on disposable hosts, and publish accepted builds |
 | Client version management | Read-only original discovery, storage checks, independent checksum-verified copies | Maintain independently verified client versions and test full game launch only with a compatible realm; avoid duplicate copies |
 | Original Windows and Linux server | Original TrinityCore source builds and isolated database-only tests verified | Package reviewed binaries with full source, configs and license details; prove matching live realm/client login |
 | Windows extractors | Original four extractor programs built on hosted Windows and privately staged for QA | Verify use against an appropriate original client and correct source build without sharing game assets |

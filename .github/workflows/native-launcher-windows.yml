@@ -98,6 +98,27 @@ jobs:
           }
           Write-Host 'ACTUAL_NATIVE_WPF_SINGLE_EXE_SYNTHETIC_GAME_COPY_SHA256_AND_RESTORE_GREEN'
 
+      - name: Verify real WPF selected-tab and server-label contrast
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $exe=Join-Path $env:RUNNER_TEMP 'native-win64/WoW-Retail-Singleplayer.exe'
+          $report=Join-Path $env:RUNNER_TEMP 'native-wpf-readability.json'
+          $proc=Start-Process -FilePath $exe -ArgumentList @('--ui-readability-report',('"' + $report + '"')) -PassThru
+          if (-not $proc.WaitForExit(45000)) {
+            $proc.Kill()
+            throw 'WPF_UI_CONTRAST_PROBE_TIMED_OUT'
+          }
+          if ($proc.ExitCode -ne 0 -or -not (Test-Path $report)) {
+            throw ('WPF_UI_READABILITY_FAILED_'+$proc.ExitCode)
+          }
+          $qa=Get-Content $report -Raw | ConvertFrom-Json
+          if (!$qa.Passed -or $qa.PlainLabelContrast -lt 4.5 -or
+              $qa.FormLabelContrast -lt 4.5 -or $qa.SelectedHeaderContrast -lt 4.5) {
+            throw ('REFUSE_UNREADABLE_WPF_LABELS: '+($qa|ConvertTo-Json -Compress))
+          }
+          Write-Host ('WPF_SELECTED_TAB_AND_SERVER_FIELD_CONTRAST_PASS: '+($qa|ConvertTo-Json -Compress))
+
       - name: Package native launcher, GPL license and exact source provenance
         shell: pwsh
         run: |
@@ -114,7 +135,7 @@ jobs:
             source_repo='WillDeVos/wow-retail-singleplayer'
             source_commit=$env:GITHUB_SHA
             original_trinitycore_pin='2ce3ec2216f642850f1aa6c9a7a93c99f07666e9'
-            release='v0.2.2-native-preview'
+            release='v0.2.3-native-preview'
             platform='windows-x64'
             framework='.NET 10 WPF'
             self_contained_single_exe=$true
@@ -124,6 +145,7 @@ jobs:
             bundled_sshnet='2026.0.1'
             actual_exe_synthetic_copy_sha256_qa=$true
             actual_exe_synthetic_backup_restore_qa=$true
+            actual_selected_tab_form_contrast_qa=$true
             contains_blizzard_game_data=$false
             real_retail_world_login_verified=$false
           }
@@ -164,6 +186,7 @@ jobs:
           assert p['self_contained_single_exe'] and not p['contains_blizzard_game_data']
           assert p['actual_exe_synthetic_copy_sha256_qa']
           assert p['actual_exe_synthetic_backup_restore_qa']
+          assert p['actual_selected_tab_form_contrast_qa']
           PY
       - name: Publish original first-party native Windows PRE-RELEASE (NOT gameplay)
         env:
@@ -171,11 +194,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if gh release view v0.2.2-native-preview -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+          if gh release view v0.2.3-native-preview -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo "RELEASE_EXISTS: cannot overwrite an existing published artifact"
             exit 1
           fi
-          gh release create v0.2.2-native-preview \
+          gh release create v0.2.3-native-preview \
             native-release/WoW-Retail-Singleplayer-Native-win-x64.exe \
             native-release/SHA256SUMS \
             native-release/PROVENANCE.json \
@@ -183,6 +206,6 @@ jobs:
             native-release/THIRD-PARTY-NOTICES.md \
             -R "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
-            --title "Native open-source Windows launcher v0.2.2 — easy updates preview" \
+            --title "Native Windows launcher v0.2.3 — readable setup and startup checks" \
             --notes "Native WPF/.NET 10 Windows x64 self-contained EXE. Automatic saved-copy discovery, dynamic next-step guidance, readable selection, SHA256 verified copy, GitHub releases, SSH/SFTP server management, SOAP player accounts and safe file backup/restore. Only synthetic-client QA performed. This is NOT a compatible retail WoW server or authenticated gameplay release." \
             --prerelease

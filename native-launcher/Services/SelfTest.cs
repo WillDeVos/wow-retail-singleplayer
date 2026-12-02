@@ -43,6 +43,21 @@ public static class SelfTest
                 || SelfUpdater.IsNewerNativePreview("v0.2.2-native-preview","0.2.2-native-preview")
                 || SelfUpdater.IsNewerNativePreview("v0.1.0-launcher-preview","0.2.2-native-preview"))
                 throw new InvalidOperationException("Native launcher version comparison failed.");
+            var trusted=new ReleaseAsset("WoW-Retail-Singleplayer-Native-win-x64.exe",
+                1024,"https://github.com/WillDeVos/wow-retail-singleplayer/releases/download/test/fixture.exe",
+                new string('a',64),"Launcher","Windows");
+            var withoutDigest=trusted with { Sha256=null };
+            var candidate=ReleaseClient.FindLatestNativeUpdate(new[]
+            {
+                new ProjectRelease("v0.2.4-native-preview","valid",true,DateTimeOffset.UtcNow,
+                    "",new[]{trusted}),
+                new ProjectRelease("v0.2.5-native-preview","missing digest",true,DateTimeOffset.UtcNow,
+                    "",new[]{withoutDigest}),
+                new ProjectRelease("v0.2.2-native-preview","old",true,DateTimeOffset.UtcNow,
+                    "",new[]{trusted})
+            },LauncherConstants.AppVersion);
+            if(candidate?.Release.Tag!="v0.2.4-native-preview")
+                throw new InvalidOperationException("Verified release selection or downgrade prevention failed.");
             if (!SshFirstRun.SyntheticKeySerializationCheck())
                 throw new InvalidOperationException(
                     "Synthetic SSH first-login RSA key serialization test failed.");

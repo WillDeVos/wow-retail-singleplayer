@@ -32,7 +32,8 @@ class SmartSetupContracts(unittest.TestCase):
         self.assertIn("_settings.LocalServerDirectory=LocalServerPath.Text.Trim()",CODE)
         self.assertIn("_settings.BackupDirectory=BackupFolder.Text.Trim()",CODE)
     def test_one_click_verified_update(self):
-        self.assertIn("SelfUpdater.IsNewerNativePreview",CODE)
+        self.assertIn("SelfUpdater.IsNewerNativePreview",
+                      (ROOT/"native-launcher/Services/ReleaseClient.cs").read_text(encoding="utf-8"))
         self.assertIn("DownloadVerifiedAsync",CODE)
         self.assertIn("SelfUpdater.Begin",CODE)
         self.assertNotIn("No Scheduled Tasks",CODE)

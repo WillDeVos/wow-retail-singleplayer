@@ -15,6 +15,8 @@ public sealed record ProjectRelease(
     string Tag, string Title, bool Prerelease, DateTimeOffset Published,
     string Page, IReadOnlyList<ReleaseAsset> Assets);
 
+public sealed record NativeLauncherUpdate(ProjectRelease Release, ReleaseAsset Asset);
+
 public sealed class ReleaseClient
 {
     private static readonly HttpClient Http = new() {
@@ -53,6 +55,36 @@ public sealed class ReleaseClient
         if (lower.Contains("windows") || lower.EndsWith(".exe") || lower.Contains("win-x64"))
             return "Windows";
         return "Universal";
+    }
+
+    /// <summary>
+    /// Only recommend a strictly newer, exact-name native Windows executable with GitHub
+    /// asset SHA-256 metadata. Source-only, Python and unverified assets never qualify.
+    /// </summary>
+    public static NativeLauncherUpdate? FindLatestNativeUpdate(
+        IEnumerable<ProjectRelease> releases,string installedVersion)
+    {
+        return releases
+            .Where(r=>SelfUpdater.IsNewerNativePreview(r.Tag,installedVersion))
+            .OrderByDescending(r=>SelfUpdater.NativePreviewVersion(r.Tag))
+            .Select(r=>new NativeLauncherUpdate(r,r.Assets.FirstOrDefault(a=>
+                string.Equals(a.Name,"WoW-Retail-Singleplayer-Native-win-x64.exe",
+                    StringComparison.OrdinalIgnoreCase)
+                && a.Platform=="Windows" && a.Sha256 is not null
+                && ShaPattern.IsMatch(a.Sha256))!))
+            .FirstOrDefault(candidate=>candidate.Asset is not null);
+    }
+
+    public static string DescribePublishedComponents(IEnumerable<ProjectRelease> releases)
+    {
+        var components=new [] { "Server", "Extractors", "Addons", "Database", "Configuration" };
+        var available=releases.SelectMany(r=>r.Assets)
+            .Where(a=>a.Sha256 is not null && ShaPattern.IsMatch(a.Sha256))
+            .Select(a=>a.Component).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var published=components.Where(available.Contains).ToArray();
+        return published.Length>0
+            ?"Verified published components: "+string.Join(", ",published)+"."
+            :"No verified server, extractor, addon or database packages published yet.";
     }
 
     public async Task<IReadOnlyList<ProjectRelease>> GetReleasesAsync(CancellationToken ct)

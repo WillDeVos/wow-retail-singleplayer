@@ -418,6 +418,14 @@
     "r62_native_0_2_2_public_prerelease_published": true,
     "r62_live_self_update_end_to_end_verified": false,
     "r62_remote_ssh_disposable_host_verified": false,
-    "r62_local_server_backup_location_persistence_source_implemented": true
+    "r62_local_server_backup_location_persistence_source_implemented": true,
+    "r63_runtime_release_metadata_check_at_launcher_start_source": true,
+    "r63_high_contrast_selected_tab_and_server_labels_source": true,
+    "r63_wpf_visual_tree_contrast_probe_source": true,
+    "r63_verified_newer_native_release_selection_offline_test_source": true,
+    "r63_actual_wpf_visual_contrast_qa_passed": false,
+    "r63_native_0_2_3_public_prerelease_published": false,
+    "r63_owner_lenovo_executable_installed": false,
+    "r63_real_71240_private_world_login_verified": false
   }
 }

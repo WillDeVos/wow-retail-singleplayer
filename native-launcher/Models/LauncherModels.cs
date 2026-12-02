@@ -74,5 +74,5 @@ public static class LauncherConstants
     public const string Manifest = ".wowrs-copy-manifest.jsonl";
     public const string Lock = ".wowrs-copy.lock";
     public const long CapacityReserve = 5L * 1024 * 1024 * 1024;
-    public const string AppVersion = "0.2.2-native-preview";
+    public const string AppVersion = "0.2.3-native-preview";
 }

@@ -1,5 +1,13 @@
 # What's new
 
+## December 2, 2026 — Server-form readability and runtime update checks (v0.2.3 source)
+
+After owner screenshots showed missing form labels, we corrected the selected-tab style: **only the tab header changes colour**, never the contents of the selected page. Text labels now use a readable default foreground, server connection fields have explicit high-contrast labels and examples, and a real WPF selected-tab contrast probe checks form labels and the header.
+
+The launcher automatically checks GitHub's published release metadata **when opened**, while client inspection runs. It compares native versions, displays available updates on Overview and Releases, and lists published checksum-backed server/extractor/addon/database/configuration components. Update installation still requires an explicit click and SHA-256 verification; no retail client, remote server, or database is modified during checks.
+
+The release candidate is source-complete but should **not** be presented as a verified downloadable executable until Windows compilation, visual probe, and synthetic QA all pass. The separate installed 12.1.7.71240 retail version remains incompatible with the pinned 12.1.5.70961 server for verified gameplay.
+
 ## December 2, 2026 — Easier setup and safer client preservation (native v0.2.1 / v0.2.2 previews)
 
 The native launcher now finds already SHA-256 verified retail copies across local drives and remembers the chosen copy. The home screen reflects what is already configured and suggests one practical next action. Players can select an existing verified copy without making another large copy. If the current original has already been preserved, the launcher discourages unnecessary duplicate copying.

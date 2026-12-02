@@ -6,13 +6,21 @@ This application is a graphical Windows 11/x64 desktop program built from open-s
 
 | Screen | Purpose |
 | --- | --- |
-| Overview | See detected client/server state and the next setup action, without repeating completed steps |
+| Overview | See detected client/server state, the next setup action and automatic GitHub release/update status |
 | My Client | Find and reuse already verified copies across drives; create or resume a new independent copy only when needed |
 | Releases & Updates | See actual Windows/Linux packages, download and verify them, or check/install newer native Windows launcher previews |
-| Servers | Save SSH details, set up key sign-in using an initial password, test the server and manage preconfigured services |
+| Servers | Follow readable, labelled fields for host/LAN IP, SSH user, fingerprint and sign-in; manage existing server services only after connection |
 | Backups & Restore | Back up server files and safely restore to a new folder; database backup is a separate action |
 | Players | Manage accounts through a configured protected TrinityCore SOAP endpoint or SSH tunnel |
 | Settings & Source | Review the launcher version and open-source build instructions |
+
+## Automatic update checks
+
+On every normal application start, the launcher reads official GitHub release metadata without installing anything. It identifies newer native Windows launcher versions only when a release contains an exact-name Windows executable and GitHub SHA-256 digest; it also reports whether checksum-backed component packages are published. The current retail game copy and server are untouched by this read-only check. Select **Install** to approve downloading, verification, rollback preservation and restarting the native launcher. Previous Python previews never count as a native update.
+
+## Readable server fields
+
+The server connection screen separates **server address, platform, username and port** from **SSH fingerprint, key and one-time password**. All labels remain visible on selected tabs, and built-in visual QA verifies a contrast ratio of at least 4.5:1 for labels and the selected header. Using the fingerprint button alone does not establish server identity; verify the fingerprint independently on the server first.
 
 ## First remote connection with no SSH key
 

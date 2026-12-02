@@ -23,10 +23,13 @@ public partial class MainWindow : Window
     private ReleaseAsset? _stagedAsset;
     private ClientCopyReceipt? _selectedCopy;
     private bool _serverSessionVerified;
+    private bool _launcherUpdateBusy;
+    private NativeLauncherUpdate? _latestNativeUpdate;
 
     public MainWindow()
     {
         InitializeComponent();
+        SettingsVersionLabel.Text="Native launcher version: "+LauncherConstants.AppVersion;
         OriginalPath.Text = _settings.OriginalRetailRoot;
         CopyDestination.Text = _settings.CopiesDirectory;
         ServerHost.Text = _settings.ServerHost;
@@ -174,6 +177,9 @@ public partial class MainWindow : Window
     {
         RefreshCopiesInternal();
         MainTabs.SelectedItem=OverviewTab;
+        // Start a read-only release check at launch, in parallel with local game inspection.
+        // Never install any update or modify a server as a side effect of startup.
+        var releaseCheck=RefreshReleaseListAsync(false);
         Status(_selectedCopy==null
             ? "Choose an existing retail client or verified copy."
             : "Your verified client has been recognized. Review the next step.");
@@ -188,7 +194,7 @@ public partial class MainWindow : Window
                 await InspectAsync();
         }
         catch (Exception ex) { ClientInspectionLabel.Text=ex.Message; }
-        await RefreshReleaseListAsync(false);
+        await releaseCheck;
         RefreshSetupGuide();
     }
 
@@ -487,23 +493,50 @@ public partial class MainWindow : Window
     private async void RefreshReleases(object sender,RoutedEventArgs e)
         => await RefreshReleaseListAsync(true);
 
+    private void PresentRuntimeUpdates()
+    {
+        _latestNativeUpdate=ReleaseClient.FindLatestNativeUpdate(
+            _releases,LauncherConstants.AppVersion);
+        var native=_latestNativeUpdate is null
+            ? "Launcher "+LauncherConstants.AppVersion+" is current."
+            : "New launcher "+_latestNativeUpdate.Release.Tag+" available (SHA-256 verified metadata).";
+        var details=ReleaseClient.DescribePublishedComponents(_releases);
+        RuntimeUpdatesSummary.Text=native+" "+details;
+        ReleaseUpdateSummary.Text=native+" "+details;
+        var buttonText=_latestNativeUpdate is null
+            ? "Check for launcher updates"
+            : "Install "+_latestNativeUpdate.Release.Tag;
+        OverviewInstallUpdateButton.Content=buttonText;
+        SelfUpdateButton.Content=buttonText;
+    }
+
     private async Task RefreshReleaseListAsync(bool showError)
     {
         ReleasesStatus.Text="Checking official GitHub releases…";
+        RuntimeUpdatesSummary.Text="Checking all published components and launcher updates…";
+        ReleaseUpdateSummary.Text="Checking release versions and checksum availability…";
         try
         {
             var releases=await _releasesClient.GetReleasesAsync(CancellationToken.None);
             _releases=releases;
+            var previouslySelected=(ReleaseSelector.SelectedItem as ProjectRelease)?.Tag;
             ReleaseSelector.ItemsSource=releases;
-            if (releases.Count>0) ReleaseSelector.SelectedIndex=0;
-            ReleasesStatus.Text=$"{releases.Count} public release(s); assets are checked before staging.";
+            var selected=releases.ToList().FindIndex(r=>r.Tag==previouslySelected);
+            if (selected<0 && releases.Count>0) selected=0;
+            ReleaseSelector.SelectedIndex=selected;
+            ReleasesStatus.Text=$"{releases.Count} public release(s) checked at runtime; downloads require a valid SHA-256.";
             OverviewRelease.Text=releases.Count>0?releases[0].Tag:"No releases available";
             FilterReleaseAssets();
+            PresentRuntimeUpdates();
             RefreshSetupGuide();
         }
         catch(Exception ex)
         {
-            ReleasesStatus.Text="GitHub release check: "+ex.Message;
+            var notice="Update check unavailable: "+ex.Message
+                +". Your installed launcher and game were not changed. Retry from Releases & Updates.";
+            ReleasesStatus.Text=notice;
+            RuntimeUpdatesSummary.Text=notice;
+            ReleaseUpdateSummary.Text=notice;
             if (showError) Fail("GitHub release check",ex);
         }
     }
@@ -557,54 +590,53 @@ public partial class MainWindow : Window
 
     private async void SelfUpdate(object sender,RoutedEventArgs e)
     {
-        if (!SelfUpdateButton.IsEnabled) return;
+        if (_launcherUpdateBusy) return;
+        _launcherUpdateBusy=true;
         SelfUpdateButton.IsEnabled=false;
+        OverviewInstallUpdateButton.IsEnabled=false;
         try
         {
-            DownloadsLog.Text="Checking for a newer native launcher…";
-            var releases=await _releasesClient.GetReleasesAsync(CancellationToken.None);
-            _releases=releases;
-            var next=releases.Where(r=>SelfUpdater.IsNewerNativePreview(r.Tag,LauncherConstants.AppVersion))
-                .OrderByDescending(r=>r.Published)
-                .Select(r=>new {
-                    Release=r,
-                    Asset=r.Assets.FirstOrDefault(asset=>asset.Component=="Launcher"
-                        && asset.Platform=="Windows"
-                        && asset.Name.Contains("Native",StringComparison.OrdinalIgnoreCase)
-                        && asset.Name.EndsWith(".exe",StringComparison.OrdinalIgnoreCase)
-                        && !string.IsNullOrWhiteSpace(asset.Sha256))
-                }).FirstOrDefault(candidate=>candidate.Asset!=null);
-            if (next==null)
+            DownloadsLog.Text="Checking published native Windows versions…";
+            // Fetch fresh release metadata on user action even if the startup check already ran.
+            _releases=await _releasesClient.GetReleasesAsync(CancellationToken.None);
+            PresentRuntimeUpdates();
+            var update=_latestNativeUpdate;
+            if (update is null)
             {
-                DownloadsLog.Text="No newer verified native Windows launcher is available.";
+                DownloadsLog.Text="No newer checksum-backed native Windows launcher is available.";
                 MessageBox.Show(this,"You're using the latest available verified native launcher ("
                     +LauncherConstants.AppVersion+").","Launcher is up to date",
                     MessageBoxButton.OK,MessageBoxImage.Information);
                 return;
             }
-            var asset=next.Asset!;
             var answer=MessageBox.Show(this,
                 $"Installed launcher: {LauncherConstants.AppVersion}\n"
-                +$"Available verified update: {next.Release.Tag}\n\n"
+                +$"Available verified update: {update.Release.Tag}\n\n"
                 +"Download and SHA-256 verify the new Windows launcher, then install it?\n"
-                +"The previous executable will be kept for rollback. Your client and server files will not be changed.",
+                +"Your existing launcher will remain available for rollback. The original retail installation, "
+                +"preserved clients and server data will not be modified.",
                 "Update native launcher",MessageBoxButton.YesNo,MessageBoxImage.Question);
             if(answer!=MessageBoxResult.Yes)
             {
-                DownloadsLog.Text="Launcher update left unchanged.";return;
+                DownloadsLog.Text="Launcher update cancelled; no files changed.";return;
             }
-            DownloadsLog.Text="Downloading and verifying "+next.Release.Tag+"…";
+            DownloadsLog.Text="Downloading and checking SHA-256: "+update.Release.Tag;
             DownloadProgressBar.Value=0;
             var progress=new Progress<double>(p=>DownloadProgressBar.Value=p);
             var downloaded=await _releasesClient.DownloadVerifiedAsync(
-                asset,next.Release.Tag,progress,CancellationToken.None);
+                update.Asset,update.Release.Tag,progress,CancellationToken.None);
             _stagedFile=downloaded;
-            _stagedAsset=asset;
-            DownloadsLog.Text="Verified update downloaded. Restarting launcher…";
-            SelfUpdater.Begin(downloaded,asset.Sha256!);
+            _stagedAsset=update.Asset;
+            DownloadsLog.Text="Verified update staged. Replacing only this launcher and restarting…";
+            SelfUpdater.Begin(downloaded,update.Asset.Sha256!);
         }
         catch(Exception ex) { Fail("Native launcher update refused",ex); }
-        finally { SelfUpdateButton.IsEnabled=true; }
+        finally
+        {
+            _launcherUpdateBusy=false;
+            SelfUpdateButton.IsEnabled=true;
+            OverviewInstallUpdateButton.IsEnabled=true;
+        }
     }
 
     private readonly SshFirstRun _sshFirstRun = new();

@@ -60,6 +60,18 @@
                 </StackPanel>
               </Border>
             </UniformGrid>
+            <Border BorderBrush="#4B657C" BorderThickness="1" CornerRadius="9" Padding="14" Margin="0,0,0,19">
+              <StackPanel>
+                <TextBlock Foreground="{StaticResource Gold}" FontWeight="SemiBold" FontSize="16"
+                           Text="Software updates"/>
+                <TextBlock Name="RuntimeUpdatesSummary" Foreground="{StaticResource Secondary}"
+                           Margin="0,7,0,7" Text="Checking launcher and published components at startup…"/>
+                <WrapPanel>
+                  <Button Name="OverviewInstallUpdateButton" Content="Check for launcher update" Click="SelfUpdate"/>
+                  <Button Content="Browse published packages" Click="OpenReleases"/>
+                </WrapPanel>
+              </StackPanel>
+            </Border>
             <TextBlock Style="{StaticResource SectionTitle}">Your setup</TextBlock>
             <TextBlock Name="SetupClientStatus" Foreground="{StaticResource Secondary}" Margin="0,6" Text="Checking your saved clients…"/>
             <TextBlock Name="SetupServerStatus" Foreground="{StaticResource Secondary}" Margin="0,6" Text="Checking server configuration…"/>
@@ -147,6 +159,8 @@
               </ComboBox>
             </WrapPanel>
             <TextBlock Name="ReleasesStatus" Foreground="{StaticResource Secondary}" Margin="0,8"/>
+            <TextBlock Name="ReleaseUpdateSummary" Foreground="{StaticResource Foreground}"
+                       Margin="0,5,0,8" Text="Updates will be checked when the launcher opens."/>
             <ComboBox Name="ReleaseSelector" DisplayMemberPath="Title"
                       SelectionChanged="FilterReleases" Margin="0,8"/>
             <ListView Name="AssetsList" Height="245" SelectionMode="Single" Background="{StaticResource Surface}"
@@ -177,37 +191,50 @@
               Connect with your username and password the first time, verify the server fingerprint,
               and this launcher will set up SSH key sign-in for future visits. Passwords are never saved.
             </TextBlock>
-            <UniformGrid Columns="2">
-              <StackPanel Margin="0,0,14,0">
-                <TextBlock Text="Server operating system"/>
-                <ComboBox Name="ServerPlatform">
+            <UniformGrid Columns="2" Margin="0,12,0,0">
+              <StackPanel Margin="0,0,24,0">
+                <TextBlock Foreground="{StaticResource Gold}" FontSize="16" FontWeight="SemiBold">1. Server connection</TextBlock>
+                <TextBlock Style="{StaticResource Hint}">Enter details for the computer running your private server, not your Battle.net account.</TextBlock>
+                <TextBlock Style="{StaticResource FormLabel}" Text="Server operating system"/>
+                <ComboBox Name="ServerPlatform" AutomationProperties.Name="Server operating system">
                   <ComboBoxItem Content="Linux" IsSelected="True"/>
                   <ComboBoxItem Content="Windows"/>
                 </ComboBox>
-                <TextBlock Text="Hostname or LAN IP"/>
-                <TextBox Name="ServerHost"/>
-                <TextBlock Text="SSH username"/>
-                <TextBox Name="ServerUser"/>
-                <TextBlock Text="SSH port"/>
-                <TextBox Name="ServerPort" Text="22"/>
+                <TextBlock Style="{StaticResource FormLabel}" Text="Server address (hostname or local IP)"/>
+                <TextBox Name="ServerHost" AutomationProperties.Name="Server address"
+                         ToolTip="Example: 192.168.1.50 or a trusted LAN hostname. No http:// prefix."/>
+                <TextBlock Style="{StaticResource Hint}">Example: 192.168.1.50 or your server's LAN hostname.</TextBlock>
+                <TextBlock Style="{StaticResource FormLabel}" Text="SSH username on the server"/>
+                <TextBox Name="ServerUser" AutomationProperties.Name="Server SSH username"
+                         ToolTip="A user account that exists on the Linux or Windows server."/>
+                <TextBlock Style="{StaticResource FormLabel}" Text="SSH connection port"/>
+                <TextBox Name="ServerPort" Text="22" AutomationProperties.Name="SSH port"/>
+                <TextBlock Style="{StaticResource Hint}">The default is 22; change it only if your server uses another SSH port.</TextBlock>
               </StackPanel>
               <StackPanel>
-                <TextBlock Text="Private SSH key path"/>
+                <TextBlock Foreground="{StaticResource Gold}" FontSize="16" FontWeight="SemiBold">2. Secure sign-in</TextBlock>
+                <TextBlock Style="{StaticResource Hint}">For your first connection, confirm the SSH fingerprint independently. A private key can be created afterward.</TextBlock>
+                <TextBlock Style="{StaticResource FormLabel}" Text="Private SSH key (optional for first sign-in)"/>
                 <DockPanel>
                   <Button Content="Browse…" DockPanel.Dock="Right" Click="BrowseSshKey"/>
-                  <TextBox Name="ServerKeyPath"/>
+                  <TextBox Name="ServerKeyPath" AutomationProperties.Name="Private SSH key file path"
+                           ToolTip="Leave blank for the first password connection."/>
                 </DockPanel>
-                <TextBlock Text="Pinned server host fingerprint (SHA256:...)"/>
-                <TextBox Name="ServerFingerprint"/>
-                <TextBlock Text="One-time SSH login password (not saved)"/>
-                <PasswordBox Name="ServerLoginPassword" Background="{StaticResource Raised}"
-                             Foreground="White" Padding="8" Margin="0,5,0,10"/>
-                <TextBlock Text="Sudo password (Linux, only if a privileged action requests it)"/>
-                <PasswordBox Name="ServerSudoPassword" Background="{StaticResource Raised}"
-                             Foreground="White" Padding="8" Margin="0,5,0,10"/>
-                <TextBlock Text="Remote staging folder in your user home"/>
-                <TextBox Name="ServerStaging" Text="wowrs-staged"/>
-                <TextBlock Foreground="{StaticResource Secondary}" Text="Stage first. Never overwrite running server files."/>
+                <TextBlock Style="{StaticResource FormLabel}" Text="Verified server SSH fingerprint"/>
+                <TextBox Name="ServerFingerprint" AutomationProperties.Name="Verified server fingerprint"
+                         ToolTip="Expected format SHA256:... . Compare it with the server console."/>
+                <TextBlock Style="{StaticResource Hint}">Read it with the button below, then compare it with your server's trusted console before connecting.</TextBlock>
+                <TextBlock Style="{StaticResource FormLabel}" Text="One-time SSH login password"/>
+                <PasswordBox Name="ServerLoginPassword" Background="{StaticResource Raised}" Foreground="White"
+                             AutomationProperties.Name="One-time SSH login password"
+                             Padding="8" Margin="0,5,0,10"/>
+                <TextBlock Style="{StaticResource FormLabel}" Text="Sudo password (Linux, only if prompted)"/>
+                <PasswordBox Name="ServerSudoPassword" Background="{StaticResource Raised}" Foreground="White"
+                             AutomationProperties.Name="Optional Linux sudo password"
+                             Padding="8" Margin="0,5,0,10"/>
+                <TextBlock Style="{StaticResource FormLabel}" Text="Remote staging folder"/>
+                <TextBox Name="ServerStaging" Text="wowrs-staged" AutomationProperties.Name="Remote staging folder"/>
+                <TextBlock Style="{StaticResource Hint}">Safe staging location inside the server user's home. Running server files are not overwritten.</TextBlock>
               </StackPanel>
             </UniformGrid>
             <WrapPanel Margin="0,10">
@@ -325,7 +352,7 @@
               This launcher is freely rebuildable from the public C# source. Players do not need
               Visual Studio, Python or a separate .NET runtime installation.
             </TextBlock>
-            <TextBlock Text="Native launcher version: 0.2.1 preview" Margin="0,10,0,4"/>
+            <TextBlock Name="SettingsVersionLabel" Text="Native launcher version: checking…" Margin="0,10,0,4"/>
             <TextBlock Text="Original TrinityCore source pin: 2ce3ec2216f642850f1aa6c9a7a93c99f07666e9"
                        Foreground="{StaticResource Secondary}"/>
             <TextBlock Text="Last pinned original server client: 12.1.5.70961"
