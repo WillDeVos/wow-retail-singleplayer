@@ -7,7 +7,7 @@
     "retail-client",
     "customizations"
   ],
-  "latest_handover": "docs/handovers/2026-12-02-r38-two-schemas-verified-and-official-tdb-sha256-preflight.md",
+  "latest_handover": "docs/handovers/2026-12-02-r39-official-master-tdb-hosted-archive-inspection.md",
   "topology_wizard": {
     "plan_generator_implemented": true,
     "supported_layouts": [
@@ -202,6 +202,13 @@
     "r38_unverified_dev_world_hotfix_import_banned": true,
     "r38_local_tdb_archive_sha256_verified": false,
     "r38_four_schemas_hosted_verified": false,
-    "r38_real_worldserver_session_verified": false
+    "r38_real_worldserver_session_verified": false,
+    "r39_official_tdb_live_release_api_verifier_defined": true,
+    "r39_hosted_official_master_archive_download_and_qa_defined": true,
+    "r39_sevenzip_entry_path_verification_defined": true,
+    "r39_actual_official_tdb_sha256_hosted_verified": false,
+    "r39_actual_tdb_archive_integrity_hosted_verified": false,
+    "r39_actual_tdb_sql_filenames_hosted_verified": false,
+    "r39_full_world_hotfix_database_imported": false
   }
 }

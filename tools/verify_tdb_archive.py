@@ -45,6 +45,31 @@ def manifest(path=MANIFEST):
         raise TDBError("REFUSE_UNREVIEWED_OR_MISMATCHED_MASTER_TDB_RELEASE")
     return data
 
+def verify_release_api(path, data):
+    """Compare GitHub's LIVE official release API JSON against pinned immutable metadata."""
+    release = json.loads(Path(path).read_text(encoding="utf-8"))
+    fields = {
+        "tag_name": data["release_tag"],
+        "published_at": data["release_published_utc"],
+        "html_url": data["release_url"]
+    }
+    if any(release.get(k) != v for k,v in fields.items()):
+        raise TDBError("REFUSE_UPSTREAM_TDB_RELEASE_METADATA_CHANGED")
+    assets = [a for a in release.get("assets", []) if a.get("name") == data["asset_name"]]
+    if len(assets) != 1:
+        raise TDBError("REFUSE_OFFICIAL_MASTER_TDB_ASSET_MISSING")
+    asset = assets[0]
+    required = {
+        "size": data["asset_size_bytes"],
+        "digest": "sha256:"+data["asset_sha256"],
+        "browser_download_url": data["archive_download_url"]
+    }
+    if any(asset.get(k) != v for k,v in required.items()):
+        raise TDBError("REFUSE_OFFICIAL_MASTER_TDB_ASSET_DIGEST_OR_SIZE_CHANGED")
+    return {"official_live_api_verified": True,
+            "release_tag": data["release_tag"],
+            "asset_sha256": data["asset_sha256"]}
+
 def verify_archive(path, data):
     archive = Path(path)
     if not archive.is_absolute():
@@ -67,6 +92,7 @@ def verify_archive(path, data):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--archive", type=Path, help="already downloaded private absolute local official .7z path")
+    parser.add_argument("--release-json", type=Path, help="local JSON response from official GitHub release API")
     args = parser.parse_args()
     data = manifest()
     result = {
@@ -80,6 +106,8 @@ def main():
         "world_or_hotfix_data_imported": False,
         "retail_protocol_compatibility_verified": False,
     }
+    if args.release_json is not None:
+        result.update(verify_release_api(args.release_json, data))
     if args.archive is not None:
         result.update(verify_archive(args.archive, data))
     print(json.dumps(result, sort_keys=True))

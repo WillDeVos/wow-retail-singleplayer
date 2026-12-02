@@ -1,0 +1,83 @@
+name: Owner-only official master TDB archive integrity and SQL filename QA
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: original-master-tdb-archive-inspection
+  cancel-in-progress: false
+
+jobs:
+  verify-official-master-database-release:
+    if: github.actor == 'WillDeVos' && github.ref == 'refs/heads/main' && github.repository == 'WillDeVos/wow-retail-singleplayer'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 18
+    steps:
+      - name: Checkout approved public QA source with no credentials
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+
+      - name: Verify native distro and exact immutable official master release manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          . /etc/os-release
+          test "$ID" = ubuntu
+          test "$VERSION_ID" = 26.04
+          test "$(uname -m)" = x86_64
+          python3 tools/verify_tdb_archive.py
+          python3 -m unittest -q tests.test_tdb_archive tests.test_tdb_listing
+          python3 tools/check_docs.py
+
+      - name: Install system 7zip listing and archive-integrity tool on disposable runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends 7zip
+          command -v 7z
+
+      - name: Download exact official GitHub release privately verify original digest and inspect WITHOUT extraction
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "WillDeVos/wow-retail-singleplayer"
+          test "$GITHUB_ACTOR" = "WillDeVos"
+          test "$GITHUB_REF" = "refs/heads/main"
+          test "$RUNNER_OS" = "Linux"
+          scratch="$(mktemp -d "$RUNNER_TEMP/tdb-master-original-$GITHUB_RUN_ID-XXXXXXXX")"
+          chmod 700 "$scratch"
+          trap 'rm -rf -- "$scratch"' EXIT
+          archive="$scratch/TDB_full_1210.26091_2026_09_09.7z"
+          gh api repos/TrinityCore/TrinityCore/releases/tags/TDB1210.26091 > "$scratch/official-release.json"
+          python3 tools/verify_tdb_archive.py --release-json "$scratch/official-release.json"
+          timeout 600s gh release download TDB1210.26091 --repo TrinityCore/TrinityCore --pattern TDB_full_1210.26091_2026_09_09.7z --dir "$scratch"
+          test -f "$archive"
+          python3 tools/verify_tdb_archive.py --release-json "$scratch/official-release.json" --archive "$archive"
+          # Listing ONLY; never execute SQL or extract the database archive.
+          timeout 120s 7z l -slt -bd "$archive" > "$scratch/listing.slt"
+          python3 tools/inspect_tdb_7z_listing.py --listing "$scratch/listing.slt" | tee "$scratch/inspection.json"
+          # Validate internal 7z CRC/streams without writing decompressed SQL files.
+          timeout 300s 7z t -bd "$archive" > "$scratch/archive-integrity.txt"
+          grep -Fq 'Everything is Ok' "$scratch/archive-integrity.txt"
+          python3 - "$scratch/inspection.json" >> "$GITHUB_STEP_SUMMARY" <<'PYTHON'
+          import json,sys
+          from pathlib import Path
+          result=json.loads(Path(sys.argv[1]).read_text())
+          assert result["seven_zip_listing_safe"] is True
+          assert result["archive_extracted"] is False
+          assert result["sql_executed"] is False
+          print("## Original TrinityCore master TDB1210.26091 native archive verification")
+          print("Official GitHub release metadata, pinned byte size and SHA256: PASS")
+          print("Original compressed archive integrity and entry-path policy: PASS")
+          print("SQL filenames (read-only archive listing, never extracted):")
+          for item in result["sql_files"]:
+              print("- "+item["name"]+" ("+str(item["uncompressed_bytes"])+" bytes)")
+          print("World/hotfix SQL not imported; worldserver and retail client not started.")
+          PYTHON

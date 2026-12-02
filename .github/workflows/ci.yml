@@ -46,6 +46,7 @@ jobs:
           python -m unittest -v tests.test_ubuntu_qa
           python -m unittest -v tests.test_isolated_auth
           python -m unittest -v tests.test_tdb_archive
+          python -m unittest -v tests.test_tdb_listing
           python tools/verify_tdb_archive.py
       - name: Test custom launcher version and account safeguards
         shell: bash
@@ -125,6 +126,7 @@ jobs:
           python -m unittest -v tests.test_ubuntu_qa
           python -m unittest -v tests.test_isolated_auth
           python -m unittest -v tests.test_tdb_archive
+          python -m unittest -v tests.test_tdb_listing
           python tools/verify_tdb_archive.py
       - name: Test custom launcher version and account safeguards
         shell: pwsh

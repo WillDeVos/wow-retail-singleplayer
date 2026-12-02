@@ -28,6 +28,30 @@ class OfficialMasterTDBSafetyTests(unittest.TestCase):
                 with self.assertRaisesRegex(tdb.TDBError,"UNREVIEWED"):
                     tdb.manifest(path)
 
+    def test_real_release_api_metadata_validation(self):
+        manifest=tdb.manifest()
+        release={"tag_name":manifest["release_tag"],
+                 "published_at":manifest["release_published_utc"],
+                 "html_url":manifest["release_url"],
+                 "assets":[{"name":manifest["asset_name"],
+                            "size":manifest["asset_size_bytes"],
+                            "digest":"sha256:"+manifest["asset_sha256"],
+                            "browser_download_url":manifest["archive_download_url"]}]}
+        with tempfile.TemporaryDirectory() as temp:
+            path=Path(temp)/"release.json"
+            path.write_text(json.dumps(release),encoding="utf-8")
+            self.assertTrue(tdb.verify_release_api(path,manifest)["official_live_api_verified"])
+            for key,changed in (("tag_name","TDB335.26091"),
+                                ("published_at","1970-01-01T00:00:00Z")):
+                bad=dict(release,**{key:changed})
+                path.write_text(json.dumps(bad),encoding="utf-8")
+                with self.assertRaisesRegex(tdb.TDBError,"METADATA_CHANGED"):
+                    tdb.verify_release_api(path,manifest)
+            bad=dict(release,assets=[dict(release["assets"][0],digest="sha256:"+"0"*64)])
+            path.write_text(json.dumps(bad),encoding="utf-8")
+            with self.assertRaisesRegex(tdb.TDBError,"DIGEST_OR_SIZE_CHANGED"):
+                tdb.verify_release_api(path,manifest)
+
     def test_local_sha256_mismatch_fails_closed(self):
         with tempfile.TemporaryDirectory() as temp:
             data=dict(tdb.manifest())

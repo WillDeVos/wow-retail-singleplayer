@@ -2,6 +2,12 @@
 
 **There is no downloadable game-ready binary Release yet.** These are development changes, not claims that the retail client can log into a working worldserver. Versioned end-user Releases will be published only after both platform builds, licensing, data handling, real runtime QA and compatible-client acceptance.
 
+## 2 December 2026 — R39: Exact official TrinityCore master TDB archive hosted QA
+
+**New implementation:** An owner-only manual workflow on a standard disposable Ubuntu 26.04 GitHub-hosted runner re-fetches the exact upstream release TDB1210.26091 from TrinityCore/TrinityCore, checks original release metadata (tag, publish time, official asset name, exact byte size and SHA-256), downloads ONLY that official master .7z into private ephemeral runner storage, and verifies its actual SHA-256 before any reading. It then uses distro-packaged 7zip to list only SQL entry filenames and sizes, validate no archive traversal/duplicate/excessive expansion, and test 7z CRC/streams without extraction. The full database archive is never uploaded, committed, installed into DELL or imported into MySQL. Synthetic release API and listing-path regressions are added to both standard Windows/Ubuntu hosted source CI.
+
+**Verification boundary:** R38 upstream release metadata was verified and R37 real temporary MySQL auth/characters SQL succeeded (39 and 132 tables, live source-built bnetserver). R39's actual new hosted archive download, checksum, integrity and layout must be independently observed from its workflow run before any archive result can be claimed. Neither world/hotfix SQL import, actual game world, nor private retail character login is part of this milestone. Exact original TrinityCore source pin unchanged.
+
 ## 2 December 2026 — R38: Auth AND characters verified, official master database archive integrity preflight
 
 **Newly VERIFIED genuine second database:** Owner-only standard Ubuntu hosted run [46816128554](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46816128554) completed SUCCESS. Original immutable source pin, eight-file native GPL/SHA256 archive, private MySQL 8.4 scratch isolation, 39 auth tables AND 132 newly imported original character tables passed independently. Original bnetserver connected auth DB and real 127.0.0.1:21119 listener observed. World/hotfix SQL was not imported; worldserver/client gameplay remains UNVERIFIED.
