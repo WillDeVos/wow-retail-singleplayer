@@ -144,7 +144,7 @@ jobs:
             throw 'SERVER_WIZARD_REAL_WPF_GEOMETRY_FAILED'
           }
           $qa=Get-Content $report -Raw | ConvertFrom-Json
-          if (!$qa.Passed -or !$qa.NoPageScrollViewer -or !$qa.NavigationVisible -or !$qa.ContentFits -or $qa.StepsChecked -ne 8) {
+          if (!$qa.Passed -or !$qa.NoPageScrollViewer -or !$qa.NavigationVisible -or !$qa.ContentFits -or $qa.StepsChecked -ne 12) {
             throw ('SERVER_WIZARD_CLIPPED: '+($qa|ConvertTo-Json -Compress))
           }
           Write-Host ('R65_NO_SCROLL_WPF_GEOMETRY_PASS: '+($qa|ConvertTo-Json -Compress))

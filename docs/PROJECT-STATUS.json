@@ -451,6 +451,8 @@
     "r65_live_dell_ssh_console_verified": false,
     "r65_native_0_2_5_public_prerelease_published": false,
     "r65_lenovo_v025_installed": false,
-    "r65_dell_modified": false
+    "r65_dell_modified": false,
+    "r65_separate_stronger_trust_wizard_panel_source": true,
+    "r65_six_view_two_size_real_wpf_geometry_gate_source": true
   }
 }

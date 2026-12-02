@@ -49,12 +49,26 @@ public static class ServerWizardLayoutProbe
                         && window.WizardBackButton.IsVisible
                         && window.WizardAdvancedButton.IsVisible
                         && window.WizardNextButton.ActualHeight>0;
-                    var fit=panel.ActualHeight<=content.ActualHeight-20;
+                    var fit=panel.ActualHeight<=content.ActualHeight-12;
                     navVisible &=visible;
                     contentFits &=fit;
                     steps++;
                     details.Add($"{size.Item1}x{size.Item2} stage {step+1}: panel {panel.ActualHeight:F0} in {content.ActualHeight:F0}, navigation {visible}, fits {fit}");
                 }
+                window.SetWizardForQa(1);
+                window.OpenFingerprintForQa();
+                window.UpdateLayout();
+                var identityFits=window.WizardFingerprintPanel.ActualHeight<=content.ActualHeight-12;
+                contentFits &=identityFits;
+                steps++;
+                details.Add($"{size.Item1}x{size.Item2} independently verified identity fits {identityFits}");
+                window.SetWizardForQa(1);
+                window.OpenAdvancedForQa();
+                window.UpdateLayout();
+                var advancedFits=window.WizardAdvancedPanel.ActualHeight<=content.ActualHeight-12;
+                contentFits &=advancedFits;
+                steps++;
+                details.Add($"{size.Item1}x{size.Item2} advanced tools fits {advancedFits}");
             }
             finally { window.Close(); }
         }

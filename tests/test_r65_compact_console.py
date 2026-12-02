@@ -66,7 +66,7 @@ class R65Acceptance(unittest.TestCase):
   self.assertIn("NavigationVisible",probe)
   self.assertIn("ContentFits",probe)
   self.assertIn("R65_NO_SCROLL_WPF_GEOMETRY_PASS",workflow)
-  self.assertIn("StepsChecked -ne 8",workflow)
+  self.assertIn("StepsChecked -ne 12",workflow)
  def test_unrelated_features_preserved(self):
   for name in ("ServerStaging","ServerSudoPassword","ServerService",
                "ServerPlatform","ServerHost","ServerUser","ServerPort",

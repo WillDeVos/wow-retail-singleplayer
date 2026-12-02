@@ -197,7 +197,7 @@
               <ProgressBar Name="WizardProgress" Height="5" Margin="0,6,0,0" Maximum="4" Value="1" Foreground="{StaticResource Gold}"/>
             </StackPanel>
           </Border>
-          <Border Grid.Row="2" BorderBrush="#4B657C" BorderThickness="1" CornerRadius="8" Padding="14,10" ClipToBounds="True">
+          <Border Grid.Row="2" BorderBrush="#4B657C" BorderThickness="1" CornerRadius="8" Padding="14,6" ClipToBounds="True">
             <Grid>
               <StackPanel Name="WizardConnectionPanel">
                 <TextBlock Foreground="{StaticResource Gold}" FontSize="16" FontWeight="SemiBold" Text="Your server computer"/>
@@ -223,15 +223,24 @@
                           Content="I recognize this private server. Trust its fingerprint on first use."/>
                 <TextBlock Foreground="{StaticResource Secondary}" TextWrapping="Wrap" FontSize="12" Margin="20,0,0,8"
                            Text="First-use trust is convenient on a private LAN but cannot detect an existing network impersonator. Future connections will reject a changed fingerprint."/>
-                <Expander Header="Stronger verification (optional)" Foreground="{StaticResource Foreground}" Background="{StaticResource Surface}">
-                  <StackPanel Margin="10,4">
-                    <TextBlock Style="{StaticResource Hint}" Text="If you have trusted server-console access, compare its actual SSH host key before confirming."/>
-                    <Button Content="Copy Linux host-key verification command" HorizontalAlignment="Left" Click="CopyLinuxFingerprintCommand"/>
-                    <TextBlock Style="{StaticResource FormLabel}" Text="Independently confirmed fingerprint"/>
-                    <TextBox Name="ServerFingerprint" AutomationProperties.Name="Independently verified host fingerprint"/>
-                    <CheckBox Name="WizardFingerprintConfirmed" Foreground="{StaticResource Foreground}" Content="I confirmed this key on the server console."/>
-                  </StackPanel>
-                </Expander>
+                <Button Content="Verify through a trusted server console instead"
+                        HorizontalAlignment="Left" Click="OpenFingerprintVerification"/>
+              </StackPanel>
+              <StackPanel Name="WizardFingerprintPanel" Visibility="Collapsed">
+                <TextBlock Foreground="{StaticResource Gold}" FontSize="16" FontWeight="SemiBold"
+                           Text="Independently verify the host key"/>
+                <TextBlock Style="{StaticResource Hint}"
+                           Text="Use a trusted server console or authenticated administrator. The network fingerprint alone is not proof."/>
+                <Button Content="Copy Linux host-key verification command"
+                        HorizontalAlignment="Left" Click="CopyLinuxFingerprintCommand"/>
+                <TextBlock Style="{StaticResource FormLabel}" Text="Observed fingerprint"/>
+                <TextBlock Name="WizardTrustedObserved" Foreground="{StaticResource Foreground}" TextWrapping="NoWrap"/>
+                <TextBlock Style="{StaticResource FormLabel}" Text="Independently confirmed fingerprint"/>
+                <TextBox Name="ServerFingerprint" AutomationProperties.Name="Independently verified host fingerprint"/>
+                <CheckBox Name="WizardFingerprintConfirmed" Foreground="{StaticResource Foreground}"
+                          Content="I confirmed this key on the server console."/>
+                <Button Content="Back to quick setup" Click="CloseFingerprintVerification"
+                        HorizontalAlignment="Left" Margin="0,10,0,0"/>
               </StackPanel>
               <StackPanel Name="WizardSignInPanel" Visibility="Collapsed">
                 <TextBlock Foreground="{StaticResource Gold}" FontSize="16" FontWeight="SemiBold" Text="Secure first sign-in"/>

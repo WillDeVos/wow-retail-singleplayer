@@ -26,6 +26,7 @@ public partial class MainWindow : Window
     private int _wizardStep;
     private string? _observedEndpoint;
     private bool _advancedServerOpen;
+    private bool _fingerprintPanelOpen;
     private bool _hostKeyChanged;
     private bool _launcherUpdateBusy;
     private NativeLauncherUpdate? _latestNativeUpdate;
@@ -648,6 +649,8 @@ public partial class MainWindow : Window
     }
 
     internal void SetWizardForQa(int step) => SetWizardStep(step);
+    internal void OpenFingerprintForQa() => OpenFingerprintVerification(this,new RoutedEventArgs());
+    internal void OpenAdvancedForQa() => ToggleServerAdvanced(this,new RoutedEventArgs());
 
     private static readonly string[] WizardTitles={
         "Step 1 of 4 — Server details",
@@ -681,6 +684,8 @@ public partial class MainWindow : Window
         WizardProgress.Value=_wizardStep+1;
         WizardConnectionPanel.Visibility=_wizardStep==0?Visibility.Visible:Visibility.Collapsed;
         WizardIdentityPanel.Visibility=_wizardStep==1?Visibility.Visible:Visibility.Collapsed;
+        WizardFingerprintPanel.Visibility=Visibility.Collapsed;
+        _fingerprintPanelOpen=false;
         WizardSignInPanel.Visibility=_wizardStep==2?Visibility.Visible:Visibility.Collapsed;
         WizardVerifyPanel.Visibility=_wizardStep==3?Visibility.Visible:Visibility.Collapsed;
         WizardAdvancedPanel.Visibility=Visibility.Collapsed;
@@ -702,11 +707,27 @@ public partial class MainWindow : Window
             :"SSH connection has not yet been verified in this session.";
     }
 
+    private void OpenFingerprintVerification(object sender,RoutedEventArgs e)
+    {
+        if(_wizardStep!=1) return;
+        _fingerprintPanelOpen=true;
+        WizardFirstUseConfirmed.IsChecked=false;
+        WizardIdentityPanel.Visibility=Visibility.Collapsed;
+        WizardFingerprintPanel.Visibility=Visibility.Visible;
+        WizardTrustedObserved.Text=WizardObservedFingerprint.Text;
+        WizardStepLabel.Text="Step 2 of 4 — Independently verify";
+        WizardStepDescription.Text="Compare the server host key through a trusted channel";
+    }
+
+    private void CloseFingerprintVerification(object sender,RoutedEventArgs e)
+        => SetWizardStep(1);
+
     private void ToggleServerAdvanced(object sender,RoutedEventArgs e)
     {
         _advancedServerOpen=!_advancedServerOpen;
         WizardConnectionPanel.Visibility=Visibility.Collapsed;
         WizardIdentityPanel.Visibility=Visibility.Collapsed;
+        WizardFingerprintPanel.Visibility=Visibility.Collapsed;
         WizardSignInPanel.Visibility=Visibility.Collapsed;
         WizardVerifyPanel.Visibility=Visibility.Collapsed;
         WizardAdvancedPanel.Visibility=_advancedServerOpen?Visibility.Visible:Visibility.Collapsed;
@@ -734,6 +755,7 @@ public partial class MainWindow : Window
 
     private void WizardBack(object sender,RoutedEventArgs e)
     {
+        if(_fingerprintPanelOpen){SetWizardStep(1);return;}
         if(_wizardStep>0) SetWizardStep(_wizardStep-1);
         WizardFeedback.Text="You can review and correct the previous step.";
     }
@@ -777,7 +799,7 @@ public partial class MainWindow : Window
                 if(_observedEndpoint!=WizardEndpoint() ||
                    !WizardObservedFingerprint.Text.StartsWith("SHA256:",StringComparison.Ordinal))
                     throw new InvalidOperationException("The server identity has not been read yet. Use Read server identity.");
-                if(WizardFingerprintConfirmed.IsChecked==true)
+                if(_fingerprintPanelOpen && WizardFingerprintConfirmed.IsChecked==true)
                 {
                     if(!string.Equals(pinned,WizardObservedFingerprint.Text,StringComparison.Ordinal))
                         throw new InvalidOperationException("The trusted fingerprint does not match the observed host key.");
@@ -785,7 +807,7 @@ public partial class MainWindow : Window
                 }
                 else
                 {
-                    if(WizardFingerprintConfirmed.IsChecked!=true &&
+                    if((_fingerprintPanelOpen || WizardFingerprintConfirmed.IsChecked!=true) &&
                        WizardFirstUseConfirmed.IsChecked!=true)
                         throw new InvalidOperationException("Choose Trust this private server or verify its fingerprint independently.");
                     if(WizardFirstUseConfirmed.IsChecked==true)

@@ -39,7 +39,7 @@ class WizardAcceptance(unittest.TestCase):
   self.assertIn("<ApplicationIcon>Assets/wowrs.ico</ApplicationIcon>",PROJECT)
   self.assertIn('Icon="Assets/wowrs.ico"',UI)
  def test_wizard_source_strictly_preserves_trust_and_password_gates(self):
-  self.assertIn('WizardFingerprintConfirmed.IsChecked!=true &&',CODE)
+  self.assertIn('WizardFingerprintConfirmed.IsChecked!=true',CODE)
   self.assertIn('if(string.IsNullOrEmpty(ServerLoginPassword.Password))',CODE)
   self.assertIn('SshFirstRun.PreviewFingerprintAsync',CODE)
   self.assertIn('_sshFirstRun.InstallKeyAsync',CODE)

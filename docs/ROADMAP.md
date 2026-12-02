@@ -19,6 +19,7 @@ The launcher must not require Python, Windows Scheduled Tasks, PowerShell config
 
 Internal engineering handovers are maintained in a private archive and are not part of this public documentation.## R65 — compact wizard and native SSH console
 
+- **R65 geometry fix (hosted recheck pending):** independent fingerprint comparison uses a separate pane rather than an expanding control; Windows native QA now evaluates six wizard/advanced panels at two viewport sizes.
 - **Source candidate:** Fixed-grid wizard without a Servers page scrollbar; buttons visible regardless of active step; Advanced tools opens its own central panel.
 - **Source candidate:** Explicit trust-on-first-use for known private-LAN host, with warning and exact SHA-256 pin; optional out-of-band verified host trust, never silent.
 - **Source candidate:** Owned native WPF SSH shell window using pinned-key SSH.NET ShellStream, bounded memory, Older/Latest pages and no external terminal application. Basic line-oriented commands only, no full VT emulation.
