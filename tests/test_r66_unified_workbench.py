@@ -52,6 +52,8 @@ class R66UnifiedWorkbench(unittest.TestCase):
                  "_assetFiltered.Skip(","_savedCopyChoices.Skip(","_destinationChoices.Skip("):
    self.assertIn(marker,CODE)
   self.assertIn("AssetsListResized",CODE)
+  self.assertIn('Name="SavedCopiesList" Height="110"',UI)
+  self.assertIn('Name="AssetsList" SizeChanged="AssetsListResized" Height="265"',UI)
   self.assertIn("ScrollViewer.VerticalScrollBarVisibility=\"Disabled\"",UI)
  def test_real_native_wpf_probe_is_registered_for_all_pages(self):
   app=(ROOT/"native-launcher/App.xaml.cs").read_text("utf-8")

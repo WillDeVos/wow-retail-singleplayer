@@ -151,7 +151,7 @@
             <ProgressBar Name="CopyProgressBar" Height="16" Minimum="0" Maximum="100" Foreground="{StaticResource Green}" Margin="0,14,0,7" />
             <TextBlock Name="CopyProgressLabel" Text="Ready" Foreground="{StaticResource Secondary}" />
             </StackPanel></Border><Border Background="{StaticResource Surface}" CornerRadius="10" BorderBrush="#43556C" BorderThickness="1" Padding="15,10" Margin="4,3,7,3" Grid.Column="1"><StackPanel VerticalAlignment="Top"><TextBlock Style="{StaticResource SectionTitle}" Margin="0,0,0,8">My preserved client versions</TextBlock>
-            <ListBox Name="SavedCopiesList" Height="142" Background="{StaticResource Surface}" Foreground="{StaticResource Foreground}" BorderThickness="0" ScrollViewer.VerticalScrollBarVisibility="Hidden" /><WrapPanel Margin="0,3,0,6"><Button Content="Previous" Padding="8,4" Click="PreviousCopyPage"/><TextBlock Name="ClientCopyPageLabel" Text="Page 1 of 1" Foreground="{StaticResource Secondary}" Margin="5,0,8,0" VerticalAlignment="Center"/><Button Content="Next" Padding="8,4" Click="NextCopyPage"/></WrapPanel>
+            <ListBox Name="SavedCopiesList" Height="110" Background="{StaticResource Surface}" Foreground="{StaticResource Foreground}" BorderThickness="0" ScrollViewer.VerticalScrollBarVisibility="Hidden" /><WrapPanel Margin="0,3,0,6"><Button Content="Previous" Padding="8,4" Click="PreviousCopyPage"/><TextBlock Name="ClientCopyPageLabel" Text="Page 1 of 1" Foreground="{StaticResource Secondary}" Margin="5,0,8,0" VerticalAlignment="Center"/><Button Content="Next" Padding="8,4" Click="NextCopyPage"/></WrapPanel>
             <WrapPanel Margin="0,8,0,0">
               <Button Content="Find existing verified copy…" Click="FindExistingCopy" />
               <Button Content="Refresh copies" Click="RefreshCopies" />
@@ -180,7 +180,7 @@
             <TextBlock Name="ReleasesStatus" Foreground="{StaticResource Secondary}" Margin="0,8" />
             <TextBlock Name="ReleaseUpdateSummary" Foreground="{StaticResource Foreground}" Margin="0,5,0,8" Text="Updates will be checked when the launcher opens." />
             <ComboBox Name="ReleaseSelector" DisplayMemberPath="Title" SelectionChanged="FilterReleases" Margin="0,8" />
-            </StackPanel></Border><Border Background="{StaticResource Surface}" CornerRadius="10" BorderBrush="#43556C" BorderThickness="1" Padding="15,10" Margin="4,3,7,3" Grid.Column="1"><StackPanel VerticalAlignment="Top"><ListView Name="AssetsList" SizeChanged="AssetsListResized" Height="310" SelectionMode="Single" Background="{StaticResource Surface}" Foreground="{StaticResource Foreground}" BorderBrush="#3F5570" ScrollViewer.VerticalScrollBarVisibility="Disabled" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+            </StackPanel></Border><Border Background="{StaticResource Surface}" CornerRadius="10" BorderBrush="#43556C" BorderThickness="1" Padding="15,10" Margin="4,3,7,3" Grid.Column="1"><StackPanel VerticalAlignment="Top"><ListView Name="AssetsList" SizeChanged="AssetsListResized" Height="265" SelectionMode="Single" Background="{StaticResource Surface}" Foreground="{StaticResource Foreground}" BorderBrush="#3F5570" ScrollViewer.VerticalScrollBarVisibility="Disabled" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
               <ListView.View><GridView>
                 <GridViewColumn Header="Component" Width="155" DisplayMemberBinding="{Binding Component}" />
                 <GridViewColumn Header="Platform" Width="95" DisplayMemberBinding="{Binding Platform}" />
