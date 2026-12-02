@@ -453,6 +453,8 @@
     "r65_lenovo_v025_installed": false,
     "r65_dell_modified": false,
     "r65_separate_stronger_trust_wizard_panel_source": true,
-    "r65_six_view_two_size_real_wpf_geometry_gate_source": true
+    "r65_six_view_two_size_real_wpf_geometry_gate_source": true,
+    "r65_real_wpf_geometry_probe_measures_last_visible_control": true,
+    "r65_real_wpf_geometry_strict_hosted_passed": false
   }
 }

@@ -65,6 +65,8 @@ class R65Acceptance(unittest.TestCase):
   self.assertIn("new MainWindow(skipStartup:true)",probe)
   self.assertIn("NavigationVisible",probe)
   self.assertIn("ContentFits",probe)
+  self.assertIn("last.TranslatePoint(",probe)
+  self.assertIn("panel.DesiredSize.Height",probe)
   self.assertIn("R65_NO_SCROLL_WPF_GEOMETRY_PASS",workflow)
   self.assertIn("StepsChecked -ne 12",workflow)
  def test_unrelated_features_preserved(self):

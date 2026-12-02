@@ -9,6 +9,18 @@ public static class ServerWizardLayoutProbe
     public sealed record Report(bool Passed, string Detail, int StepsChecked,
         bool NoPageScrollViewer, bool NavigationVisible, bool ContentFits);
 
+    // StackPanel.ActualHeight can be stretched by its Grid parent. Instead test
+    // the actual last child position and the panel's measured desired height.
+    private static bool PanelFits(StackPanel panel,Border available,out double lastBottom)
+    {
+        var last=panel.Children.OfType<FrameworkElement>()
+            .LastOrDefault(x=>x.Visibility==Visibility.Visible && x.ActualHeight>0);
+        lastBottom=last is null?double.PositiveInfinity:
+            last.TranslatePoint(new Point(0,last.ActualHeight),panel).Y;
+        var viewport=available.ActualHeight-available.Padding.Top-available.Padding.Bottom;
+        return last is not null && lastBottom<=viewport+0.1
+            && panel.DesiredSize.Height<=viewport+0.1;
+    }
     public static Report Run()
     {
         var noScroll=true;
@@ -49,26 +61,26 @@ public static class ServerWizardLayoutProbe
                         && window.WizardBackButton.IsVisible
                         && window.WizardAdvancedButton.IsVisible
                         && window.WizardNextButton.ActualHeight>0;
-                    var fit=panel.ActualHeight<=content.ActualHeight-12;
+                    var fit=PanelFits(panel,content,out var visibleBottom);
                     navVisible &=visible;
                     contentFits &=fit;
                     steps++;
-                    details.Add($"{size.Item1}x{size.Item2} stage {step+1}: panel {panel.ActualHeight:F0} in {content.ActualHeight:F0}, navigation {visible}, fits {fit}");
+                    details.Add($"{size.Item1}x{size.Item2} stage {step+1}: last control {visibleBottom:F0} in {content.ActualHeight:F0}, navigation {visible}, fits {fit}");
                 }
                 window.SetWizardForQa(1);
                 window.OpenFingerprintForQa();
                 window.UpdateLayout();
-                var identityFits=window.WizardFingerprintPanel.ActualHeight<=content.ActualHeight-12;
+                var identityFits=PanelFits(window.WizardFingerprintPanel,content,out var identityBottom);
                 contentFits &=identityFits;
                 steps++;
-                details.Add($"{size.Item1}x{size.Item2} independently verified identity fits {identityFits}");
+                details.Add($"{size.Item1}x{size.Item2} independently verified identity bottom {identityBottom:F0} fits {identityFits}");
                 window.SetWizardForQa(1);
                 window.OpenAdvancedForQa();
                 window.UpdateLayout();
-                var advancedFits=window.WizardAdvancedPanel.ActualHeight<=content.ActualHeight-12;
+                var advancedFits=PanelFits(window.WizardAdvancedPanel,content,out var advancedBottom);
                 contentFits &=advancedFits;
                 steps++;
-                details.Add($"{size.Item1}x{size.Item2} advanced tools fits {advancedFits}");
+                details.Add($"{size.Item1}x{size.Item2} advanced tools bottom {advancedBottom:F0} fits {advancedFits}");
             }
             finally { window.Close(); }
         }
