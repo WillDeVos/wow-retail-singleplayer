@@ -1,13 +1,13 @@
 {
   "schema": 1,
-  "as_of_date": "2026-12-01",
+  "as_of_date": "2026-12-02",
   "priority_order": [
     "public-github",
     "server",
     "retail-client",
     "customizations"
   ],
-  "latest_handover": "docs/handovers/2026-12-02-r58-native-wpf-frozen-selftest-dispatcher-recovery.md",
+  "latest_handover": null,
   "topology_wizard": {
     "plan_generator_implemented": true,
     "supported_layouts": [
@@ -45,7 +45,13 @@
     "config_portal_backup_and_rollback_source_implemented": true,
     "local_soap_account_client_offline_tested": true,
     "live_account_creation_verified": false,
-    "live_game_connection_verified": false
+    "live_game_connection_verified": false,
+    "native_wpf_source_implemented": true,
+    "native_ssh_password_to_key_bootstrap_source": true,
+    "native_ssh_password_to_key_live_server_accepted": false,
+    "native_ssh_optional_sudo_source": true,
+    "native_ssh_optional_sudo_live_server_accepted": false,
+    "requires_python_or_scheduled_tasks": false
   },
   "updates": {
     "github_stable_release_readonly_check": true,

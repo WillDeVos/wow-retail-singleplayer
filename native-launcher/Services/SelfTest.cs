@@ -36,6 +36,9 @@ public static class SelfTest
             if (receipt.TotalFiles!=3 || verified?.FullSha256Verified!=true
                 || verified.VerifiedBytes!=inspection.TotalBytes)
                 throw new InvalidOperationException("Native WPF standalone retail SHA-256 copy failed.");
+            if (!SshFirstRun.SyntheticKeySerializationCheck())
+                throw new InvalidOperationException(
+                    "Synthetic SSH first-login RSA key serialization test failed.");
             var backups=new ServerBackups();
             var folder=Path.Combine(root,"private-backups");
             var archive=await backups.BackupAsync(original,folder,null,CancellationToken.None);

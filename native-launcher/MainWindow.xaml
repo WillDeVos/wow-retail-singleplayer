@@ -170,8 +170,8 @@
           <StackPanel Margin="14,18">
             <TextBlock Style="{StaticResource SectionTitle}">Your server — Windows or Linux</TextBlock>
             <TextBlock Style="{StaticResource Hint}">
-              Remote management uses the SSH library already included in this launcher. A private key
-              and a verified SSH host fingerprint are required. No password or private key is uploaded.
+              Connect with your username and password the first time, verify the server fingerprint,
+              and this launcher will set up SSH key sign-in for future visits. Passwords are never saved.
             </TextBlock>
             <UniformGrid Columns="2">
               <StackPanel Margin="0,0,14,0">
@@ -195,12 +195,20 @@
                 </DockPanel>
                 <TextBlock Text="Pinned server host fingerprint (SHA256:...)"/>
                 <TextBox Name="ServerFingerprint"/>
+                <TextBlock Text="One-time SSH login password (not saved)"/>
+                <PasswordBox Name="ServerLoginPassword" Background="{StaticResource Raised}"
+                             Foreground="White" Padding="8" Margin="0,5,0,10"/>
+                <TextBlock Text="Sudo password (Linux, only if a privileged action requests it)"/>
+                <PasswordBox Name="ServerSudoPassword" Background="{StaticResource Raised}"
+                             Foreground="White" Padding="8" Margin="0,5,0,10"/>
                 <TextBlock Text="Remote staging folder in your user home"/>
                 <TextBox Name="ServerStaging" Text="wowrs-staged"/>
                 <TextBlock Foreground="{StaticResource Secondary}" Text="Stage first. Never overwrite running server files."/>
               </StackPanel>
             </UniformGrid>
             <WrapPanel Margin="0,10">
+              <Button Content="Read SSH host fingerprint" Click="ReadHostFingerprint"/>
+              <Button Content="Connect with password &amp; create my SSH key" Click="BootstrapSshKey"/>
               <Button Content="Save server details" Click="SaveServer"/>
               <Button Content="Test SSH connection" Click="TestRemote"/>
               <Button Content="Stage selected release package by SFTP" Click="UploadServerPackage"/>
@@ -221,6 +229,9 @@
                   <Button Content="Start" Click="ServerStart"/>
                   <Button Content="Stop" Click="ServerStop"/>
                   <Button Content="Restart" Click="ServerRestart"/>
+              <CheckBox Name="UseSystemSudo" Content="Linux system service (sudo required)"
+                        VerticalAlignment="Center" Foreground="{StaticResource Foreground}"
+                        Margin="8,0,0,0"/>
                 </WrapPanel>
               </StackPanel>
             </Border>

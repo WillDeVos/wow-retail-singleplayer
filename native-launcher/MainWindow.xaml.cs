@@ -446,15 +446,74 @@ public partial class MainWindow : Window
         catch(Exception ex) { Fail("Native self-update refused",ex); }
     }
 
-    private RemoteProfile ReadRemoteProfile()
+    private readonly SshFirstRun _sshFirstRun = new();
+
+    private RemoteProfile ReadRemoteProfile(bool requireKey=true,
+        bool requirePinnedFingerprint=true)
     {
         if (!int.TryParse(ServerPort.Text,out var port))
             throw new InvalidOperationException("SSH port must be a number.");
         var profile=new RemoteProfile(ServerHost.Text.Trim(),port,ServerUser.Text.Trim(),
             Platform(ServerPlatform),ServerStaging.Text.Trim(),ServerKeyPath.Text.Trim(),
             ServerFingerprint.Text.Trim());
-        RemoteServer.Validate(profile);
+        RemoteServer.ValidateTarget(profile,requirePinnedFingerprint);
+        if (requireKey) RemoteServer.Validate(profile);
         return profile;
+    }
+
+    private async void ReadHostFingerprint(object sender,RoutedEventArgs e)
+    {
+        try
+        {
+            var target=ReadRemoteProfile(requireKey:false,requirePinnedFingerprint:false);
+            ServerLog.Text="Reading untrusted SSH server host fingerprint (no login password sent)…";
+            var observed=await SshFirstRun.PreviewFingerprintAsync(target,CancellationToken.None);
+            ServerLog.Text="Server presented fingerprint: "+observed+"\n\n"
+                +"IMPORTANT: Independently verify it with the server owner before typing it in "
+                +"the Pinned fingerprint box. This preview alone does NOT prove the server identity. "
+                +"On Linux, ask the server administrator to compare the correct host-key "
+                +"public file with ssh-keygen -lf; the SSH key algorithm must match.";
+        }
+        catch(Exception ex) { Fail("Could not read remote host identity",ex); }
+    }
+
+    private async void BootstrapSshKey(object sender,RoutedEventArgs e)
+    {
+        try
+        {
+            var target=ReadRemoteProfile(requireKey:false);
+            var oneTimePassword=ServerLoginPassword.Password;
+            if (string.IsNullOrEmpty(oneTimePassword))
+                throw new InvalidOperationException("Enter the SSH account password for initial setup.");
+            if (File.Exists(target.KeyPath))
+                throw new InvalidOperationException("A private key is already configured. Test it first, "
+                    +"or clear the key path to create a fresh dedicated launcher key.");
+            if (MessageBox.Show(this,
+                "Before entering your password, you must have verified the host fingerprint "
+                +"OUTSIDE this launcher (for example via the server console).\n\n"
+                +"Server: "+target.Host+"\n"
+                +"Expected SHA256 fingerprint: "+target.HostKeySha256+"\n\n"
+                +"Did you independently confirm this fingerprint?",
+                "Trust verified server and create SSH key",
+                MessageBoxButton.YesNo,MessageBoxImage.Warning)!=MessageBoxResult.Yes)
+                return;
+            ServerLog.Text="Connecting with one-time password, installing public key "
+                +"and testing key-only login…";
+            var generated=await _sshFirstRun.InstallKeyAsync(target,oneTimePassword,
+                CancellationToken.None);
+            ServerKeyPath.Text=generated;
+            SaveSettings();
+            ServerLog.Text="SSH key-based sign-in confirmed. New private key stored in "
+                +"your protected local user folder. Future server operations use this key. "
+                +"Your login password was NOT saved.";
+            OverviewServer.Text=target.Host+" (key sign-in verified)";
+        }
+        catch(Exception ex) { Fail("SSH first-time setup refused",ex); }
+        finally
+        {
+            ServerLoginPassword.Clear();
+            ServerSudoPassword.Clear();
+        }
     }
 
     private void BrowseSshKey(object sender,RoutedEventArgs e)
@@ -540,13 +599,17 @@ public partial class MainWindow : Window
         {
             ServerLog.Text="Remote "+action+"…";
             var profile=ReadRemoteProfile();
-            var result=action=="status"
-                ?await _remote.StatusAsync(profile,SelectedService(),CancellationToken.None)
-                :await _remote.ManageAsync(profile,SelectedService(),action,CancellationToken.None);
+            var result=UseSystemSudo.IsChecked==true
+                ?await _remote.ManageSystemServiceAsync(profile,SelectedService(),action,
+                    ServerSudoPassword.Password,CancellationToken.None)
+                :(action=="status"
+                    ?await _remote.StatusAsync(profile,SelectedService(),CancellationToken.None)
+                    :await _remote.ManageAsync(profile,SelectedService(),action,CancellationToken.None));
             ServerLog.Text="Remote "+SelectedService()+" "+action+": "+result;
             OverviewServer.Text=profile.Host+" (SSH verified)";
         }
         catch(Exception ex) { Fail("Remote service action refused",ex); }
+        finally { ServerSudoPassword.Clear(); }
     }
 
     private void BrowseLocalServer(object sender,RoutedEventArgs e)

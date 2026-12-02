@@ -12,7 +12,7 @@ public sealed class RemoteServer
     private static readonly Regex UsernamePattern=new(@"^[a-zA-Z_][a-zA-Z0-9._-]{0,63}$",RegexOptions.Compiled);
     private static readonly Regex NamePattern=new(@"^[a-zA-Z0-9._-]{1,120}$",RegexOptions.Compiled);
     private static readonly Regex KeyFingerprint=new(@"^SHA256:[a-zA-Z0-9+/]{40,50}$",RegexOptions.Compiled);
-    public static void Validate(RemoteProfile profile)
+    public static void ValidateTarget(RemoteProfile profile,bool requirePinnedFingerprint=true)
     {
         if (!HostPattern.IsMatch(profile.Host) ||
             !UsernamePattern.IsMatch(profile.User) ||
@@ -20,11 +20,19 @@ public sealed class RemoteServer
             profile.Platform is not ("Windows" or "Linux") ||
             !NamePattern.IsMatch(profile.RemoteDirectory) ||
             profile.RemoteDirectory is "." or ".." ||
-            !KeyFingerprint.IsMatch(profile.HostKeySha256) ||
-            !File.Exists(profile.KeyPath))
+            (requirePinnedFingerprint && !KeyFingerprint.IsMatch(profile.HostKeySha256)))
             throw new InvalidOperationException(
-                "Provide valid SSH host, username, port, existing private key, "
-                + "remote staging folder, and server fingerprint obtained independently.");
+                "Enter a valid server address, username, SSH port, platform, "
+                +"staging folder, and (for authenticated access) an independently "
+                +"verified host SHA-256 fingerprint.");
+    }
+
+    public static void Validate(RemoteProfile profile)
+    {
+        ValidateTarget(profile);
+        if (string.IsNullOrWhiteSpace(profile.KeyPath) || !File.Exists(profile.KeyPath))
+            throw new InvalidOperationException(
+                "No verified SSH private key. Use the first-time password setup in Servers.");
     }
 
     internal static ConnectionInfo Info(RemoteProfile profile)
@@ -45,12 +53,67 @@ public sealed class RemoteServer
             e.CanTrust=hash.Equals(p.HostKeySha256,StringComparison.Ordinal);
         };
 
-    private static void Pin(SftpClient client,RemoteProfile p) =>
+    internal static void Pin(SftpClient client,RemoteProfile p) =>
         client.HostKeyReceived += (_,e) =>
         {
             var hash="SHA256:"+Convert.ToBase64String(SHA256.HashData(e.HostKey)).TrimEnd('=');
             e.CanTrust=hash.Equals(p.HostKeySha256,StringComparison.Ordinal);
         };
+
+    public async Task<string> ManageSystemServiceAsync(RemoteProfile profile,
+        string component,string action,string? sudoPassword,CancellationToken ct)
+    {
+        Validate(profile);
+        if (profile.Platform!="Linux")
+            throw new InvalidOperationException("Sudo is available only for Linux servers.");
+        if (action is not ("status" or "start" or "stop" or "restart"))
+            throw new InvalidOperationException("Unsupported Linux service action.");
+        var name=component switch {
+            "worldserver"=>"wowrs-worldserver",
+            "bnetserver"=>"wowrs-bnetserver",
+            _=>throw new InvalidOperationException("Unknown server service.")
+        };
+        var command=action=="status"?"is-active":action;
+        var operation=$"systemctl {command} {name}.service";
+        return await Task.Run(() =>
+        {
+            ct.ThrowIfCancellationRequested();
+            using var client=new SshClient(Info(profile));
+            Pin(client,profile);
+            client.Connect();
+            if (string.IsNullOrEmpty(sudoPassword))
+            {
+                using var first=client.CreateCommand("sudo -n "+operation);
+                first.CommandTimeout=TimeSpan.FromSeconds(30);
+                var result=first.Execute();
+                if(first.ExitStatus!=0)
+                    throw new InvalidOperationException(
+                        "Sudo needs approval or a password. Enter it in the Sudo password "
+                        +"field, then retry. No password has been saved.");
+                return result.Trim();
+            }
+            // sudo -S reads stdin, NOT command line arguments, a shell command,
+            // logs, preferences or environment variables. No terminal echo.
+            using var sudo=client.CreateCommand("sudo -S -p '' "+operation);
+            sudo.CommandTimeout=TimeSpan.FromSeconds(35);
+            using var input=sudo.CreateInputStream();
+            var running=sudo.BeginExecute();
+            var bytes=System.Text.Encoding.UTF8.GetBytes(sudoPassword+"\n");
+            try
+            {
+                input.Write(bytes,0,bytes.Length);
+                input.Flush();
+            }
+            finally { CryptographicOperations.ZeroMemory(bytes); }
+            input.Close();
+            sudo.EndExecute(running);
+            if (sudo.ExitStatus!=0)
+                throw new InvalidOperationException(
+                    "Sudo or the requested system service operation was refused. "
+                    +"Check sudo permissions and service setup on the server.");
+            return sudo.Result.Trim();
+        },ct);
+    }
 
     public async Task<string> StatusAsync(RemoteProfile profile,string component,CancellationToken ct)
     {

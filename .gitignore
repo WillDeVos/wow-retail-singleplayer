@@ -83,3 +83,6 @@ obj/
 Thumbs.db
 node_modules/
 __pycache__/
+
+# Internal development handovers: private repository only.
+docs/handovers/

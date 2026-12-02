@@ -34,23 +34,19 @@ def check():
         "public-github", "server", "retail-client", "customizations"
     ]:
         raise ValueError("Invalid project status/priority schema")
-    latest = status.get("latest_handover", "")
-    handovers = list((ROOT / "docs/handovers").glob("*-r[0-9]*-*.md"))
-    if not handovers:
-        raise ValueError("No handovers exist")
-    def version(path):
-        match = re.search(r"-r(\d+)-", path.name)
-        return int(match.group(1)) if match else -1
-    newest = max(handovers, key=version)
-    if (ROOT / latest) != newest:
-        raise ValueError("Project status points to an outdated handover")
+    # Private development handovers are never tracked or linked from the public tree.
+    if status.get("latest_handover") is not None:
+        raise ValueError("Internal handover references must not be public")
+    if (ROOT / "docs/handovers").exists() and list(
+        (ROOT / "docs/handovers").glob("*.md")
+    ):
+        raise ValueError("Private handover documents are forbidden in public GitHub")
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    if latest not in readme:
-        raise ValueError("README latest handover link is stale")
+    if "docs/handovers/" in readme:
+        raise ValueError("Public README must not link to internal handovers")
     changelog = (ROOT / "docs/RELEASE-NOTES.md").read_text(encoding="utf-8")
-    match = re.search(r"-r(\d+)-", latest)
-    if not match or "R" + match.group(1) not in changelog:
-        raise ValueError("Dated release notes do not cover the latest engineering handover")
+    if "2026-12-02" not in changelog and "December 2, 2026" not in changelog:
+        raise ValueError("Public release notes need a current user-friendly update")
     updates = status.get("updates", {})
     if not all(updates.get(key) is True for key in (
         "github_stable_release_readonly_check", "windows_bits_verified_asset_staging_code",
@@ -373,7 +369,7 @@ def check():
     except (subprocess.CalledProcessError, FileNotFoundError):
         changed = []
     code_changed = any(
-        p.startswith(("server/", "client/", "tools/", ".github/workflows/"))
+        p.startswith(("server/", "client/", "native-launcher/", "tools/", ".github/workflows/"))
         or p == "CMakeLists.txt" for p in changed
     )
     if code_changed and (
@@ -381,11 +377,9 @@ def check():
         "docs/PROJECT-STATUS.json" not in changed
     ):
         raise ValueError("Engineering changes must update release notes AND truthful project status")
-    if code_changed and ("docs/ROADMAP.md" not in changed or not any(
-        re.search(r"docs/handovers/.*-r\d+-.*\.md$", p) for p in changed
-    )):
-        raise ValueError("Engineering changes must update roadmap AND durable handover in same commit")
-    print("DOCS_CONTRACT_PASS: latest handover, three visitor layouts, roadmap, source and truthful readiness status")
+    if code_changed and "docs/ROADMAP.md" not in changed:
+        raise ValueError("Engineering changes must update the public roadmap")
+    print("DOCS_CONTRACT_PASS: public docs, source guard, three layouts, truthful readiness and no public handovers")
     return 0
 
 if __name__ == "__main__":
