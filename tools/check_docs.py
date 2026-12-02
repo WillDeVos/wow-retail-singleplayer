@@ -200,6 +200,11 @@ def check():
         "r49_owner_retail_build_metadata_read_only_verified",
         "r49_original_upstream_master_matches_pin_verified",
         "r49_original_source_build_compatibility_readonly_gate_defined",
+        "r50_lenovo_actual_original_source_build_audit_executed",
+        "r50_lenovo_original_pin_read_only_qa_verified",
+        "r50_lenovo_raw_immutable_git_source_files_sha256_verified",
+        "r50_lenovo_native_powershell_ast_passed",
+        "r50_owner_current_client_71240_newer_than_auth_source_70961_verified",
         "windows_boost_bits_installer_verified_r22",
         "windows_boost_cmake_config_discovery_r22_failed",
         "windows_boost_exact_x64_config_discovery_source",
@@ -256,6 +261,10 @@ def check():
         "r49_owner_current_retail_build_supported_by_pinned_auth_source",
         "r49_owner_real_retail_login_verified",
         "r49_original_client_extraction_performed",
+        "r50_client_71240_authenticated_retail_login_verified",
+        "r50_original_extractor_live_program_loader_verified",
+        "r50_owner_extracted_maps_vmaps_mmaps_db2",
+        "r50_original_worldserver_true_world_loading_verified",
     )):
         raise ValueError("Unverified full server build/upstream merge/gameplay claimed")
     if not all(name in readme for name in (

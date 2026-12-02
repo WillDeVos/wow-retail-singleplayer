@@ -7,7 +7,7 @@
     "retail-client",
     "customizations"
   ],
-  "latest_handover": "docs/handovers/2026-12-02-r49-real-windows-qa-tools-lenovo-staged-client-build-compatibility.md",
+  "latest_handover": "docs/handovers/2026-12-02-r50-real-lenovo-source-verified-readonly-client-build-audit.md",
   "topology_wizard": {
     "plan_generator_implemented": true,
     "supported_layouts": [
@@ -301,6 +301,15 @@
     "r49_original_source_build_compatibility_readonly_gate_defined": true,
     "r49_owner_current_retail_build_supported_by_pinned_auth_source": false,
     "r49_owner_real_retail_login_verified": false,
-    "r49_original_client_extraction_performed": false
+    "r49_original_client_extraction_performed": false,
+    "r50_lenovo_actual_original_source_build_audit_executed": true,
+    "r50_lenovo_raw_immutable_git_source_files_sha256_verified": true,
+    "r50_lenovo_native_powershell_ast_passed": true,
+    "r50_owner_current_client_71240_newer_than_auth_source_70961_verified": true,
+    "r50_client_71240_authenticated_retail_login_verified": false,
+    "r50_original_extractor_live_program_loader_verified": false,
+    "r50_owner_extracted_maps_vmaps_mmaps_db2": false,
+    "r50_original_worldserver_true_world_loading_verified": false,
+    "r50_lenovo_original_pin_read_only_qa_verified": true
   }
 }
