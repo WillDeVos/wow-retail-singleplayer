@@ -39,8 +39,10 @@ public partial class MainWindow : Window
         ServerPlatform.SelectedIndex = _settings.ServerPlatform == "Windows" ? 1 : 0;
         DownloadPlatform.SelectedIndex = 0;
         ServerService.SelectedIndex = 0;
-        LocalServerPath.Text = Path.Combine(LocalSettings.Home, "servers");
-        BackupFolder.Text = Path.Combine(LocalSettings.Home, "backups");
+        LocalServerPath.Text = string.IsNullOrWhiteSpace(_settings.LocalServerDirectory)
+            ? Path.Combine(LocalSettings.Home, "servers") : _settings.LocalServerDirectory;
+        BackupFolder.Text = string.IsNullOrWhiteSpace(_settings.BackupDirectory)
+            ? Path.Combine(LocalSettings.Home, "backups") : _settings.BackupDirectory;
         Loaded += async (_,_) => await FirstLaunchAsync();
         Closing += (_,e) =>
         {
@@ -81,6 +83,8 @@ public partial class MainWindow : Window
         _settings.ServerHostKeySha256=ServerFingerprint.Text.Trim();
         _settings.ServerRemoteDirectory=ServerStaging.Text.Trim();
         _settings.ServerSshPort=int.TryParse(ServerPort.Text,out var port)?port:22;
+        _settings.LocalServerDirectory=LocalServerPath.Text.Trim();
+        _settings.BackupDirectory=BackupFolder.Text.Trim();
         LocalSettings.Save(_settings);
     }
 
@@ -551,24 +555,56 @@ public partial class MainWindow : Window
     private static void OpenUrl(string url) =>
         Process.Start(new ProcessStartInfo { FileName=url,UseShellExecute=true });
 
-    private void SelfUpdate(object sender,RoutedEventArgs e)
+    private async void SelfUpdate(object sender,RoutedEventArgs e)
     {
-        if (_stagedFile==null || _stagedAsset?.Sha256==null ||
-            !_stagedAsset.Name.Contains("Native",StringComparison.OrdinalIgnoreCase) ||
-            !_stagedAsset.Name.EndsWith(".exe",StringComparison.OrdinalIgnoreCase))
+        if (!SelfUpdateButton.IsEnabled) return;
+        SelfUpdateButton.IsEnabled=false;
+        try
         {
-            MessageBox.Show(this,"First select and download a NEW native Windows launcher "
-                +"release with a verified GitHub SHA-256 digest. The older Python preview is not an update.");
-            return;
+            DownloadsLog.Text="Checking for a newer native launcher…";
+            var releases=await _releasesClient.GetReleasesAsync(CancellationToken.None);
+            _releases=releases;
+            var next=releases.Where(r=>SelfUpdater.IsNewerNativePreview(r.Tag,LauncherConstants.AppVersion))
+                .OrderByDescending(r=>r.Published)
+                .Select(r=>new {
+                    Release=r,
+                    Asset=r.Assets.FirstOrDefault(asset=>asset.Component=="Launcher"
+                        && asset.Platform=="Windows"
+                        && asset.Name.Contains("Native",StringComparison.OrdinalIgnoreCase)
+                        && asset.Name.EndsWith(".exe",StringComparison.OrdinalIgnoreCase)
+                        && !string.IsNullOrWhiteSpace(asset.Sha256))
+                }).FirstOrDefault(candidate=>candidate.Asset!=null);
+            if (next==null)
+            {
+                DownloadsLog.Text="No newer verified native Windows launcher is available.";
+                MessageBox.Show(this,"You're using the latest available verified native launcher ("
+                    +LauncherConstants.AppVersion+").","Launcher is up to date",
+                    MessageBoxButton.OK,MessageBoxImage.Information);
+                return;
+            }
+            var asset=next.Asset!;
+            var answer=MessageBox.Show(this,
+                $"Installed launcher: {LauncherConstants.AppVersion}\n"
+                +$"Available verified update: {next.Release.Tag}\n\n"
+                +"Download and SHA-256 verify the new Windows launcher, then install it?\n"
+                +"The previous executable will be kept for rollback. Your client and server files will not be changed.",
+                "Update native launcher",MessageBoxButton.YesNo,MessageBoxImage.Question);
+            if(answer!=MessageBoxResult.Yes)
+            {
+                DownloadsLog.Text="Launcher update left unchanged.";return;
+            }
+            DownloadsLog.Text="Downloading and verifying "+next.Release.Tag+"…";
+            DownloadProgressBar.Value=0;
+            var progress=new Progress<double>(p=>DownloadProgressBar.Value=p);
+            var downloaded=await _releasesClient.DownloadVerifiedAsync(
+                asset,next.Release.Tag,progress,CancellationToken.None);
+            _stagedFile=downloaded;
+            _stagedAsset=asset;
+            DownloadsLog.Text="Verified update downloaded. Restarting launcher…";
+            SelfUpdater.Begin(downloaded,asset.Sha256!);
         }
-        if (MessageBox.Show(this,
-            "Replace this native portable launcher with the SHA-256 verified downloaded version?\n"
-            +"A temporary copy of this same executable applies the update after exit. "
-            +"The previous EXE is retained for rollback. No Scheduled Tasks or scripts are needed.",
-            "Self-update native launcher",MessageBoxButton.YesNo,
-            MessageBoxImage.Question)!=MessageBoxResult.Yes) return;
-        try { SelfUpdater.Begin(_stagedFile,_stagedAsset.Sha256); }
-        catch(Exception ex) { Fail("Native self-update refused",ex); }
+        catch(Exception ex) { Fail("Native launcher update refused",ex); }
+        finally { SelfUpdateButton.IsEnabled=true; }
     }
 
     private readonly SshFirstRun _sshFirstRun = new();
@@ -745,12 +781,21 @@ public partial class MainWindow : Window
     private void BrowseLocalServer(object sender,RoutedEventArgs e)
     {
         var dialog=new OpenFolderDialog{Title="Select your local server files/configs folder"};
-        if (dialog.ShowDialog(this)==true) LocalServerPath.Text=dialog.FolderName;
+        if (dialog.ShowDialog(this)==true)
+        {
+            LocalServerPath.Text=dialog.FolderName;
+            SaveSettings();
+            RefreshSetupGuide();
+        }
     }
     private void BrowseBackupFolder(object sender,RoutedEventArgs e)
     {
         var dialog=new OpenFolderDialog{Title="Select a private server backup destination"};
-        if (dialog.ShowDialog(this)==true) BackupFolder.Text=dialog.FolderName;
+        if (dialog.ShowDialog(this)==true)
+        {
+            BackupFolder.Text=dialog.FolderName;
+            SaveSettings();
+        }
     }
     private void BrowseBackupArchive(object sender,RoutedEventArgs e)
     {

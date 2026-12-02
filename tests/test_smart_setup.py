@@ -28,8 +28,18 @@ class SmartSetupContracts(unittest.TestCase):
         self.assertNotIn("First-time setup",UI)
         self.assertIn("_serverSessionVerified",CODE)
         self.assertIn("connection health has not been tested",CODE)
+    def test_local_server_paths_are_persisted(self):
+        self.assertIn("_settings.LocalServerDirectory=LocalServerPath.Text.Trim()",CODE)
+        self.assertIn("_settings.BackupDirectory=BackupFolder.Text.Trim()",CODE)
+    def test_one_click_verified_update(self):
+        self.assertIn("SelfUpdater.IsNewerNativePreview",CODE)
+        self.assertIn("DownloadVerifiedAsync",CODE)
+        self.assertIn("SelfUpdater.Begin",CODE)
+        self.assertNotIn("No Scheduled Tasks",CODE)
+        self.assertIn('SelectionMode="Single"',UI)
     def test_contrasting_tab_and_row_selection(self):
         self.assertIn('TargetType="TabItem"',STYLE)
         self.assertIn('Property="IsSelected"',STYLE)
         self.assertIn('TargetType="ListBoxItem"',STYLE)
+        self.assertIn('TargetType="ListViewItem"',STYLE)
 if __name__=="__main__": unittest.main()

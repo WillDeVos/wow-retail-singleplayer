@@ -114,7 +114,7 @@ jobs:
             source_repo='WillDeVos/wow-retail-singleplayer'
             source_commit=$env:GITHUB_SHA
             original_trinitycore_pin='2ce3ec2216f642850f1aa6c9a7a93c99f07666e9'
-            release='v0.2.1-native-preview'
+            release='v0.2.2-native-preview'
             platform='windows-x64'
             framework='.NET 10 WPF'
             self_contained_single_exe=$true
@@ -171,11 +171,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if gh release view v0.2.1-native-preview -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+          if gh release view v0.2.2-native-preview -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo "RELEASE_EXISTS: cannot overwrite an existing published artifact"
             exit 1
           fi
-          gh release create v0.2.1-native-preview \
+          gh release create v0.2.2-native-preview \
             native-release/WoW-Retail-Singleplayer-Native-win-x64.exe \
             native-release/SHA256SUMS \
             native-release/PROVENANCE.json \
@@ -183,6 +183,6 @@ jobs:
             native-release/THIRD-PARTY-NOTICES.md \
             -R "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
-            --title "Native open-source Windows launcher v0.2.1 — smart setup preview" \
+            --title "Native open-source Windows launcher v0.2.2 — easy updates preview" \
             --notes "Native WPF/.NET 10 Windows x64 self-contained EXE. Automatic saved-copy discovery, dynamic next-step guidance, readable selection, SHA256 verified copy, GitHub releases, SSH/SFTP server management, SOAP player accounts and safe file backup/restore. Only synthetic-client QA performed. This is NOT a compatible retail WoW server or authenticated gameplay release." \
             --prerelease

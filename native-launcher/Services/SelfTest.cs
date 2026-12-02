@@ -39,6 +39,10 @@ public static class SelfTest
             if (receipt.TotalFiles!=3 || verified?.FullSha256Verified!=true
                 || verified.VerifiedBytes!=inspection.TotalBytes)
                 throw new InvalidOperationException("Native WPF standalone retail SHA-256 copy failed.");
+            if (!SelfUpdater.IsNewerNativePreview("v0.2.3-native-preview","0.2.2-native-preview")
+                || SelfUpdater.IsNewerNativePreview("v0.2.2-native-preview","0.2.2-native-preview")
+                || SelfUpdater.IsNewerNativePreview("v0.1.0-launcher-preview","0.2.2-native-preview"))
+                throw new InvalidOperationException("Native launcher version comparison failed.");
             if (!SshFirstRun.SyntheticKeySerializationCheck())
                 throw new InvalidOperationException(
                     "Synthetic SSH first-login RSA key serialization test failed.");

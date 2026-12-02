@@ -149,7 +149,7 @@
             <TextBlock Name="ReleasesStatus" Foreground="{StaticResource Secondary}" Margin="0,8"/>
             <ComboBox Name="ReleaseSelector" DisplayMemberPath="Title"
                       SelectionChanged="FilterReleases" Margin="0,8"/>
-            <ListView Name="AssetsList" Height="245" Background="{StaticResource Surface}"
+            <ListView Name="AssetsList" Height="245" SelectionMode="Single" Background="{StaticResource Surface}"
                       Foreground="{StaticResource Foreground}" BorderBrush="#3F5570">
               <ListView.View><GridView>
                 <GridViewColumn Header="Component" Width="155" DisplayMemberBinding="{Binding Component}"/>
@@ -160,7 +160,7 @@
             </ListView>
             <WrapPanel Margin="0,12,0,0">
               <Button Content="Download &amp; verify selected asset" Click="DownloadAsset"/>
-              <Button Content="Check for launcher self-update" Click="SelfUpdate"/>
+              <Button Name="SelfUpdateButton" Content="Check for launcher update" Click="SelfUpdate"/>
               <Button Content="Open private download folder" Click="OpenPackageFolder"/>
             </WrapPanel>
             <ProgressBar Name="DownloadProgressBar" Height="14" Margin="0,15,0,7" Maximum="100"/>

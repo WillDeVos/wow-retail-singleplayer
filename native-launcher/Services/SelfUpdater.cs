@@ -8,6 +8,18 @@ namespace WoWRetailLauncher.Services;
 public static class SelfUpdater
 {
     private static readonly Regex Hash = new("^[a-fA-F0-9]{64}$",RegexOptions.Compiled);
+    private static readonly Regex NativeTag = new(
+        @"^v(?<version>\d{1,3}\.\d{1,3}\.\d{1,3})-native-preview$",RegexOptions.Compiled);
+
+    public static bool IsNewerNativePreview(string tag,string installed)
+    {
+        if (tag.Length>70 || installed.Length>70) return false;
+        var match=NativeTag.Match(tag);
+        var current=installed.EndsWith("-native-preview",StringComparison.Ordinal)
+            ?installed[..^"-native-preview".Length]:installed;
+        return match.Success && Version.TryParse(match.Groups["version"].Value,out var next)
+            && Version.TryParse(current,out var active) && next>active;
+    }
     private static string Sha(string file)
     {
         using var stream=File.OpenRead(file);

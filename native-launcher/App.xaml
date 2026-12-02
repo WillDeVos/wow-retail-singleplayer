@@ -109,6 +109,26 @@
         </ControlTemplate></Setter.Value>
       </Setter>
     </Style>
+    <Style TargetType="ListViewItem">
+      <Setter Property="Foreground" Value="{StaticResource Foreground}"/>
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Padding" Value="5"/>
+      <Setter Property="Template">
+        <Setter.Value><ControlTemplate TargetType="ListViewItem">
+          <Border x:Name="ReleaseRow" Background="{TemplateBinding Background}"
+                  CornerRadius="3" Padding="{TemplateBinding Padding}">
+            <GridViewRowPresenter Content="{TemplateBinding Content}"
+                                  Columns="{Binding Path=View.Columns, RelativeSource={RelativeSource AncestorType=ListView}}"/>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsSelected" Value="True">
+              <Setter TargetName="ReleaseRow" Property="Background" Value="#3D526B"/>
+              <Setter Property="Foreground" Value="White"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate></Setter.Value>
+      </Setter>
+    </Style>
     <Style x:Key="SectionTitle" TargetType="TextBlock">
       <Setter Property="FontSize" Value="19"/>
       <Setter Property="FontWeight" Value="SemiBold"/>

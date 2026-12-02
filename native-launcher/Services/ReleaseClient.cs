@@ -117,8 +117,9 @@ public sealed class ReleaseClient
         var temp=final+".part";
         if (File.Exists(final))
         {
-            var existing=Convert.ToHexString(SHA256.HashData(
-                await File.ReadAllBytesAsync(final,ct)));
+            await using var saved=new FileStream(final,FileMode.Open,FileAccess.Read,
+                FileShare.Read,1024*1024,FileOptions.Asynchronous|FileOptions.SequentialScan);
+            var existing=Convert.ToHexString(await SHA256.HashDataAsync(saved,ct));
             if (existing.Equals(asset.Sha256,StringComparison.OrdinalIgnoreCase))
                 return final;
             throw new InvalidOperationException("An existing file has a different SHA-256; will not overwrite.");
