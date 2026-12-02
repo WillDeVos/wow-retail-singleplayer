@@ -2,6 +2,16 @@
 
 **There is no downloadable game-ready binary Release yet.** These are development changes, not claims that the retail client can log into a working worldserver. Versioned end-user Releases will be published only after both platform builds, licensing, data handling, real runtime QA and compatible-client acceptance.
 
+## 2 December 2026 — R37: Windows and Ubuntu original binaries plus first REAL auth runtime green
+
+**Verified native builds:** [GitHub-hosted run 46814283693](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46814283693) completed SUCCESS for BOTH full original pinned-source Windows x64 and Ubuntu 26.04 worldserver/bnetserver. Native Windows source-built MySQL 8.4 DLL, Boost 1.84, OpenSSL and Ed25519 staging passed; Microsoft dumpbin verified libmysql.dll present beside both EXEs; actual Windows worldserver.exe and bnetserver.exe --version returned signed=0/0x00000000. No proprietary game data and no real Windows world service started.
+
+**First actual authentication service:** [Owner-only Ubuntu run 46815462047](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46815462047) completed SUCCESS. It validated the eight-file original fork/GPL/ELF/SHA256 QA artifact, started MySQL 8.4 in a fresh disposable private directory, imported 39 tables from pinned auth_database.sql, started original bnetserver, connected its auth DB and observed a real TCP listener on 127.0.0.1:21119, then invoked private cleanup. No owner's existing databases, DELL, retail client, accounts or real game world touched.
+
+**R37 new gameplay prerequisite:** Validate original pinned characters_database.sql in a SECOND fresh temporary MySQL schema alongside the already-proven auth schema, with a real table count and the live bnetserver listener retained. The source pin must remain exact. The development-only world/hotfix SQL files under sql/base/dev are explicitly prohibited from imports; require legitimate reviewed world/hotfix data later. A successful second-schema check would prove TWO isolated schema prerequisites but not worldserver, character login, proprietary map extraction, supported retail protocol or a playable game.
+
+**Status:** R37 source/tests need their own hosted acceptance; character schema and actual gameplay remain unverified.
+
 ## 2 December 2026 — R36: Restore scoped MySQL parent traversal during disposable auth QA
 
 **Newly VERIFIED R35 failure:** [Auth run 46814915551](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/46814915551) successfully verified the original pinned eight-file Ubuntu source/GPL/ELF/SHA256 QA package and fork SQL checkout, then failed on stat: Permission denied against its own new /var/lib/mysql/wowrs-auth-qa-RUNID directory before initializing MySQL. The MySQL parent directory was not traversable by the unprivileged runner user, despite only scoped scratch child creation. No SQL import, client/account data, DELL server or auth listener changed.

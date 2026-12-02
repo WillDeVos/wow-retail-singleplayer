@@ -2,7 +2,7 @@
 
 An independent, community-accessible engineering project exploring a locally operated, solo-friendly game server built around the open-source [TrinityCore](https://github.com/TrinityCore/TrinityCore) framework.
 
-**Status: early development.** Original C++ solo-balance calculations, unit tests, documentation and experimental build scripts exist. This repository does **not** contain a compiled/running server, a verified compatible retail client, a playable single-player game, proprietary game content, or completed autobalance integration.
+**Status: early development.** Original C++ solo-balance calculations, unit tests, documentation and experimental build scripts exist. No installable full-server binaries are included in this repository. Independent hosted QA has now compiled and started both original server executables on Windows and Ubuntu, and run a real disposable localhost bnetserver against 39 authentic auth tables; compatible retail client login, a running worldserver with real data, actual playable single-player gameplay and autobalance integration remain unverified. No proprietary game content is distributed.
 
 ## TrinityCore source development now uses our public fork
 
@@ -32,7 +32,7 @@ Start [START-LAUNCHER-WINDOWS.cmd](START-LAUNCHER-WINDOWS.cmd) on Windows with P
 3. **Client third:** verify the independently installed retail client version and compatibility before claiming integration.
 4. **Customizations fourth:** solo-friendly encounters, accessibility, controller support, navigation and native gameplay improvements.
 
-See [ROADMAP](docs/ROADMAP.md), [ARCHITECTURE](docs/ARCHITECTURE.md), [BUILD](docs/BUILD.md) and the [latest publication handover](docs/handovers/2026-12-02-r36-hosted-mysql-parent-execute-only-acl.md). Use the read-only public main sync check after each push.
+See [ROADMAP](docs/ROADMAP.md), [ARCHITECTURE](docs/ARCHITECTURE.md), [BUILD](docs/BUILD.md) and the [latest publication handover](docs/handovers/2026-12-02-r37-native-windows-auth-green-and-character-schema-qa.md). Use the read-only public main sync check after each push.
 
 ## C++ calculation module tests
 

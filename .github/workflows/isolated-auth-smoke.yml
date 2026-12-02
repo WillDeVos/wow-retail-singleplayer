@@ -76,6 +76,8 @@ jobs:
           git -C "$source" checkout --detach FETCH_HEAD
           test "$(git -C "$source" rev-parse HEAD)" = "$pin"
           test -f "$source/sql/base/auth_database.sql"
+          test -f "$source/sql/base/characters_database.sql"
+          test -f "$source/sql/base/dev/DO_NOT_IMPORT_THESE_FILES.txt"
           test -f "$source/src/server/bnetserver/bnetserver.conf.dist"
       - name: Verify native MySQL server already installed into disposable Ubuntu runner
         run: |

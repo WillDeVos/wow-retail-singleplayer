@@ -110,3 +110,7 @@ The pinned TrinityCore Windows full source build links CMake MYSQL_LIBRARY:FILEP
 ## R34 Windows script AST parser and Linux native QA acceptance
 
 Original pinned Linux run 46755150406 passed full source build, original eight-file GPL/SHA256 source archive and relocated --version for both worldserver and bnetserver. Native Windows R33 run 46756240803 compiled both EXEs but its staging PowerShell was malformed before loader checks. R34 restores it from clean R32, applies CMake-linked MySQL 8.4 DLL matching and SHA256/AMD64 safeguards, and adds official System.Management.Automation.Language.Parser verification to normal Windows and full native CI before C++ compilation. Isolated MySQL failure diagnostics print only sanitized numeric IDs/categories. Neither Windows actual loader nor private auth listener accepted yet.
+
+## R37 — Full native Windows and Ubuntu executable startup verified
+
+Run 46814283693 actually compiled BOTH original full server binaries on each standard GitHub-hosted platform. Windows loader was fully repaired by matching original MySQL 8.4 libmysql.dll alongside first-party Ed25519 and official matching Boost/OpenSSL; MSVC dumpbin import verified, both genuine Windows --version processes exited signed 0. Ubuntu also passed full build and startup. Independently original bnetserver and 39-table source auth MySQL succeeded in real disposable hosted runtime 46815462047. R37 extends source-only temporary database QA with characters_database.sql; does not include or import development-only world/hotfix SQL or proprietary client assets.

@@ -17,6 +17,8 @@ case "$source_dir/" in "$temp/"*) ;; *) echo "REFUSE_NONPRIVATE_SOURCE_DIR" >&2;
 pin="$(grep -Ex '[0-9a-f]{40}' "$GITHUB_WORKSPACE/config/upstream.lock")"
 if [[ "$(git -C "$source_dir" rev-parse HEAD)" != "$pin" ||
       ! -x "$bin_dir/bin/bnetserver" || ! -f "$source_dir/sql/base/auth_database.sql" ||
+      ! -f "$source_dir/sql/base/characters_database.sql" ||
+      ! -f "$source_dir/sql/base/dev/DO_NOT_IMPORT_THESE_FILES.txt" ||
       ! -f "$bin_dir/config/bnetserver.conf.dist" ]]; then
   echo "REFUSE_SOURCE_PIN_OR_REAL_BINARY_MISMATCH" >&2; exit 14
 fi
@@ -129,6 +131,18 @@ mysql --defaults-extra-file="$root/mysql-root.cnf" "$db" < "$source_dir/sql/base
 tables="$(mysql --defaults-extra-file="$root/mysql-root.cnf" -N -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='$db';")"
 [[ "$tables" =~ ^[0-9]+$ && "$tables" -ge 10 ]] ||
   { echo "PINNED_AUTH_DATABASE_SCHEMA_IMPORT_FAILED" >&2; exit 23; }
+# Source-matched SECOND database, no worldserver, world/hotfix data or proprietary assets.
+# Important: never import sql/base/dev/world_database.sql or hotfixes_database.sql.
+characters_db="wowrs_characters_$GITHUB_RUN_ID"
+[[ "$characters_db" =~ ^wowrs_characters_[0-9]{6,15}$ ]] ||
+  { echo "REFUSE_UNSAFE_CHARACTER_DATABASE_NAME" >&2; exit 25; }
+printf 'CREATE DATABASE `%s` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;\n' "$characters_db" |
+  mysql --defaults-extra-file="$root/mysql-root.cnf" >/dev/null
+mysql --defaults-extra-file="$root/mysql-root.cnf" "$characters_db" < "$source_dir/sql/base/characters_database.sql" >/dev/null ||
+  { echo "PINNED_CHARACTERS_DATABASE_SCHEMA_IMPORT_FAILED" >&2; exit 26; }
+characters_tables="$(mysql --defaults-extra-file="$root/mysql-root.cnf" -N -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='$characters_db';")"
+[[ "$characters_tables" =~ ^[0-9]+$ && "$characters_tables" -ge 10 ]] ||
+  { echo "PINNED_CHARACTERS_TABLE_COUNT_INVALID" >&2; exit 27; }
 openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj '/CN=localhost' \
   -keyout "$root/key.pem" -out "$root/cert.pem" > /dev/null 2>&1
 cat "$root/key.pem" "$root/cert.pem" > "$root/bnetserver.cert.pem"
@@ -180,10 +194,12 @@ then
   # Never print raw logs: private config includes ephemeral credentials.
   exit 24
 fi
-python3 - "$pin" "$tables" <<'PY'
+python3 - "$pin" "$tables" "$characters_tables" <<'PY'
 import json,sys
 print(json.dumps({'qa':'ISOLATED_BNETSERVER_ONLY','trinitycore_source_sha':sys.argv[1],
-'auth_schema_tables':int(sys.argv[2]),'mysql':'new_runner_private_datadir',
+'auth_schema_tables':int(sys.argv[2]),'characters_schema_tables':int(sys.argv[3]),
+'characters_schema_verified':True,'world_schema_imported':False,'hotfix_schema_imported':False,
+'mysql':'new_runner_private_datadir',
 'auth_database_connected':True,'bind_address':'127.0.0.1','port':21119,
 'local_auth_listener_observed':True,'worldserver_started':False,
 'client_login_verified':False,'owner_database_touched':False},sort_keys=True))

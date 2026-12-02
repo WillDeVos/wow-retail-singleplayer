@@ -131,6 +131,19 @@ def check():
         "r36_r35_parent_dir_access_denied_verified",
         "r36_scoped_execute_only_parent_acl_source_defined",
         "r36_parent_acl_restore_on_cleanup_defined",
+        "native_full_server_build_verified",
+        "windows_server_binary_startup_smoke_verified",
+        "owner_only_isolated_bnet_auth_mysql_smoke_hosted_verified",
+        "transient_auth_mysql_database_initialized_and_listening",
+        "r31_owner_selected_run_actual_bnet_auth_verified",
+        "r34_early_native_powershell_parser_hosted_verified",
+        "r34_windows_native_executable_version_hosted_verified",
+        "r36_disposable_mysql_initialization_hosted_verified",
+        "r36_real_bnetserver_listener_hosted_verified",
+        "r37_native_both_platforms_real_binary_verified",
+        "r37_auth_sql_schema_39_tables_verified",
+        "r37_characters_base_sql_source_defined",
+        "r37_dev_world_hotfix_import_banned",
         "windows_boost_bits_installer_verified_r22",
         "windows_boost_cmake_config_discovery_r22_failed",
         "windows_boost_exact_x64_config_discovery_source",
@@ -144,31 +157,24 @@ def check():
     )):
         raise ValueError("Missing implemented fork source tracking status")
     if any(fork.get(key) is not False for key in (
-        "native_full_server_build_verified",
 
 
-        "windows_server_binary_startup_smoke_verified",
 
         "ubuntu_qa_binary_owner_runtime_verified",
         "ubuntu_qa_archive_staging_on_dell_verified",
         "windows_r26_real_server_smoke_verified",
-        "owner_only_isolated_bnet_auth_mysql_smoke_hosted_verified",
-        "transient_auth_mysql_database_initialized_and_listening",
         "auth_qa_native_runtime_dependency_fix_hosted_verified_r29",
         "r30_ubuntu_auth_runtime_acceptance_hosted_verified",
         "r30_windows_pe_import_diagnostic_hosted_verified",
-        "r31_owner_selected_run_actual_bnet_auth_verified",
         "r32_windows_firstparty_pe_loader_hosted_verified",
         "r32_windows_firstparty_pe_root_cause_confirmed",
         "r33_windows_mysql84_exe_startup_hosted_verified",
         "r33_windows_mysql84_sole_root_cause_proven",
-        "r34_early_native_powershell_parser_hosted_verified",
-        "r34_windows_native_executable_version_hosted_verified",
         "r34_owner_auth_mysql_initialization_recovered",
         "r35_hosted_mysql_private_datadir_qa_verified",
         "r35_bnetserver_auth_listener_hosted_verified",
-        "r36_disposable_mysql_initialization_hosted_verified",
-        "r36_real_bnetserver_listener_hosted_verified",
+        "r37_characters_sql_hosted_import_verified",
+        "r37_four_database_worldserver_started",
 
         "windows_boost_full_build_after_recovery_verified",
 
