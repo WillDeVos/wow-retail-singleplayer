@@ -52,7 +52,10 @@ public static class SelfTest
         if (!result.FullyReverified || result.Files != 3 || result.Bytes != original.TotalBytes)
             throw new InvalidOperationException("Synthetic sealed legacy snapshot verification failed.");
         // Tampered historical bytes must not pass even with an unchanged valid receipt.
-        File.AppendAllText(Path.Combine(copy, "Data", "data", "0000.data"), "tampered");
+        var changed = Path.Combine(copy, "Data", "data", "0000.data");
+        var sameLengthBytes = File.ReadAllBytes(changed);
+        sameLengthBytes[0] ^= 0x40; // exact same byte count: digest, not length, must detect tampering
+        File.WriteAllBytes(changed, sameLengthBytes);
         var rejected = false;
         try { reader.VerifyReadOnly(copy, null, CancellationToken.None); }
         catch (InvalidOperationException) { rejected = true; }
