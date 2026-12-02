@@ -16,6 +16,6 @@ The currently pinned original TrinityCore server build and the latest observed i
 
 ## Existing download
 
-The published v0.1.0-launcher-preview is the older Python-bundled standalone launcher preview. The native .NET version is developed and verified separately before being published on [GitHub Releases](https://github.com/WillDeVos/wow-retail-singleplayer/releases).
+The native [.NET 10 Windows v0.2.0 preview](https://github.com/WillDeVos/wow-retail-singleplayer/releases/tag/v0.2.0-native-preview) has now been published after successful hosted Windows executable tests. The SHA-256 of the native executable is 3074312d74bf830a8802d7fa076073ffb4e8e6a9a33aabe7de1b5b6aff5cf2e9. The older v0.1.0 launcher is the separate Python-bundled preview. No compatible retail-game login has been verified.
 
 See [the roadmap](ROADMAP.md) and [launcher guide](NATIVE-LAUNCHER.md).

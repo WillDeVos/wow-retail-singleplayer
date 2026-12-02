@@ -51,7 +51,12 @@
     "native_ssh_password_to_key_live_server_accepted": false,
     "native_ssh_optional_sudo_source": true,
     "native_ssh_optional_sudo_live_server_accepted": false,
-    "requires_python_or_scheduled_tasks": false
+    "requires_python_or_scheduled_tasks": false,
+    "native_wpf_preview_release_published": true,
+    "native_wpf_preview_release_tag": "v0.2.0-native-preview",
+    "native_wpf_preview_release_source_commit": "3655c048fc6b822de1d7af7db3d0c578a9c5ad41",
+    "native_wpf_preview_release_sha256": "3074312d74bf830a8802d7fa076073ffb4e8e6a9a33aabe7de1b5b6aff5cf2e9",
+    "native_wpf_preview_windows_hosted_selftest_success": true
   },
   "updates": {
     "github_stable_release_readonly_check": true,
@@ -68,7 +73,8 @@
     "addons_automatic_install": false,
     "launcher_self_update_automatic": false,
     "blizzard_client_github_download": false,
-    "actual_gameplay_after_update_verified": false
+    "actual_gameplay_after_update_verified": false,
+    "native_wpf_preview_release_published": true
   },
   "trinitycore_fork": {
     "official_upstream": "TrinityCore/TrinityCore",

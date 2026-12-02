@@ -30,7 +30,7 @@ For Windows servers, the remote account must have an appropriately configured Op
 
 ## Download or build
 
-Only releases listed on [GitHub Releases](https://github.com/WillDeVos/wow-retail-singleplayer/releases) are actually downloadable. The older v0.1.0 launcher is a Python-bundled preview. The newer native launcher remains in pre-release testing until its build and runtime checks pass.
+The [native Windows v0.2.0 preview](https://github.com/WillDeVos/wow-retail-singleplayer/releases/tag/v0.2.0-native-preview) is available as a self-contained EXE with SHA-256 checksums and GPL/third-party notices. Its Windows build and synthetic-game self-test passed. The older v0.1.0 preview bundles Python. Real remote password setup and actual retail gameplay remain unverified.
 
 Contributors can build the open-source launcher on Windows with .NET 10 SDK:
 
