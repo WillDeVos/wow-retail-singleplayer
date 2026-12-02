@@ -23,6 +23,8 @@ public partial class MainWindow : Window
     private ReleaseAsset? _stagedAsset;
     private ClientCopyReceipt? _selectedCopy;
     private bool _serverSessionVerified;
+    private int _wizardStep;
+    private string? _observedEndpoint;
     private bool _launcherUpdateBusy;
     private NativeLauncherUpdate? _latestNativeUpdate;
 
@@ -42,6 +44,7 @@ public partial class MainWindow : Window
         ServerPlatform.SelectedIndex = _settings.ServerPlatform == "Windows" ? 1 : 0;
         DownloadPlatform.SelectedIndex = 0;
         ServerService.SelectedIndex = 0;
+        InitializeServerWizard();
         LocalServerPath.Text = string.IsNullOrWhiteSpace(_settings.LocalServerDirectory)
             ? Path.Combine(LocalSettings.Home, "servers") : _settings.LocalServerDirectory;
         BackupFolder.Text = string.IsNullOrWhiteSpace(_settings.BackupDirectory)
@@ -639,6 +642,128 @@ public partial class MainWindow : Window
         }
     }
 
+    private static readonly string[] WizardTitles={
+        "Step 1 of 4 — Server details",
+        "Step 2 of 4 — Verify identity",
+        "Step 3 of 4 — Secure sign-in",
+        "Step 4 of 4 — Test connection"
+    };
+    private static readonly string[] WizardDescriptions={
+        "Enter the server address and account. We will not ask for Battle.net credentials.",
+        "Read the SSH fingerprint, then independently compare it with the trusted server console.",
+        "Use your server password once to create a dedicated key, or choose an existing key.",
+        "Test SSH access. This does not start, install or modify any game services."
+    };
+    private string WizardEndpoint() => ServerHost.Text.Trim()+"|"+ServerPort.Text.Trim()
+        +"|"+ServerUser.Text.Trim()+"|"+Platform(ServerPlatform);
+
+    private void InitializeServerWizard()
+    {
+        var existingKey=File.Exists(ServerKeyPath.Text.Trim());
+        var hasIdentity=ServerFingerprint.Text.StartsWith("SHA256:",StringComparison.Ordinal)
+            && !string.IsNullOrWhiteSpace(ServerHost.Text);
+        SetWizardStep(existingKey && hasIdentity?3:
+            !string.IsNullOrWhiteSpace(ServerHost.Text)?1:0);
+    }
+
+    private void SetWizardStep(int step)
+    {
+        _wizardStep=Math.Clamp(step,0,3);
+        WizardStepLabel.Text=WizardTitles[_wizardStep];
+        WizardStepDescription.Text=WizardDescriptions[_wizardStep];
+        WizardProgress.Value=_wizardStep+1;
+        WizardConnectionPanel.Visibility=_wizardStep==0?Visibility.Visible:Visibility.Collapsed;
+        WizardIdentityPanel.Visibility=_wizardStep==1?Visibility.Visible:Visibility.Collapsed;
+        WizardSignInPanel.Visibility=_wizardStep==2?Visibility.Visible:Visibility.Collapsed;
+        WizardVerifyPanel.Visibility=_wizardStep==3?Visibility.Visible:Visibility.Collapsed;
+        WizardBackButton.IsEnabled=_wizardStep>0;
+        WizardNextButton.Content=_wizardStep switch{
+            0=>"Continue to identity verification",
+            1=>"Fingerprint verified — Continue",
+            2=>"Connect securely",
+            _=>"Finish setup"
+        };
+        WizardConnectionSummary.Text=_serverSessionVerified
+            ?"SSH authenticated successfully. Your details are saved."
+            :"SSH connection has not yet been verified in this session.";
+    }
+
+    private void WizardBack(object sender,RoutedEventArgs e)
+    {
+        if(_wizardStep>0) SetWizardStep(_wizardStep-1);
+        WizardFeedback.Text="You can review and correct the previous step.";
+    }
+
+    private void CopyLinuxFingerprintCommand(object sender,RoutedEventArgs e)
+    {
+        Clipboard.SetText("for key in /etc/ssh/ssh_host_*_key.pub; do ssh-keygen -lf \"$key\"; done");
+        WizardFeedback.Text="Command copied. Run it on the trusted Linux server console, and compare the SHA256 fingerprint for the corresponding host key.";
+    }
+
+    private void WizardNext(object sender,RoutedEventArgs e)
+    {
+        try
+        {
+            if(_wizardStep==0)
+            {
+                var target=ReadRemoteProfile(requireKey:false,requirePinnedFingerprint:false);
+                var endpoint=WizardEndpoint();
+                if(_observedEndpoint!=endpoint)
+                {
+                    _observedEndpoint=null;
+                    WizardObservedFingerprint.Text="Select Read fingerprint to begin.";
+                    WizardFingerprintConfirmed.IsChecked=false;
+                    // Do not carry a previous server's trusted identity to a new endpoint.
+                    if(!string.Equals(_settings.ServerHost,target.Host,StringComparison.OrdinalIgnoreCase)
+                       || _settings.ServerSshPort!=target.Port
+                       || !string.Equals(_settings.ServerSshUser,target.User,StringComparison.Ordinal))
+                        ServerFingerprint.Clear();
+                }
+                SaveSettings();
+                SetWizardStep(1);
+                WizardFeedback.Text="Next: read the fingerprint, verify it through your own server, then confirm.";
+            }
+            else if(_wizardStep==1)
+            {
+                var pinned=ServerFingerprint.Text.Trim();
+                if(_observedEndpoint!=WizardEndpoint() ||
+                   !WizardObservedFingerprint.Text.StartsWith("SHA256:",StringComparison.Ordinal))
+                    throw new InvalidOperationException("First select Read fingerprint above. No password is sent during this check.");
+                if(WizardFingerprintConfirmed.IsChecked!=true)
+                    throw new InvalidOperationException("Confirm that you checked the fingerprint on the server console or another trusted channel.");
+                if(!string.Equals(pinned,WizardObservedFingerprint.Text,StringComparison.Ordinal))
+                    throw new InvalidOperationException("The trusted fingerprint does not match the observed host key. Check the server's identity before continuing.");
+                SaveSettings();
+                SetWizardStep(2);
+                WizardFeedback.Text="Identity confirmed. Enter your one-time password, or select an existing SSH key.";
+            }
+            else if(_wizardStep==2)
+            {
+                if(File.Exists(ServerKeyPath.Text.Trim()))
+                {
+                    SetWizardStep(3);
+                    WizardFeedback.Text="Existing SSH key selected. Test the connection to verify it.";
+                }
+                else if(string.IsNullOrEmpty(ServerLoginPassword.Password))
+                    throw new InvalidOperationException("Enter your server's SSH login password. It will be used only for the first connection.");
+                else BootstrapSshKey(sender,e);
+            }
+            else if(_serverSessionVerified)
+            {
+                SaveSettings();
+                MainTabs.SelectedItem=OverviewTab;
+                WizardFeedback.Text="Connection verified. You can now configure server components separately.";
+            }
+            else
+                WizardFeedback.Text="Select Test SSH connection and verify a successful result before finishing.";
+        }
+        catch(Exception ex)
+        {
+            WizardFeedback.Text=ex.Message;
+            Status("Server setup: "+ex.Message);
+        }
+    }
+
     private readonly SshFirstRun _sshFirstRun = new();
 
     private RemoteProfile ReadRemoteProfile(bool requireKey=true,
@@ -661,13 +786,22 @@ public partial class MainWindow : Window
             var target=ReadRemoteProfile(requireKey:false,requirePinnedFingerprint:false);
             ServerLog.Text="Reading untrusted SSH server host fingerprint (no login password sent)…";
             var observed=await SshFirstRun.PreviewFingerprintAsync(target,CancellationToken.None);
+            _observedEndpoint=WizardEndpoint();
+            WizardObservedFingerprint.Text=observed;
+            WizardFingerprintConfirmed.IsChecked=false;
+            WizardFeedback.Text="Fingerprint received. Independently confirm it using the server console before continuing.";
             ServerLog.Text="Server presented fingerprint: "+observed+"\n\n"
                 +"IMPORTANT: Independently verify it with the server owner before typing it in "
                 +"the Pinned fingerprint box. This preview alone does NOT prove the server identity. "
                 +"On Linux, ask the server administrator to compare the correct host-key "
                 +"public file with ssh-keygen -lf; the SSH key algorithm must match.";
         }
-        catch(Exception ex) { Fail("Could not read remote host identity",ex); }
+        catch(Exception ex)
+        {
+            WizardFeedback.Text="Could not read SSH fingerprint: "+ex.Message
+                +". Confirm that the server is online, SSH is listening on this port, and your network can reach it.";
+            ServerLog.Text=WizardFeedback.Text;
+        }
     }
 
     private async void BootstrapSshKey(object sender,RoutedEventArgs e)
@@ -700,9 +834,15 @@ public partial class MainWindow : Window
                 +"your protected local user folder. Future server operations use this key. "
                 +"Your login password was NOT saved.";
             _serverSessionVerified=true;
+            SetWizardStep(3);
+            WizardFeedback.Text="Key-only SSH login verified. Your one-time password has not been saved.";
             RefreshSetupGuide();
         }
-        catch(Exception ex) { Fail("SSH first-time setup refused",ex); }
+        catch(Exception ex)
+        {
+            WizardFeedback.Text="First-time sign-in failed: "+ex.Message;
+            ServerLog.Text=WizardFeedback.Text;
+        }
         finally
         {
             ServerLoginPassword.Clear();
@@ -739,9 +879,16 @@ public partial class MainWindow : Window
                 CancellationToken.None);
             ServerLog.Text="Authenticated remote server responded: "+result;
             _serverSessionVerified=true;
+            SaveSettings();
+            SetWizardStep(3);
+            WizardFeedback.Text="SSH connection verified. Select Finish setup when ready.";
             RefreshSetupGuide();
         }
-        catch(Exception ex) { Fail("SSH connection refused",ex); }
+        catch(Exception ex)
+        {
+            WizardFeedback.Text="SSH connection failed: "+ex.Message;
+            ServerLog.Text=WizardFeedback.Text;
+        }
     }
 
     private async void UploadServerPackage(object sender,RoutedEventArgs e)

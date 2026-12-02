@@ -48,6 +48,12 @@ jobs:
         with:
           dotnet-version: '10.0.x'
 
+      - name: Validate wizard source, native icon and security gates
+        shell: pwsh
+        run: |
+          python -m unittest tests.test_native_launcher tests.test_smart_setup tests.test_r63_readability tests.test_r64_wizard -q
+          if ($LASTEXITCODE -ne 0) { throw 'REFUSE_WIZARD_OR_ICON_SECURITY_REGRESSION' }
+
       - name: Verify native Windows and pinned SSH.NET dependency
         shell: pwsh
         run: |
@@ -114,10 +120,16 @@ jobs:
           }
           $qa=Get-Content $report -Raw | ConvertFrom-Json
           if (!$qa.Passed -or $qa.PlainLabelContrast -lt 4.5 -or
-              $qa.FormLabelContrast -lt 4.5 -or $qa.SelectedHeaderContrast -lt 4.5) {
+              $qa.FormLabelContrast -lt 4.5 -or $qa.SelectedHeaderContrast -lt 4.5 -or
+              $qa.SelectedComboContrast -lt 4.5 -or !$qa.LinuxChoiceVisible) {
             throw ('REFUSE_UNREADABLE_WPF_LABELS: '+($qa|ConvertTo-Json -Compress))
           }
-          Write-Host ('WPF_SELECTED_TAB_AND_SERVER_FIELD_CONTRAST_PASS: '+($qa|ConvertTo-Json -Compress))
+          Add-Type -AssemblyName System.Drawing
+          $icon=[System.Drawing.Icon]::ExtractAssociatedIcon($exe)
+          if ($null -eq $icon -or $icon.Width -lt 16 -or $icon.Height -lt 16) {
+            throw 'MISSING_EMBEDDED_WINDOWS_APP_ICON'
+          }
+          Write-Host ('WPF_LINUX_COMBO_AND_ICON_CONTRAST_PASS: '+($qa|ConvertTo-Json -Compress))
 
       - name: Package native launcher, GPL license and exact source provenance
         shell: pwsh
@@ -135,7 +147,7 @@ jobs:
             source_repo='WillDeVos/wow-retail-singleplayer'
             source_commit=$env:GITHUB_SHA
             original_trinitycore_pin='2ce3ec2216f642850f1aa6c9a7a93c99f07666e9'
-            release='v0.2.3-native-preview'
+            release='v0.2.4-native-preview'
             platform='windows-x64'
             framework='.NET 10 WPF'
             self_contained_single_exe=$true
@@ -146,6 +158,8 @@ jobs:
             actual_exe_synthetic_copy_sha256_qa=$true
             actual_exe_synthetic_backup_restore_qa=$true
             actual_selected_tab_form_contrast_qa=$true
+            actual_linux_combo_selected_text_qa=$true
+            embedded_application_icon_qa=$true
             contains_blizzard_game_data=$false
             real_retail_world_login_verified=$false
           }
@@ -187,6 +201,8 @@ jobs:
           assert p['actual_exe_synthetic_copy_sha256_qa']
           assert p['actual_exe_synthetic_backup_restore_qa']
           assert p['actual_selected_tab_form_contrast_qa']
+          assert p['actual_linux_combo_selected_text_qa']
+          assert p['embedded_application_icon_qa']
           PY
       - name: Publish original first-party native Windows PRE-RELEASE (NOT gameplay)
         env:
@@ -194,11 +210,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if gh release view v0.2.3-native-preview -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+          if gh release view v0.2.4-native-preview -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo "RELEASE_EXISTS: cannot overwrite an existing published artifact"
             exit 1
           fi
-          gh release create v0.2.3-native-preview \
+          gh release create v0.2.4-native-preview \
             native-release/WoW-Retail-Singleplayer-Native-win-x64.exe \
             native-release/SHA256SUMS \
             native-release/PROVENANCE.json \

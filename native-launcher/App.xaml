@@ -50,10 +50,26 @@
       <Setter Property="BorderThickness" Value="1"/>
       <Setter Property="BorderBrush" Value="#50647B"/>
     </Style>
+    <!-- Windows paints ComboBox selection backgrounds light: force dark selected text. -->
     <Style TargetType="ComboBox">
       <Setter Property="Padding" Value="9"/>
       <Setter Property="Margin" Value="0,4,0,10"/>
       <Setter Property="MinWidth" Value="160"/>
+      <Setter Property="Background" Value="#F6F7F9"/>
+      <Setter Property="Foreground" Value="#14202E"/>
+      <Setter Property="FontSize" Value="14"/>
+      <Setter Property="MinHeight" Value="38"/>
+    </Style>
+    <Style TargetType="ComboBoxItem">
+      <Setter Property="Background" Value="White"/>
+      <Setter Property="Foreground" Value="#14202E"/>
+      <Setter Property="FontSize" Value="14"/>
+      <Style.Triggers>
+        <Trigger Property="IsSelected" Value="True">
+          <Setter Property="Background" Value="#E7C786"/>
+          <Setter Property="Foreground" Value="#14202E"/>
+        </Trigger>
+      </Style.Triggers>
     </Style>
     <Style TargetType="TextBlock">
       <!-- Never inherit the selected tab header's dark text colour into a dark content pane. -->

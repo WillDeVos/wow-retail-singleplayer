@@ -17,4 +17,9 @@ The project has four priorities: a reliable open-source release process; a compa
 
 The launcher must not require Python, Windows Scheduled Tasks, PowerShell configuration, or building from source to perform normal user tasks. Contributors can build all open-source pieces themselves. All user-facing binary packages must have checksum, license, source provenance and runtime tests.
 
-Internal engineering handovers are maintained in a private archive and are not part of this public documentation.
+Internal engineering handovers are maintained in a private archive and are not part of this public documentation.## R64 — guided server setup, accessibility and desktop branding
+
+- **Source implemented / pending hosted QA:** Native Windows .ico embedded in EXE and WPF window; Desktop and Start shortcuts should use executable icon.
+- **Source implemented / pending hosted QA:** Four-page guided remote server wizard, inline feedback, back/next navigation, fingerprint preview and independently verified pin, one-time SSH login or existing private key, connection verification, advanced controls collapsed.
+- **Source implemented / pending hosted QA:** Explicit dark-on-light ComboBox selected item and dropdown styling; real-WPF GUI contrast acceptance expanded to Linux OS value and menu item.
+- **Not completed:** Disposable remote SSH bootstrap acceptance, verified server deployment, compatibility with owner's retail 12.1.7.71240, real gameplay login and RP6. No DELL server modification authorized by this source-only stage.

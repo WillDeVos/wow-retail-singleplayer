@@ -18,27 +18,24 @@ This application is a graphical Windows 11/x64 desktop program built from open-s
 
 On every normal application start, the launcher reads official GitHub release metadata without installing anything. It identifies newer native Windows launcher versions only when a release contains an exact-name Windows executable and GitHub SHA-256 digest; it also reports whether checksum-backed component packages are published. The current retail game copy and server are untouched by this read-only check. Select **Install** to approve downloading, verification, rollback preservation and restarting the native launcher. Previous Python previews never count as a native update.
 
-## Readable server fields
+## Guided server setup wizard
 
-The server connection screen separates **server address, platform, username and port** from **SSH fingerprint, key and one-time password**. All labels remain visible on selected tabs, and built-in visual QA verifies a contrast ratio of at least 4.5:1 for labels and the selected header. Using the fingerprint button alone does not establish server identity; verify the fingerprint independently on the server first.
+**Servers** uses a four-step wizard instead of showing the entire SSH form at once. The existing managed client copy is never duplicated or modified.
 
-## First remote connection with no SSH key
+1. **Server details:** select Linux or Windows, enter the host/IP and SSH username, and keep port 22 unless your server uses another port. The selected OS is explicitly dark text on a light ComboBox; native Windows GUI contrast testing covers the actual Linux selection.
+2. **Verify identity:** choose **Read fingerprint from server**. The fingerprint is **untrusted** until compared with the fingerprint on the server's own console or supplied by an independently authenticated administrator. The wizard provides a copyable Linux command to list the host key fingerprints. Enter the independently confirmed fingerprint and check the confirmation box; the wizard refuses to continue when it does not match the observed key.
+3. **Secure sign-in:** provide the server SSH password once, or select an existing private key. Password-assisted setup appends a dedicated public key without replacing existing keys and verifies private-key-only sign-in. Passwords are never saved.
+4. **Connection test:** the launcher tests SSH and reports the result. A successfully authenticated server can then be managed using the explicitly collapsed **Advanced server tools** section. Service installation, database migrations, compatibility and actual gameplay remain separate responsibilities.
 
-1. Enter the server address, its operating system, username and SSH port. A normal user account is recommended.
-2. Select **Read SSH host fingerprint**. Compare the displayed fingerprint with the one confirmed through the server console or by your server administrator. Never rely solely on the untrusted fingerprint displayed in the launcher.
-3. Enter the independently confirmed fingerprint in the pinned fingerprint field, then type the remote account's password in the temporary password field.
-4. Choose **Connect with password & create my SSH key**, confirm the server identity, and let the launcher set up the key. It adds a new public key without replacing existing keys and tests key-only login.
-5. The key stays in the current Windows user's protected local directory, and your password is cleared from the launcher. Future connections use the key.
+The Back button works without destroying saved settings. The wizard reuses an existing verified client and saved server details, but never silently accepts an untrusted SSH fingerprint. Advanced settings expose staging folders, Linux sudo actions and preconfigured service controls only when requested. A failed connection presents the error inline and indicates the next corrective action.
 
-Setting up a key for a normal Linux account does not normally need sudo. For a Linux system service, choose the system-service option. If sudo cannot run without a password, enter a password in the separate sudo field and retry the specific service action. Sudo input is sent through the encrypted SSH session, not a command-line argument, and is never saved.
+The executable also embeds an original, multi-resolution application icon that Windows Explorer, taskbar, Start menu and Desktop shortcuts can display. No Blizzard artwork is included.
 
-For Windows servers, the remote account must have an appropriately configured OpenSSH service. Administrator accounts can have a different authorized-keys path and ACL policy; this special case needs dedicated verification. The launcher will not alter system-wide SSH configuration silently.
-
-**Status:** Source implementation and tests exist. Remote password/bootstrap and sudo need live tests against disposable Windows/Linux servers before being marked fully supported.
+Remote password-bootstrap and sudo/service operations still require real disposable-host acceptance before being claimed fully supported.
 
 ## Download or build
 
-The [native Windows v0.2.3 preview](https://github.com/WillDeVos/wow-retail-singleplayer/releases/tag/v0.2.3-native-preview) is available as a self-contained EXE with SHA-256 checksums and GPL/third-party notices. Its Windows build and synthetic-game self-test passed. The older v0.1.0 preview bundles Python. Real remote password setup and actual retail gameplay remain unverified.
+The [native Windows v0.2.4 preview](https://github.com/WillDeVos/wow-retail-singleplayer/releases/tag/v0.2.4-native-preview) is available as a self-contained EXE with SHA-256 checksums and GPL/third-party notices. Its Windows build and synthetic-game self-test passed. The older v0.1.0 preview bundles Python. Real remote password setup and actual retail gameplay remain unverified.
 
 Contributors can build the open-source launcher on Windows with .NET 10 SDK:
 

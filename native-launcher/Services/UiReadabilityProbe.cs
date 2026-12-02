@@ -8,7 +8,8 @@ namespace WoWRetailLauncher.Services;
 public static class UiReadabilityProbe
 {
     public sealed record Report(bool Passed,double PlainLabelContrast,
-        double FormLabelContrast,double SelectedHeaderContrast,string Detail);
+        double FormLabelContrast,double SelectedHeaderContrast,
+        double SelectedComboContrast,bool LinuxChoiceVisible,string Detail);
 
     public static Report Run()
     {
@@ -25,6 +26,11 @@ public static class UiReadabilityProbe
         content.Children.Add(plain);
         content.Children.Add(form);
         content.Children.Add(new TextBox { Text="Example host" });
+        var platform=new ComboBox();
+        platform.Items.Add(new ComboBoxItem { Content="Linux" });
+        platform.Items.Add(new ComboBoxItem { Content="Windows" });
+        platform.SelectedIndex=0;
+        content.Children.Add(platform);
         tabs.Items.Add(new TabItem { Header="Servers",Content=content });
         window.Content=tabs;
         try
@@ -38,11 +44,19 @@ public static class UiReadabilityProbe
             var plainRatio=Contrast(ColorOf(plain.Foreground),dark);
             var formRatio=Contrast(ColorOf(form.Foreground),dark);
             var headerRatio=header is null?0.0:Contrast(ColorOf(header.Foreground),gold);
-            var passed=plainRatio>=4.5 && formRatio>=4.5 && headerRatio>=4.5;
+            var selectedText=platform.SelectedItem is ComboBoxItem item
+                ?item.Content?.ToString():"";
+            var comboRatio=Contrast(ColorOf(platform.Foreground),Colors.White);
+            var menuRatio=platform.SelectedItem is ComboBoxItem selected
+                ?Contrast(ColorOf(selected.Foreground),Colors.White):0;
+            var linuxVisible=selectedText=="Linux" && comboRatio>=4.5 && menuRatio>=4.5;
+            var passed=plainRatio>=4.5 && formRatio>=4.5 && headerRatio>=4.5
+                && linuxVisible;
             return new Report(passed,Math.Round(plainRatio,2),Math.Round(formRatio,2),
-                Math.Round(headerRatio,2),header is null?"Selected header missing"
-                    :passed?"Selected tab and form labels are readable"
-                    :"Low contrast in selected tab visual tree");
+                Math.Round(headerRatio,2),Math.Round(comboRatio,2),linuxVisible,
+                header is null?"Selected header missing"
+                    :passed?"Selected tab, server labels and Linux ComboBox selection are readable"
+                    :"Low contrast or missing Linux selection in selected tab visual tree");
         }
         finally {window.Close();}
     }

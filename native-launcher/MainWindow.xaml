@@ -2,6 +2,7 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="WoW Retail Single-Player — Launcher"
+        Icon="Assets/wowrs.ico"
         Width="1200" Height="860" MinWidth="960" MinHeight="700"
         WindowStartupLocation="CenterScreen">
   <Grid>
@@ -184,74 +185,91 @@
         </ScrollViewer>
       </TabItem>
       <TabItem Header="Servers" Name="ServersTab">
-        <ScrollViewer VerticalScrollBarVisibility="Auto">
-          <StackPanel Margin="14,18">
-            <TextBlock Style="{StaticResource SectionTitle}">Your server — Windows or Linux</TextBlock>
-            <TextBlock Style="{StaticResource Hint}">
-              Connect with your username and password the first time, verify the server fingerprint,
-              and this launcher will set up SSH key sign-in for future visits. Passwords are never saved.
-            </TextBlock>
-            <UniformGrid Columns="2" Margin="0,12,0,0">
-              <StackPanel Margin="0,0,24,0">
-                <TextBlock Foreground="{StaticResource Gold}" FontSize="16" FontWeight="SemiBold">1. Server connection</TextBlock>
-                <TextBlock Style="{StaticResource Hint}">Enter details for the computer running your private server, not your Battle.net account.</TextBlock>
-                <TextBlock Style="{StaticResource FormLabel}" Text="Server operating system"/>
-                <ComboBox Name="ServerPlatform" AutomationProperties.Name="Server operating system">
-                  <ComboBoxItem Content="Linux" IsSelected="True"/>
-                  <ComboBoxItem Content="Windows"/>
-                </ComboBox>
-                <TextBlock Style="{StaticResource FormLabel}" Text="Server address (hostname or local IP)"/>
-                <TextBox Name="ServerHost" AutomationProperties.Name="Server address"
-                         ToolTip="Example: 192.168.1.50 or a trusted LAN hostname. No http:// prefix."/>
-                <TextBlock Style="{StaticResource Hint}">Example: 192.168.1.50 or your server's LAN hostname.</TextBlock>
-                <TextBlock Style="{StaticResource FormLabel}" Text="SSH username on the server"/>
-                <TextBox Name="ServerUser" AutomationProperties.Name="Server SSH username"
-                         ToolTip="A user account that exists on the Linux or Windows server."/>
-                <TextBlock Style="{StaticResource FormLabel}" Text="SSH connection port"/>
-                <TextBox Name="ServerPort" Text="22" AutomationProperties.Name="SSH port"/>
-                <TextBlock Style="{StaticResource Hint}">The default is 22; change it only if your server uses another SSH port.</TextBlock>
-              </StackPanel>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+          <StackPanel Margin="18,18" MaxWidth="1060" HorizontalAlignment="Stretch">
+            <TextBlock Style="{StaticResource SectionTitle}" Text="Connect your private server"/>
+            <TextBlock Style="{StaticResource Hint}" Text="A guided four-step setup. No game files or server services are modified without your approval."/>
+            <Border Background="{StaticResource Surface}" CornerRadius="10" Padding="18" Margin="0,10,0,10">
               <StackPanel>
-                <TextBlock Foreground="{StaticResource Gold}" FontSize="16" FontWeight="SemiBold">2. Secure sign-in</TextBlock>
-                <TextBlock Style="{StaticResource Hint}">For your first connection, confirm the SSH fingerprint independently. A private key can be created afterward.</TextBlock>
-                <TextBlock Style="{StaticResource FormLabel}" Text="Private SSH key (optional for first sign-in)"/>
-                <DockPanel>
-                  <Button Content="Browse…" DockPanel.Dock="Right" Click="BrowseSshKey"/>
-                  <TextBox Name="ServerKeyPath" AutomationProperties.Name="Private SSH key file path"
-                           ToolTip="Leave blank for the first password connection."/>
-                </DockPanel>
-                <TextBlock Style="{StaticResource FormLabel}" Text="Verified server SSH fingerprint"/>
-                <TextBox Name="ServerFingerprint" AutomationProperties.Name="Verified server fingerprint"
-                         ToolTip="Expected format SHA256:... . Compare it with the server console."/>
-                <TextBlock Style="{StaticResource Hint}">Read it with the button below, then compare it with your server's trusted console before connecting.</TextBlock>
-                <TextBlock Style="{StaticResource FormLabel}" Text="One-time SSH login password"/>
-                <PasswordBox Name="ServerLoginPassword" Background="{StaticResource Raised}" Foreground="White"
-                             AutomationProperties.Name="One-time SSH login password"
-                             Padding="8" Margin="0,5,0,10"/>
-                <TextBlock Style="{StaticResource FormLabel}" Text="Sudo password (Linux, only if prompted)"/>
-                <PasswordBox Name="ServerSudoPassword" Background="{StaticResource Raised}" Foreground="White"
-                             AutomationProperties.Name="Optional Linux sudo password"
-                             Padding="8" Margin="0,5,0,10"/>
+                <TextBlock Name="WizardStepLabel" Foreground="{StaticResource Gold}" FontSize="17" FontWeight="SemiBold" Text="Step 1 of 4 — Server details"/>
+                <ProgressBar Name="WizardProgress" Height="8" Margin="0,10" Maximum="4" Value="1" Foreground="{StaticResource Gold}"/>
+                <TextBlock Name="WizardStepDescription" Foreground="{StaticResource Secondary}" Text="Tell us which computer hosts the private game server."/>
+              </StackPanel>
+            </Border>
+            <Border BorderBrush="#4B657C" BorderThickness="1" CornerRadius="9" Padding="20" Margin="0,0,0,10">
+              <Grid>
+                <StackPanel Name="WizardConnectionPanel">
+                  <TextBlock FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource Gold}" Text="Where is your game server?"/>
+                  <TextBlock Style="{StaticResource Hint}" Text="Use the address and regular Linux/Windows account for your server, not your Battle.net account."/>
+                  <TextBlock Style="{StaticResource FormLabel}" Text="Server operating system"/>
+                  <ComboBox Name="ServerPlatform" Width="420" HorizontalAlignment="Left" AutomationProperties.Name="Server operating system">
+                    <ComboBoxItem Content="Linux" IsSelected="True"/>
+                    <ComboBoxItem Content="Windows"/>
+                  </ComboBox>
+                  <TextBlock Style="{StaticResource FormLabel}" Text="Server hostname or IP address"/>
+                  <TextBox Name="ServerHost" Width="520" HorizontalAlignment="Left" AutomationProperties.Name="Server address"/>
+                  <TextBlock Style="{StaticResource Hint}" Text="Example: 192.168.1.50 or a trusted LAN hostname. No http:// prefix."/>
+                  <TextBlock Style="{StaticResource FormLabel}" Text="SSH username on the server"/>
+                  <TextBox Name="ServerUser" Width="420" HorizontalAlignment="Left" AutomationProperties.Name="Server account username"/>
+                  <TextBlock Style="{StaticResource FormLabel}" Text="SSH connection port"/>
+                  <TextBox Name="ServerPort" Text="22" Width="160" HorizontalAlignment="Left" AutomationProperties.Name="SSH port"/>
+                  <TextBlock Style="{StaticResource Hint}" Text="Default port 22. Saved details will be reused on the next launch."/>
+                </StackPanel>
+                <StackPanel Name="WizardIdentityPanel" Visibility="Collapsed">
+                  <TextBlock FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource Gold}" Text="Verify that this is really your server"/>
+                  <TextBlock Style="{StaticResource Hint}" Text="We can read its SSH identity without sending your password. An observed fingerprint is NOT proof of identity."/>
+                  <Button Content="Read fingerprint from server" HorizontalAlignment="Left" Click="ReadHostFingerprint"/>
+                  <TextBlock Style="{StaticResource FormLabel}" Text="Fingerprint reported by the network (untrusted)"/>
+                  <TextBox Name="WizardObservedFingerprint" IsReadOnly="True" Text="Select Read fingerprint to begin."/>
+                  <TextBlock Style="{StaticResource Hint}" Text="Independently verify using the server's own console or a trusted administrator. Compare the SHA256 value for the same SSH key algorithm."/>
+                  <Button Content="Copy Linux console verification command" HorizontalAlignment="Left" Click="CopyLinuxFingerprintCommand"/>
+                  <TextBlock Style="{StaticResource FormLabel}" Text="Fingerprint verified using your server console"/>
+                  <TextBox Name="ServerFingerprint" AutomationProperties.Name="Independently verified host fingerprint"/>
+                  <CheckBox Name="WizardFingerprintConfirmed" Margin="0,10,0,8" Foreground="{StaticResource Foreground}"
+                            Content="I confirmed this fingerprint through a separate trusted channel."/>
+                </StackPanel>
+                <StackPanel Name="WizardSignInPanel" Visibility="Collapsed">
+                  <TextBlock FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource Gold}" Text="Sign in securely"/>
+                  <TextBlock Style="{StaticResource Hint}" Text="Enter the server account password once. It is not stored. A dedicated SSH key will be created and tested."/>
+                  <TextBlock Style="{StaticResource FormLabel}" Text="One-time SSH login password"/>
+                  <PasswordBox Name="ServerLoginPassword" Width="520" HorizontalAlignment="Left"
+                               Background="{StaticResource Raised}" Foreground="White" Padding="11"
+                               AutomationProperties.Name="One-time SSH login password" Margin="0,5,0,10"/>
+                  <TextBlock Style="{StaticResource FormLabel}" Text="Existing private SSH key (optional)"/>
+                  <DockPanel LastChildFill="True" Width="670" HorizontalAlignment="Left">
+                    <Button Content="Browse..." DockPanel.Dock="Right" Click="BrowseSshKey"/>
+                    <TextBox Name="ServerKeyPath" AutomationProperties.Name="Private SSH key path"/>
+                  </DockPanel>
+                  <TextBlock Style="{StaticResource Hint}" Text="If you already have a working SSH key, select it. Otherwise leave this blank and enter your password above."/>
+                </StackPanel>
+                <StackPanel Name="WizardVerifyPanel" Visibility="Collapsed">
+                  <TextBlock FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource Gold}" Text="Verify your connection"/>
+                  <TextBlock Style="{StaticResource Hint}" Text="Test access before managing any services or installing a server package."/>
+                  <TextBlock Name="WizardConnectionSummary" FontSize="15" Foreground="{StaticResource Foreground}" Margin="0,12,0,12" Text="SSH connection not yet tested."/>
+                  <Button Content="Test SSH connection" Click="TestRemote" HorizontalAlignment="Left"/>
+                  <TextBlock Style="{StaticResource Hint}" Text="A successful SSH test does not mean your retail client and server are compatible yet."/>
+                </StackPanel>
+              </Grid>
+            </Border>
+            <TextBlock Name="WizardFeedback" Foreground="{StaticResource Green}" FontSize="14" TextWrapping="Wrap" Margin="4,2,4,9" Text="Your saved setup will be reused."/>
+            <WrapPanel Margin="0,0,0,14">
+              <Button Name="WizardBackButton" Content="Back" Click="WizardBack" IsEnabled="False"/>
+              <Button Name="WizardNextButton" Content="Continue" Click="WizardNext"/>
+              <Button Content="Save details" Click="SaveServer"/>
+            </WrapPanel>
+            <Expander Name="ServerAdvancedExpander" Header="Advanced server tools (optional)"
+                      Foreground="{StaticResource Foreground}" Background="{StaticResource Surface}"
+                      BorderBrush="#4B657C" Padding="12" Margin="0,4,0,10">
+              <StackPanel Margin="10">
                 <TextBlock Style="{StaticResource FormLabel}" Text="Remote staging folder"/>
                 <TextBox Name="ServerStaging" Text="wowrs-staged" AutomationProperties.Name="Remote staging folder"/>
-                <TextBlock Style="{StaticResource Hint}">Safe staging location inside the server user's home. Running server files are not overwritten.</TextBlock>
-              </StackPanel>
-            </UniformGrid>
-            <WrapPanel Margin="0,10">
-              <Button Content="Read SSH host fingerprint" Click="ReadHostFingerprint"/>
-              <Button Content="Connect with password &amp; create my SSH key" Click="BootstrapSshKey"/>
-              <Button Content="Save server details" Click="SaveServer"/>
-              <Button Content="Test SSH connection" Click="TestRemote"/>
-              <Button Content="Stage selected release package by SFTP" Click="UploadServerPackage"/>
-            </WrapPanel>
-            <Border BorderBrush="#4B657C" BorderThickness="1" CornerRadius="7" Padding="12" Margin="0,8,0,14">
-              <StackPanel>
-                <TextBlock Foreground="{StaticResource Gold}" FontWeight="SemiBold">Service controls</TextBlock>
-                <TextBlock Style="{StaticResource Hint}">
-                  Requires services configured on the host as wowrs-worldserver and wowrs-bnetserver.
-                  Start/stop/restart never installs services or promotes a package automatically.
-                </TextBlock>
-                <ComboBox Name="ServerService" Width="220" HorizontalAlignment="Left">
+                <TextBlock Style="{StaticResource Hint}" Text="Safe staging in the server user's home. No running files are overwritten."/>
+                <TextBlock Style="{StaticResource FormLabel}" Text="Sudo password (Linux, privileged actions only)"/>
+                <PasswordBox Name="ServerSudoPassword" Background="{StaticResource Raised}" Foreground="White" Padding="8" Margin="0,5,0,10"/>
+                <Button Content="Stage selected verified package by SFTP" Click="UploadServerPackage" HorizontalAlignment="Left"/>
+                <TextBlock Foreground="{StaticResource Gold}" FontWeight="SemiBold" Margin="0,10,0,0">Service controls</TextBlock>
+                <TextBlock Style="{StaticResource Hint}" Text="Only manages preconfigured wowrs-worldserver and wowrs-bnetserver services."/>
+                <ComboBox Name="ServerService" Width="230" HorizontalAlignment="Left">
                   <ComboBoxItem Content="worldserver" IsSelected="True"/>
                   <ComboBoxItem Content="bnetserver"/>
                 </ComboBox>
@@ -260,13 +278,12 @@
                   <Button Content="Start" Click="ServerStart"/>
                   <Button Content="Stop" Click="ServerStop"/>
                   <Button Content="Restart" Click="ServerRestart"/>
-              <CheckBox Name="UseSystemSudo" Content="Linux system service (sudo required)"
-                        VerticalAlignment="Center" Foreground="{StaticResource Foreground}"
-                        Margin="8,0,0,0"/>
+                  <CheckBox Name="UseSystemSudo" Content="Linux system service (sudo required)"
+                            VerticalAlignment="Center" Foreground="{StaticResource Foreground}" Margin="8,0,0,0"/>
                 </WrapPanel>
               </StackPanel>
-            </Border>
-            <TextBlock Name="ServerLog" Text="Not connected." Foreground="{StaticResource Secondary}"/>
+            </Expander>
+            <TextBlock Name="ServerLog" Text="No remote actions performed." Foreground="{StaticResource Secondary}" TextWrapping="Wrap" Margin="0,8,0,14"/>
           </StackPanel>
         </ScrollViewer>
       </TabItem>

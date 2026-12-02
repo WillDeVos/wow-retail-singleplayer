@@ -1,3 +1,9 @@
+## December 2, 2026 — R64 guided Linux/Windows server wizard and native icon (v0.2.4 source candidate)
+
+Owner screenshots revealed that the selected Linux ComboBox option was white on white, and first-time SSH login failed with a generic technical error because a host fingerprint had not been independently verified. R64 replaces the long two-column server form with a four-step task-oriented wizard (server details, verified identity, one-time secure sign-in or existing SSH key, and connection test). The SSH identity check remains fail-closed: the user must compare the observed fingerprint through a separate trusted channel; the wizard never assumes trust from its own network preview.
+
+An original multi-resolution Windows icon is now embedded in the EXE and WPF window; installed Desktop/Start shortcuts will use it. Explicit dark-on-light ComboBox selection styling also covers releases and service selection. Windows visual QA now checks the Linux selected option's contrast and selected content, as well as form labels and tab headers. Synthetic test gates cover navigation and trust requirements. The client and remote server remain untouched. Publish/install only after actual hosted Windows compile and executable QA succeed.
+
 # What's new
 
 ## December 2, 2026 — Server-form readability and runtime update checks (v0.2.3 source)
