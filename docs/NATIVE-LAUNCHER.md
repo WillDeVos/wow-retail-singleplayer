@@ -1,3 +1,11 @@
+## R67 post-SSH server readiness flow (source candidate)
+
+**Feedback addressed:** On v0.2.6, release selection in a white Windows native ComboBox with inherited light TextBlock foreground became unreadable, asset table headers had the same issue, the second fingerprint-verification path was far from the primary CTA, and successful SSH returned to the wrong workspace when a client-version mismatch existed.
+
+**Usability changes:** full dark popup/selection and explicit release title template, actual visual-tree contrast QA for selected release text and grid headers; independent fingerprint verification adjacent to the trust/Continue action. Once the pinned-key SSH check succeeds, the launcher *stays* on Servers and performs fixed, read-only standard host/service discovery, showing actual actions to prepare staging, inspect configured services, back up data and accounts, or find verified server packages. Unchanged settings preserve SSH verified state. Incompatible retail builds are a gameplay warning, **not** a server preparation blocker.
+
+**Limitations:** Known service checks are not a full discovery of arbitrary installations; failed or missing checks must be reported as unknown/not found, not as absent. The inspection never uses sudo or changes the host. Staging a private empty folder requires explicit confirmation, and staging a release requires a checksum-backed package (which may not yet be published). No live remote inspection, service installation or game play claim is made for this source candidate.
+
 ## R66 unified desktop control center (v0.2.6 verified Windows release)
 
 **Design:** replace v0.2.5's seven long top-tab pages with a true single-window desktop workbench, recommended initial maximized state and F11 borderless fullscreen (Escape restores). The left rail always exposes Overview, My Client, Releases & Updates, Servers, SSH console, Backups & Restore, Players and Settings & Source. A persistent top status and action bar and context-sensitive next-action card keep setup understandable. Two-column fixed panels use space rather than long form scrolling. Releases and client list controls have explicit Previous/Next pagination so users can reach everything with no scrollbar.

@@ -61,7 +61,25 @@ public static class ServerWizardLayoutProbe
                         && window.WizardBackButton.IsVisible
                         && window.WizardAdvancedButton.IsVisible
                         && window.WizardNextButton.ActualHeight>0;
-                    var fit=PanelFits(panel,content,out var visibleBottom);
+                    // R67: verify real post-auth server discovery content, not
+                    // only the short pre-login placeholder.
+                    if(step==3)
+                    {
+                        window.ServerInspectionTitle.Text="Existing server services detected";
+                        window.ServerInspectionDetails.Text=
+                            "Linux: Linux (x86_64), CPUs: 8, free home disk: 125G\n"+
+                            "Existing processes: worldserver running, bnetserver not-seen\n"+
+                            "World service: user=active, system=not-found\n"+
+                            "Bnet service: user=not-found, system=not-found\n"+
+                            "MariaDB/MySQL: service=active, tools=found\n"+
+                            "Managed systemd services detected.\n"+
+                            "At least one server executable detected on PATH or in standard private folders.";
+                        window.ServerCompatibilityNotice.Text=
+                            "Server preparation is available now. Your saved game client "+
+                            "12.1.7.71240 differs from TrinityCore 12.1.5.70961; "+
+                            "this affects gameplay only, not server management or backups.";
+                        window.UpdateLayout();
+                    }                    var fit=PanelFits(panel,content,out var visibleBottom);
                     navVisible &=visible;
                     contentFits &=fit;
                     steps++;

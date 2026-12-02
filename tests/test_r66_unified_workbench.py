@@ -54,7 +54,9 @@ class R66UnifiedWorkbench(unittest.TestCase):
   self.assertIn("AssetsListResized",CODE)
   self.assertIn('Name="ClientInspectionLabel" Foreground="{StaticResource Secondary}" Text="No original retail installation selected." Margin="0,2,0,5"',UI)
   self.assertIn('Name="SavedCopiesList" Height="82"',UI)
-  self.assertIn('Name="AssetsList" SizeChanged="AssetsListResized" Height="192"',UI)
+  assets=next(x for x in XML.iter(N+"ListView") if x.get("Name")=="AssetsList")
+  self.assertEqual(assets.get("Height"),"192")
+  self.assertEqual(assets.get("SizeChanged"),"AssetsListResized")
   self.assertIn("ScrollViewer.VerticalScrollBarVisibility=\"Disabled\"",UI)
  def test_real_native_wpf_probe_is_registered_for_all_pages(self):
   app=(ROOT/"native-launcher/App.xaml.cs").read_text("utf-8")

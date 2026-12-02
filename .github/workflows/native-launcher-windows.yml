@@ -51,7 +51,7 @@ jobs:
       - name: Validate wizard source, native icon and security gates
         shell: pwsh
         run: |
-          python -m unittest tests.test_native_launcher tests.test_smart_setup tests.test_r63_readability tests.test_r64_wizard tests.test_r65_compact_console tests.test_native_ssh_bootstrap tests.test_r66_unified_workbench -q
+          python -m unittest tests.test_native_launcher tests.test_smart_setup tests.test_r63_readability tests.test_r64_wizard tests.test_r65_compact_console tests.test_native_ssh_bootstrap tests.test_r66_unified_workbench tests.test_r67_server_setup -q
           if ($LASTEXITCODE -ne 0) { throw 'REFUSE_WORKBENCH_SSH_SECURITY_OR_ICON_REGRESSION' }
 
       - name: Verify native Windows and pinned SSH.NET dependency
@@ -122,7 +122,9 @@ jobs:
           $qa=Get-Content $report -Raw | ConvertFrom-Json
           if (!$qa.Passed -or $qa.PlainLabelContrast -lt 4.5 -or
               $qa.FormLabelContrast -lt 4.5 -or $qa.SelectedHeaderContrast -lt 4.5 -or
-              $qa.SelectedComboContrast -lt 4.5 -or !$qa.LinuxChoiceVisible) {
+              $qa.SelectedComboContrast -lt 4.5 -or !$qa.LinuxChoiceVisible -or
+              !$qa.PopupReadable -or !$qa.GridHeaderReadable -or
+              !$qa.ReleaseSelectionReadable) {
             throw ('REFUSE_UNREADABLE_WPF_LABELS: '+($qa|ConvertTo-Json -Compress))
           }
           Add-Type -AssemblyName System.Drawing
@@ -166,6 +168,24 @@ jobs:
           }
           Write-Host ('R66_NATIVE_WPF_32_VIEW_NO_SCROLL_PASS: '+($qa|ConvertTo-Json -Compress))
 
+      - name: Verify native read-only server discovery parser and setup independence
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $exe=Join-Path $env:RUNNER_TEMP 'native-win64/WoW-Retail-Singleplayer.exe'
+          $report=Join-Path $env:RUNNER_TEMP 'r67-server-inventory.json'
+          $pr=Start-Process -FilePath $exe -ArgumentList @('--server-inventory-test-report', ('"'+$report+'"')) -Wait -PassThru
+          if ($pr.ExitCode -ne 0 -or !(Test-Path $report)) {
+            throw 'R67_READONLY_SERVER_DISCOVERY_RUNTIME_GATE_FAILED'
+          }
+          $qa=Get-Content $report -Raw | ConvertFrom-Json
+          if (!$qa.Passed -or $qa.TestsChecked -ne 4 -or !$qa.ExistingServiceDetected -or
+              !$qa.MissingServiceNotFalselyDetected -or !$qa.SecretsIgnored -or
+              !$qa.CompatibilityIndependent) {
+            throw ('R67_READONLY_SERVER_DISCOVERY_FAIL: '+($qa|ConvertTo-Json -Compress))
+          }
+          Write-Host ('R67_SAFE_SERVER_DISCOVERY_PARSER_PASS: '+($qa|ConvertTo-Json -Compress))
+
       - name: Package native launcher, GPL license and exact source provenance
         shell: pwsh
         run: |
@@ -182,7 +202,7 @@ jobs:
             source_repo='WillDeVos/wow-retail-singleplayer'
             source_commit=$env:GITHUB_SHA
             original_trinitycore_pin='2ce3ec2216f642850f1aa6c9a7a93c99f07666e9'
-            release='v0.2.6-native-preview'
+            release='v0.2.7-native-preview'
             platform='windows-x64'
             framework='.NET 10 WPF'
             self_contained_single_exe=$true
@@ -198,6 +218,9 @@ jobs:
             r66_no_scroll_32_view_wpf_qa=$true
             r66_ssh_sftp_permission_mode_fixed_source=$true
             r66_embedded_ssh_console_source=$true
+            r67_dark_popup_grid_header_release_selection_qa=$true
+            r67_readonly_server_inventory_parser_qa=$true
+            r67_mismatch_independent_server_setup_source=$true
             contains_blizzard_game_data=$false
             real_retail_world_login_verified=$false
           }
@@ -244,6 +267,9 @@ jobs:
           assert p['r66_no_scroll_32_view_wpf_qa']
           assert p['r66_ssh_sftp_permission_mode_fixed_source']
           assert p['r66_embedded_ssh_console_source']
+          assert p['r67_dark_popup_grid_header_release_selection_qa']
+          assert p['r67_readonly_server_inventory_parser_qa']
+          assert p['r67_mismatch_independent_server_setup_source']
           PY
       - name: Publish original first-party native Windows PRE-RELEASE (NOT gameplay)
         env:
@@ -251,11 +277,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if gh release view v0.2.6-native-preview -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+          if gh release view v0.2.7-native-preview -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo "RELEASE_EXISTS: cannot overwrite an existing published artifact"
             exit 1
           fi
-          gh release create v0.2.6-native-preview \
+          gh release create v0.2.7-native-preview \
             native-release/WoW-Retail-Singleplayer-Native-win-x64.exe \
             native-release/SHA256SUMS \
             native-release/PROVENANCE.json \
@@ -264,5 +290,5 @@ jobs:
             -R "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
             --title "Native Windows launcher v0.2.3 — readable setup and startup checks" \
-            --notes "Native WPF/.NET 10 Windows x64 self-contained EXE. R66 8-workspace unified no-scroll control center, 1920x1080 maximized desktop + F11 fullscreen, docked pinned-key SSH.NET console, SSH.NET SFTP permissions regression fix, 32 actual desktop geometry views verified. Automatic saved-copy discovery, dynamic next-step guidance, readable selection, SHA256 verified copy, GitHub releases, SSH/SFTP server management, SOAP player accounts and safe file backup/restore. Only synthetic-client QA performed. This is NOT a compatible retail WoW server or authenticated gameplay release." \
+            --notes "Native WPF/.NET 10 Windows x64 self-contained EXE. R67 high-contrast dropdowns, read-only post-SSH server scan, setup independent of client version, native 32-view layout + parser QA. R66 8-workspace unified no-scroll control center, 1920x1080 maximized desktop + F11 fullscreen, docked pinned-key SSH.NET console, SSH.NET SFTP permissions regression fix, 32 actual desktop geometry views verified. Automatic saved-copy discovery, dynamic next-step guidance, readable selection, SHA256 verified copy, GitHub releases, SSH/SFTP server management, SOAP player accounts and safe file backup/restore. Only synthetic-client QA performed. This is NOT a compatible retail WoW server or authenticated gameplay release." \
             --prerelease

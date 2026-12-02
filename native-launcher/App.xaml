@@ -50,26 +50,108 @@
       <Setter Property="BorderThickness" Value="1"/>
       <Setter Property="BorderBrush" Value="#50647B"/>
     </Style>
-    <!-- Windows paints ComboBox selection backgrounds light: force dark selected text. -->
+    <!-- Explicit dark popup and selection rendering. WPF default theme brushes
+         plus the app's implicit white TextBlock style previously caused white-on-white. -->
     <Style TargetType="ComboBox">
-      <Setter Property="Padding" Value="9"/>
+      <Setter Property="Padding" Value="10,7"/>
       <Setter Property="Margin" Value="0,4,0,10"/>
       <Setter Property="MinWidth" Value="160"/>
-      <Setter Property="Background" Value="#F6F7F9"/>
-      <Setter Property="Foreground" Value="#14202E"/>
-      <Setter Property="FontSize" Value="14"/>
       <Setter Property="MinHeight" Value="38"/>
+      <Setter Property="Background" Value="{StaticResource Raised}"/>
+      <Setter Property="Foreground" Value="{StaticResource Foreground}"/>
+      <Setter Property="BorderBrush" Value="#617B9A"/>
+      <Setter Property="FontSize" Value="14"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ComboBox">
+            <Grid>
+              <Border x:Name="ComboFrame" Background="{TemplateBinding Background}"
+                BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="5">
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/><ColumnDefinition Width="35"/>
+                  </Grid.ColumnDefinitions>
+                  <ContentPresenter x:Name="SelectionContent"
+                    Content="{TemplateBinding SelectionBoxItem}"
+                    ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                    VerticalAlignment="Center" HorizontalAlignment="Left"
+                    IsHitTestVisible="False" Margin="9,3,2,3"/>
+                  <ToggleButton Grid.Column="1" Focusable="False"
+                    Background="#34465E" BorderThickness="0" Margin="0"
+                    IsChecked="{Binding IsDropDownOpen,RelativeSource={RelativeSource TemplatedParent},Mode=TwoWay}">
+                    <Path Data="M 0 0 L 5 5 L 10 0" Stroke="#EAF0F8"
+                      StrokeThickness="2" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                  </ToggleButton>
+                </Grid>
+              </Border>
+              <Popup x:Name="PART_Popup" Placement="Bottom" AllowsTransparency="True"
+                     Focusable="False" IsOpen="{TemplateBinding IsDropDownOpen}"
+                     PopupAnimation="Fade">
+                <Border Background="#24354B" BorderBrush="#8195B0" BorderThickness="1"
+                        CornerRadius="5" MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}">
+                  <ScrollViewer MaxHeight="270" CanContentScroll="True"
+                       VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <ItemsPresenter />
+                  </ScrollViewer>
+                </Border>
+              </Popup>
+            </Grid>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                <Setter TargetName="ComboFrame" Property="BorderBrush" Value="{StaticResource Gold}"/>
+              </Trigger>
+              <Trigger Property="IsEnabled" Value="False">
+                <Setter TargetName="ComboFrame" Property="Opacity" Value=".65"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
     </Style>
     <Style TargetType="ComboBoxItem">
-      <Setter Property="Background" Value="White"/>
-      <Setter Property="Foreground" Value="#14202E"/>
+      <Setter Property="Background" Value="#24354B"/>
+      <Setter Property="Foreground" Value="#EAF0F8"/>
+      <Setter Property="Padding" Value="10,8"/>
       <Setter Property="FontSize" Value="14"/>
-      <Style.Triggers>
-        <Trigger Property="IsSelected" Value="True">
-          <Setter Property="Background" Value="#E7C786"/>
-          <Setter Property="Foreground" Value="#14202E"/>
-        </Trigger>
-      </Style.Triggers>
+      <Setter Property="MinHeight" Value="32"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ComboBoxItem">
+            <Border x:Name="ChoiceBackground" Background="{TemplateBinding Background}"
+                    Padding="{TemplateBinding Padding}">
+              <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Left"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsHighlighted" Value="True">
+                <Setter TargetName="ChoiceBackground" Property="Background" Value="#405979"/>
+              </Trigger>
+              <Trigger Property="IsSelected" Value="True">
+                <Setter TargetName="ChoiceBackground" Property="Background" Value="#405979"/>
+              </Trigger>
+              <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Opacity" Value=".6"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style TargetType="GridViewColumnHeader">
+      <Setter Property="Background" Value="#34485F"/>
+      <Setter Property="Foreground" Value="#F3F6FB"/>
+      <Setter Property="Padding" Value="8,7"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="GridViewColumnHeader">
+            <Border Background="{TemplateBinding Background}"
+                    BorderBrush="#71849B" BorderThickness="0,0,1,1"
+                    Padding="{TemplateBinding Padding}">
+              <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Left"/>
+            </Border>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
     </Style>
     <Style TargetType="TextBlock">
       <!-- Never inherit the selected tab header's dark text colour into a dark content pane. -->

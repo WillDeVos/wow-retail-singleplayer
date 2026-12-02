@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Controls.Primitives;
 
 namespace WoWRetailLauncher.Services;
 
@@ -9,7 +10,9 @@ public static class UiReadabilityProbe
 {
     public sealed record Report(bool Passed,double PlainLabelContrast,
         double FormLabelContrast,double SelectedHeaderContrast,
-        double SelectedComboContrast,bool LinuxChoiceVisible,string Detail);
+        double SelectedComboContrast,bool LinuxChoiceVisible,string Detail,
+        bool PopupReadable=false,bool GridHeaderReadable=false,
+        bool ReleaseSelectionReadable=false);
 
     public static Report Run()
     {
@@ -31,6 +34,20 @@ public static class UiReadabilityProbe
         platform.Items.Add(new ComboBoxItem { Content="Windows" });
         platform.SelectedIndex=0;
         content.Children.Add(platform);
+        var releases=new ComboBox();
+        var releaseTemplate=new DataTemplate();
+        var releaseText=new FrameworkElementFactory(typeof(TextBlock));
+        releaseText.SetBinding(TextBlock.TextProperty,
+            new System.Windows.Data.Binding("Title"));
+        releaseText.SetValue(TextBlock.ForegroundProperty,
+            new SolidColorBrush(Color.FromRgb(234,240,248)));
+        releaseTemplate.VisualTree=releaseText;
+        releases.ItemTemplate=releaseTemplate;
+        releases.Items.Add(new { Title="Native Windows launcher v0.2.7 — readable entry" });
+        releases.SelectedIndex=0;
+        content.Children.Add(releases);
+        var tableHeader=new GridViewColumnHeader { Content="Component" };
+        content.Children.Add(tableHeader);
         tabs.Items.Add(new TabItem { Header="Servers",Content=content });
         window.Content=tabs;
         try
@@ -46,17 +63,34 @@ public static class UiReadabilityProbe
             var headerRatio=header is null?0.0:Contrast(ColorOf(header.Foreground),gold);
             var selectedText=platform.SelectedItem is ComboBoxItem item
                 ?item.Content?.ToString():"";
-            var comboRatio=Contrast(ColorOf(platform.Foreground),Colors.White);
+            // Validate actual WPF template surfaces, not historical assumptions that
+            // Windows native ComboBox popups are white.
+            platform.ApplyTemplate();
+            releases.ApplyTemplate();
+            tableHeader.ApplyTemplate();
+            var comboFrame=platform.Template.FindName("ComboFrame",platform) as Border;
+            var releaseFrame=releases.Template.FindName("ComboFrame",releases) as Border;
+            var popup=platform.Template.FindName("PART_Popup",platform) as Popup;
+            var popupFrame=popup?.Child as Border;
+            var comboRatio=Contrast(ColorOf(platform.Foreground),
+                ColorOf(comboFrame?.Background));
             var menuRatio=platform.SelectedItem is ComboBoxItem selected
-                ?Contrast(ColorOf(selected.Foreground),Colors.White):0;
-            var linuxVisible=selectedText=="Linux" && comboRatio>=4.5 && menuRatio>=4.5;
+                ?Contrast(ColorOf(selected.Foreground),ColorOf(popupFrame?.Background)):0;
+            var linuxVisible=selectedText=="Linux" && comboRatio>=4.5
+                && FindText(platform,"Linux")!=null;
+            var popupReadable=popupFrame!=null && menuRatio>=4.5;
+            var headerReadable=Contrast(ColorOf(tableHeader.Foreground),
+                ColorOf(tableHeader.Background))>=4.5;
+            var releaseReadable=Contrast(ColorOf(releases.Foreground),
+                ColorOf(releaseFrame?.Background))>=4.5
+                && FindText(releases,"Native Windows launcher v0.2.7 — readable entry")!=null;
             var passed=plainRatio>=4.5 && formRatio>=4.5 && headerRatio>=4.5
-                && linuxVisible;
+                && linuxVisible && popupReadable && headerReadable && releaseReadable;
             return new Report(passed,Math.Round(plainRatio,2),Math.Round(formRatio,2),
                 Math.Round(headerRatio,2),Math.Round(comboRatio,2),linuxVisible,
-                header is null?"Selected header missing"
-                    :passed?"Selected tab, server labels and Linux ComboBox selection are readable"
-                    :"Low contrast or missing Linux selection in selected tab visual tree");
+                passed?"Actual dark popup, release selector, table headers and labels are readable"
+                    :"Low contrast, missing visual template, or missing selected release text",
+                popupReadable,headerReadable,releaseReadable);
         }
         finally {window.Close();}
     }

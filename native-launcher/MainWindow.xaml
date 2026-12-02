@@ -179,8 +179,16 @@
             </WrapPanel>
             <TextBlock Name="ReleasesStatus" Foreground="{StaticResource Secondary}" Margin="0,8" />
             <TextBlock Name="ReleaseUpdateSummary" Foreground="{StaticResource Foreground}" Margin="0,5,0,8" Text="Updates will be checked when the launcher opens." />
-            <ComboBox Name="ReleaseSelector" DisplayMemberPath="Title" SelectionChanged="FilterReleases" Margin="0,8" />
-            </StackPanel></Border><Border Background="{StaticResource Surface}" CornerRadius="10" BorderBrush="#43556C" BorderThickness="1" Padding="15,10" Margin="4,3,7,3" Grid.Column="1"><StackPanel VerticalAlignment="Top"><ListView Name="AssetsList" SizeChanged="AssetsListResized" Height="192" SelectionMode="Single" Background="{StaticResource Surface}" Foreground="{StaticResource Foreground}" BorderBrush="#3F5570" ScrollViewer.VerticalScrollBarVisibility="Disabled" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+            <ComboBox Name="ReleaseSelector" SelectionChanged="FilterReleases" Margin="0,8"
+                AutomationProperties.Name="Choose a published release">
+              <ComboBox.ItemTemplate>
+                <DataTemplate>
+                  <TextBlock Text="{Binding Title}" Foreground="#EAF0F8" FontSize="13"
+                             TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+            </StackPanel></Border><Border Background="{StaticResource Surface}" CornerRadius="10" BorderBrush="#43556C" BorderThickness="1" Padding="15,10" Margin="4,3,7,3" Grid.Column="1"><StackPanel VerticalAlignment="Top"><ListView Name="AssetsList" AutomationProperties.Name="Published release assets" SizeChanged="AssetsListResized" Height="192" SelectionMode="Single" Background="{StaticResource Surface}" Foreground="{StaticResource Foreground}" BorderBrush="#3F5570" ScrollViewer.VerticalScrollBarVisibility="Disabled" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
               <ListView.View><GridView>
                 <GridViewColumn Header="Component" Width="155" DisplayMemberBinding="{Binding Component}" />
                 <GridViewColumn Header="Platform" Width="95" DisplayMemberBinding="{Binding Platform}" />
@@ -233,7 +241,7 @@
                 <TextBox Name="WizardObservedFingerprint" IsReadOnly="True" Text="Choose Read server identity." />
                 <CheckBox Name="WizardFirstUseConfirmed" Foreground="{StaticResource Foreground}" Margin="0,9,0,5" FontWeight="SemiBold" Content="I recognize this private server. Trust its fingerprint on first use." />
                 <TextBlock Foreground="{StaticResource Secondary}" TextWrapping="Wrap" FontSize="12" Margin="20,0,0,8" Text="First-use trust is convenient on a private LAN but cannot detect an existing network impersonator. Future connections will reject a changed fingerprint." />
-                <Button Content="Verify through a trusted server console instead" HorizontalAlignment="Left" Click="OpenFingerprintVerification" />
+
               </StackPanel>
               <StackPanel Name="WizardFingerprintPanel" Visibility="Collapsed">
                 <TextBlock Foreground="{StaticResource Gold}" FontSize="16" FontWeight="SemiBold" Text="Independently verify the host key" />
@@ -261,11 +269,36 @@
               <StackPanel Name="WizardVerifyPanel" Visibility="Collapsed">
                 <TextBlock Foreground="{StaticResource Gold}" FontSize="16" FontWeight="SemiBold" Text="Check your connection" />
                 <TextBlock Name="WizardConnectionSummary" Foreground="{StaticResource Foreground}" FontSize="14" Text="SSH connection not yet tested." />
-                <WrapPanel Margin="0,16,0,10">
+                <WrapPanel Margin="0,3,0,4">
                   <Button Content="Test SSH connection" Click="TestRemote" />
                   <Button Name="WizardOpenConsoleButton" Content="Open SSH console" Click="OpenSshConsole" IsEnabled="False" />
                 </WrapPanel>
-                <TextBlock Style="{StaticResource Hint}" Text="The server console opens inside this launcher, after successful pinned-key SSH authentication." />
+
+                <Border Background="#24354B" BorderBrush="#566A85" BorderThickness="1"
+                        CornerRadius="8" Padding="10,7" Margin="0,4,0,0">
+                  <StackPanel>
+                    <TextBlock Name="ServerInspectionTitle" FontSize="16" FontWeight="SemiBold"
+                        Foreground="{StaticResource Gold}" Text="Next: inspect your existing server"/>
+                    <TextBlock Name="ServerInspectionDetails" TextWrapping="Wrap" Margin="0,3,0,3"
+                        Foreground="{StaticResource Foreground}"
+                        Text="After SSH sign-in, scan the server in read-only mode to see installed services, prerequisites and what's missing."/>
+                    <WrapPanel>
+                      <Button Name="InspectServerButton" Content="Scan existing server"
+                          Click="InspectExistingServer" IsEnabled="False"/>
+                      <Button Name="PrepareWorkspaceButton" Content="Prepare staging folder"
+                          Click="PrepareServerWorkspace" IsEnabled="False"/>
+                      <Button Content="Manage server services" Click="OpenServerManagement"/>
+                    </WrapPanel>
+                    <WrapPanel>
+                      <Button Content="Find server packages" Click="OpenReleases"/>
+                      <Button Content="Backups" Click="OpenBackups"/>
+                      <Button Content="Player accounts" Click="OpenPlayers"/>
+                    </WrapPanel>
+                    <TextBlock Name="ServerCompatibilityNotice" Foreground="{StaticResource Secondary}"
+                        TextWrapping="Wrap" Margin="0,4,0,0"
+                        Text="Prepare your server now; a client/server version mismatch only blocks game launch, not setup."/>
+                  </StackPanel>
+                </Border>
               </StackPanel>
               <StackPanel Name="WizardAdvancedPanel" Visibility="Collapsed">
                 <TextBlock Foreground="{StaticResource Gold}" FontSize="16" FontWeight="SemiBold" Text="Advanced server tools" />
@@ -295,6 +328,9 @@
             <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
             <WrapPanel Grid.Column="0">
               <Button Name="WizardBackButton" Content="Back" Click="WizardBack" IsEnabled="False" />
+              <Button Name="WizardTrustedButton" Content="Verify through trusted console"
+                Click="OpenFingerprintVerification" Visibility="Collapsed"
+                ToolTip="Compare the observed fingerprint with your server console before continuing." />
               <Button Name="WizardNextButton" Content="Continue" Click="WizardNext" />
             </WrapPanel>
             <TextBlock Name="ServerLog" Grid.Column="1" Visibility="Collapsed" Text="No remote actions performed." />

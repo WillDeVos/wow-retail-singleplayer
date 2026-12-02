@@ -169,6 +169,23 @@ public sealed class RemoteServer
         },ct);
     }
 
+    /// <summary>Create only the dedicated private staging directory. Never
+    /// overwrite a package or touch services, databases or an existing install.</summary>
+    public async Task<string> PrepareStagingFolderAsync(RemoteProfile profile,CancellationToken ct)
+    {
+        Validate(profile);
+        return await Task.Run(() =>
+        {
+            ct.ThrowIfCancellationRequested();
+            using var sftp=new SftpClient(Info(profile));
+            Pin(sftp,profile);
+            sftp.Connect();
+            if(sftp.Exists(profile.RemoteDirectory))
+                return $"Staging folder {profile.RemoteDirectory} already exists. Nothing changed.";
+            sftp.CreateDirectory(profile.RemoteDirectory);
+            return $"Created private staging folder {profile.RemoteDirectory}. No server installation or database changed.";
+        },ct);
+    }
     public async Task<string> StageVerifiedPackageAsync(RemoteProfile profile,
         string file,string expectedSha256,CancellationToken ct)
     {

@@ -10,12 +10,16 @@ CODE=(ROOT/"native-launcher/MainWindow.xaml.cs").read_text("utf-8")
 PROBE=(ROOT/"native-launcher/Services/UiReadabilityProbe.cs").read_text("utf-8")
 PROJECT=(ROOT/"native-launcher/WoWRetailLauncher.csproj").read_text("utf-8")
 class WizardAcceptance(unittest.TestCase):
- def test_combo_selected_value_dark_on_light_and_dropdown(self):
+ def test_combo_selected_value_readable_dark_popup_and_selection(self):
   self.assertIn('TargetType="ComboBox"',APP)
   self.assertIn('TargetType="ComboBoxItem"',APP)
-  self.assertIn('Property="Foreground" Value="#14202E"',APP)
-  self.assertIn('Property="Background" Value="#F6F7F9"',APP)
-  self.assertIn("SelectedComboContrast",PROBE)
+  self.assertIn('x:Name="ComboFrame"',APP)
+  self.assertIn('x:Name="PART_Popup"',APP)
+  self.assertIn('Background="#24354B"',APP)
+  self.assertIn('TargetType="GridViewColumnHeader"',APP)
+  self.assertIn("PopupReadable",PROBE)
+  self.assertIn("GridHeaderReadable",PROBE)
+  self.assertIn("ReleaseSelectionReadable",PROBE)
   self.assertIn("linuxVisible",PROBE)
  def test_wizard_only_shows_one_step_and_keeps_advanced_separate(self):
   for key in ("WizardConnectionPanel","WizardIdentityPanel","WizardSignInPanel",

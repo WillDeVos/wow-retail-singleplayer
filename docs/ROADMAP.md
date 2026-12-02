@@ -1,3 +1,12 @@
+## R67 — readably guided post-SSH server preparation
+
+- **Source built locally:** dark WPF ComboBox popup and release selector + dark asset table headers, tested at runtime for contrast and selected release text; trusted fingerprint option adjacent to the primary confirmation action.
+- **Source built locally:** real read-only existing Linux server inspection after successful SSH sign-in, followed by contextual service, staging, backup, account and release actions without returning to Overview.
+- **Critical behavioral correction:** mismatched retail and TrinityCore build numbers do not gate preparation, backups, account management or safe server operations; they still prohibit any claim of compatible gameplay.
+- **Manual command safety:** the staging-folder create action uses pinned-key SSH.NET SFTP after a Yes/No confirmation and creates only its private folder, never installing packages automatically.
+- **QA:** 45 focused regression tests, populated final-step server geometry and read-only inventory parser; official .NET 10 CI and owner installed Linux inventory acceptance are next gates.
+- **Future:** published compatible server binaries, optional richer per-folder existing-install discovery, full visual high-DPI QA, and actual verified authenticated gameplay when server supports the client.
+
 ## R66 — one-window desktop workbench, no scrolling, usable SSH first login
 
 - **Shipped and verified:** Eight workspaces under one max-size adaptive WPF control center; persistent navigation, F11 fullscreen, dynamic next action, compact two-column panels and explicit list paging instead of scrollbars.

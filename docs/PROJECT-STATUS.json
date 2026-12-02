@@ -500,6 +500,20 @@
     "r66_release_exe_bytes": 146069006,
     "r66_desktop_and_start_menu_shortcuts_verified": true,
     "r66_v025_and_v024_rollback_preserved": true,
-    "r66_verified_client_files_preserved": 1780
+    "r66_verified_client_files_preserved": 1780,
+    "r67_source_dark_combo_popup_grid_header_release_selection": true,
+    "r67_source_trusted_fingerprint_choice_next_to_continue": true,
+    "r67_source_connected_server_auto_readonly_inspection": true,
+    "r67_source_prepare_staging_without_client_compatibility": true,
+    "r67_source_ssh_session_not_reset_on_unchanged_save": true,
+    "r67_source_populated_ssh_wizard_12_view_qa": true,
+    "r67_source_safe_inventory_parser_selftest": true,
+    "r67_live_linux_server_inspection_verified": false,
+    "r67_live_staging_folder_create_verified": false,
+    "r67_dotnet10_ci_compilation_verified": false,
+    "r67_public_0_2_7_prerelease_published": false,
+    "r67_lenovo_v027_installed": false,
+    "r67_dell_services_changed": false,
+    "r67_gameplay_compatibility_verified": false
   }
 }

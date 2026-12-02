@@ -14,7 +14,25 @@ public partial class App : Application
             Shutdown(SelfUpdater.Apply(e.Args));
             return;
         }
-        if(e.Args.Length==2 && e.Args[0]=="--workbench-layout-report")
+        if(e.Args.Length==2 && e.Args[0]=="--server-inventory-test-report")
+        {
+            ShutdownMode=ShutdownMode.OnExplicitShutdown;
+            try
+            {
+                var report=ServerInventorySelfTest.Run();
+                var path=System.IO.Path.GetFullPath(e.Args[1]);
+                if(System.IO.File.Exists(path))
+                    throw new InvalidOperationException("Refusing to overwrite server inventory QA.");
+                System.IO.File.WriteAllText(path,System.Text.Json.JsonSerializer.Serialize(report));
+                Shutdown(report.Passed?0:1);
+            }
+            catch(Exception ex)
+            {
+                Console.Error.WriteLine(ex.Message);
+                Shutdown(2);
+            }
+            return;
+        }        if(e.Args.Length==2 && e.Args[0]=="--workbench-layout-report")
         {
             ShutdownMode=ShutdownMode.OnExplicitShutdown;
             try
