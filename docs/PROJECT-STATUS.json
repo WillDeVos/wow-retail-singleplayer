@@ -556,6 +556,21 @@
     "r68_desktop_start_shortcuts_verified": true,
     "r68_v027_to_v024_rollbacks_preserved": true,
     "r68_saved_retail_client_1780_files_unchanged": true,
-    "r68_dell_configuration_changed": false
+    "r68_dell_configuration_changed": false,
+    "r69_source_bash_crlf_root_cause_fixed": true,
+    "r69_real_git_bash_syntax_pass_lenovo": true,
+    "r69_six_step_contextual_server_wizard_source": true,
+    "r69_scan_retry_and_explicit_safe_skip_source": true,
+    "r69_readonly_pinned_sftp_existing_staging_check": true,
+    "r69_staging_reuses_existing_without_overwrite": true,
+    "r69_no_next_step_dropdown_in_server_wizard": true,
+    "r69_source_python_regression_count": 62,
+    "r69_native_wizard_layout_views": 24,
+    "r69_server_wizard_user_visual_acceptance": false,
+    "r69_live_dell_scan_verified": false,
+    "r69_official_net10_ci_verified": false,
+    "r69_lenovo_v029_installed": false,
+    "r69_release_published": false,
+    "r69_gameplay_compatibility_verified": false
   }
 }

@@ -23,7 +23,7 @@ class R67ServerSetup(unittest.TestCase):
  def test_ssh_success_auto_inspects_without_compatibility_gate(self):
   guide=CS[CS.index("    private void RefreshSetupGuide()"):CS.index("    private void ContinueSetup(")]
   self.assertNotIn('NextStepTitle.Text="Find matching server components"',guide)
-  self.assertIn('NextStepTitle.Text=_serverInspected',guide)
+  self.assertIn('_serverInspected',guide)
   continuation=CS[CS.index("    private void ContinueSetup("):CS.index("    private async void RescanSetup(")]
   self.assertNotIn("MainTabs.SelectedItem=ReleasesTab",continuation)
   self.assertIn('InspectExistingServerAsync()',continuation)
@@ -39,7 +39,7 @@ class R67ServerSetup(unittest.TestCase):
   self.assertIn('if(sftp.Exists(profile.RemoteDirectory))',REMOTE)
   self.assertIn('sftp.CreateDirectory(profile.RemoteDirectory)',REMOTE)
   self.assertIn('MessageBoxButton.YesNo',CS)
-  self.assertIn('PrepareStagingFolderAsync(profile,CancellationToken.None)',CS)
+  self.assertIn('PrepareStagingFolderAsync(',CS)
   self.assertNotIn('sudo ',SCAN[SCAN.index('private const string LinuxInspection'):SCAN.index('public static string FixedLinuxCommand')])
   self.assertIn('MissingServiceNotFalselyDetected',PARSER)
   self.assertIn('SecretsIgnored',PARSER)
@@ -47,7 +47,7 @@ class R67ServerSetup(unittest.TestCase):
   for a in ('InspectExistingServer','PrepareServerWorkspace','OpenServerManagement',
             'OpenReleases','OpenBackups','OpenPlayers'):
    self.assertIn('Click="'+a+'"',UI)
-  self.assertIn('a client/server version mismatch',UI)
+  self.assertIn('Client/server build compatibility',UI)
   self.assertIn('ServerInspectionTitle',UI)
   self.assertIn('ServerCompatibilityNotice',UI)
  def test_actual_dark_popup_list_and_asset_header_qa(self):

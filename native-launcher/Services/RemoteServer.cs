@@ -169,6 +169,21 @@ public sealed class RemoteServer
         },ct);
     }
 
+    /// <summary>Read-only SFTP inventory of the configured private staging folder.
+    /// No CreateDirectory, sudo or shell execution; pinned SSH key only.</summary>
+    public async Task<bool> StagingFolderExistsAsync(RemoteProfile profile,CancellationToken ct)
+    {
+        Validate(profile);
+        return await Task.Run(() =>
+        {
+            ct.ThrowIfCancellationRequested();
+            using var sftp=new SftpClient(Info(profile));
+            Pin(sftp,profile);
+            sftp.Connect();
+            return sftp.Exists(profile.RemoteDirectory);
+        },ct);
+    }
+
     /// <summary>Create only the dedicated private staging directory. Never
     /// overwrite a package or touch services, databases or an existing install.</summary>
     public async Task<string> PrepareStagingFolderAsync(RemoteProfile profile,CancellationToken ct)

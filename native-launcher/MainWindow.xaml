@@ -70,6 +70,7 @@
       <Button.ContextMenu><ContextMenu Background="#26384F" Foreground="#EAF0F8"
                                     BorderBrush="#68809B" BorderThickness="1">
        <MenuItem Header="SSH terminal" Click="OpenSshConsole" />
+       <MenuItem Header="Advanced server controls" Click="OpenServerManagement" />
        <MenuItem Header="Backups and restore" Click="OpenBackups" />
        <MenuItem Header="Player accounts" Click="OpenPlayers" />
        <MenuItem Header="Settings and source" Click="OpenSettings" />
@@ -254,14 +255,14 @@
       <TabItem Header="Servers" Name="ServersTab">
         <Grid Margin="14,10" ClipToBounds="True">
           <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
-          <TextBlock Grid.Row="0" Foreground="{StaticResource Gold}" FontSize="20" FontWeight="SemiBold" Text="Connect your private server" Margin="0,0,0,8" />
+          <TextBlock Grid.Row="0" Foreground="{StaticResource Gold}" FontSize="20" FontWeight="SemiBold" Name="ServerWizardTitle" Text="Connect your private server" Margin="0,0,0,8" />
           <Border Grid.Row="1" Background="{StaticResource Surface}" CornerRadius="7" Padding="10,7" Margin="0,0,0,7">
             <StackPanel>
               <DockPanel>
                 <TextBlock Name="WizardStepLabel" Foreground="{StaticResource Gold}" FontSize="15" FontWeight="SemiBold" Text="Step 1 of 4 — Server details" />
                 <TextBlock Name="WizardStepDescription" Foreground="{StaticResource Secondary}" FontSize="12" HorizontalAlignment="Right" Text="Server configuration" />
               </DockPanel>
-              <ProgressBar Name="WizardProgress" Height="5" Margin="0,6,0,0" Maximum="4" Value="1" Foreground="{StaticResource Gold}" />
+              <ProgressBar Name="WizardProgress" Height="5" Margin="0,6,0,0" Maximum="6" Value="1" Foreground="{StaticResource Gold}" />
             </StackPanel>
           </Border>
           <Border Grid.Row="2" BorderBrush="#4B657C" BorderThickness="1" CornerRadius="8" Padding="14,6" ClipToBounds="True">
@@ -313,60 +314,117 @@
                 </DockPanel>
                 <TextBlock Style="{StaticResource Hint}" Text="Choose Continue to create and check your key, or use the existing key. Game files stay untouched." />
               </StackPanel>
+              <!-- After SSH, task-specific wizard pages. No next-step drop-down lists. -->
               <StackPanel Name="WizardVerifyPanel" Visibility="Collapsed">
-                <TextBlock Foreground="{StaticResource Gold}" FontSize="16" FontWeight="SemiBold" Text="Check your connection" />
-                <TextBlock Name="WizardConnectionSummary" Foreground="{StaticResource Foreground}" FontSize="14" Text="SSH connection not yet tested." />
-                <WrapPanel Margin="0,4,0,3">
-                  <Button Name="WizardReconnectButton" Content="Verify SSH connection"
-                          Click="TestRemote" AutomationProperties.Name="Test the configured SSH connection" />
-                  <Button Name="WizardOpenConsoleButton" Content="Open SSH console"
-                          Click="OpenSshConsole" IsEnabled="False" Visibility="Collapsed" />
-                </WrapPanel>
+                <TextBlock Text="Inspect this server" Foreground="{StaticResource Gold}"
+                           FontSize="16" FontWeight="SemiBold" />
+                <TextBlock Name="WizardConnectionSummary" TextWrapping="Wrap" FontSize="13"
+                           Foreground="{StaticResource Foreground}" Margin="0,5,0,9"
+                           Text="Secure SSH sign-in has not been tested." />
+                <Button Name="WizardReconnectButton" Content="Verify SSH connection"
+                        Click="TestRemote" HorizontalAlignment="Left"
+                        AutomationProperties.Name="Verify pinned SSH host connection" />
                 <Border Background="#24354B" BorderBrush="#566A85" BorderThickness="1"
-                        CornerRadius="8" Padding="10,7" Margin="0,4,0,0">
+                        CornerRadius="8" Padding="12,12" Margin="0,5,0,0">
                   <StackPanel>
                     <TextBlock Name="ServerInspectionTitle" FontSize="16" FontWeight="SemiBold"
-                        Foreground="{StaticResource Gold}" Text="Next: inspect your existing server"/>
+                               Foreground="{StaticResource Gold}" Text="Next: inspect your existing server"/>
                     <TextBlock Name="ServerInspectionSummary" Foreground="{StaticResource Foreground}"
-                               FontSize="13" TextWrapping="Wrap" Margin="0,3,0,5"
-                               Text="Connect through SSH to see your existing server and the next recommended action." />
-                    <TextBlock Name="ServerInspectionDetails" TextWrapping="Wrap" Margin="0,3,0,3"
-                        Foreground="{StaticResource Foreground}"
-                        Text="After SSH sign-in, scan the server in read-only mode to see installed services, prerequisites and what's missing."/>
-                    <WrapPanel Margin="0,4,0,2">
-                      <Button Name="PrepareWorkspaceButton" Content="Prepare staging folder"
-                              Click="PerformRecommendedServerAction" IsEnabled="False"
-                              AutomationProperties.Name="Recommended safe server preparation action" />
-                      <Button Name="ServerMoreActionsButton" Content="More server actions  ▾"
-                              Style="{StaticResource QuietAction}" Click="OpenContextActionMenu"
-                              ToolTip="Server scan, verified packages, terminal, backups and accounts">
-                        <Button.ContextMenu><ContextMenu Background="#26384F"
-                                              Foreground="#EAF0F8" BorderBrush="#68809B" BorderThickness="1">
-                          <MenuItem Header="Scan this server again" Click="InspectExistingServer" />
-                          <MenuItem Header="Prepare private staging folder" Click="PrepareServerWorkspace" />
-                          <MenuItem Header="Manage existing services" Click="OpenServerManagement" />
-                          <MenuItem Header="Open SSH terminal" Click="OpenSshConsole" />
-                          <Separator />
-                          <MenuItem Header="Browse verified server packages" Click="OpenReleases" />
-                          <MenuItem Header="Backups and restore" Click="OpenBackups" />
-                          <MenuItem Header="Player accounts" Click="OpenPlayers" />
-                        </ContextMenu></Button.ContextMenu>
-                      </Button>
-                      <Button Name="InspectServerButton" Content="Scan existing server"
-                              Click="InspectExistingServer" IsEnabled="False" Visibility="Collapsed" />
-                    </WrapPanel>
-                    <TextBlock Name="ServerCompatibilityNotice" Foreground="{StaticResource Secondary}"
-                        TextWrapping="Wrap" Margin="0,4,0,0"
-                        Text="Prepare your server now; a client/server version mismatch only blocks game launch, not setup."/>
+                               FontSize="13" TextWrapping="Wrap" Margin="0,6,0,5"
+                               Text="Once connected, we check known services and tools without changing files." />
+                    <TextBlock Name="ServerInspectionDetails" Foreground="{StaticResource Secondary}"
+                               FontSize="12" TextWrapping="Wrap" Margin="0,0,0,5"
+                               Text="No server inspection has been run yet."/>
+                    <StackPanel Name="WizardScanFailureActions" Visibility="Collapsed">
+                      <TextBlock Foreground="{StaticResource Foreground}" TextWrapping="Wrap"
+                                 Margin="0,4,0,7"
+                                 Text="The inspection is optional. Retry it, or continue preparing the server without an inventory." />
+                      <WrapPanel>
+                        <Button Name="WizardRetryInspectionButton" Content="Retry server inspection"
+                                Click="InspectExistingServer" />
+                        <Button Name="WizardSkipInspectionButton" Content="Continue without inspection"
+                                Click="SkipServerInspection" Style="{StaticResource QuietAction}" />
+                      </WrapPanel>
+                    </StackPanel>
+                    <Button Name="InspectServerButton" Content="Scan existing server"
+                            Click="InspectExistingServer" Visibility="Collapsed" />
+                    <Button Name="PrepareWorkspaceButton" Content="Prepare staging folder"
+                            Click="PerformRecommendedServerAction" Visibility="Collapsed" />
+                    <Button Name="WizardOpenConsoleButton" Content="SSH console"
+                            Click="OpenSshConsole" Visibility="Collapsed" />
+                    <Button Name="ServerMoreActionsButton" Content="More server actions"
+                            Click="OpenContextActionMenu" Visibility="Collapsed">
+                      <Button.ContextMenu><ContextMenu Background="#26384F" Foreground="#EAF0F8">
+                        <MenuItem Header="Scan this server again" Click="InspectExistingServer"/>
+                        <MenuItem Header="Prepare private staging folder" Click="PrepareServerWorkspace"/>
+                        <MenuItem Header="Manage existing services" Click="OpenServerManagement"/>
+                        <MenuItem Header="Open SSH terminal" Click="OpenSshConsole"/>
+                        <MenuItem Header="Browse verified server packages" Click="OpenReleases"/>
+                        <MenuItem Header="Backups and restore" Click="OpenBackups"/>
+                        <MenuItem Header="Player accounts" Click="OpenPlayers"/>
+                      </ContextMenu></Button.ContextMenu>
+                    </Button>
                   </StackPanel>
                 </Border>
+              </StackPanel>
+              <StackPanel Name="WizardPreparePanel" Visibility="Collapsed">
+                <TextBlock Name="WizardPrepareTitle" Foreground="{StaticResource Gold}"
+                           FontSize="16" FontWeight="SemiBold" Text="Prepare a private workspace" />
+                <TextBlock Name="WizardPrepareExplanation" TextWrapping="Wrap" Margin="0,7,0,11"
+                           Foreground="{StaticResource Foreground}"
+                           Text="Choose a safe folder for verified server packages. Existing installations and services will not be overwritten." />
+                <Border Background="#24354B" BorderBrush="#566A85"
+                        BorderThickness="1" CornerRadius="8" Padding="12">
+                  <StackPanel>
+                    <TextBlock Style="{StaticResource FormLabel}" Text="Private server staging folder" />
+                    <TextBox Name="ServerStaging" Width="420" HorizontalAlignment="Left"
+                             Text="wowrs-staged" TextChanged="StagingFolderChanged"
+                             AutomationProperties.Name="Private remote staging folder name" />
+                    <TextBlock Name="WizardPreparedStatus" TextWrapping="Wrap"
+                               Foreground="{StaticResource Foreground}" FontSize="13" Margin="0,9,0,6"
+                               Text="Checking for an existing safe staging folder." />
+                    <Button Name="WizardCheckStagingButton" Content="Check folder again"
+                            Style="{StaticResource QuietAction}" Click="CheckWizardStaging"
+                            HorizontalAlignment="Left" />
+                  </StackPanel>
+                </Border>
+                <TextBlock Foreground="{StaticResource Secondary}" TextWrapping="Wrap"
+                           Margin="0,12,0,0"
+                           Text="This step only prepares a private folder. It does not install TrinityCore, change a database or start a service." />
+              </StackPanel>
+              <StackPanel Name="WizardReadyPanel" Visibility="Collapsed">
+                <TextBlock Foreground="{StaticResource Gold}" FontWeight="SemiBold"
+                           FontSize="17" Text="Server preparation summary" />
+                <TextBlock Foreground="{StaticResource Foreground}" Margin="0,7,0,11"
+                           Text="Your progress is saved. Here is what is ready and what still needs work." />
+                <Border Background="#24354B" BorderBrush="#566A85"
+                        BorderThickness="1" CornerRadius="8" Padding="14">
+                  <StackPanel>
+                    <TextBlock Name="WizardReadyHost" Foreground="{StaticResource Foreground}"
+                               FontSize="14" TextWrapping="Wrap" Margin="0,5"/>
+                    <TextBlock Name="WizardReadyScan" Foreground="{StaticResource Foreground}"
+                               FontSize="14" TextWrapping="Wrap" Margin="0,5"/>
+                    <TextBlock Name="WizardReadyFolder" Foreground="{StaticResource Foreground}"
+                               FontSize="14" TextWrapping="Wrap" Margin="0,5"/>
+                    <TextBlock Name="ServerCompatibilityNotice" Foreground="{StaticResource Secondary}"
+                               TextWrapping="Wrap" Margin="0,12,0,5"
+                               Text="Client/server build compatibility is required for gameplay only." />
+                  </StackPanel>
+                </Border>
+                <TextBlock Foreground="{StaticResource Gold}" FontSize="15" FontWeight="SemiBold"
+                           Margin="0,15,0,4" Text="What happens next?" />
+                <TextBlock Name="WizardReadyNext" Foreground="{StaticResource Foreground}"
+                           FontSize="13" TextWrapping="Wrap"
+                           Text="You can finish preparation now. Later, install verified compatible server components when available." />
+                <Button Content="View available server releases" Click="OpenReleases"
+                        Style="{StaticResource QuietAction}" HorizontalAlignment="Left" Margin="0,9,0,0" />
               </StackPanel>
               <StackPanel Name="WizardAdvancedPanel" Visibility="Collapsed">
                 <TextBlock Foreground="{StaticResource Gold}" FontSize="16" FontWeight="SemiBold" Text="Advanced server tools" />
                 <Expander Name="ServerAdvancedExpander" IsExpanded="True" Foreground="{StaticResource Foreground}" Background="{StaticResource Surface}">
                   <StackPanel Margin="8">
-                    <TextBlock Style="{StaticResource FormLabel}" Text="Remote staging folder" />
-                    <TextBox Name="ServerStaging" Text="wowrs-staged" />
+                    <TextBlock Style="{StaticResource Hint}"
+                      Text="Edit the staging folder in the guided Prepare workspace step." />
                     <TextBlock Style="{StaticResource FormLabel}" Text="Linux sudo password (privileged actions only)" />
                     <PasswordBox Name="ServerSudoPassword" Background="{StaticResource Raised}" Foreground="White" Padding="6" />
                     <Button Content="Stage selected verified package" Click="UploadServerPackage" HorizontalAlignment="Left" />
@@ -384,7 +442,8 @@
               </StackPanel>
             </Grid>
           </Border>
-          <TextBlock Grid.Row="3" Name="WizardFeedback" Foreground="{StaticResource Green}" FontSize="12" Margin="0,7,0,4" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" Text="Saved settings will be reused." />
+          <TextBlock Grid.Row="3" Name="WizardFeedback" Foreground="{StaticResource Green}" FontSize="12"
+                     Margin="0,7,0,4" TextWrapping="Wrap" Text="Saved settings will be reused." />
           <Grid Grid.Row="4">
             <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
             <WrapPanel Grid.Column="0">
@@ -396,7 +455,7 @@
             </WrapPanel>
             <TextBlock Name="ServerLog" Grid.Column="1" Visibility="Collapsed" Text="No remote actions performed." />
             <WrapPanel Grid.Column="2">
-              <Button Name="WizardAdvancedButton" Content="More options  ▾"
+              <Button Name="WizardAdvancedButton" Visibility="Collapsed" Content="More options  ▾"
                       Style="{StaticResource QuietAction}" Click="OpenContextActionMenu"
                       ToolTip="Save your settings or access advanced server controls">
                 <Button.ContextMenu><ContextMenu Background="#26384F"

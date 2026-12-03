@@ -68,12 +68,12 @@ class R65Acceptance(unittest.TestCase):
   self.assertIn("last.TranslatePoint(",probe)
   self.assertIn("panel.DesiredSize.Height",probe)
   self.assertIn("R65_NO_SCROLL_WPF_GEOMETRY_PASS",workflow)
-  self.assertIn("StepsChecked -ne 12",workflow)
+  self.assertIn("StepsChecked -ne 24",workflow)
  def test_unrelated_features_preserved(self):
   for name in ("ServerStaging","ServerSudoPassword","ServerService",
                "ServerPlatform","ServerHost","ServerUser","ServerPort",
                "ServerFingerprint","ServerLoginPassword","ServerKeyPath"):
    self.assertIn('Name="'+name+'"',UI)
   self.assertIn('PinnedServerClientBuild',MODEL)
-  self.assertIn('AppVersion = "0.2.8-native-preview"',MODEL)
+  self.assertIn('AppVersion = "0.2.9-native-preview"',MODEL)
 if __name__=="__main__":unittest.main()

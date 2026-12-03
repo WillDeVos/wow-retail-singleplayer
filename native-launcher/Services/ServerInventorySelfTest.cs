@@ -31,8 +31,13 @@ public static class ServerInventorySelfTest
                 StringComparison.OrdinalIgnoreCase)
             && !ServerInventoryProbe.FixedLinuxCommand.Contains("mkdir",
                 StringComparison.OrdinalIgnoreCase);
-        var success=existingFound&&noFalsePositive&&secretsIgnored&&compatibilityIndependent;
-        return new Report(success,4,existingFound,noFalsePositive,secretsIgnored,
+        var normalizedShell=ServerInventoryProbe.FixedLinuxCommand.IndexOf('\r')<0
+            && ServerInventoryProbe.FixedLinuxCommand.Contains("bash -lc '")
+            && ServerInventoryProbe.FixedLinuxCommand.Contains("fi'")
+            && !ServerInventoryProbe.FixedLinuxCommand.Contains("sudo ");
+        var success=existingFound&&noFalsePositive&&secretsIgnored
+            &&compatibilityIndependent&&normalizedShell;
+        return new Report(success,5,existingFound,noFalsePositive,secretsIgnored,
             compatibilityIndependent,success?"Safe parsing and read-only inventory semantics passed":
             "Server inspection parser or read-only constraint failed");
     }

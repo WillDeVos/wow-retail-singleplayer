@@ -1,3 +1,11 @@
+## December 3, 2026 — R69 source candidate: six-step Linux setup wizard and Bash scan recovery
+
+**Reported v0.2.8 failure:** Owner screenshots show successful pinned SSH, followed by a failed Linux inventory with cut carriage-return range and Bash unexpected EOF. The launcher remained at Step 4 of 4, showed unrelated advanced actions, and continued displaying the scan error even after private staging reported an existing folder.
+
+**Fixed in source:** Before sending the fixed read-only inventory over pinned SSH.NET, normalize CRLF to LF and validate using real Git Bash syntax check. Replace the post-SSH action menu with contextual six-step connection/inspection/preparation/readiness wizard. Inspection success leads to preparation; inspection failure shows adjacent Retry inspection or Continue without inspection options. Stage five uses read-only pinned SFTP to recognize the existing private folder and only asks for approval to create a missing one; successful preparation advances to a final readiness page. The final summary never claims gameplay compatibility or a published matching server package. Existing advanced tools remain in the global Tools menu, not in the next-step path. Existing client and remote services remain untouched.
+
+**Source QA:** 62 Python regressions, local .NET 9 WPF compile, 24 actual populated server wizard views, 32 workbench views, WPF contrast, native safe inventory parser and adaptive action QA, actual Bash syntax validation. Official .NET 10 CI, publication, installed owner acceptance and live DELL scan still pending as of source stage. Details: [R69 wizard research and root-cause audit](UX-R69-SERVER-SETUP-WIZARD-RECOVERY.md).
+
 ## December 2, 2026 — R68 verified native v0.2.8 release: compact contextual UX
 
 **Why:** owner requested fewer buttons, compact cards, an innovative but discoverable next action and research-based native desktop management UX before another test. R67 had 78 direct XAML Button declarations and eight visible navigation destinations; Overview and Server repeated functions across many competing gold buttons.

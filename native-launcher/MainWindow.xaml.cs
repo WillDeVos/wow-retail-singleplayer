@@ -28,6 +28,11 @@ public partial class MainWindow : Window
     private bool _serverInspected;
     private ServerInventory? _serverInventory;
     private bool _serverInventoryBusy;
+    private bool _stagingReady;
+    private bool _stagingCheckCompleted;
+    private bool _stagingCheckBusy;
+    private bool _serverSetupReviewed;
+    private string? _serverScanError;
     private int _wizardStep;
     private string? _observedEndpoint;
     private bool _advancedServerOpen;
@@ -284,13 +289,18 @@ public partial class MainWindow : Window
             NextStepExplanation.Text="Your previous settings were found, but connection health has not been tested during this launch.";
             NextStepButton.Content="Test server connection";RailNextAction.Text=NextStepTitle.Text; return;
         }
-        NextStepTitle.Text=_serverInspected
-            ? "Prepare and manage your server"
-            : "Inspect your connected server";
-        NextStepExplanation.Text=_serverInspected
-            ? "Server management and backups are available now. Matching the client version is required only before launching gameplay."
-            : "SSH works. Discover existing services and tools, then choose which server setup task to perform. This is safe even if game versions differ.";
-        NextStepButton.Content=_serverInspected?"Open server tools":"Scan my server";
+        NextStepTitle.Text=_serverSetupReviewed
+            ? "Server prepared - awaiting compatible components"
+            : _serverInspected
+                ? "Continue server preparation"
+                : "Inspect your connected server";
+        NextStepExplanation.Text=_serverSetupReviewed
+            ? "SSH and safe preparation have been saved. A compatible server release is not published yet; gameplay is not ready."
+            : _serverInspected
+                ? "Next: check or prepare your private server workspace. Gameplay compatibility is a separate requirement."
+                : "SSH works. Next: inspect services and tools read-only. You can retry an inspection error without losing progress.";
+        NextStepButton.Content=_serverSetupReviewed?"Review server readiness":
+            _serverInspected?"Continue setup":"Scan my server";
         RailNextAction.Text=NextStepTitle.Text;
     }
 
@@ -303,8 +313,10 @@ public partial class MainWindow : Window
         else
         {
             MainTabs.SelectedItem=ServersTab;
-            SetWizardStep(3);
-            if(!_serverInspected) _=InspectExistingServerAsync();
+            SetWizardStep(_serverSetupReviewed?5:Math.Max(3,_wizardStep));
+            if(_wizardStep==3 && !_serverInspected && !_serverInventoryBusy)
+                _=InspectExistingServerAsync();
+            else if(_wizardStep==4) _=CheckWizardStagingAsync();
         }
     }
 
@@ -881,6 +893,7 @@ public partial class MainWindow : Window
     {
         _serverSessionVerified=true;
         _serverInspected=true;
+        _serverScanError=null;
         _serverInventory=ServerInventoryProbe.ParseLinux(
             "os=Linux\narch=x86_64\ncpus=8\nfree=125G\n"+
             "world_process=not-seen\nbnet_process=not-seen\n"+
@@ -890,25 +903,49 @@ public partial class MainWindow : Window
             "world_binary=not-seen\nbnet_binary=not-seen\n");
         SetWizardStep(3);
         ServerInspectionTitle.Text=withManagedServices
-            ? "Existing services detected":"Ready to prepare a server";
+            ? "Existing services detected":"Inspection complete - installation not confirmed";
         ServerInspectionSummary.Text="Synthetic QA data only - no SSH connection";
         ServerInspectionDetails.Text=_serverInventory.Summary();
+        UpdateWizardOutcome();
     }
+
+    internal void SetSyntheticInspectionErrorForQa()
+    {
+        _serverSessionVerified=true;
+        _serverInspected=false;
+        _serverInventory=null;
+        _serverInventoryBusy=false;
+        _serverScanError="synthetic-bash-inventory-failure";
+        SetWizardStep(3);
+    }
+
+    internal void SetSyntheticStagingForQa(bool exists)
+    {
+        _stagingCheckBusy=false;
+        _stagingReady=exists;
+        _stagingCheckCompleted=true;
+        UpdateWizardOutcome();
+    }
+
     internal void SetWizardForQa(int step) => SetWizardStep(step);
     internal void OpenFingerprintForQa() => OpenFingerprintVerification(this,new RoutedEventArgs());
     internal void OpenAdvancedForQa() => ToggleServerAdvanced(this,new RoutedEventArgs());
 
     private static readonly string[] WizardTitles={
-        "Step 1 of 4 — Server details",
-        "Step 2 of 4 — Verify identity",
-        "Step 3 of 4 — Secure sign-in",
-        "Step 4 of 4 — Test connection"
+        "Step 1 of 6 - Server details",
+        "Step 2 of 6 - Verify server identity",
+        "Step 3 of 6 - Secure SSH sign-in",
+        "Step 4 of 6 - Inspect your server",
+        "Step 5 of 6 - Prepare your server workspace",
+        "Step 6 of 6 - Review readiness"
     };
     private static readonly string[] WizardDescriptions={
-        "Enter the server address and account. We will not ask for Battle.net credentials.",
-        "Read the SSH fingerprint, then independently compare it with the trusted server console.",
-        "Use your server password once to create a dedicated key, or choose an existing key.",
-        "Test SSH access. This does not start, install or modify any game services."
+        "Choose the Linux or Windows computer that will host your game.",
+        "Verify that the SSH server belongs to you.",
+        "Create or use your private SSH key securely.",
+        "We inspect known tools and services read-only. You can retry if needed.",
+        "Check the existing private folder and create it only with approval.",
+        "See what is ready now and what must wait for compatible server software."
     };
     private string WizardEndpoint() => ServerHost.Text.Trim()+"|"+ServerPort.Text.Trim()
         +"|"+ServerUser.Text.Trim()+"|"+Platform(ServerPlatform);
@@ -922,11 +959,93 @@ public partial class MainWindow : Window
             !string.IsNullOrWhiteSpace(ServerHost.Text)?1:0);
     }
 
+    private void UpdateWizardOutcome()
+    {
+        if(WizardNextButton is null || WizardPreparedStatus is null) return;
+        WizardNextButton.IsEnabled=true;
+        WizardScanFailureActions.Visibility=Visibility.Collapsed;
+        WizardReconnectButton.Visibility=Visibility.Collapsed;
+        WizardNextButton.Visibility=Visibility.Visible;
+        if(_wizardStep==3)
+        {
+            if(!_serverSessionVerified)
+            {
+                WizardReconnectButton.Visibility=Visibility.Visible;
+                WizardNextButton.Visibility=Visibility.Collapsed;
+                ServerInspectionTitle.Text="First, verify your SSH connection";
+                ServerInspectionSummary.Text="Your configured server must authenticate before we can inspect it.";
+            }
+            else if(_serverInventoryBusy || string.IsNullOrEmpty(_serverScanError) && !_serverInspected)
+            {
+                WizardNextButton.Visibility=Visibility.Collapsed;
+                ServerInspectionTitle.Text="Inspecting the connected server";
+                ServerInspectionSummary.Text="Checking standard Linux services and tools. No files are changed.";
+            }
+            else if(!_serverInspected)
+            {
+                WizardNextButton.Visibility=Visibility.Collapsed;
+                WizardScanFailureActions.Visibility=Visibility.Visible;
+                ServerInspectionTitle.Text="Inspection needs another attempt";
+                ServerInspectionSummary.Text="SSH works. The server check failed, but your connection is safe. Retry or continue with manual preparation.";
+            }
+            else
+                WizardNextButton.Content="Continue to server preparation";
+        }
+        else if(_wizardStep==4)
+        {
+            WizardNextButton.Content=_serverInventory?.ManagedServiceDetected==true
+                ? "Review discovered server readiness"
+                : _stagingReady?"Continue to readiness":"Prepare private folder";
+            WizardNextButton.IsEnabled=!_stagingCheckBusy;
+            WizardPrepareTitle.Text=_serverInventory?.ManagedServiceDetected==true
+                ? "Existing server services found"
+                : "Prepare a private server workspace";
+            WizardPrepareExplanation.Text=_serverInventory?.ManagedServiceDetected==true
+                ? "Known server services were detected. We will not overwrite them. Review your readiness before performing other server operations."
+                : "Choose the folder for future verified server packages. If it already exists, we will reuse it without changing anything.";
+            WizardCheckStagingButton.Visibility=_serverInventory?.ManagedServiceDetected==true
+                ? Visibility.Collapsed:Visibility.Visible;
+        }
+        else if(_wizardStep==5)
+        {
+            WizardNextButton.Content="Finish server preparation";
+            WizardReadyHost.Text="SSH: authenticated server connection saved";
+            WizardReadyScan.Text=_serverInspected
+                ? _serverInventory?.ManagedServiceDetected==true
+                    ? "Inspection: managed server services detected"
+                    : "Inspection: checked common locations; other installations may exist"
+                : "Inspection: skipped after a recoverable error (not verified)";
+            WizardReadyFolder.Text=_stagingReady
+                ? "Private staging folder: present and reusable"
+                : _serverInventory?.ManagedServiceDetected==true
+                    ? "Existing server: untouched; no staging folder required for inspection"
+                    : _stagingCheckCompleted
+                    ? "Private staging folder: not yet prepared"
+                    : "Private staging folder: not checked";
+            ServerCompatibilityNotice.Text=
+                "Gameplay is NOT ready. Your saved client "+
+                (_selectedCopy?.Version??"not yet selected")+
+                " is not a verified match for TrinityCore "+
+                LauncherConstants.PinnedServerClientBuild+
+                ". This does not block preparing or managing the server.";
+            WizardReadyNext.Text="Your preparation can be saved now. No verified compatible Linux server package is published yet. When available, return to Downloads & updates to stage a matching server package safely.";
+        }
+        else
+            WizardNextButton.Content=_wizardStep switch{
+                0=>"Continue to SSH identity",
+                1=>"Fingerprint verified - Continue",
+                2=>"Connect securely",
+                _=>"Continue"
+            };
+    }
+
     private void SetWizardStep(int step)
     {
-        _wizardStep=Math.Clamp(step,0,3);
+        _wizardStep=Math.Clamp(step,0,5);
+        ServerWizardTitle.Text=_wizardStep>=3?"Set up your private server":"Connect your private server";
         WizardStepLabel.Text=WizardTitles[_wizardStep];
         WizardStepDescription.Text=WizardDescriptions[_wizardStep];
+        WizardProgress.Maximum=6;
         WizardProgress.Value=_wizardStep+1;
         WizardConnectionPanel.Visibility=_wizardStep==0?Visibility.Visible:Visibility.Collapsed;
         WizardIdentityPanel.Visibility=_wizardStep==1?Visibility.Visible:Visibility.Collapsed;
@@ -934,30 +1053,20 @@ public partial class MainWindow : Window
         _fingerprintPanelOpen=false;
         WizardSignInPanel.Visibility=_wizardStep==2?Visibility.Visible:Visibility.Collapsed;
         WizardVerifyPanel.Visibility=_wizardStep==3?Visibility.Visible:Visibility.Collapsed;
+        WizardPreparePanel.Visibility=_wizardStep==4?Visibility.Visible:Visibility.Collapsed;
+        WizardReadyPanel.Visibility=_wizardStep==5?Visibility.Visible:Visibility.Collapsed;
         WizardAdvancedPanel.Visibility=Visibility.Collapsed;
         _advancedServerOpen=false;
-        WizardAdvancedButton.Content="More options  ▾";
+        WizardAdvancedButton.Visibility=Visibility.Collapsed;
         WizardBackButton.Visibility=Visibility.Visible;
-        WizardNextButton.Visibility=(_wizardStep==3 && _serverSessionVerified)
-            ? Visibility.Collapsed:Visibility.Visible;
-        WizardReconnectButton.Visibility=(_wizardStep==3 && _serverSessionVerified)
-            ? Visibility.Collapsed:Visibility.Visible;
+        WizardBackButton.IsEnabled=_wizardStep>0;
+        WizardNextButton.Visibility=Visibility.Visible;
         WizardTrustedButton.Visibility=_wizardStep==1
             ? Visibility.Visible:Visibility.Collapsed;
-        WizardBackButton.IsEnabled=_wizardStep>0;
-        WizardOpenConsoleButton.IsEnabled=_serverSessionVerified
-            && File.Exists(ServerKeyPath.Text.Trim());
-        InspectServerButton.IsEnabled=_serverSessionVerified && !_serverInventoryBusy;
-        UpdateServerRecommendation();
-        WizardNextButton.Content=_wizardStep switch{
-            0=>"Continue to identity verification",
-            1=>"Fingerprint verified — Continue",
-            2=>"Connect securely",
-            _=>_serverSessionVerified?"Scan and prepare server":"Verify SSH to continue"
-        };
         WizardConnectionSummary.Text=_serverSessionVerified
             ?"SSH authenticated successfully. Your details are saved."
-            :"SSH connection has not yet been verified in this session.";
+            :"SSH connection has not yet been verified.";
+        UpdateWizardOutcome();
     }
 
     private void OpenFingerprintVerification(object sender,RoutedEventArgs e)
@@ -984,13 +1093,14 @@ public partial class MainWindow : Window
         WizardFingerprintPanel.Visibility=Visibility.Collapsed;
         WizardSignInPanel.Visibility=Visibility.Collapsed;
         WizardVerifyPanel.Visibility=Visibility.Collapsed;
+        WizardPreparePanel.Visibility=Visibility.Collapsed;
+        WizardReadyPanel.Visibility=Visibility.Collapsed;
         WizardAdvancedPanel.Visibility=_advancedServerOpen?Visibility.Visible:Visibility.Collapsed;
         WizardBackButton.Visibility=_advancedServerOpen?Visibility.Collapsed:Visibility.Visible;
-        WizardNextButton.Visibility=_advancedServerOpen?Visibility.Collapsed:
-            (_wizardStep==3 && _serverSessionVerified?Visibility.Collapsed:Visibility.Visible);
+        WizardNextButton.Visibility=_advancedServerOpen?Visibility.Collapsed:Visibility.Visible;
         WizardTrustedButton.Visibility=Visibility.Collapsed;
-        WizardAdvancedButton.Content="More options  ▾";
-        WizardStepLabel.Text=_advancedServerOpen?"Advanced tools":WizardTitles[_wizardStep];
+        WizardAdvancedButton.Visibility=Visibility.Collapsed;
+        WizardStepLabel.Text=_advancedServerOpen?"Optional server tools":WizardTitles[_wizardStep];
         WizardStepDescription.Text=_advancedServerOpen?"Optional server operations":WizardDescriptions[_wizardStep];
         if(!_advancedServerOpen)SetWizardStep(_wizardStep);
     }
@@ -1046,6 +1156,10 @@ public partial class MainWindow : Window
                     _serverSessionVerified=false;
                     _serverInspected=false;
                     _serverInventory=null;
+                    _stagingReady=false;
+                    _stagingCheckCompleted=false;
+                    _serverSetupReviewed=false;
+                    _serverScanError=null;
                     _observedEndpoint=null;
                     WizardObservedFingerprint.Text="Select Read fingerprint to begin.";
                     WizardFingerprintConfirmed.IsChecked=false;
@@ -1101,15 +1215,44 @@ public partial class MainWindow : Window
                     throw new InvalidOperationException("Enter your server's SSH login password. It will be used only for the first connection.");
                 else BootstrapSshKey(sender,e);
             }
-            else if(_serverSessionVerified)
+            else if(_wizardStep==3)
             {
-                SaveSettings();
-                SetWizardStep(3);
-                WizardFeedback.Text="SSH verified. Scanning existing server services and tools without making changes.";
-                _=InspectExistingServerAsync();
+                if(!_serverSessionVerified)
+                    WizardFeedback.Text="Verify SSH first. Nothing has been changed on the server.";
+                else if(_serverInspected)
+                {
+                    SetWizardStep(4);
+                    WizardFeedback.Text="Next: confirm or safely prepare your private staging folder.";
+                    _=CheckWizardStagingAsync();
+                }
+                else
+                    WizardFeedback.Text="Complete the read-only inspection or choose Continue without inspection.";
             }
-            else
-                WizardFeedback.Text="Select Test SSH connection and verify a successful result before finishing.";
+            else if(_wizardStep==4)
+            {
+                if(!_serverSessionVerified)
+                {
+                    WizardFeedback.Text="Reconnect over pinned SSH before preparing the server.";
+                    return;
+                }
+                SaveSettings();
+                if(_serverInventory?.ManagedServiceDetected==true || _stagingReady)
+                {
+                    SetWizardStep(5);
+                    WizardFeedback.Text="Readiness summarized. No running server files were changed.";
+                }
+                else
+                    PrepareServerWorkspace(sender,e);
+            }
+            else if(_wizardStep==5)
+            {
+                _serverSetupReviewed=true;
+                SaveSettings();
+                RefreshSetupGuide();
+                MainTabs.SelectedItem=OverviewTab;
+                WizardFeedback.Text="Server preparation saved. Return later for compatible server packages.";
+                Status("Preparation saved. Gameplay waits for a verified matching server release.");
+            }
         }
         catch(Exception ex)
         {
@@ -1176,57 +1319,119 @@ public partial class MainWindow : Window
         if(_serverInventoryBusy) return;
         if(!_serverSessionVerified)
         {
-            MainTabs.SelectedItem=ServersTab;
-            WizardFeedback.Text="Connect with your pinned SSH key before inspecting the server.";
+            SetWizardStep(3);
+            WizardFeedback.Text="Verify SSH before running the read-only inspection.";
             return;
         }
         try
         {
             _serverInventoryBusy=true;
-            InspectServerButton.IsEnabled=false;
-            ServerInspectionTitle.Text="Inspecting the connected server...";
-            ServerInspectionDetails.Text="Checking Linux services, processes, installed commands and free space. This is read-only.";
+            _serverScanError=null;
+            _serverInspected=false;
+            _serverInventory=null;
+            ServerInspectionTitle.Text="Inspecting the connected server";
+            ServerInspectionSummary.Text="Reading known Linux processes, services and available disk space.";
+            ServerInspectionDetails.Text="This check is read-only and needs no sudo permission.";
+            UpdateWizardOutcome();
             var inventory=await ServerInventoryProbe.InspectAsync(
                 _remote,ReadRemoteProfile(),CancellationToken.None);
             _serverInventory=inventory;
             _serverInspected=true;
             ServerInspectionTitle.Text=inventory.ManagedServiceDetected
-                ? "Existing server services detected"
-                : "Server inspected — ready for preparation";
+                ?"Existing server services detected"
+                :"Inspection complete - installation not confirmed";
             ServerInspectionDetails.Text=inventory.Summary();
             ServerInspectionSummary.Text=inventory.Platform=="Linux"
-                ? $"Linux {inventory.Architecture}  |  {inventory.CpuCount} CPUs  |  "+
-                  $"Free: {inventory.HomeDiskFree}  |  "+
-                  $"World: {inventory.WorldProcess}  |  Database: {inventory.DatabaseService}"
-                : $"Windows  |  {inventory.Os}  |  Advanced discovery requires manual review";
-            UpdateServerRecommendation();
-            WizardReconnectButton.Visibility=Visibility.Collapsed;
-            ServerCompatibilityNotice.Text=
-                "Server preparation is available now. Your saved game client "+
-                (_selectedCopy?.Version??"not yet selected")+
-                " is compared with TrinityCore's current pinned build "+
-                LauncherConstants.PinnedServerClientBuild+
-                " only for gameplay, not for management or backups.";
+                ? $"Linux {inventory.Architecture} | {inventory.CpuCount} CPUs | "+
+                  $"Free: {inventory.HomeDiskFree} | "+
+                  $"World: {inventory.WorldProcess} | Database: {inventory.DatabaseService}"
+                : $"Windows | {inventory.Os} | Detailed discovery not yet available";
             WizardFeedback.Foreground=(Brush)Application.Current.Resources["Green"];
-            WizardFeedback.Text="Read-only inspection complete. Prepare staging, manage services, make backups or find verified packages.";
-            Status("Server inspected over authenticated SSH. No remote changes made.");
+            WizardFeedback.Text="Inspection completed. Next: review the server workspace.";
+            Status("Read-only server inspection complete. No services or files changed.");
             RefreshSetupGuide();
         }
         catch(Exception ex)
         {
-            ServerInspectionTitle.Text="Inspection could not complete";
-            ServerInspectionSummary.Text="SSH remains available. The read-only scan failed; select a safe task or rescan.";
-            UpdateServerRecommendation();
-            ServerInspectionDetails.Text="SSH works, but the optional inspection failed: "+
-                ex.Message+". You can still prepare a staging folder and manage known services.";
-            WizardFeedback.Text="Inspection unavailable. No remote changes were made.";
-            Status("Server inspection: "+ex.Message);
+            _serverScanError=ex.Message;
+            _serverInspected=false;
+            _serverInventory=null;
+            ServerInspectionTitle.Text="Inspection needs another attempt";
+            ServerInspectionSummary.Text="SSH is connected. A command in the optional read-only check failed.";
+            ServerInspectionDetails.Text=
+                "Nothing was changed on your Linux server. Choose Retry server inspection. "+
+                "If the issue persists, Continue without inspection prepares only your safe private folder.";
+            // Store technical diagnostics in the hidden console log, not next to
+            // the action. Never claim a successful scan on an error path.
+            ServerLog.Text="Read-only server inspection: "+ex.Message;
+            WizardFeedback.Foreground=Brushes.Salmon;
+            WizardFeedback.Text="Could not inspect the server. Retry or continue manually.";
+            Status("SSH connected; optional inspection did not complete.");
+            RefreshSetupGuide();
         }
         finally
         {
             _serverInventoryBusy=false;
-            InspectServerButton.IsEnabled=_serverSessionVerified;
-            UpdateServerRecommendation();
+            UpdateWizardOutcome();
+        }
+    }
+
+    private void SkipServerInspection(object sender,RoutedEventArgs e)
+    {
+        if(!_serverSessionVerified || _serverInspected) return;
+        SetWizardStep(4);
+        WizardFeedback.Foreground=(Brush)Application.Current.Resources["Gold"];
+        WizardFeedback.Text="Skipped the optional scan. The server installation is unverified.";
+        _=CheckWizardStagingAsync();
+    }
+
+    private void StagingFolderChanged(object sender,TextChangedEventArgs e)
+    {
+        if(WizardPreparedStatus is null || WizardNextButton is null) return;
+        _stagingReady=false;
+        _stagingCheckCompleted=false;
+        _serverSetupReviewed=false;
+        WizardPreparedStatus.Text="Folder selection changed. A safe read-only check is needed.";
+        if(_wizardStep==4) UpdateWizardOutcome();
+    }
+
+    private async void CheckWizardStaging(object sender,RoutedEventArgs e)
+        => await CheckWizardStagingAsync();
+
+    private async Task CheckWizardStagingAsync()
+    {
+        if(!_serverSessionVerified || _stagingCheckBusy) return;
+        try
+        {
+            _stagingCheckBusy=true;
+            WizardPreparedStatus.Text="Checking the selected remote folder (read-only SFTP)...";
+            UpdateWizardOutcome();
+            var found=await _remote.StagingFolderExistsAsync(
+                ReadRemoteProfile(),CancellationToken.None);
+            _stagingReady=found;
+            _stagingCheckCompleted=true;
+            WizardPreparedStatus.Text=found
+                ? "This folder already exists. It will be reused; nothing needs copying or creating."
+                : "This folder does not exist yet. The next step can create it safely, with approval.";
+            WizardFeedback.Foreground=(Brush)Application.Current.Resources["Green"];
+            WizardFeedback.Text=found
+                ? "Existing staging folder recognized; no remote changes."
+                : "No existing staging folder at this name. Creation is optional and requires confirmation.";
+        }
+        catch(Exception ex)
+        {
+            _stagingReady=false;
+            _stagingCheckCompleted=false;
+            WizardPreparedStatus.Text="Unable to check the folder automatically. "+
+                "You can retry or choose Prepare private folder; existing folders will not be overwritten.";
+            WizardFeedback.Foreground=Brushes.Salmon;
+            WizardFeedback.Text="Read-only staging check did not complete.";
+            ServerLog.Text="Staging folder read-only check: "+ex.Message;
+        }
+        finally
+        {
+            _stagingCheckBusy=false;
+            UpdateWizardOutcome();
         }
     }
 
@@ -1234,28 +1439,52 @@ public partial class MainWindow : Window
     {
         if(!_serverSessionVerified)
         {
-            WizardFeedback.Text="Connect securely over SSH before preparing the server.";
+            WizardFeedback.Text="Verify SSH before preparing the server.";
             return;
         }
+        if(_stagingCheckBusy) return;
         try
         {
             var profile=ReadRemoteProfile();
+            if(_stagingReady)
+            {
+                SetWizardStep(5);
+                return;
+            }
             if(MessageBox.Show(this,
                 "Prepare only the private staging folder '"+profile.RemoteDirectory+
-                "' on "+profile.Host+"?\\n\\n"+
-                "This does not install or start TrinityCore, change game services, "+
-                "overwrite binaries, modify databases or require compatible client files.",
+                "' on "+profile.Host+"?\n\n"+
+                "Running server files and databases stay untouched. "+
+                "Existing folders will be reused without overwriting anything.",
                 "Prepare server workspace",MessageBoxButton.YesNo,
-                MessageBoxImage.Question)!=MessageBoxResult.Yes) return;
-            PrepareWorkspaceButton.IsEnabled=false;
-            var result=await _remote.PrepareStagingFolderAsync(profile,CancellationToken.None);
-            ServerInspectionDetails.Text=(_serverInventory?.Summary()??"Server connected.")
-                +"\\n\\n"+result;
-            WizardFeedback.Text=result;
-            Status("Server staging folder prepared; no server services or databases changed.");
+                MessageBoxImage.Question)!=MessageBoxResult.Yes)
+                return;
+            _stagingCheckBusy=true;
+            UpdateWizardOutcome();
+            var result=await _remote.PrepareStagingFolderAsync(
+                profile,CancellationToken.None);
+            _stagingReady=true;
+            _stagingCheckCompleted=true;
+            WizardPreparedStatus.Text=result;
+            WizardFeedback.Foreground=(Brush)Application.Current.Resources["Green"];
+            WizardFeedback.Text="Private folder ready. Reviewing the next steps.";
+            SaveSettings();
+            SetWizardStep(5);
+            Status("Private staging folder verified. Existing game services were not changed.");
         }
-        catch(Exception ex) { Fail("Prepare private server staging",ex); }
-        finally {PrepareWorkspaceButton.IsEnabled=_serverSessionVerified;}
+        catch(Exception ex)
+        {
+            WizardPreparedStatus.Text="The folder could not be prepared. "+
+                "Check the path and SSH/SFTP permissions, then try again.";
+            ServerLog.Text="Private staging operation: "+ex.Message;
+            WizardFeedback.Foreground=Brushes.Salmon;
+            WizardFeedback.Text="Staging did not complete. No game files or services were changed.";
+        }
+        finally
+        {
+            _stagingCheckBusy=false;
+            UpdateWizardOutcome();
+        }
     }
 
     private void OpenServerManagement(object sender,RoutedEventArgs e)
@@ -1345,6 +1574,11 @@ public partial class MainWindow : Window
                 _serverSessionVerified=false;
                 _serverInspected=false;
                 _serverInventory=null;
+                _serverSetupReviewed=false;
+                _stagingReady=false;
+                _stagingCheckCompleted=false;
+                _serverScanError=null;
+                SetWizardStep(0);
             }
             RefreshSetupGuide();
             ServerLog.Text=sameSession

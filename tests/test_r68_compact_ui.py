@@ -31,21 +31,20 @@ class R68CompactUI(unittest.TestCase):
   self.assertNotIn("Open next step",UI)
   self.assertEqual(named("Button","OverviewInstallUpdateButton").get("Visibility"),"Collapsed")
   self.assertIn("OverviewInstallUpdateButton.Visibility=_latestNativeUpdate is null",CODE)
- def test_connected_server_one_primary_plus_progressive_tools(self):
+ def test_connected_server_one_step_at_a_time_not_dropdown(self):
   panel=named("StackPanel","WizardVerifyPanel")
-  server_buttons=[x for x in panel.iter(NS+"Button") if x.get("Visibility")!="Collapsed"]
-  self.assertEqual({x.get("Name") for x in server_buttons},
-                   {"WizardReconnectButton","PrepareWorkspaceButton","ServerMoreActionsButton"})
-  actions={x.get("Header") for x in panel.iter(NS+"MenuItem")}
-  self.assertTrue({"Scan this server again","Prepare private staging folder",
-                   "Manage existing services","Open SSH terminal",
-                   "Backups and restore","Player accounts"}.issubset(actions))
-  self.assertIn("PerformRecommendedServerAction",CODE)
-  self.assertIn('if(_serverInventory?.ManagedServiceDetected==true)',CODE)
-  self.assertIn('PrepareWorkspaceButton.IsEnabled=_serverSessionVerified',CODE)
-  self.assertIn("WizardReconnectButton.Visibility=(_wizardStep==3 && _serverSessionVerified)",CODE)
-  self.assertIn("WizardNextButton.Visibility=(_wizardStep==3 && _serverSessionVerified)",CODE)
-  self.assertIn('if(!_serverSessionVerified)',CODE)
+  server_buttons={x.get("Name") for x in panel.iter(NS+"Button")}
+  self.assertTrue({"WizardReconnectButton","WizardRetryInspectionButton",
+                   "WizardSkipInspectionButton"}.issubset(server_buttons))
+  self.assertEqual(named("Button","ServerMoreActionsButton").get("Visibility"),"Collapsed")
+  self.assertIn("SetWizardStep(4)",CODE)
+  self.assertIn("SetWizardStep(5)",CODE)
+  self.assertIn("CheckWizardStagingAsync",CODE)
+  self.assertIn("SkipServerInspection",CODE)
+  self.assertIn("Finish server preparation",CODE)
+  self.assertIn("WizardScanFailureActions.Visibility=Visibility.Visible",CODE)
+  self.assertIn("WizardNextButton.Visibility=Visibility.Collapsed",CODE)
+  self.assertIn("if(!_serverSessionVerified)",CODE)
  def test_copy_and_release_secondary_actions_not_deleted(self):
   client=named("TabItem","ClientTab")
   release=named("TabItem","ReleasesTab")
@@ -66,7 +65,7 @@ class R68CompactUI(unittest.TestCase):
   self.assertEqual(len(tabs),8)
   for tab in tabs:
    self.assertFalse(any(x.tag==NS+"ScrollViewer" for x in tab.iter()),tab.get("Header"))
-  self.assertLessEqual(UI.count("<Button"),66)
+  self.assertLessEqual(UI.count("<Button"),72)
   self.assertIn('Name="OverviewWorkspace"',UI)
   self.assertIn('borderBottom<=grid.ActualHeight+1',LAYOUT)
  def test_menus_use_actual_dark_popup_theme(self):
@@ -75,7 +74,7 @@ class R68CompactUI(unittest.TestCase):
   self.assertIn("tools.IsOpen=true",PROBE)
   self.assertIn("Contrast(fg.Color,bg.Color)>=4.5",PROBE)
   self.assertIn("pagesReachable",PROBE)
-  self.assertIn("adaptive=noServices&&hasServices",PROBE)
+  self.assertIn("adaptive=firstStep&&emptyFolderStep&&existingFolderStep",PROBE)
  def test_native_ux_density_report_exposed(self):
   self.assertIn('--ux-density-report',(ROOT/"native-launcher/App.xaml.cs").read_text("utf-8"))
   self.assertIn("SetSyntheticConnectedServerForQa",CODE)

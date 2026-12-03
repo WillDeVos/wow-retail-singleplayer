@@ -75,29 +75,45 @@ public static class UxDensityProbe
             window.SetSyntheticConnectedServerForQa(false);
             window.UpdateLayout();
             var connectedActions=new[]{
+                window.WizardNextButton,window.WizardReconnectButton,
+                window.WizardRetryInspectionButton,window.WizardSkipInspectionButton,
                 window.PrepareWorkspaceButton,window.ServerMoreActionsButton,
-                window.WizardReconnectButton,window.InspectServerButton,
-                window.WizardOpenConsoleButton
+                window.InspectServerButton
             }.Count(x=>x.IsVisible);
-            var noServices=window.PrepareWorkspaceButton.Content?.ToString()
-                =="Prepare private staging" &&
-                window.PrepareWorkspaceButton.IsEnabled &&
-                !window.WizardNextButton.IsVisible &&
-                !window.WizardReconnectButton.IsVisible;
+            var firstStep=window.WizardNextButton.Content?.ToString()
+                =="Continue to server preparation" &&
+                !window.ServerMoreActionsButton.IsVisible;
+            window.SetWizardForQa(4);
+            var emptyFolderStep=window.WizardNextButton.Content?.ToString()
+                =="Prepare private folder" &&
+                window.WizardPreparePanel.IsVisible;
+            window.SetSyntheticStagingForQa(true);
+            var existingFolderStep=window.WizardNextButton.Content?.ToString()
+                =="Continue to readiness";
             window.SetSyntheticConnectedServerForQa(true);
+            window.SetWizardForQa(4);
+            var hasServices=window.WizardNextButton.Content?.ToString()
+                =="Review discovered server readiness";
+            window.SetSyntheticInspectionErrorForQa();
             window.UpdateLayout();
-            var hasServices=window.PrepareWorkspaceButton.Content?.ToString()
-                =="Review installed services";
-            var adaptive=noServices&&hasServices;
+            var failedInspectionRecovery=window.WizardRetryInspectionButton.IsVisible &&
+                window.WizardSkipInspectionButton.IsVisible &&
+                !window.WizardNextButton.IsVisible;
+            window.SetSyntheticConnectedServerForQa(false);
+            window.SetWizardForQa(5);
+            var summaryExplicit=!window.WizardReadyNext.Text.Contains("can play",StringComparison.OrdinalIgnoreCase)
+                && window.WizardNextButton.Content?.ToString()=="Finish server preparation";
+            var adaptive=firstStep&&emptyFolderStep&&existingFolderStep&&hasServices
+                &&failedInspectionRecovery&&summaryExplicit;
 
             var success=primaryNav==5 && overviewActions==1 &&
-                connectedActions==2 && toolsCount>=6 && serverCount>=7 &&
+                connectedActions==1 && toolsCount>=7 && serverCount>=7 &&
                 clientCount>=4 && releasesCount>=3 &&
                 menuContrast && adaptive && pagesReachable;
             return new Report(success,primaryNav,overviewActions,connectedActions,
                 toolsCount,serverCount,clientCount,releasesCount,menuContrast,
                 adaptive,pagesReachable,success
-                    ? "Five navigation choices; one home action; two direct server actions; "
+                    ? "Five navigation choices; one Home action; one sequential server action; "
                       +"every secondary tool available and readable"
                     : "Navigation, command grouping, contrast or adaptive action density failed");
         }

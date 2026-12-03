@@ -1,3 +1,15 @@
+## R69 — post-SSH wizard recovery and Linux inspection correctness
+
+- [x] Diagnose the owner's exact cut/CRLF and Bash EOF failures as Windows CRLF shell tokens; normalize the fixed allowlisted command before SSH.
+- [x] Validate normalized command with real Git Bash syntax check; pin regression in native CI.
+- [x] Replace Step 4 of 4 dead end with an explicit six-step contextual wizard and visible progression.
+- [x] Show inline retry/continue-without-inspection actions on a recoverable read-only scan error.
+- [x] Detect existing staging folder via read-only pinned SFTP; preserve existing folder and require approval for creation.
+- [x] End with truthful server readiness + version-mismatch/not-playable summary; eliminate next-step action drop-downs.
+- [x] 62 source regression tests, local native WPF/24-wizard-view/32-workbench/contrast/inventory/density QA.
+- [ ] Verify official .NET 10 Windows CI, release provenance and safe installation.
+- [ ] Owner screenshot acceptance; real DELL pinned-key read-only scan, no service modifications.
+
 ## R68 — compact smart desktop UX
 
 - [x] Research official Microsoft Fluent/Win32 UX, NN/g progressive disclosure/complex-app patterns, Portainer environment wizard and Cockpit's operational status surfaces.

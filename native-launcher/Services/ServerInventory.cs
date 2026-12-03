@@ -55,7 +55,10 @@ public static class ServerInventoryProbe
         printf "bnet_binary="; if command -v bnetserver >/dev/null 2>&1 || test -x "$HOME/wowrs/bnetserver" || test -x "$HOME/server/bin/bnetserver"; then echo found; else echo not-seen; fi'
         """;
 
-    public static string FixedLinuxCommand => LinuxInspection;
+    // CRLF from a Windows WPF source file is not valid inside Bash tokens.
+    // Normalize BEFORE SSH sends the script. This fixes cut's "4\r" field
+    // and "unexpected end of file" from "fi\r", never loosening SSH pinning.
+    public static string FixedLinuxCommand => LinuxInspection.Replace("\r", "", StringComparison.Ordinal);
 
     public static async Task<ServerInventory> InspectAsync(RemoteServer remote,
         RemoteProfile profile,CancellationToken ct)
@@ -68,7 +71,7 @@ public static class ServerInventoryProbe
                 "unknown","unknown","unknown","unknown","unknown","unknown",
                 "unknown","unknown","unknown","unknown");
         }
-        var result=await remote.CommandAsync(profile,LinuxInspection,ct);
+        var result=await remote.CommandAsync(profile,FixedLinuxCommand,ct);
         return ParseLinux(result);
     }
 
