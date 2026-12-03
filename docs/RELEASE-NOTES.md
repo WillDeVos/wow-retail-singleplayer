@@ -1,3 +1,8 @@
+## December 3, 2026 — R70 source audit: retail 71240 compatibility remains unverified
+
+Verified that the owner TrinityCore fork and upstream master are identical at 2ce3ec2216f642850f1aa6c9a7a93c99f07666e9, still declaring 12.1.5.70961. Reviewed the full pinned original base authentication SQL and all 11 auth/master update files; no build 71240 metadata or Windows x64 build-auth key is declared. Original WorldSocket rejects missing build/auth keys, RealmList enforces the build, opcode definitions are compile-time mappings, and DB2 layouts are checked against generated metadata. Gameplay compatibility cannot be enabled merely by renaming or spoofing a server build.
+
+Added an offline source-pin-coupled compatibility evidence manifest and read-only validator, five targeted tests, and an isolated compatibility JSON receipt in the existing daily upstream watcher. The focused source, client-version and audit regression suite passed 31 tests. No fork master, installed launcher, Blizzard client, database, DELL service or production source pin was changed. 71240 protocol/auth/DB2, isolated four-database runtime, actual character login and in-world testing are still required. [Complete R70 audit](R70-RETAIL-71240-COMPATIBILITY.md).
 ## December 3, 2026 — R69 verified v0.2.9: guided Linux server wizard and Bash scan recovery
 
 **Reported v0.2.8 failure:** Owner screenshots show successful pinned SSH, followed by a failed Linux inventory with cut carriage-return range and Bash unexpected EOF. The launcher remained at Step 4 of 4, showed unrelated advanced actions, and continued displaying the scan error even after private staging reported an existing folder.

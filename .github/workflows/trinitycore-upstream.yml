@@ -58,6 +58,8 @@ jobs:
           python -m unittest -v tests.test_original_extractors
           python -m unittest -v tests.test_original_extractor_archive
           python -m unittest -v tests.test_original_client_build_gate
+          python -m unittest -v tests.test_retail_compatibility
+          python tools/retail_compatibility.py --json > retail-compatibility.json
           python tools/verify_tdb_archive.py
           bash -n tools/build-linux.sh
       - name: Read current public GitHub fork/master metadata
@@ -71,6 +73,7 @@ jobs:
           import json,sys
           outputs,summary=sys.argv[1:]
           s=json.load(open("trinitycore-scout.json",encoding="utf-8"))
+          c=json.load(open("retail-compatibility.json",encoding="utf-8"))
           for k,value in (("candidate","true" if s["candidate_available"] else "false"),
                           ("candidate_sha",s["upstream_head"]),
                           ("pinned_sha",s["pinned"])):
@@ -83,6 +86,11 @@ jobs:
               f.write(f"| Approved source pin | {s['pinned']} |\n\n")
               f.write(f"**New upstream commits:** {s['upstream_ahead']}\n\n")
               f.write(f"**Recommended action:** {s['action']}\n\n")
+              f.write("### Retail 12.1.7.71240 pinned-source compatibility snapshot\n\n")
+              f.write(f"Client: {c['client_version']} / pinned server: {c['latest_declared_server_build']}\n\n")
+              f.write(f"Auth source: {c['auth_build_metadata_71240']}\n\n")
+              f.write("Protocol, DB2 and gameplay: UNVERIFIED. Ready to launch: NO.\n\n")
+              f.write("An upstream commit candidate is not proof of newer client compatibility.\n\n")
               f.write("Full-server trial and explicit owner review are required before promotion. "
                       "No automatic fork merge, database upgrade or installation.\n")
           PY
@@ -90,7 +98,9 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: trinitycore-source-status
-          path: trinitycore-scout.json
+          path: |
+            trinitycore-scout.json
+            retail-compatibility.json
           retention-days: 1
           if-no-files-found: error
 

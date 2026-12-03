@@ -1,3 +1,7 @@
+## R70 — source-level compatibility feasibility for retail 12.1.7.71240
+
+On December 3, 2026 owner fork and upstream are exactly identical at source pin 2ce3ec2216f642850f1aa6c9a7a93c99f07666e9. Original base plus eleven master auth updates declare 70961 but contain no 71240 build metadata or key. Read [R70 source audit](R70-RETAIL-71240-COMPATIBILITY.md). The offline compatibility gate and daily source watcher now record the mismatch; no real client login is accepted and fork master remains unchanged.
+
 # TrinityCore master: our maintained public fork
 
 **Upstream original:** [TrinityCore/TrinityCore](https://github.com/TrinityCore/TrinityCore), master branch.

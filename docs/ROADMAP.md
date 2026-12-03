@@ -1,3 +1,16 @@
+## R70 — protocol-version compatibility (retail 71240 versus master 70961)
+
+- [x] Prove fork/upstream commit identical; no new fix to merge.
+- [x] Inspect pinned original auth base and all eleven auth master updates: no 71240 build/auth key records.
+- [x] Trace WorldSocket auth, realm version check, packet opcodes and DB2 structure gate.
+- [x] Add source-pin-coupled offline compatibility JSON gate, five tests and scheduled watcher receipt.
+- [ ] Obtain valid 71240 build-auth metadata and independently validate packet/opcode and DB2 differences.
+- [ ] Prototype only verified changes in an isolated fork branch; compile and test both platforms and full four DBs.
+- [ ] Verify real 71240 login, character, movement, quests, saving, stability. No gameplay claims beforehand.
+- [ ] Publish verified compatible binaries with rollback only after gated acceptance, preserve DELL.
+
+[R70 compatibility audit](R70-RETAIL-71240-COMPATIBILITY.md).
+
 ## R69 — post-SSH wizard recovery and Linux inspection correctness
 
 - [x] Diagnose the owner's exact cut/CRLF and Bash EOF failures as Windows CRLF shell tokens; normalize the fixed allowlisted command before SSH.

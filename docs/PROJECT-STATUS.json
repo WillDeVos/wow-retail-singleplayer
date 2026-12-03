@@ -585,5 +585,22 @@
     "r69_v028_v027_v026_v025_v024_rollback_preserved": true,
     "r69_verified_retail_client_files_preserved": 1780,
     "r69_dell_configuration_changed": false
+  },
+  "retail_71240_compatibility_r70": {
+    "audited_date": "2026-12-03",
+    "owner_fork_and_upstream_identical": true,
+    "pinned_fork_sha": "2ce3ec2216f642850f1aa6c9a7a93c99f07666e9",
+    "owner_client_version": "12.1.7.71240",
+    "pinned_server_version": "12.1.5.70961",
+    "auth_build_row_71240_found_in_pinned_base_or_updates": false,
+    "client_71240_authentication_verified": false,
+    "client_71240_protocol_verified": false,
+    "client_71240_db2_hotfix_verified": false,
+    "client_71240_gameplay_verified": false,
+    "read_only_audit_and_offline_guard_implemented": true,
+    "source_watcher_includes_compatibility_snapshot": true,
+    "fork_master_modified": false,
+    "owner_dell_modified": false,
+    "owner_client_modified": false
   }
 }

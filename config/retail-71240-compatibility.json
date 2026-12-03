@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "audited_at": "2026-12-03",
+  "target_client": {
+    "version": "12.1.7.71240",
+    "build": 71240,
+    "owner_verified_copy": true
+  },
+  "fork": {
+    "upstream": "TrinityCore/TrinityCore",
+    "owner": "WillDeVos/TrinityCore",
+    "source_sha": "2ce3ec2216f642850f1aa6c9a7a93c99f07666e9",
+    "upstream_sha": "2ce3ec2216f642850f1aa6c9a7a93c99f07666e9",
+    "current_server_build": 70961,
+    "auth_base_has_build_71240": false,
+    "auth_updates_have_build_71240": false,
+    "auth_windows_x64_key_71240_present": false,
+    "last_auth_update": "sql/updates/auth/master/2026_11_18_00_auth.sql"
+  },
+  "acceptance": {
+    "client_build_auth_metadata_present": false,
+    "client_build_auth_key_present": false,
+    "bnet_login_verified": false,
+    "realm_version_accepted": false,
+    "world_auth_verified": false,
+    "client_opcodes_validated": false,
+    "packet_structures_validated": false,
+    "db2_layouts_validated": false,
+    "hotfix_data_validated": false,
+    "extractors_data_validated": false,
+    "four_databases_validated_against_71240": false,
+    "character_login_verified": false,
+    "in_world_stability_verified": false
+  },
+  "owner_dell_modified": false,
+  "owner_client_modified": false,
+  "do_not_change_realm_build_without_proof": true,
+  "server_preparation_allowed_while_mismatched": true,
+  "status": "incompatible_unverified",
+  "note": "The missing 71240 entries are verified only in the exact pinned fork base auth SQL and all eleven auth/master updates. Unverified opcode/DB2/protocol acceptance is NOT proof of failure or compatibility."
+}
