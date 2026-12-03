@@ -568,9 +568,22 @@
     "r69_native_wizard_layout_views": 24,
     "r69_server_wizard_user_visual_acceptance": false,
     "r69_live_dell_scan_verified": false,
-    "r69_official_net10_ci_verified": false,
-    "r69_lenovo_v029_installed": false,
-    "r69_release_published": false,
-    "r69_gameplay_compatibility_verified": false
+    "r69_official_net10_ci_verified": true,
+    "r69_lenovo_v029_installed": true,
+    "r69_release_published": true,
+    "r69_gameplay_compatibility_verified": false,
+    "r69_official_windows_ci_run": 47042157820,
+    "r69_source_release_commit": "c439ea4c7045c69a83fa9c1517f39745e747cdcd",
+    "r69_release_sha256": "e9f498968388d0c6e91c39e2fa96a9087271f2208ea0b1fbae7ec0ee6f5d9eff",
+    "r69_release_executable_bytes": 146134542,
+    "r69_hosted_62_regression_tests_passed": true,
+    "r69_hosted_24_populated_wizard_views_passed": true,
+    "r69_hosted_32_workbench_views_passed": true,
+    "r69_hosted_actual_bash_syntax_gate_passed": true,
+    "r69_six_native_qa_modes_passed_on_installed_exe": true,
+    "r69_start_menu_desktop_shortcut_icon_verified": true,
+    "r69_v028_v027_v026_v025_v024_rollback_preserved": true,
+    "r69_verified_retail_client_files_preserved": 1780,
+    "r69_dell_configuration_changed": false
   }
 }

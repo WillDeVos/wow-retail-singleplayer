@@ -7,7 +7,7 @@
 - [x] Detect existing staging folder via read-only pinned SFTP; preserve existing folder and require approval for creation.
 - [x] End with truthful server readiness + version-mismatch/not-playable summary; eliminate next-step action drop-downs.
 - [x] 62 source regression tests, local native WPF/24-wizard-view/32-workbench/contrast/inventory/density QA.
-- [ ] Verify official .NET 10 Windows CI, release provenance and safe installation.
+- [x] Official .NET 10 Windows CI, SHA-256 release provenance and safe v0.2.9 installation on LENOVO verified; six native QA modes pass again on installed EXE.
 - [ ] Owner screenshot acceptance; real DELL pinned-key read-only scan, no service modifications.
 
 ## R68 — compact smart desktop UX

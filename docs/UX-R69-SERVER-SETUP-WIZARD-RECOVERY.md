@@ -33,3 +33,17 @@ Only fixed, allowlisted, non-sudo remote inventory commands are used, and the SF
 References: Microsoft desktop wizard guidance https://learn.microsoft.com/en-us/windows/win32/uxguide/win-wizards and desktop UI text https://learn.microsoft.com/en-us/windows/win32/uxguide/text-ui.
 
 Acceptance: compile official .NET 10 Windows single executable, publish checksum-backed v0.2.9 with no game assets, install preserving exact v0.2.8 rollback, verify desktop icon, retest six native QA modes and provide an exact private handover URL. Then owner may verify live DELL read-only scan and confirm step progress.
+
+## Final release and LENOVO installation verification
+
+- Official source release commit: c439ea4c7045c69a83fa9c1517f39745e747cdcd
+- Official .NET 10 Windows build: https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/47042157820 — successful
+- Published public prerelease: https://github.com/WillDeVos/wow-retail-singleplayer/releases/tag/v0.2.9-native-preview
+- Compiled Windows x64 EXE size: 146,134,542 bytes; exact SHA-256 e9f498968388d0c6e91c39e2fa96a9087271f2208ea0b1fbae7ec0ee6f5d9eff. Public SHA256SUMS and PROVENANCE.json confirm exact source/asset.
+- Independent before-and-after installation tests: all six native executable QA report modes passed, including 24 populated wizard states, 32 workspace layouts, five inventory parser checks and sequential recovery-density behavior. Real Git Bash syntax normalized-command test passed.
+- Canonical installed launcher: F:\WoW-Retail-Singleplayer\Launcher\WoW-Retail-Singleplayer.exe
+- Preserved exact v0.2.8 rollback: F:\WoW-Retail-Singleplayer\Launcher\WoW-Retail-Singleplayer.previous-v0.2.8.exe — SHA-256 808dfc40a673b822e3799acb5add9e4131833dfb8aa648e2d931739552cefb20. Rollbacks v0.2.7 through v0.2.4 also present.
+- Desktop and Start Menu launcher shortcuts point to canonical EXE/icon EXE,0; icon extracted as 32x32.
+- Detailed local install audit: F:\WoW-Retail-Singleplayer\Launcher\migration-audit\native-v0.2.9-six-step-wizard-bash-lf-recovery-verified-install-20261203.json
+- The original C:\Games\World of Warcraft\_retail_\Wow.exe and independently SHA-256 verified 1,780-file retail client copy remain intact. No DELL services or databases were modified.
+- Real owner screenshot acceptance, remote Linux scan and compatible gameplay remain pending. A real Bash parser test is not a real DELL SSH acceptance result.
