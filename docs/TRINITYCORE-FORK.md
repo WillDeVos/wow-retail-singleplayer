@@ -108,3 +108,8 @@ Approved owner fork source SHA 2ce3ec2216f642850f1aa6c9a7a93c99f07666e9 remains 
 ## R31 Ed25519 helper must originate from approved fork at exact same source SHA
 
 The missing libopenssl_ed25519.so must come exclusively from the real pinned owner TrinityCore master source build output, not an arbitrary external download or unreviewed newer upstream. R31 full native build prepares a strict GPL/source/sha-backed eight-file QA tar with helper and $ORIGIN relocation on temporary copies only. No fork master fast-forward or source pin change, and no Blizzard assets. Successful binary load alone is not a compatible retail client handshake.
+
+
+## R71 — upstream history and diagnostic contribution
+
+[R71 history and engineering runbook](R71-HISTORY-AND-UPSTREAM-CONTRIBUTION.md) documents the historical build-registration and full-port cases, the experimental diagnostic and [draft upstream PR #32183](https://github.com/TrinityCore/TrinityCore/pull/32183). The extracted-block synthetic MSVC test passed; a full server build of that change, real 71240 login and gameplay remain unverified. Retail 12.1.7.71240 is not supported. The approved source pin and existing server/client remain unchanged.

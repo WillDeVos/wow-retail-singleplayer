@@ -98,3 +98,8 @@ The currently pinned original TrinityCore server build and the latest observed i
 The native [.NET 10 Windows v0.2.0 preview](https://github.com/WillDeVos/wow-retail-singleplayer/releases/tag/v0.2.0-native-preview) has now been published after successful hosted Windows executable tests. The SHA-256 of the native executable is 3074312d74bf830a8802d7fa076073ffb4e8e6a9a33aabe7de1b5b6aff5cf2e9. The older v0.1.0 launcher is the separate Python-bundled preview. No compatible retail-game login has been verified.
 
 See [the roadmap](ROADMAP.md) and [launcher guide](NATIVE-LAUNCHER.md).
+
+
+## R71 — upstream history and diagnostic contribution
+
+[R71 history and engineering runbook](R71-HISTORY-AND-UPSTREAM-CONTRIBUTION.md) documents the historical build-registration and full-port cases, the experimental diagnostic and [draft upstream PR #32183](https://github.com/TrinityCore/TrinityCore/pull/32183). The extracted-block synthetic MSVC test passed; a full server build of that change, real 71240 login and gameplay remain unverified. Retail 12.1.7.71240 is not supported. The approved source pin and existing server/client remain unchanged.

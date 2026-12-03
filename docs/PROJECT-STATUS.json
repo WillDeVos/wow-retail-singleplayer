@@ -606,5 +606,17 @@
     "hosted_ubuntu_scout_run": "https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/47044162702",
     "new_upstream_build_candidate": false,
     "real_71240_gameplay_still_unverified": true
+  },
+  "r71_upstream_contribution": {
+    "evidence_date": "2026-12-03",
+    "document": "docs/R71-HISTORY-AND-UPSTREAM-CONTRIBUTION.md",
+    "experimental_commit": "bc9ba748bb7179562b8515fce7ffa4f465b5a28f",
+    "upstream_pr": "https://github.com/TrinityCore/TrinityCore/pull/32183",
+    "pr_draft_at_evidence_date": true,
+    "synthetic_extracted_block_msvc_passed": true,
+    "full_server_build_of_change_verified": false,
+    "retail_71240_supported": false,
+    "retail_71240_login_verified": false,
+    "retail_71240_gameplay_verified": false
   }
 }

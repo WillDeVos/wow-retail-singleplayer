@@ -87,3 +87,8 @@ Internal engineering handovers are maintained in a private archive and are not p
 - **Shipped/verified as UI/source only:** Four-page guided wizard, inline feedback, Back/Continue, fingerprint preview and fail-closed pin, key/password sign-in, connection-test page and collapsed advanced controls. Real remote authentication still requires acceptance.
 - **Shipped/verified:** Dark-on-light ComboBox selection and Linux value, 16.46:1 contrast, hosted and LENOVO native executable QA passing.
 - **Not completed:** Disposable remote SSH bootstrap acceptance, verified server deployment, compatibility with owner's retail 12.1.7.71240, real gameplay login and RP6. No DELL server modification authorized by this source-only stage.
+
+
+## R71 — upstream history and diagnostic contribution
+
+[R71 history and engineering runbook](R71-HISTORY-AND-UPSTREAM-CONTRIBUTION.md) documents the historical build-registration and full-port cases, the experimental diagnostic and [draft upstream PR #32183](https://github.com/TrinityCore/TrinityCore/pull/32183). The extracted-block synthetic MSVC test passed; a full server build of that change, real 71240 login and gameplay remain unverified. Retail 12.1.7.71240 is not supported. The approved source pin and existing server/client remain unchanged.

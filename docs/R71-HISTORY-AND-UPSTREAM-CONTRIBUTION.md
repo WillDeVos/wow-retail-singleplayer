@@ -1,0 +1,38 @@
+# R71: TrinityCore history and upstream contribution
+
+Evidence snapshot: 3 December 2026. Target: retail **12.1.7.71240 is not supported or verified**. The approved source pin is `2ce3ec2216f642850f1aa6c9a7a93c99f07666e9`; the R70 audit found no 71240 entry in its auth base or eleven auth updates. Its latest declared build was 70961. See [R70](R70-RETAIL-71240-COMPATIBILITY.md) for the source audit and acceptance gates. Current regional build listings can change; [BlizzTrack](https://blizztrack.com/view/wow?type=versions) was observed with US/EU 71240 and CN/KR 70961 on the snapshot date.
+
+## Historical evidence, not a compatibility shortcut
+
+| Case | Exact upstream change | Files and implications |
+| --- | --- | --- |
+| 70961, 18 November 2026 | [c4192c00729bfb1edf9d68dcb88e0a33b4c53e33](https://github.com/TrinityCore/TrinityCore/commit/c4192c00729bfb1edf9d68dcb88e0a33b4c53e33) | Two SQL files: auth base and dated auth update; build registration. |
+| 70783, 4 November 2026 | [ac851cc19eb9e9031105a115671e6070525e6100](https://github.com/TrinityCore/TrinityCore/commit/ac851cc19eb9e9031105a115671e6070525e6100) | Two SQL files: auth base and dated auth update. |
+| 70391 / 12.1.5, 14 October 2026 | [34fd0ebd83247ef0f5f72ffe537789c9e4c78928](https://github.com/TrinityCore/TrinityCore/commit/34fd0ebd83247ef0f5f72ffe537789c9e4c78928) | Auth, DB2Metadata, DB2LoadInfo, DB2Structure, hotfix database C++ and SQL, update fields and game logic. |
+| 12.1.0 PacketIO, 17 August 2026 | [e6dd6d8b96a9398d5f647e55883d260eef07213f](https://github.com/TrinityCore/TrinityCore/commit/e6dd6d8b96a9398d5f647e55883d260eef07213f) | 54 files and 8,257 changed lines, including packet handling, opcodes and fields. |
+| 12.1.0 DataStores, 13 August 2026 | [e091a7ae6acd4d8055f544071312ef7e4d6bf2e0](https://github.com/TrinityCore/TrinityCore/commit/e091a7ae6acd4d8055f544071312ef7e4d6bf2e0) | Nine files including DB2 and hotfix data structures. |
+| 12.1.0 Core, 22 August 2026 | [3548f9e6d40a82df10bb78ec7c41ee1559454a65](https://github.com/TrinityCore/TrinityCore/commit/3548f9e6d40a82df10bb78ec7c41ee1559454a65) | Nine files including authentication and core logic. |
+
+[WowPacketParser 70961 registration](https://github.com/TrinityCore/WowPacketParser/commit/62422dd148baffa340725acc952f136c3a8078a8) changed four files. The snapshot's exact commit search found no 71240 commit; absence in search is not proof that no work exists. Parser registration alone does not establish server compatibility. Use appropriately obtained, private captures with a matching parser to investigate packet schemas; review and sanitize any evidence before sharing.
+
+## Two workflows
+
+1. **SQL-only supported-build registration:** when independent evidence establishes that protocol and data layouts already work and authentic build-specific variants are available, propose the base auth SQL and dated update together. Historical SQL-only commits show this can occur; they do not prove that nearby builds are interchangeable. Follow the [contribution rules](https://github.com/TrinityCore/TrinityCore/blob/master/CONTRIBUTING.md): SQL-only fixes belong in an issue, and auth/characters changes require base and dated update files.
+2. **Full protocol/data-store port:** if comparison reveals differences, isolate packet/opcode and update-field changes, DB2 metadata/load/structure and hotfix SQL/database changes, auth and core/game logic changes. Build and validate the actual server and extractors, migrate disposable databases, then exercise real sessions. A build registration alone cannot substitute for these steps. Submit separate C++ fixes on separate branches as upstream requires; observe the [C++ development standards](https://trinitycore.info/contributing/c++-development-standards).
+
+## Existing diagnostic contribution
+
+The experimental fork commit [bc9ba748bb7179562b8515fce7ffa4f465b5a28f](https://github.com/WillDeVos/TrinityCore/commit/bc9ba748bb7179562b8515fce7ffa4f465b5a28f) is proposed in upstream [DRAFT PR #32183](https://github.com/TrinityCore/TrinityCore/pull/32183). On 3 December the PR was verified draft against upstream master, with one `RealmList.cpp` file and 12 added lines; checks and reviewer feedback were pending. PR status is time-sensitive: check the linked PR before acting. The warning describes cached loaded build information or valid variants, not definitive database contents or proof of a matching key. It changes no authentication policy and does not add 71240 support.
+
+Codex CLI 0.161.0 was used in an isolated fork working copy for source research, a small diff, independent review and a test generator. Python source assertions and eight modeled transitions passed. A standalone C++20 MSVC test compiled the actual extracted diagnostic block with synthetic stubs and a synthetic variant; it passed. **This synthetic MSVC extracted-block test is not a full TrinityCore server build**, integration or database test. No full server build of this change, real 71240 login, or gameplay test was performed. Earlier builds of the pinned source do not validate this changed revision. The design and test evidence are local artifacts, not hosted CI receipts.
+
+## Engineering runbook for 71240
+
+- [ ] Keep fork master, approved pin, existing server, databases and original client unchanged. Create a separate clean experimental source branch and disposable environments; record exact SHAs, toolchain and backups, and verify restore before migration.
+- [ ] Establish authentic 71240 platform/architecture/type metadata and build-auth material from permitted sources. Never copy older keys, spoof the build, disable HMAC/version checks or publish secrets. Review [build loader](https://github.com/WillDeVos/TrinityCore/blob/2ce3ec2216f642850f1aa6c9a7a93c99f07666e9/src/server/shared/Realm/ClientBuildInfo.cpp), [world authentication](https://github.com/WillDeVos/TrinityCore/blob/2ce3ec2216f642850f1aa6c9a7a93c99f07666e9/src/server/game/Server/WorldSocket.cpp), and [realm matching](https://github.com/WillDeVos/TrinityCore/blob/2ce3ec2216f642850f1aa6c9a7a93c99f07666e9/src/server/shared/Realm/RealmList.cpp).
+- [ ] Compare real 70961 and 71240 login, realm and world authorization, opcodes, packet and update-field layouts using permitted evidence and WowPacketParser. Add focused regression tests for observed differences, including rejection paths. Protect captures, account data and credentials.
+- [ ] Compare 71240 DB2 layouts, hotfixes and extractor outputs, including map/vmap/mmap dependencies. Update verified metadata, structures and migrations as necessary; use private copies and disposable databases, not the existing installation.
+- [ ] Choose SQL-only registration only after proving the unchanged protocol and data assumptions; otherwise implement and review the full port. Record provenance without committing proprietary client assets, keys, captures or personal data.
+- [ ] In a complete checkout build actual server and extractors on target platforms; run unit, integration, authentication and migration tests with exact revision receipts. Exercise the diagnostic's discovery, repeat, change and recovery cases against a disposable database.
+- [ ] With explicit owner authorization and protected client copies, test actual 71240 login, realm selection, world auth, character login, movement, spells, quests, zoning, save/logout and stability. Record failures and rollback; compilation and synthetic tests are not acceptance.
+- [ ] Request separate owner review before any pin change, deployment or production migration. Keep backups and a tested rollback; publish no compatibility claim until all gates have evidence.
