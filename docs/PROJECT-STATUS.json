@@ -618,5 +618,11 @@
     "retail_71240_supported": false,
     "retail_71240_login_verified": false,
     "retail_71240_gameplay_verified": false
+  },
+  "retail_evidence_r72": {
+    "document": "docs/R72-RETAIL-BUILD-EVIDENCE.md",
+    "read_only_evidence_tool_defined": true,
+    "server_staging_allowed_by_evidence_tool": true,
+    "protocol_auth_gameplay_verified": false
   }
 }

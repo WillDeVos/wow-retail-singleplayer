@@ -1,3 +1,7 @@
+## R72 — read-only retail evidence
+
+The read-only report checks receipt consistency and the R70 preparation policy; it does not re-verify all client contents or establish gameplay compatibility. See [R72 evidence](R72-RETAIL-BUILD-EVIDENCE.md).
+
 ## R70 — protocol-version compatibility (retail 71240 versus master 70961)
 
 - [x] Prove fork/upstream commit identical; no new fix to merge.

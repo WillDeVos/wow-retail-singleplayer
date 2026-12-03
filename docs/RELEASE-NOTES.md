@@ -1,3 +1,7 @@
+## R72 — read-only retail evidence
+
+The read-only report checks receipt consistency and the R70 preparation policy; it does not re-verify all client contents or establish gameplay compatibility. See [R72 evidence](R72-RETAIL-BUILD-EVIDENCE.md).
+
 ## December 3, 2026 — R70 source audit: retail 71240 compatibility remains unverified
 
 Verified that the owner TrinityCore fork and upstream master are identical at 2ce3ec2216f642850f1aa6c9a7a93c99f07666e9, still declaring 12.1.5.70961. Reviewed the full pinned original base authentication SQL and all 11 auth/master update files; no build 71240 metadata or Windows x64 build-auth key is declared. Original WorldSocket rejects missing build/auth keys, RealmList enforces the build, opcode definitions are compile-time mappings, and DB2 layouts are checked against generated metadata. Gameplay compatibility cannot be enabled merely by renaming or spoofing a server build.
