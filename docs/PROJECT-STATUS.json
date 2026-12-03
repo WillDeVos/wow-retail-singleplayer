@@ -601,6 +601,10 @@
     "source_watcher_includes_compatibility_snapshot": true,
     "fork_master_modified": false,
     "owner_dell_modified": false,
-    "owner_client_modified": false
+    "owner_client_modified": false,
+    "hosted_ubuntu_scout_success": true,
+    "hosted_ubuntu_scout_run": "https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/47044162702",
+    "new_upstream_build_candidate": false,
+    "real_71240_gameplay_still_unverified": true
   }
 }

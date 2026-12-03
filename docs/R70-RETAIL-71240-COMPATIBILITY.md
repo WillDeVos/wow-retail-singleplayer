@@ -52,3 +52,10 @@ The existing 06:17 UTC scheduled TrinityCore upstream watcher now also produces 
 - Public client build listing: https://warcraft.wiki.gg/wiki/API:GetBuildInfo
 
 Status: 71240 not yet supported or verified; no fork master modification, no source lock upgrade, no live DELL operation.
+
+## Verified hosted watcher result
+
+Official GitHub Actions Ubuntu 26.04 run on 3 December 2026:
+https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/47044162702
+
+The source-scout job completed SUCCESS. It executed all five new R70 tests successfully, checked source pin and established source-policy tests, generated the independent retail-compatibility.json receipt and uploaded a tiny source-status artifact. No newer upstream candidate existed, so both full Ubuntu and Windows server-build jobs were correctly SKIPPED. No live DELL server operation, client protocol handshake or gameplay was performed.
