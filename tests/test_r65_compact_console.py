@@ -75,5 +75,5 @@ class R65Acceptance(unittest.TestCase):
                "ServerFingerprint","ServerLoginPassword","ServerKeyPath"):
    self.assertIn('Name="'+name+'"',UI)
   self.assertIn('PinnedServerClientBuild',MODEL)
-  self.assertIn('AppVersion = "0.2.9-native-preview"',MODEL)
+  self.assertIn('AppVersion = "0.2.10-native-preview"',MODEL)
 if __name__=="__main__":unittest.main()

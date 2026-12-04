@@ -10,7 +10,7 @@ public static class SelfTest
     public sealed record Result(
         string Qa, bool Passed, bool NativeWindowsX64, bool FullSha256Copy,
         bool BackupAndRestore, bool NoScheduledTasks, bool RealGameDataUsed,
-        int CopiedFiles, string? Failure);
+        int CopiedFiles, string? Failure, int CompatibilityCasesChecked=0);
 
     public static async Task<Result> RunAsync()
     {
@@ -39,6 +39,9 @@ public static class SelfTest
             if (receipt.TotalFiles!=3 || verified?.FullSha256Verified!=true
                 || verified.VerifiedBytes!=inspection.TotalBytes)
                 throw new InvalidOperationException("Native WPF standalone retail SHA-256 copy failed.");
+            var compatibilityCases=RetailCompatibilitySelfTest.Run();
+            if(compatibilityCases<18)
+                throw new InvalidOperationException("Retail 71240 compatibility scenarios not executed.");
             if (!SelfUpdater.IsNewerNativePreview("v0.2.3-native-preview","0.2.2-native-preview")
                 || SelfUpdater.IsNewerNativePreview("v0.2.2-native-preview","0.2.2-native-preview")
                 || SelfUpdater.IsNewerNativePreview("v0.1.0-launcher-preview","0.2.2-native-preview"))
@@ -79,7 +82,7 @@ public static class SelfTest
                 throw new InvalidOperationException("Isolated private server-file restore verification failed.");
             return new("NATIVE_DOTNET_WPF_SELFCONTAINED_LAUNCHER_FULL_COPY_AND_RESTORE",
                 true,OperatingSystem.IsWindows() && Environment.Is64BitOperatingSystem,
-                true,true,true,false,verified.VerifiedFiles,null);
+                true,true,true,false,verified.VerifiedFiles,null,compatibilityCases);
         }
         catch(Exception ex)
         {
