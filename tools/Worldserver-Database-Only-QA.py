@@ -29,10 +29,22 @@ def config_from_original(template, dest, root, source, run_id, password, socket)
         raise ProbeRefused("REFUSE_INVALID_HOSTED_RUN_ID")
     if any(x in password for x in (';', '"', '\n', '\r')) or len(password) != 40:
         raise ProbeRefused("REFUSE_UNSAFE_EPHEMERAL_MYSQL_PASSWORD")
+    # The target Worldserver and MySQL run on Linux. pathlib.Path.__str__() on
+    # Windows would otherwise put backslashes in a Unix-socket DSN. Validate
+    # and render ONE explicit POSIX socket path for all four database entries.
+    if not isinstance(socket, Path):
+        raise ProbeRefused("REFUSE_UNSAFE_LINUX_SOCKET_PATH")
+    socket_path = socket.as_posix()
+    if (not socket_path.startswith("/var/lib/mysql/")
+            or not socket_path.endswith(".sock")
+            or any(part in ("", ".", "..") for part in socket_path.split("/")[1:])
+            or any(char in socket_path for char in (';', '"', "'", "\\", "\n", "\r"))
+            or any(ord(char) < 32 or ord(char) == 127 for char in socket_path)):
+        raise ProbeRefused("REFUSE_UNSAFE_LINUX_SOCKET_PATH")
     values = {}
     for category in CATEGORIES:
         db = f"wowrs_{category}_{run_id}"
-        values[DATABASE_KEYS[category]] = f'".;{socket};root;{password};{db}"'
+        values[DATABASE_KEYS[category]] = f'".;{socket_path};root;{password};{db}"'
     values.update({
         "Updates.EnableDatabases": "15",  # Original source-pinned updater on disposable 4 DBs ONLY
         "DataDir": f'"{root / "empty-owner-assets"}"',
