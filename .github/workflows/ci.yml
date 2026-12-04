@@ -21,7 +21,7 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-          fetch-depth: 2
+          fetch-depth: 0  # Read immutable R72 pre-change Git history for byte-accurate safety tests
       - name: Reject prohibited tracked files
         shell: bash
         run: |
@@ -62,6 +62,8 @@ jobs:
       - name: Test three-topology private setup wizard
         shell: bash
         run: python -m unittest -v tests.test_setup_wizard
+      - name: Verify pinned historical R72 documentation bytes before C++ compilation
+        run: python -m unittest -v tests.test_r72_docs
       - name: Reject stale user documentation
         shell: bash
         run: python tools/check_docs.py
@@ -106,7 +108,7 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-          fetch-depth: 2
+          fetch-depth: 0  # Read immutable R72 pre-change Git history for byte-accurate safety tests
       - name: Parse Windows native runtime PowerShell scripts before expensive builds
         shell: pwsh
         run: |
@@ -148,6 +150,8 @@ jobs:
       - name: Test three-topology private setup wizard
         shell: pwsh
         run: python -m unittest -v tests.test_setup_wizard
+      - name: Verify pinned historical R72 documentation bytes before C++ compilation
+        run: python -m unittest -v tests.test_r72_docs
       - name: Reject stale user documentation
         shell: pwsh
         run: python tools/check_docs.py

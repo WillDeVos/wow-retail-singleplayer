@@ -1,3 +1,16 @@
+## R143 — source-locked documentation and Unix-socket Worldserver QA
+
+**R143 Worldserver CI recovery and strict 71240 compatibility — source work only**
+
+- [x] Repair original Worldserver disposable QA MySQL socket output so Windows-generated Linux config uses exact POSIX paths and rejects unsafe socket values before file creation.
+- [x] Keep Unix `0600` creation and hosted no-network/no-game-port policy. Test actual `0600` permission on Linux; on Windows inspect the secure source call rather than treating Windows stat bits as Unix evidence.
+- [x] Pin the historical R72 document-preservation test to the genuine pre-R72 Git parent `2369cdefbeb68c8f8f1a64cc02dc541bfbf38c5d`, retain every historical byte under the new R143 section, and fail closed if that Git commit is absent.
+- [x] Update release notes, truthful project status and roadmap in the SAME code-changing commit. Preserve the existing mandatory three-document gate; never disable it.
+- [x] Confirm genuine R142 hosted Windows .NET 10 native GUI build and frozen synthetic QA success (run 47410126266); do not infer client/server compatibility.
+- [ ] Independently verify real R143 hosted Windows/Ubuntu C++ module CI before claiming it passed; the previous R142 C++ workflow stopped at missing documentation despite its Windows native launcher CI being successful.
+- [ ] Obtain independently verifiable genuine exact 71240 Win/x64/WoW auth key and exact 71240 CMSG/SMSG mapping; do not copy/rename 70961 metadata or spoof a realm.
+- [ ] Validate pinned TrinityCore server with correct 71240 protocol/world/hotfix data in a separately authorized isolated server QA. No protected F original, consumed C QA re-read or DELL write by default.
+
 ## R72 — read-only retail evidence
 
 The read-only report checks receipt consistency and the R70 preparation policy; it does not re-verify all client contents or establish gameplay compatibility. See [R72 evidence](R72-RETAIL-BUILD-EVIDENCE.md).

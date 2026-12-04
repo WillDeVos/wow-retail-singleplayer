@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "as_of_date": "2026-12-02",
+  "as_of_date": "2026-12-04",
   "priority_order": [
     "public-github",
     "server",
@@ -624,5 +624,24 @@
     "read_only_evidence_tool_defined": true,
     "server_staging_allowed_by_evidence_tool": true,
     "protocol_auth_gameplay_verified": false
+  },
+  "r143_71240_protocol_and_ci": {
+    "strict_original_retail_target": "12.1.7.71240",
+    "pinned_upstream_trinitycore_server_build": "12.1.5.70961",
+    "public_r142_source_sha": "e192e4b0aeed71c542c62009ff7b25b3a5ee0d26",
+    "public_r142_native_windows_net10_ci_run": 47410126266,
+    "public_r142_real_native_windows_net10_ci_success": true,
+    "public_r142_owner_only_prerelease_job_skipped": true,
+    "public_r142_draft_pr_not_merged": true,
+    "private_r142_source_contract_draft_pr_tests_passed": 496,
+    "r143_unix_socket_path_source_fix_in_draft": true,
+    "r143_immutable_r72_document_preservation_test_added": true,
+    "r143_cxx_workflow_success_verified": false,
+    "r143_public_release_published": false,
+    "original_71240_win_x64_wow_auth_key_verified": false,
+    "original_71240_cmsg_smsg_map_verified": false,
+    "original_71240_worldserver_runtime_verified": false,
+    "original_71240_live_gameplay_verified": false,
+    "original_client_or_dell_modified": false
   }
 }

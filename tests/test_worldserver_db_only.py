@@ -1,6 +1,7 @@
 """R42 source-pinned original worldserver database-only acceptance regressions."""
 from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
+import os
 import tempfile
 import unittest
 
@@ -38,7 +39,58 @@ class OriginalWorldserverOnlyTests(unittest.TestCase):
             self.assertIn('BindIP = "127.0.0.1"', configured)
             self.assertIn("Console.Enable = 0", configured)
             self.assertIn(".;/var/lib/mysql/wowrs-fourdb-fixture/mysql.sock;root;", configured)
-            self.assertEqual(output.stat().st_mode & 0o777, 0o600)
+            # Linux's 0600 is a real permission gate. Windows stat does not
+            # expose equivalent POSIX mode bits; verify the guarded creation
+            # call there instead of weakening the actual Linux permissions.
+            if os.name == "posix":
+                self.assertEqual(output.stat().st_mode & 0o777, 0o600)
+            else:
+                self.assertIn('os.open(dest, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)',
+                              SCRIPT.read_text(encoding="utf-8"))
+
+    def test_four_database_values_preserve_exact_posix_socket(self):
+        names, template_text = self.config_fixture()
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            template = root / "worldserver.conf.dist"
+            template.write_text(template_text, encoding="utf-8")
+            output = root / "worldserver.conf"
+            probe.config_from_original(template, output, root, root, "46818719025",
+                                       "A" * 40, Path("/var/lib/mysql/private-qa/mysql.sock"))
+            rendered = output.read_text(encoding="utf-8")
+            for category in probe.CATEGORIES:
+                self.assertIn(f'.;/var/lib/mysql/private-qa/mysql.sock;root;{"A" * 40};wowrs_{category}_46818719025', rendered)
+            self.assertNotIn(r"\var\lib\mysql", rendered)
+            self.assertNotIn("BindIP = \"0.0.0.0\"", rendered)
+            self.assertIn('WorldServerPort = 24885', rendered)
+
+    def test_unix_socket_path_rejects_traversal_injection_and_network_targets(self):
+        _, template_text = self.config_fixture()
+        unsafe_paths = (
+            "/tmp/private/mysql.sock",
+            "/var/lib/mysql/../outside/mysql.sock",
+            "/var/lib/mysql/private/../../outside.sock",
+            "/var/lib/mysql/private;DROP TABLE users;/mysql.sock",
+            '/var/lib/mysql/private"oops/mysql.sock',
+            "/var/lib/mysql/private\nrow/mysql.sock",
+            "/var/lib/mysql/private\rrow/mysql.sock",
+            "/var/lib/mysql/private\x00row/mysql.sock",
+            "/var/lib/mysql/private/mysql.sock/child",
+            "C:/var/lib/mysql/private/mysql.sock",
+            "localhost:3306",
+        )
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            template = root / "worldserver.conf.dist"
+            template.write_text(template_text, encoding="utf-8")
+            for index, bad in enumerate(unsafe_paths):
+                output = root / f"would-write-{index}.conf"
+                with self.subTest(path=index), self.assertRaisesRegex(
+                    probe.ProbeRefused, "REFUSE_UNSAFE_LINUX_SOCKET_PATH"
+                ):
+                    probe.config_from_original(template, output, root, root,
+                                               "46818719025", "A" * 40, Path(bad))
+                self.assertFalse(output.exists(), "invalid socket must be refused before writing")
 
     def test_missing_duplicate_or_malicious_template_fails_closed(self):
         keys, value = self.config_fixture()
