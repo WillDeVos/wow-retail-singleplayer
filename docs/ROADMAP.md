@@ -11,6 +11,8 @@
 - [ ] Obtain independently verifiable genuine exact 71240 Win/x64/WoW auth key and exact 71240 CMSG/SMSG mapping; do not copy/rename 70961 metadata or spoof a realm.
 - [ ] Validate pinned TrinityCore server with correct 71240 protocol/world/hotfix data in a separately authorized isolated server QA. No protected F original, consumed C QA re-read or DELL write by default.
 
+- [x] Repair Windows hosted R72 source verification to compare immutable Git blobs and verify checkout hashes through Git clean/EOL filters; never accept altered pre-R72 historical bytes. Ubuntu C++ source CI passed earlier R143; Windows full CI awaits this follow-up.
+
 ## R72 — read-only retail evidence
 
 The read-only report checks receipt consistency and the R70 preparation policy; it does not re-verify all client contents or establish gameplay compatibility. See [R72 evidence](R72-RETAIL-BUILD-EVIDENCE.md).

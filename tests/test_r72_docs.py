@@ -44,9 +44,26 @@ class DocumentationPreservation(unittest.TestCase):
     def test_baseline_bytes_follow_r72_section(self):
         for name in ("RELEASE-NOTES.md", "ROADMAP.md"):
             with self.subTest(name=name):
-                current = (ROOT / "docs" / name).read_bytes()
+                # Git's committed blobs are the immutable source of truth.
+                # Windows may CRLF-normalize the working tree; compare the
+                # canonical Git content, not host-specific raw checkout bytes.
+                repo_path = "docs/" + name
+                current = subprocess.check_output(
+                    ["git", "show", "HEAD:" + repo_path], cwd=ROOT, timeout=15
+                )
                 baseline = pinned_baseline(name)
                 assert_preserved_r72_and_baseline(current, baseline)
+                # Validate checkout against its committed blob using the Git
+                # clean/EOL filter, while rejecting any unauthorized edit.
+                normalized_hash = subprocess.check_output(
+                    ["git", "hash-object", "--path", repo_path, "--", repo_path],
+                    cwd=ROOT, timeout=15
+                ).decode("ascii").strip()
+                committed_hash = subprocess.check_output(
+                    ["git", "rev-parse", "HEAD:" + repo_path],
+                    cwd=ROOT, timeout=15
+                ).decode("ascii").strip()
+                self.assertEqual(normalized_hash, committed_hash)
 
     def test_mutated_r72_header_refused(self):
         base = b"original\n"

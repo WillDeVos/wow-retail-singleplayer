@@ -642,6 +642,8 @@
     "original_71240_cmsg_smsg_map_verified": false,
     "original_71240_worldserver_runtime_verified": false,
     "original_71240_live_gameplay_verified": false,
-    "original_client_or_dell_modified": false
+    "original_client_or_dell_modified": false,
+    "r143_previous_ubuntu_cxx_source_ci_success_verified": true,
+    "r143_windows_r72_git_eol_clean_filter_fix_in_draft": true
   }
 }

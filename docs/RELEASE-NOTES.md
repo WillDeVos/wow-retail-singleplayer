@@ -6,6 +6,8 @@
 
 **Previous R142 provenance:** public original-target native launcher source in draft PR #20, exact source commit `e192e4b0aeed71c542c62009ff7b25b3a5ee0d26`; hosted Windows .NET 10 WPF compiled executable and synthetic tests PASSED [run 47410126266](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/47410126266); owner-only prerelease job was SKIPPED. Private source-only integration draft PR #99 had 496 tests pass with five skips. Source compilation, original 12.1.7.71240 login and gameplay are different gates: authentic 71240 Win/x64/WoW auth key, exact opcode mapping and actual Worldserver runtime remain **UNVERIFIED**. No release, no game login.
 
+**R143 Windows hosted CI review:** Ubuntu C++ workflow passed, but Windows CRLF checkout made a raw working-tree byte comparison fail despite identical committed historical documentation. The repaired test compares immutable Git blobs and verifies each checked-out document using Git clean/EOL filters, preserving exact source bytes and detecting genuine edits on both platforms. Hosted Windows re-verification of this correction remains pending.
+
 ## R72 — read-only retail evidence
 
 The read-only report checks receipt consistency and the R70 preparation policy; it does not re-verify all client contents or establish gameplay compatibility. See [R72 evidence](R72-RETAIL-BUILD-EVIDENCE.md).
