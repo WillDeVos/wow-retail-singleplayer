@@ -68,8 +68,10 @@ class R69ServerWizard(unittest.TestCase):
   self.assertIn("Finish server preparation",C)
   self.assertIn('Header="Advanced server controls" Click="OpenServerManagement"',X)
  def test_final_summary_separates_setup_from_gameplay(self):
-  self.assertIn('Gameplay is NOT ready',C)
-  self.assertIn('No verified compatible Linux server package is published yet',C)
+  self.assertIn('ServerCompatibilityNotice.Text=assessment.CompatibilitySummary;',C)
+  self.assertIn('Genuine 71240 server authentication, opcodes and runtime still require independent verification',C)
+  gate=source('native-launcher/Services/RetailCompatibilityGate.cs')
+  self.assertIn('return new Assessment(copy, next, true, exactTarget, false,',gate)
   self.assertIn('MainTabs.SelectedItem=OverviewTab',C)
   self.assertIn('_serverSetupReviewed=true',C)
   self.assertIn('Your progress is saved',X)

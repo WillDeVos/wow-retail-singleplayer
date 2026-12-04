@@ -27,7 +27,10 @@ class SmartSetupContracts(unittest.TestCase):
             self.assertIn(value,UI+CODE)
         self.assertNotIn("First-time setup",UI)
         self.assertIn("_serverSessionVerified",CODE)
-        self.assertIn("connection health has not been tested",CODE)
+        self.assertIn("var result=CurrentCompatibility();",CODE)
+        self.assertIn("RetailCompatibilityGate.NextAction.SelectClient",CODE)
+        gate=(ROOT/"native-launcher/Services/RetailCompatibilityGate.cs").read_text(encoding="utf-8")
+        self.assertIn("Recheck the pinned SSH host",gate)
     def test_local_server_paths_are_persisted(self):
         self.assertIn("_settings.LocalServerDirectory=LocalServerPath.Text.Trim()",CODE)
         self.assertIn("_settings.BackupDirectory=BackupFolder.Text.Trim()",CODE)

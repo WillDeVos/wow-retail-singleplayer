@@ -23,7 +23,9 @@ class R67ServerSetup(unittest.TestCase):
  def test_ssh_success_auto_inspects_without_compatibility_gate(self):
   guide=CS[CS.index("    private void RefreshSetupGuide()"):CS.index("    private void ContinueSetup(")]
   self.assertNotIn('NextStepTitle.Text="Find matching server components"',guide)
-  self.assertIn('_serverInspected',guide)
+  self.assertIn('var result=CurrentCompatibility();',guide)
+  self.assertIn('NextStepTitle.Text=result.NextTitle;',guide)
+  self.assertIn('RetailCompatibilityGate.Assess(_selectedCopy,configured,',CS)
   continuation=CS[CS.index("    private void ContinueSetup("):CS.index("    private async void RescanSetup(")]
   self.assertNotIn("MainTabs.SelectedItem=ReleasesTab",continuation)
   self.assertIn('InspectExistingServerAsync()',continuation)
