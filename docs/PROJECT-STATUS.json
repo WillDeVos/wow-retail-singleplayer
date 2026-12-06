@@ -825,6 +825,27 @@
     "release_or_deployment_performed": false,
     "client_version_compatibility_changed": false
   },
+  "r178_status_first_service_controls": {
+    "evidence_date": "2026-12-06",
+    "genuine_native_wpf_service_status_first_source": true,
+    "observations_bound_to_service_platform_scope": true,
+    "two_minute_service_status_expiry": true,
+    "loaded_vs_missing_linux_unit_status_source": true,
+    "pinned_ssh_identity_recheck": true,
+    "two_gates_and_explicit_service_confirmation": true,
+    "unknown_and_transitional_states_block_mutations": true,
+    "mutation_result_not_assumed_without_fresh_status": true,
+    "native_original_csharp_synthetic_tests_defined": true,
+    "real_wpf_synthetic_density_levels_defined": [100, 125, 150],
+    "hosted_r178_native_policy_verified": false,
+    "hosted_r178_wpf_layout_verified": false,
+    "installed_launcher_modified": false,
+    "owner_client_vault_modified": false,
+    "dell_modified": false,
+    "remote_service_action_performed": false,
+    "release_or_deployment_performed": false,
+    "client_version_compatibility_changed": false
+  },
   "scope_policy": {
     "effective_date": "2026-12-06",
     "authority": "TrinityCore upstream",
