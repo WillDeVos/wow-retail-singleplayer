@@ -1,3 +1,9 @@
+## December 6, 2026 — R169 draft: DPI-aware compact launcher window
+
+The native WPF launcher now declares PerMonitorV2 DPI awareness with a legacy Windows fallback and keeps a maximized start while reducing its minimum height from 700 to 560 logical pixels. This is a source improvement for scaled 1920×1080 displays; actual screenshots and owner visual acceptance at 100%, 125% and 150% are still pending. No new launcher release is claimed.
+
+The hosted workflow also exposed a Windows-only test-fixture error: a Linux remote socket path was constructed with host-specific `Path`. The synthetic fixture now uses `PurePosixPath`, preserving POSIX separators on Windows and Linux. It does not open a database or connect to a server.
+
 ## December 6, 2026 — R168 preview source: server setup without selecting a game first
 
 The native Windows launcher now shows and follows a consistent next action. When your own server is already configured, you can continue secure SSH sign-in, read-only inspection and safe server preparation even if you have **not** selected a verified retail game copy. A completely new setup still suggests finding an existing game first; the Servers page remains available separately.
