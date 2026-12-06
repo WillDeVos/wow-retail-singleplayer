@@ -1,0 +1,225 @@
+name: R187 original WPF dynamic full-HD eight-workspace focus and resize
+
+on:
+  pull_request:
+    paths:
+      - 'native-launcher/**'
+      - 'tests/r187-resize/**'
+      - 'tests/r186-all-workspaces/**'
+      - 'tests/r185-fullhd/**'
+      - 'tests/r184-navigation/**'
+      - 'tests/r183-workspaces/**'
+      - 'tests/r182-navigation/**'
+      - 'tests/r181-approval-streaming/**'
+      - 'tests/test_r187_dynamic_resize.py'
+      - 'tests/test_r186_all_workspaces.py'
+      - 'tests/test_r185_fullhd_wpf.py'
+      - 'tests/test_r184_native_scroll.py'
+      - 'tests/test_r183_wpf_workspaces.py'
+      - 'tests/test_r182_native_streaming.py'
+      - 'tests/test_r181_approval_touch.py'
+      - '.github/workflows/r187-dynamic-fullhd-wpf.yml'
+  push:
+    branches:
+      - engineering/r187-dynamic-fullhd-wpf-focus-20261206
+
+permissions:
+  contents: read
+
+jobs:
+  native-accessible-approval:
+    runs-on: windows-2022
+    timeout-minutes: 18
+    steps:
+      - name: Checkout reviewed source (no persistent Git credentials)
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+
+      - name: Use Windows hosted .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Original WPF regressions and strict existing safety policies
+        shell: pwsh
+        run: |
+          python -m unittest -q tests.test_r187_dynamic_resize tests.test_r186_all_workspaces tests.test_r185_fullhd_wpf tests.test_r184_native_scroll tests.test_r183_wpf_workspaces tests.test_r182_native_streaming tests.test_r181_approval_touch tests.test_r180_launcher_controller tests.test_r178_server_service_controls tests.test_r177_staging_guidance tests.test_r176_client_resume_space tests.test_r175_ssh_failure_summary tests.test_r174_update_readiness tests.test_r173_backup_guidance tests.test_r172_all_tasks_hub tests.test_r171_vault_recovery_ui tests.test_r170_vault_contract tests.test_r169_dpi_contract tests.test_r168_clientless_setup tests.test_r69_server_wizard tests.test_r68_compact_ui tests.test_r66_unified_workbench tests.test_native_launcher
+          if ($LASTEXITCODE -ne 0) { throw 'R181_SOURCE_POLICY_REGRESSIONS_FAILED' }
+
+      - name: Compile real pure production dialog and reader policy against synthetic cases
+        shell: pwsh
+        run: |
+          dotnet run --project tests/r181-approval-streaming/R181.Tests.csproj --configuration Release
+          if ($LASTEXITCODE -ne 0) { throw 'R181_NATIVE_POLICY_FAILED' }
+
+      - name: Independently compiled original combo and streaming read-only plan policy
+        shell: pwsh
+        run: |
+          dotnet run --project tests/r182-navigation/R182.Tests.csproj --configuration Release
+          if ($LASTEXITCODE -ne 0) { throw 'R182_NATIVE_POLICY_FAILED' }
+
+      - name: Original pure production workspace and provider identity C# synthetic cases
+        shell: pwsh
+        run: |
+          dotnet run --project tests/r183-workspaces/R183.Tests.csproj --configuration Release
+          if ($LASTEXITCODE -ne 0) { throw 'R183_NATIVE_LAYOUT_IDENTITY_FAILED' }
+
+      - name: Independent compiled original nested viewport policy and disabled-row navigation
+        shell: pwsh
+        run: |
+          dotnet run --project tests/r184-navigation/R184.Tests.csproj --configuration Release
+          if ($LASTEXITCODE -ne 0) { throw 'R184_NATIVE_SCROLL_POLICY_FAILED' }
+
+      - name: Original compiled RP6 full-HD pixel-to-WPF-DIP layout profiles
+        shell: pwsh
+        run: |
+          dotnet run --project tests/r185-fullhd/R185.Tests.csproj --configuration Release
+          if ($LASTEXITCODE -ne 0) { throw 'R185_RP6_1920_NATIVE_PROFILE_FAILED' }
+
+      - name: Independently compiled actual production native localized-wizard viewport policy
+        shell: pwsh
+        run: |
+          dotnet run --project tests/r186-all-workspaces/R186.Tests.csproj --configuration Release
+          if ($LASTEXITCODE -ne 0) { throw 'R186_NATIVE_WIZARD_VIEWPORT_FAILED' }
+
+      - name: Independently compiled production RP6 dynamic resize transitions
+        shell: pwsh
+        run: |
+          dotnet run --project tests/r187-resize/R187.Tests.csproj --configuration Release
+          if ($LASTEXITCODE -ne 0) { throw 'R187_NATIVE_RESIZE_FAILED' }
+
+      - name: Publish original WPF native executable into ephemeral runner
+        shell: pwsh
+        run: |
+          dotnet publish native-launcher/WoWRetailLauncher.csproj --configuration Release --runtime win-x64 --output "$env:RUNNER_TEMP/r181-native"
+          if ($LASTEXITCODE -ne 0) { throw 'R181_WPF_PUBLISH_FAILED' }
+
+      - name: Offscreen original WPF dialog and form focus at simulated 100 125 150 percent
+        shell: pwsh
+        run: |
+          $exe=Join-Path $env:RUNNER_TEMP 'r181-native/WoW-Retail-Singleplayer.exe'
+          $report=Join-Path $env:RUNNER_TEMP 'r181-approval-touch-layout.json'
+          if (!(Test-Path -LiteralPath $exe -PathType Leaf)) { throw 'R181_EXE_MISSING' }
+          $process=Start-Process -FilePath $exe -ArgumentList @('--r181-approval-touch-layout-report',('"'+$report+'"')) -PassThru
+          if (!$process.WaitForExit(90000)) { $process.Kill(); throw 'R181_WPF_PROBE_TIMEOUT' }
+          if (Test-Path -LiteralPath $report) { Write-Output (Get-Content -LiteralPath $report -Raw) }
+          if ($process.ExitCode -ne 0) { throw "R181_WPF_EXIT_$($process.ExitCode)" }
+          if (!(Test-Path -LiteralPath $report)) { throw 'R181_WPF_REPORT_MISSING' }
+          $data=Get-Content -LiteralPath $report -Raw | ConvertFrom-Json
+          if (!$data.Passed -or !$data.SyntheticOnly -or $data.ViewportsChecked -ne 3) {
+            throw 'R181_WPF_CONTROLLER_MODAL_OR_TOUCH_REJECTED'
+          }
+          Write-Output 'R181_ORIGINAL_WPF_MODAL_TOUCH_PASS simulated_dpi=100,125,150 synthetic_only=true'
+
+      - name: Recheck original R180 full WPF task hub with expanded controller focus
+        shell: pwsh
+        run: |
+          $exe=Join-Path $env:RUNNER_TEMP 'r181-native/WoW-Retail-Singleplayer.exe'
+          $report=Join-Path $env:RUNNER_TEMP 'r181-r180-regression.json'
+          $process=Start-Process -FilePath $exe -ArgumentList @('--controller-layout-report',('"'+$report+'"')) -PassThru
+          if (!$process.WaitForExit(90000)) { $process.Kill(); throw 'R181_R180_PROBE_TIMEOUT' }
+          if (Test-Path -LiteralPath $report) { Write-Output (Get-Content -LiteralPath $report -Raw) }
+          if ($process.ExitCode -ne 0) { throw "R181_R180_PROBE_EXIT_$($process.ExitCode)" }
+          if (!(Test-Path -LiteralPath $report)) { throw 'R181_R180_REPORT_MISSING' }
+          $data=Get-Content -LiteralPath $report -Raw | ConvertFrom-Json
+          if (!$data.Passed -or !$data.SyntheticOnly -or $data.ViewportsChecked -ne 3) {
+            throw 'R181_ORIGINAL_R180_WPF_NAVIGATION_REGRESSION'
+          }
+          Write-Output 'R181_R180_TASK_HUB_REGRESSION_PASS simulated_dpi=100,125,150 synthetic_only=true'
+
+      - name: Original compact notice and combo WPF input at 100 125 150 percent and 910x512
+        shell: pwsh
+        run: |
+          $exe=Join-Path $env:RUNNER_TEMP 'r181-native/WoW-Retail-Singleplayer.exe'
+          $report=Join-Path $env:RUNNER_TEMP 'r182-notice-combo-report.json'
+          $process=Start-Process -FilePath $exe -ArgumentList @('--r182-notice-combo-layout-report',('"'+$report+'"')) -PassThru
+          if (!$process.WaitForExit(90000)) { $process.Kill(); throw 'R182_WPF_TIMEOUT' }
+          if (Test-Path -LiteralPath $report) { Write-Output (Get-Content -LiteralPath $report -Raw) }
+          if ($process.ExitCode -ne 0) { throw "R182_WPF_EXIT_$($process.ExitCode)" }
+          if (!(Test-Path -LiteralPath $report)) { throw 'R182_WPF_REPORT_MISSING' }
+          $data=Get-Content -LiteralPath $report -Raw | ConvertFrom-Json
+          if (!$data.Passed -or !$data.SyntheticOnly -or $data.ViewportsChecked -ne 4) {
+            throw 'R182_ORIGINAL_WPF_COMPACT_REJECTED'
+          }
+          Write-Output 'R182_WPF_COMPACT_NOTICES_COMBO_PASS four_viewports=true synthetic_only=true'
+
+      - name: Original eight-workspace compact WPF focus and reversible layout at four viewports
+        shell: pwsh
+        run: |
+          $exe=Join-Path $env:RUNNER_TEMP 'r181-native/WoW-Retail-Singleplayer.exe'
+          $report=Join-Path $env:RUNNER_TEMP 'r183-workspace-layout.json'
+          $process=Start-Process -FilePath $exe -ArgumentList @('--r183-workspace-layout-report',('"'+$report+'"')) -PassThru
+          if (!$process.WaitForExit(90000)) { $process.Kill(); throw 'R183_WPF_TIMEOUT' }
+          if (Test-Path -LiteralPath $report) { Write-Output (Get-Content -LiteralPath $report -Raw) }
+          if ($process.ExitCode -ne 0) { throw "R183_WPF_EXIT_$($process.ExitCode)" }
+          if (!(Test-Path -LiteralPath $report)) { throw 'R183_WPF_REPORT_MISSING' }
+          $data=Get-Content -LiteralPath $report -Raw | ConvertFrom-Json
+          if (!$data.Passed -or !$data.SyntheticOnly -or $data.ViewportsChecked -ne 4) {
+            throw 'R183_REAL_WPF_EIGHT_WORKSPACE_REGRESSION'
+          }
+          Write-Output 'R183_ORIGINAL_WPF_COMPACT_FOCUS_PASS viewports=4 owner_io=false'
+
+      - name: Original 910x512 nested server asset account scroll offsets and overlay B safety
+        shell: pwsh
+        run: |
+          $exe=Join-Path $env:RUNNER_TEMP 'r181-native/WoW-Retail-Singleplayer.exe'
+          $report=Join-Path $env:RUNNER_TEMP 'r184-nested-wpf-scroll.json'
+          $process=Start-Process -FilePath $exe -ArgumentList @('--r184-nested-scroll-layout-report',('"'+$report+'"')) -PassThru
+          if (!$process.WaitForExit(90000)) { $process.Kill(); throw 'R184_WPF_TIMEOUT' }
+          if (Test-Path -LiteralPath $report) { Write-Output (Get-Content -LiteralPath $report -Raw) }
+          if ($process.ExitCode -ne 0) { throw "R184_WPF_EXIT_$($process.ExitCode)" }
+          if (!(Test-Path -LiteralPath $report)) { throw 'R184_WPF_REPORT_MISSING' }
+          $data=Get-Content -LiteralPath $report -Raw | ConvertFrom-Json
+          if (!$data.Passed -or !$data.SyntheticOnly -or $data.ViewportsChecked -ne 4) {
+            throw 'R184_REAL_WPF_NESTED_SCROLL_OR_BACK_FAILURE'
+          }
+          Write-Output 'R184_ORIGINAL_WPF_NESTED_SCROLL_PASS viewports=4 owner_io=false'
+
+      - name: Original WPF native full-HD exact logical surfaces at 100 125 150 percent and compact stress
+        shell: pwsh
+        run: |
+          $exe=Join-Path $env:RUNNER_TEMP 'r181-native/WoW-Retail-Singleplayer.exe'
+          $report=Join-Path $env:RUNNER_TEMP 'r185-rp6-fullhd-original-layout.json'
+          $process=Start-Process -FilePath $exe -ArgumentList @('--r185-fullhd-display-layout-report',('"'+$report+'"')) -PassThru
+          if (!$process.WaitForExit(90000)) { $process.Kill(); throw 'R185_WPF_TIMEOUT' }
+          if (Test-Path -LiteralPath $report) { Write-Output (Get-Content -LiteralPath $report -Raw) }
+          if ($process.ExitCode -ne 0) { throw "R185_WPF_EXIT_$($process.ExitCode)" }
+          if (!(Test-Path -LiteralPath $report)) { throw 'R185_WPF_REPORT_MISSING' }
+          $data=Get-Content -LiteralPath $report -Raw | ConvertFrom-Json
+          if (!$data.Passed -or !$data.SyntheticOnly -or $data.PrimaryRp6Profiles -ne 3 -or $data.CompactStressProfiles -ne 1) {
+            throw 'R185_REAL_ORIGINAL_WPF_FULLHD_LAYOUT_REGRESSION'
+          }
+          Write-Output 'R185_ORIGINAL_WPF_RP6_FULLHD_LOGICAL_PASS 1920x1080_pixel scales=100,125,150 compact_only=910x512'
+
+      - name: Original WPF all eight full-HD workspaces with long localized wizard and safe controller back
+        shell: pwsh
+        run: |
+          $exe=Join-Path $env:RUNNER_TEMP 'r181-native/WoW-Retail-Singleplayer.exe'
+          $report=Join-Path $env:RUNNER_TEMP 'r186-eight-workspaces-rp6-fullhd.json'
+          $process=Start-Process -FilePath $exe -ArgumentList @('--r186-all-workspaces-layout-report',('"'+$report+'"')) -PassThru
+          if (!$process.WaitForExit(90000)) { $process.Kill(); throw 'R186_WPF_TIMEOUT' }
+          if (Test-Path -LiteralPath $report) { Write-Output (Get-Content -LiteralPath $report -Raw) }
+          if ($process.ExitCode -ne 0) { throw "R186_WPF_EXIT_$($process.ExitCode)" }
+          if (!(Test-Path -LiteralPath $report)) { throw 'R186_WPF_REPORT_MISSING' }
+          $data=Get-Content -LiteralPath $report -Raw | ConvertFrom-Json
+          if (!$data.Passed -or !$data.SyntheticOnly -or $data.PrimaryRp6Profiles -ne 3 -or $data.CompactStressProfiles -ne 1 -or $data.ExpectedWorkspaceCount -ne 8) {
+            throw 'R186_ORIGINAL_WPF_ALL_EIGHT_FULLHD_REJECTED'
+          }
+          Write-Output 'R186_ORIGINAL_WPF_EIGHT_RP6_FULLHD_PASS output=1920x1080 scales=100,125,150 compact_stress_separate=true'
+
+      - name: Original WPF same-window five dynamic resizes all eight workspaces focus and overlay
+        shell: pwsh
+        run: |
+          $exe=Join-Path $env:RUNNER_TEMP 'r181-native/WoW-Retail-Singleplayer.exe'
+          $report=Join-Path $env:RUNNER_TEMP 'r187-dynamic-fullhd-resize.json'
+          $process=Start-Process -FilePath $exe -ArgumentList @('--r187-dynamic-resize-layout-report',('"'+$report+'"')) -PassThru
+          if (!$process.WaitForExit(90000)) { $process.Kill(); throw 'R187_WPF_TIMEOUT' }
+          if (Test-Path -LiteralPath $report) { Write-Output (Get-Content -LiteralPath $report -Raw) }
+          if ($process.ExitCode -ne 0) { throw "R187_WPF_EXIT_$($process.ExitCode)" }
+          if (!(Test-Path -LiteralPath $report)) { throw 'R187_WPF_REPORT_MISSING' }
+          $data=Get-Content -LiteralPath $report -Raw | ConvertFrom-Json
+          if (!$data.Passed -or !$data.SyntheticOnly -or $data.Transitions -ne 5 -or $data.ExpectedOriginalWorkspaces -ne 8) {
+            throw 'R187_ORIGINAL_WPF_DYNAMIC_RESIZE_REJECTED'
+          }
+          Write-Output 'R187_ORIGINAL_WPF_DYNAMIC_RESIZE_PASS rp6=1920x1080 scales=100,150,125,compact,100 workspaces=8'
