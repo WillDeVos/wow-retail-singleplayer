@@ -210,7 +210,9 @@ public partial class MainWindow
                 checkbox.IsChecked=checkbox.IsChecked!=true;
             else if(selected is ComboBox combo)
             {
-                var opening=!combo.IsDropDownOpen;
+                // In remote/headless WPF Popup may auto-close immediately.
+                // Toggle the controller's own state, not the unreliable IsDropDownOpen.
+                var opening=!ReferenceEquals(_controllerOpenedCombo,combo);
                 _controllerOpenedCombo=opening?combo:null;
                 combo.IsDropDownOpen=opening;
             }
@@ -220,12 +222,16 @@ public partial class MainWindow
         }
         if(action is not (LauncherPadAction.Up or LauncherPadAction.Down
             or LauncherPadAction.Left or LauncherPadAction.Right))return;
-        if(selected is ComboBox {IsDropDownOpen:true} expanded
+        if(selected is ComboBox expanded
+            && ReferenceEquals(_controllerOpenedCombo,expanded)
             && action is LauncherPadAction.Up or LauncherPadAction.Down)
         {
-            if(expanded.Items.Count>0)
-                expanded.SelectedIndex=Math.Clamp(expanded.SelectedIndex+
-                    (action==LauncherPadAction.Down?1:-1),0,expanded.Items.Count-1);
+            var allowed=Enumerable.Range(0,expanded.Items.Count)
+                .Select(i=> expanded.Items[i] is not ComboBoxItem item || item.IsEnabled)
+                .ToArray();
+            var nextComboIndex=LauncherSelectionPolicy.Move(expanded.SelectedIndex,allowed,
+                action==LauncherPadAction.Down?1:-1);
+            if(nextComboIndex>=0)expanded.SelectedIndex=nextComboIndex;
             return;
         }
         if(selected is ListBox list
@@ -294,6 +300,11 @@ public partial class MainWindow
     internal string? ControllerFocusedNameForQa=>_controllerFocusedButton?.Name;
     internal string? ControllerFocusedControlNameForQa=>_controllerFocusedControl?.Name;
     internal bool ControllerComboPendingForQa=>_controllerOpenedCombo is not null;
+    internal void SetControllerComboForQa(ComboBox combo)
+    {
+        _controllerFocusedControl=combo;
+        _controllerOpenedCombo=combo;
+    }
     internal void SetControllerFocusForQa(Control control)
     {
         _controllerOpenedCombo=null;
