@@ -39,7 +39,9 @@ internal static class ReleaseStagePolicy
                 "Choose a package in the current release.");
         if (string.IsNullOrWhiteSpace(release.Tag)
             || !SafeIdentifier.IsMatch(release.Tag)
+            || release.Tag.Contains("..",StringComparison.Ordinal)
             || !SafeIdentifier.IsMatch(asset.Name)
+            || asset.Name.Contains("..",StringComparison.Ordinal)
             || asset.Size <= 0
             || asset.Sha256 is null
             || !HexSha256.IsMatch(asset.Sha256)
