@@ -622,6 +622,15 @@
             <TextBlock Text="One-time Windows approval; only selected app list changes. Existing apps are backed up."
                        TextWrapping="Wrap" Foreground="{StaticResource Secondary}" FontSize="12"
                        Margin="0,0,0,6"/>
+            <Button Name="RestartStreamingHostButton"
+                    Content="Apply &amp; restart Apollo (Windows UAC)"
+                    Click="RestartStreamingHost" HorizontalAlignment="Stretch"
+                    MinHeight="44" IsEnabled="False"
+                    Style="{StaticResource QuietAction}" Margin="0,3,0,6"
+                    AutomationProperties.Name="Apply Apollo app registration by restarting the verified Apollo Windows service. Streaming may disconnect."/>
+            <TextBlock Name="StreamingRestartStatus" TextWrapping="Wrap" FontSize="12"
+                       Foreground="{StaticResource Secondary}" Margin="0,0,0,6"
+                       Text="Host restart is available after registration is verified and the service is running. Restarting may disconnect RP6."/>
             <WrapPanel>
               <Button Content="Recheck host entries (read-only)" Click="CheckStreamingEntries"
                       AutomationProperties.Name="Inspect default Apollo and Sunshine entries without changes"/>

@@ -8,6 +8,13 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        if (e.Args.Length>0 && e.Args[0]=="--restart-streaming-host")
+        {
+            ShutdownMode=ShutdownMode.OnExplicitShutdown;
+            Shutdown(e.Args.Length==2
+                ? StreamingHostRestart.RestartElevated(e.Args[1]) : 2);
+            return;
+        }
         if (e.Args.Length>0 && e.Args[0]=="--register-streaming-provider")
         {
             ShutdownMode=ShutdownMode.OnExplicitShutdown;

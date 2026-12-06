@@ -45,6 +45,7 @@ public partial class MainWindow : Window
     private bool _fingerprintPanelOpen;
     private bool _hostKeyChanged;
     private bool _launcherUpdateBusy;
+    private bool _streamingRestartBusy;
     private bool _workbenchFullscreen;
     private WindowState _windowBeforeFullscreen = WindowState.Maximized;
     private int _assetPage;
@@ -374,6 +375,7 @@ public partial class MainWindow : Window
         if(RegisterStreamingButton is null || StreamingProvider is null) return;
         var provider=(StreamingProvider.SelectedItem as ComboBoxItem)?.Content?.ToString()??"Apollo";
         RegisterStreamingButton.Content="Register WoW launcher in "+provider+" (Windows UAC)";
+        RefreshStreamingRestartAvailability();
     }
     private void CheckStreamingEntries(object sender,RoutedEventArgs e)
     {
@@ -382,6 +384,7 @@ public partial class MainWindow : Window
         var programFiles=Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
         var results=StreamingHostDiscovery.ScanDefaults(programFiles,executable);
         StreamingDiscoveryStatus.Text=string.Join("\n\n",results.Select(StreamingHostStatusText.Describe));
+        RefreshStreamingRestartAvailability();
         Status("Streaming entry check complete (read-only; no provider changes).");
     }
 
@@ -430,8 +433,9 @@ public partial class MainWindow : Window
             {
                 StreamingDiscoveryStatus.Text=provider+": registration verified. "
                     +"The original app list was preserved with a backup. "
-                    +"Refresh/restart the streaming host from its own UI, then reconnect on RP6.";
-                Status(provider+" launcher registration verified; manual host refresh may be required.");
+                    +"Use Apply & restart below to refresh the selected host, then reconnect on RP6.";
+                Status(provider+" launcher registration verified; restart can now be applied here.");
+                RefreshStreamingRestartAvailability();
             }
             else
                 StreamingDiscoveryStatus.Text=provider+": registration not completed (result "
@@ -450,6 +454,83 @@ public partial class MainWindow : Window
         finally { RegisterStreamingButton.IsEnabled=true; }
     }
 
+    private void RefreshStreamingRestartAvailability()
+    {
+        if(RestartStreamingHostButton is null || StreamingRestartStatus is null
+            || StreamingProvider is null) return;
+        var provider=(StreamingProvider.SelectedItem as ComboBoxItem)?.Content?.ToString()??"Apollo";
+        var check=StreamingHostRestart.Inspect(provider,Environment.ProcessPath??string.Empty);
+        RestartStreamingHostButton.Content="Apply & restart "+provider+" (Windows UAC)";
+        RestartStreamingHostButton.IsEnabled=check.CanRestart && !_streamingRestartBusy;
+        StreamingRestartStatus.Text=check.Guidance
+            +" Restarting this service may disconnect RP6. Reconnect once it is running.";
+    }
+
+    private async void RestartStreamingHost(object sender,RoutedEventArgs e)
+    {
+        if(_streamingRestartBusy)return;
+        var provider=(StreamingProvider.SelectedItem as ComboBoxItem)?.Content?.ToString()??"Apollo";
+        var current=StreamingHostRestart.Inspect(provider,Environment.ProcessPath??string.Empty);
+        if(!current.CanRestart)
+        {
+            StreamingRestartStatus.Text=provider+": "+current.Guidance;
+            RefreshStreamingRestartAvailability();
+            return;
+        }
+        if(ConfirmApproval(
+            "Apply the launcher entry by restarting ONLY "+provider+"?\n\n"
+            +"Target Windows service: "+(provider=="Apollo"?"ApolloService":"SunshineService")+"\n\n"
+            +"THIS WILL INTERRUPT ANY ACTIVE "+provider.ToUpperInvariant()
+            +" STREAM, INCLUDING RP6 ARTEMIS/MOONLIGHT.\n"
+            +"Reconnect on RP6 after the host is running again. Other providers, WoW clients, "
+            +"DELL, and existing application entries will not be changed.\n\n"
+            +"Windows UAC approval may require using the LENOVO screen.",
+            "Confirm streaming host restart",MessageBoxButton.YesNo,MessageBoxImage.Warning)
+            !=MessageBoxResult.Yes) return;
+
+        _streamingRestartBusy=true;
+        RestartStreamingHostButton.IsEnabled=false;
+        RegisterStreamingButton.IsEnabled=false;
+        try
+        {
+            StreamingRestartStatus.Text="Restart requested for "+provider
+                +". UAC approval on LENOVO may be needed. RP6 will disconnect while the host restarts.";
+            using var elevated=StreamingHostRestart.StartElevated(provider);
+            await elevated.WaitForExitAsync();
+            var code=elevated.ExitCode;
+            var checkedHost=StreamingHostRestart.Inspect(provider,Environment.ProcessPath??string.Empty);
+            if(code==0 && checkedHost.CanRestart)
+            {
+                StreamingRestartStatus.Text=provider
+                    +" restarted and Windows service is running. Reconnect Artemis/Moonlight on RP6.";
+                Status(provider+" service restarted successfully.");
+            }
+            else
+            {
+                StreamingRestartStatus.Text=provider+" restart did not verify (result "+code+"). "
+                    +checkedHost.Guidance+" Check Windows Services if the host remains stopped.";
+                Status(provider+" restart not confirmed; no other services touched.");
+            }
+        }
+        catch(System.ComponentModel.Win32Exception ex)
+        {
+            StreamingRestartStatus.Text=ex.NativeErrorCode==1223
+                ?"Windows UAC was cancelled. No host restart was initiated."
+                :"Cannot launch elevated restart helper: "+ex.Message;
+        }
+        catch(Exception ex)
+        {
+            StreamingRestartStatus.Text="Host restart could not be completed: "+ex.Message;
+        }
+        finally
+        {
+            _streamingRestartBusy=false;
+            RegisterStreamingButton.IsEnabled=true;
+            // Keep the result visible and update only button readiness.
+            var result=StreamingHostRestart.Inspect(provider,Environment.ProcessPath??string.Empty);
+            RestartStreamingHostButton.IsEnabled=result.CanRestart;
+        }
+    }
     private void SaveSettings()
     {
         _settings.OriginalRetailRoot=OriginalPath.Text.Trim();
