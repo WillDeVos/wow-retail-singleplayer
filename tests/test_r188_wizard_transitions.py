@@ -43,7 +43,7 @@ class R188(unittest.TestCase):
                        "SetWizardStepForQa(step)","ControllerActionForQa(LauncherPadAction.Back)",
                        "ControllerActionForQa(LauncherPadAction.Activate)",
                        "LauncherR187ResizePolicy.Primary[2]",
-                       "SecondaryCompact","WizardPanelViewport.VerticalOffset",
+                       "SecondaryCompact","wizard.VerticalOffset",
                        "NoPrivilegedActivation","SixWizardStepsVisited"):
             self.assertIn(phrase,PROBE)
 
