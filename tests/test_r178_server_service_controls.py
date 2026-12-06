@@ -107,5 +107,22 @@ class R178OriginalServiceControls(unittest.TestCase):
             self.assertIn(phrase,PROBE)
         self.assertIn("--service-controls-layout-report",APP)
 
+    def test_r179_expiry_refreshes_visible_controls_without_remote_work(self):
+        for marker in ("using System.Windows.Threading;",
+                       "DispatcherTimer _serviceStatusExpiryTimer",
+                       "_serviceStatusExpiryTimer.Tick",
+                       "_serviceStatusExpiryTimer.Stop();",
+                       "_serviceStatusExpiryTimer.Start();",
+                       "ServerServiceActionPolicy.StatusLifetime"):
+            self.assertIn(marker,MAIN)
+        self.assertIn('"Status expired"',POLICY)
+        self.assertIn("Select Check status again; service actions are disabled.",POLICY)
+        self.assertIn("RefreshServiceActionReadinessForQa(",PROBE)
+        self.assertIn("checkedAt.Add(ServerServiceActionPolicy.StatusLifetime).AddSeconds(1)",PROBE)
+        self.assertIn("bool ExpiredStatusBlocks",PROBE)
+        self.assertIn("x.ExpiredStatusBlocks",PROBE)
+        self.assertIn("expired snapshot keeps read-only refresh",tests if False else (ROOT/"tests/r178-service-controls/Program.cs").read_text(encoding="utf-8"))
+        self.assertIn("No connections",PROBE)
+
 if __name__=="__main__":
     unittest.main()
