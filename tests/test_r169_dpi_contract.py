@@ -19,6 +19,11 @@ class R169DpiContract(unittest.TestCase):
         self.assertEqual(root.attrib["WindowState"], "Maximized")
         self.assertLessEqual(float(root.attrib["MinHeight"]), 600)
 
+    def test_real_wpf_probe_covers_scaled_1920_by_1080_work_areas(self):
+        source = (ROOT / "native-launcher" / "Services" / "WorkbenchLayoutProbe.cs").read_text(encoding="utf-8")
+        for profile in ("1920.0,1080.0", "1536.0,864.0", "1280.0,720.0", "1024.0,720.0"):
+            self.assertIn(profile, source)
+
     def test_main_workspace_does_not_force_a_scroll_viewer(self):
         text = XAML_PATH.read_text(encoding="utf-8")
         self.assertNotIn("<ScrollViewer", text)
