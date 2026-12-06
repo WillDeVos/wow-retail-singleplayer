@@ -1,3 +1,9 @@
+## December 6, 2026 — R174 draft: understandable update readiness and rollback status
+
+The **Releases & updates** screen now tells you why a selected package can or cannot be downloaded. A stale release check, missing GitHub SHA-256, incompatible platform, unsafe filename or unrecognized component prevents staging and tells you what to do next. Downloading still performs full SHA-256 verification; it only stages the package privately. Actual launcher installation continues to require a separate confirmation.
+
+The launcher's **More release actions** menu also offers *Review previous launcher recovery*. It checks only the installed launcher's own folder for previous timestamped EXE files, explains that their presence does not establish a verified recovery route, and never swaps, launches or deletes anything. Client game folders and DELL remain untouched. This is a draft source improvement, not a released/installed update.
+
 ## December 6, 2026 — R173 draft: guided local backups and safe recovery
 
 The native Windows **Backups & restore** screen now tells you immediately whether your folder choices are ready and what you need to change. You cannot start a server-file backup into its own source folder or into your Retail installation/client vault. Restoring requires a separate existing backup ZIP, its checksum receipt and a brand-new destination folder. Each button repeats the checks and still asks for permission. Backing up four SQL databases remains a **separate** authorized operation.
