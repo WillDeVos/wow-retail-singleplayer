@@ -108,6 +108,8 @@ class R178OriginalServiceControls(unittest.TestCase):
                        "x.VisibleAndInsideWindow", "x.NoPageScrollbars"):
             self.assertIn(phrase,PROBE)
         self.assertIn("--service-controls-layout-report",APP)
+        self.assertIn("VerticalScrollBarVisibility==ScrollBarVisibility.Hidden",PROBE)
+        self.assertIn("PanningMode==PanningMode.VerticalOnly",PROBE)
 
 if __name__=="__main__":
     unittest.main()
