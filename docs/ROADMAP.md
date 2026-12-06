@@ -16,7 +16,7 @@
 
 ### Planned native launcher milestone — Apollo/Sunshine entries, touchscreen and controller-only operation (owner requirement, December 6, 2026)
 
-**Status: roadmap requirement; not yet implemented or accepted.** This is **launcher UI and streaming integration**, independent of original retail-client authentication, opcodes, DB2 or playable-server compatibility. Do not advertise a playable WoW stream until upstream TrinityCore compatibility and real gameplay have separately passed.
+**Status: R180 original native WPF source implemented and synthetically verified in draft PR #39; not installed, deployed, provider-registered, physically touched or gameplay-accepted.** This is **launcher UI and streaming integration**, independent of original retail-client authentication, opcodes, DB2 or playable-server compatibility. Do not advertise a playable WoW stream until upstream TrinityCore compatibility and real gameplay have separately passed.
 
 **Launcher-owned streaming entries (LENOVO host, RP6 client):**
 
@@ -34,7 +34,9 @@
 - Handle focus deterministically across first run, all main workspaces, task hub, forms, modal dialogs, backup/recovery steps and streaming setup. Debounce controller repeats/presses, avoid duplicated keyboard+XInput activation, and preserve focus sensibly on view changes. Never let a controller shortcut circumvent safety/approval gates.
 - Acceptance includes independent synthetic controller-event and provider-config fixtures; repeated registration/upgrade/repair tests with zero duplicates; no unapproved writes; original native WPF navigation/visual-tree checks at simulated 1920×1080 at 100/125/150% DPI, plus compact streamed layouts with readable focus and no unreachable actions. Finally, perform separately authorized real LENOVO Apollo/Sunshine and RP6 Artemis/Moonlight touch/gamepad acceptance when both are available. No current real-device pass is claimed.
 
-**Implementation order:** first native WPF focus/back/action policy and touch layout; next read-only Apollo/Sunshine discovery and application-entry plan; then explicitly approved, reversible entry creation/repair; finally genuine end-to-end streamed-device testing. Preserve all draft/unmerged PRs, original C:/F: retail client copies, installed launcher and DELL until separately authorized.
+**R180 native source verification:** Original XInput 1.4 polling uses a pure focus/edge/repeat policy with D-pad selection, A dispatch to existing WPF Click handlers and B workspace/wizard/overlay return. The original theme now has a visible button focus frame and 44-DIP minimum touch targets. The Settings screen performs only an explicit, read-only bounded inspection of default Apollo/Sunshine `apps.json` lists and identifies missing/current/stale/duplicate owned entries. At original source commit `b4e676ee8fbb6afb8d65fade04ea9f434b62408a`, [Windows hosted run 47656938944](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/47656938944) passed 45 Python regressions, 46 compiled C# synthetic checks, full original WPF publish, and real offscreen WPF 100/125/150%-simulated DPI controller/touch assertions (three scenarios passed). This is synthetic hosted acceptance, not physical Apollo/Sunshine, LENOVO or RP6 testing. Native OS Yes/No MessageBox B-to-No remains explicitly unimplemented.
+
+**Implementation order:** first native WPF focus/back/action policy and touch layout (**R180 source completed, synthetic QA green**); next read-only Apollo/Sunshine discovery (**R180 default-location inspection completed, no real provider inspection**); then separately approved, reversible entry creation/repair; after accessible native modal B cancellation and text-entry handoff, genuine end-to-end streamed-device testing. Preserve all draft/unmerged PRs, original C:/F: retail client copies, installed launcher and DELL until separately authorized.
 
 ### R168 — Client-independent server setup and guarded roadmap QA
 

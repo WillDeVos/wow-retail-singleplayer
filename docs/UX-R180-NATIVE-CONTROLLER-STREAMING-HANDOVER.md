@@ -16,7 +16,16 @@
 - `LauncherControllerLayoutProbe` opens the real WPF window offscreen with startup skipped and injects synthetic input, verifies A on hub Close, B overlay dismissal, focus and touch targets at logical 1920x1080, 1536x864 and 1280x720. No physical input/device or owner screen claim.
 - `.github/workflows/r180-controller-touch-streaming-readonly.yml`: Windows 2022 hosted CI only; earlier safety regressions, original C# synthetic tests and self-contained WPF Release publish.
 
-**Verification status:** implementation and synthetic test source were added. Hosted Windows results must be checked at the final commit before claiming green.
+**Verified substantive source revision:** `b4e676ee8fbb6afb8d65fade04ea9f434b62408a`.
+[Native hosted Windows run 47656938944](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/47656938944) passed all substantive steps:
+- **45/45** actual Python integration and earlier protection regressions.
+- **46/46** independent .NET 10 compiled original production controller and read-only provider parser assertions, using disposable synthetic fixtures; provider writes=false.
+- Original net10.0-windows WPF win-x64 Release executable publish succeeded on GitHub-hosted Windows 2022.
+- Original offscreen WPF test returned `Passed=true` at **100/125/150% simulated DPI**, with `TouchTargets=true`, `FocusVisible=true`, `HubDismissesOnB=true`, `AInvokesExistingClick=true`, `WorkspaceBackWorks=true`, `RootBackSafe=true` in all three viewports.
+
+**Real failure and repair:** initial run `47656777033` found a local 38-DIP task-hub TextBox overriding the new 44-DIP theme, plus a root-B test that failed to reset synthetic navigation history. The follow-up original source commit raised the local minimum to 44, added a QA-only history reset, tested a genuine Settings→Overview back transition and verified safe root B, and guarded held-D-pad reconnect against immediate input. No production safety approval was removed.
+
+**Final documentation-only handover SHA:** this file is committed after the verified source revision; the final-head GitHub-hosted workflow must be checked separately. Do not equate synthetic input with physical device acceptance.
 
 ## Explicitly not completed
 
