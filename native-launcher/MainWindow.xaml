@@ -42,7 +42,10 @@
      <TextBlock FontSize="12" Foreground="{StaticResource Secondary}" Text="Your game • Your server • Your control center" />
     </StackPanel>
     <WrapPanel Grid.Column="1" VerticalAlignment="Center">
-     <Button Name="TouchKeyboardButton" Content="Touch keyboard" Click="OpenTouchKeyboard"
+     <Button Name="Rp6ReadabilityButton" Content="RP6 200% ON" Click="ToggleRp6Readability"
+             Style="{StaticResource QuietAction}"
+             ToolTip="Switch between large RP6 handheld controls and the original desktop layout. No Windows display or streaming settings are changed."
+             AutomationProperties.Name="Toggle RP6 large readable interface without changing screen resolution"/>     <Button Name="TouchKeyboardButton" Content="Touch keyboard" Click="OpenTouchKeyboard"
              Style="{StaticResource QuietAction}"
              ToolTip="Open Windows On-Screen Keyboard for the selected text field"
              AutomationProperties.Name="Open touch keyboard for selected text or password field" />

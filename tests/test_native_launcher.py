@@ -13,7 +13,7 @@ N=ROOT/"native-launcher"
 UI=(N/"MainWindow.xaml").read_text()
 CODE=(N/"MainWindow.xaml.cs").read_text()
 # All first-party MainWindow partial class implementations can handle original XAML.
-WPF_HANDLERS=CODE+"\n"+(N/"MainWindow.Controller.cs").read_text()+"\n"+(N/"MainWindow.Touch.cs").read_text()
+WPF_HANDLERS=CODE+"\n"+"\n".join(p.read_text() for p in sorted(N.glob("MainWindow.*.cs")) if p.name != "MainWindow.xaml.cs")
 BUILD=(ROOT/".github/workflows/native-launcher-windows.yml").read_text()
 
 class NativeLauncherSourceSafetyTests(unittest.TestCase):

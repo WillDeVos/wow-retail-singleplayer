@@ -49,6 +49,7 @@ public sealed record ServiceStatus(string Name, string State, string Details);
 
 public sealed class LauncherSettings
 {
+    public bool Rp6ReadableMode { get; set; } = true;
     public int Schema { get; set; } = 1;
     public string OriginalRetailRoot { get; set; } = "";
     public string CopiesDirectory { get; set; } = "";
@@ -75,5 +76,5 @@ public static class LauncherConstants
     public const string Manifest = ".wowrs-copy-manifest.jsonl";
     public const string Lock = ".wowrs-copy.lock";
     public const long CapacityReserve = 5L * 1024 * 1024 * 1024;
-    public const string AppVersion = "0.3.2-native-preview";
+    public const string AppVersion = "0.3.3-native-preview";
 }
