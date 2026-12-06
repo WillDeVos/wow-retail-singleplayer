@@ -1,4 +1,4 @@
-<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:local="clr-namespace:WoWRetailLauncher" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="WoWRetailLauncher.MainWindow" Title="WoW Retail Single-Player — Control Center" Icon="Assets/wowrs.ico" Width="1640" Height="960" MinWidth="1000" MinHeight="560" WindowState="Maximized" WindowStartupLocation="CenterScreen" KeyDown="MainWindowKeyDown">
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:local="clr-namespace:WoWRetailLauncher" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="WoWRetailLauncher.MainWindow" Title="WoW Retail Single-Player — Control Center" Icon="Assets/wowrs.ico" Width="1640" Height="960" MinWidth="910" MinHeight="512" SizeChanged="WorkbenchSizeChanged" WindowState="Maximized" WindowStartupLocation="CenterScreen" KeyDown="MainWindowKeyDown">
  <Window.Resources>
   <Style x:Key="WorkbenchTabs" TargetType="TabControl">
    <Setter Property="Background" Value="{StaticResource WindowBackground}" />

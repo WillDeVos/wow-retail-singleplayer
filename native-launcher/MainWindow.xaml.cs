@@ -354,7 +354,9 @@ public partial class MainWindow : Window
         if(dialog.ShowDialog(this)!=true)return;
         var result=StreamingHostDiscovery.ScanSelected(provider,dialog.FileName,
             Environment.ProcessPath??string.Empty);
-        StreamingDiscoveryStatus.Text=provider+": "+result.State+" — "+result.Guidance;
+        var plan=StreamingEntryReadiness.Review(result);
+        StreamingDiscoveryStatus.Text=provider+": "+result.State+" — "+result.Guidance
+            +"\nNext: "+plan.NextStep;
         Status("Selected streaming app list inspected read-only; no provider changes.");
     }
 
@@ -365,7 +367,7 @@ public partial class MainWindow : Window
         var programFiles=Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
         var results=StreamingHostDiscovery.ScanDefaults(programFiles,executable);
         StreamingDiscoveryStatus.Text=string.Join("\n",results.Select(r=>
-            r.Provider+": "+r.State+" — "+r.Guidance));
+            r.Provider+": "+r.State+" — "+r.Guidance+"\nNext: "+StreamingEntryReadiness.Review(r).NextStep));
         Status("Streaming entry check complete (read-only; no provider changes).");
     }
 
