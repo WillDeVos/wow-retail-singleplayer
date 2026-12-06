@@ -31,3 +31,12 @@ R168 factors the Overview's next action into `native-launcher/Services/SetupNext
 A source code commit alone is not a native Windows acceptance result. **Do not call the workflow or actual WPF compilation green until a real hosted run completes.** No interactive UX check, fullscreen high-DPI review, real Linux SSH acceptance or playable Retail login is claimed. Existing R167 roadmap and version-compatibility policy remain in effect; upstream TrinityCore owns client compatibility.
 
 The next independent launcher improvement should target 125%/150% DPI owner acceptance and straightforward recovery when saved server readiness changes, without introducing real remote operations. Keep draft PRs open and unmerged.
+
+## Verified R168 hosted results
+
+The exact R168 implementation and the fixed upstream-only docs policy completed **both** GitHub-hosted checks successfully at source commit `25af62eb835c74ffd8829ed1f4a232b5d6194282`:
+
+- [R168 Windows policy/native WPF QA run 47620466701](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/47620466701): original production C# state policy (all 64 combinations), Python source regressions and full WPF Release build green.
+- [Original C++ and public-docs QA run 47620466699](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/47620466699): the corrected R167 priority-status guard accepted; both hosted platforms green.
+
+No release, installed-executable, owner DPI screenshot, original-client gameplay or DELL SSH acceptance is implied by these hosted tests.
