@@ -113,23 +113,12 @@ public static class LauncherR194SyntheticScreenshotProbe
     private static ImageReceipt CaptureOriginalVisual(MainWindow owner,
         string directory,string name,double zoom)
     {
-        var brush=new VisualBrush(owner.WorkbenchRoot)
-        {
-            Stretch=Stretch.Fill,
-            ViewboxUnits=BrushMappingMode.RelativeToBoundingBox,
-            ViewportUnits=BrushMappingMode.RelativeToBoundingBox
-        };
-        var drawing=new DrawingVisual();
-        using(var dc=drawing.RenderOpen())
-        {
-            dc.DrawRectangle(Brushes.Transparent,null,
-                new Rect(0,0,WidthPixels,HeightPixels));
-            dc.DrawRectangle(brush,null,new Rect(0,0,WidthPixels,HeightPixels));
-        }
+        // Render the compiled WPF visual directly at physical stream DPI.
+        // VisualBrush.Stretch=Fill would scale a 200%-LayoutTransform
+        // a second time and falsely clip the toolbar and headings.
         var bitmap=new RenderTargetBitmap(
             WidthPixels,HeightPixels,96,96,PixelFormats.Pbgra32);
-        bitmap.Render(drawing);
-
+        bitmap.Render(owner.WorkbenchRoot);
         var path=Path.Combine(directory,name+".png");
         var encoder=new PngBitmapEncoder();
         encoder.Frames.Add(BitmapFrame.Create(bitmap));
