@@ -1,0 +1,77 @@
+name: R171 accessible multi-version vault recovery
+
+on:
+  pull_request:
+    paths:
+      - 'native-launcher/MainWindow.xaml'
+      - 'native-launcher/MainWindow.xaml.cs'
+      - 'native-launcher/App.xaml.cs'
+      - 'native-launcher/Services/VaultRecoveryPolicy.cs'
+      - 'native-launcher/Services/VaultRecoveryLayoutProbe.cs'
+      - 'tests/r171-recovery-policy/**'
+      - 'tests/test_r171_vault_recovery_ui.py'
+      - '.github/workflows/r171-vault-recovery-qa.yml'
+  push:
+    branches:
+      - engineering/r171-vault-recovery-accessibility-20261206
+
+permissions:
+  contents: read
+
+jobs:
+  native-accessible-vault-qa:
+    runs-on: windows-2022
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Synthetic source and WPF accessibility contracts
+        shell: pwsh
+        run: |
+          python -m unittest -q tests.test_r171_vault_recovery_ui tests.test_r170_vault_contract tests.test_r169_dpi_contract tests.test_r168_clientless_setup tests.test_native_launcher
+          if ($LASTEXITCODE -ne 0) { throw 'R171_SOURCE_REGRESSIONS_FAILED' }
+
+      - name: Execute original C# explicit version-change policy
+        shell: pwsh
+        run: |
+          dotnet run --project tests/r171-recovery-policy/RecoveryPolicy.Tests.csproj --configuration Release
+          if ($LASTEXITCODE -ne 0) { throw 'R171_RECOVERY_POLICY_FAILED' }
+
+      - name: Compile real original WPF launcher into isolated CI temporary folder
+        shell: pwsh
+        run: |
+          dotnet publish native-launcher/WoWRetailLauncher.csproj --configuration Release --runtime win-x64 --output "$env:RUNNER_TEMP/r171-native"
+          if ($LASTEXITCODE -ne 0) { throw 'R171_WPF_PUBLISH_FAILED' }
+
+      - name: Measure real STA WPF recovery panel at simulated 100 125 150 percent DPI
+        shell: pwsh
+        run: |
+          $exe=Join-Path $env:RUNNER_TEMP 'r171-native/WoW-Retail-Singleplayer.exe'
+          $report=Join-Path $env:RUNNER_TEMP 'r171-vault-layout.json'
+          if (!(Test-Path -LiteralPath $exe -PathType Leaf)) { throw 'R171_NO_NATIVE_EXE' }
+          $process=Start-Process -FilePath $exe -ArgumentList @('--vault-recovery-layout-report',('"'+$report+'"')) -PassThru
+          if (!$process.WaitForExit(90000)) {
+            $process.Kill()
+            throw 'R171_WPF_LAYOUT_TIMED_OUT'
+          }
+          if ($process.ExitCode -ne 0) { throw "R171_WPF_LAYOUT_EXIT_$($process.ExitCode)" }
+          if (!(Test-Path -LiteralPath $report)) { throw 'R171_WPF_LAYOUT_NO_REPORT' }
+          $result=Get-Content -LiteralPath $report -Raw | ConvertFrom-Json
+          if ($result.Passed -ne $true -or $result.ViewportsChecked -ne 3 -or $result.SyntheticOnly -ne $true) {
+            Write-Output (Get-Content -LiteralPath $report -Raw)
+            throw 'R171_WPF_RECOVERY_LAYOUT_FAILED'
+          }
+          $scaled=@($result.Scenarios | ForEach-Object {$_.ScalePercent}) -join ','
+          if ($scaled -ne '100,125,150') { throw 'R171_MISSING_DPI_SCENARIO' }
+          foreach($scenario in $result.Scenarios) {
+            if (!$scenario.PanelFits -or !$scenario.RecoveryVisible -or !$scenario.TextWrapped -or !$scenario.ButtonsVisible) {
+              throw "R171_VAULT_CLIPPED_$($scenario.ScalePercent)"
+            }
+          }
+          Write-Output ('R171_REAL_WPF_RECOVERY_LAYOUT_PASS simulated_dpi='+$scaled+' synthetic_only=true')

@@ -1,3 +1,9 @@
+## December 6, 2026 — R171 draft: recover a selected client copy clearly
+
+When a previously selected game copy is missing or fails its integrity receipt, the Windows launcher now shows a clear wrapping recovery message with **Retry saved copy** and **Locate verified copy**. Selecting a parent containing multiple versions no longer silently picks the first; changing a previously chosen version requires a Yes/No confirmation. The user's original installation and other preserved copies are never changed by these actions.
+
+The R171 branch adds synthetic original C# recovery tests and a native Windows WPF geometry probe simulating 100%, 125% and 150% display density. GitHub-hosted and installed-owner acceptance are pending; no new downloadable launcher, protocol work or playable build is claimed.
+
 ## December 6, 2026 — R170 draft: keep multiple verified game versions safe
 
 The native Windows launcher now preserves your explicit client-copy selection. If your selected copy disappears or stops passing its saved integrity checks, it **will not silently switch to another Retail version**. Instead it explains that the saved version is unavailable and asks you to reconnect the drive or deliberately select another verified copy.
