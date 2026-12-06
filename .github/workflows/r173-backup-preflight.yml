@@ -62,6 +62,10 @@ jobs:
             $process.Kill()
             throw 'R173_WPF_LAYOUT_TIMED_OUT'
           }
+          if (Test-Path -LiteralPath $report) {
+            Write-Output 'R173_WPF_LAYOUT_DIAGNOSTIC_JSON:'
+            Write-Output (Get-Content -LiteralPath $report -Raw)
+          }
           if ($process.ExitCode -ne 0) { throw "R173_WPF_LAYOUT_EXIT_$($process.ExitCode)" }
           if (!(Test-Path -LiteralPath $report)) { throw 'R173_WPF_LAYOUT_NO_REPORT' }
           $result=Get-Content -LiteralPath $report -Raw | ConvertFrom-Json
