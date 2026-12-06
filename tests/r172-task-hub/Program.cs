@@ -22,7 +22,10 @@ Check(LauncherTaskCatalog.Search(null).Count==all.Count,"null query includes all
 Check(LauncherTaskCatalog.Search("").Count==all.Count,"empty query includes all");
 Check(LauncherTaskCatalog.Search("  ").Count==all.Count,"whitespace includes all");
 Check(LauncherTaskCatalog.Search("BACKUP").Single().Id=="backups","case insensitive backups");
-Check(LauncherTaskCatalog.Search("restore").Single().Id=="backups","restore synonym");
+Check(LauncherTaskCatalog.Search("restore").First().Id=="backups",
+    "backup restore is first, before other recovery matches");
+Check(LauncherTaskCatalog.Search("restore").Any(x=>x.Id=="client"),
+    "restore may also describe preserved-client recovery");
 Check(LauncherTaskCatalog.Search("create copy").Single().Id=="copy",
     "search with multiple independent words");
 Check(LauncherTaskCatalog.Search("retail").Any(x=>x.Id=="client"),"client version synonym");
