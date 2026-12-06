@@ -98,7 +98,9 @@ public static class LauncherR192Rp6ReadabilityProbe
                 !owner.IsRp6ReadableForQa &&
                 !owner.IsWorkspaceStackedForQa &&
                 owner.AreSplitPanelsOriginalForQa() &&
-                Grid.GetRow(desktopCards)==0 && Grid.GetRow(desktopAction)==1;
+                Grid.GetRow(desktopCards)==0 && Grid.GetRow(desktopAction)==1
+                && Grid.GetRow(owner.HeaderActionsPanel)==0
+                && Math.Abs(owner.HeaderRow.Height.Value-68)<0.001;
         }
         finally { owner.Close(); }
 

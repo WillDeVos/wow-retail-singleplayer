@@ -91,6 +91,19 @@ class R194NativeUsability(unittest.TestCase):
         self.assertIn("owner.PlayerPassword.Clear();",src)
         self.assertNotIn("Download",src)
 
+    def test_rp6_header_actions_wrap_and_desktop_layout_restores(self):
+        tree=ET.fromstring(read("native-launcher/MainWindow.xaml"))
+        for name in ("HeaderLayoutGrid","HeaderActionsPanel","HeaderRow"):
+            self.assertEqual(len([x for x in tree.iter()
+                                  if x.attrib.get("Name")==name]),1)
+        code=read("native-launcher/MainWindow.Rp6Readability.cs")
+        self.assertIn("AdjustRp6Header();",code)
+        self.assertIn("Grid.SetRow(HeaderActionsPanel,_rp6ReadableMode?1:0)",code)
+        self.assertIn("HeaderRow.Height=new GridLength(_rp6ReadableMode?122:68",code)
+        self.assertIn("Grid.SetColumnSpan(HeaderActionsPanel,_rp6ReadableMode?2:1)",code)
+        desktop=read("native-launcher/Services/LauncherR192Rp6ReadabilityProbe.cs")
+        self.assertIn("Grid.GetRow(owner.HeaderActionsPanel)==0",desktop)
+        self.assertIn("owner.HeaderRow.Height.Value-68",desktop)
     def test_native_test_entrypoints_real_wpf_and_controller(self):
         src=read("native-launcher/Services/LauncherR194PlayerUxProbe.cs")
         app=read("native-launcher/App.xaml.cs")
@@ -100,6 +113,7 @@ class R194NativeUsability(unittest.TestCase):
         self.assertIn("ControllerActionForQa(LauncherPadAction.Activate)",src)
         self.assertIn("ControllerActionForQa(LauncherPadAction.Back)",src)
         self.assertIn("SetPlayerBusyForQa(true)",src)
+        self.assertIn("HandheldHeaderActionsOnSeparateRow",src)
         self.assertIn("PlayerListEnabledForQa",src)
         self.assertIn("PlayerMutationsEnabledForQa",src)
         self.assertIn("--r194-player-ux-report",app)

@@ -12,7 +12,7 @@ public static class LauncherR194PlayerUxProbe
         bool MissingAdminBlocksActions,bool ReadOnlyListingAfterAdmin,
         bool InvalidPlayerStillBlocksMutations,bool ValidPlayerEnablesMutations,
         bool BusyBlocksAll,bool RemoteModeDescribesPinnedSsh,
-        bool TouchTargetsAndRealControls);
+        bool TouchTargetsAndRealControls, bool HandheldHeaderActionsOnSeparateRow);
     public sealed record Report(bool Passed,bool SyntheticOnly,
         bool ServerContacted,int OutputWidth,int OutputHeight,
         IReadOnlyList<Scenario> Scenarios);
@@ -68,6 +68,14 @@ public static class LauncherR194PlayerUxProbe
                 owner.UseRemoteAccounts.IsChecked=true;
                 var remote=owner.PlayerTransportReadiness.Text.Contains("SSH identity")
                     && owner.PlayerTransportReadiness.Text.Contains("No connection");
+                var handheldHeader=Grid.GetRow(owner.HeaderActionsPanel)==1
+                    && Grid.GetColumn(owner.HeaderActionsPanel)==0
+                    && Grid.GetColumnSpan(owner.HeaderActionsPanel)==2
+                    && owner.HeaderRow.Height.Value>=120
+                    && owner.Rp6ReadabilityButton.MinHeight>=44
+                    && owner.AllTasksButton.MinHeight>=44
+                    && owner.FullScreenButton.MinHeight>=44
+                    && owner.TouchKeyboardButton.MinHeight>=44;
                 var controls=owner.OverviewPlayersShortcut.MinHeight>=44
                     && owner.OverviewServerShortcut.MinHeight>=44
                     && owner.SoapPassword.MinHeight>=44
@@ -81,7 +89,7 @@ public static class LauncherR194PlayerUxProbe
                 owner.SoapPassword.Clear();
                 owner.PlayerPassword.Clear();
                 scenarios.Add(new(dpi,server,players,back,missing,listing,
-                    missingPlayer,mutation,busy,remote,controls));
+                    missingPlayer,mutation,busy,remote,controls,handheldHeader));
             }
             finally{owner.Close();}
         }
@@ -93,7 +101,8 @@ public static class LauncherR194PlayerUxProbe
                 && x.InvalidPlayerStillBlocksMutations
                 && x.ValidPlayerEnablesMutations && x.BusyBlocksAll
                 && x.RemoteModeDescribesPinnedSsh
-                && x.TouchTargetsAndRealControls),
+                && x.TouchTargetsAndRealControls
+                && x.HandheldHeaderActionsOnSeparateRow),
             true,false,1920,1080,scenarios);
     }
 }
