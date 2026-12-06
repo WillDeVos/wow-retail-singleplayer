@@ -55,6 +55,13 @@
 - **Testing:** Native production C# metadata and backup-file-presence fixtures, source regression guards and actual WPF view at simulated 100/125/150% density. GitHub-hosted CI is pending; do not claim installed launcher or owner screenshot acceptance.
 - **Next:** reliable, visible update/rollback guidance and single-workspace recovery with tested source, then controller and solo options only where genuinely integrated and compatible.
 
+### R175 — Nonsecret SSH failure guidance in the native launcher
+
+- **Substantive draft:** Existing first-party SSH wizard and embedded-console failures now use fixed error codes and safe next steps instead of printing raw exception strings that may contain connection or local key details. The messages cover rejected credentials, identity verification, timeouts, unreachable endpoints, missing or unreadable key files, local safety checks, transport failure, cancellation and unknown errors.
+- **Tested:** Synthetic C# exception doubles passed 48 classifier assertions; 11 Python source-integration regressions passed, and the full WPF Release build succeeded. All eight hosted workflows passed on final draft head `0b6325498ee7b0eeedf0563d1d056f7742e6cd86`: R175 `47630107317`, R168 `47630107283`, C++/docs `47630107265`, plus R170 `47630107228`, R171 `47630107408`, R172 `47630107323`, R173 `47630107242`, and R174 `47630107232`. The older wizard regression now asserts the safe category/guidance rather than raw exception text.
+- **Scope:** No SSH session, server, client, database, account, endpoint, or owner-controlled runner was accessed. The helper only formats exceptions from existing code.
+- **Still pending:** Final stacked Windows and C++/documentation workflow results at the updated draft head. No installed launcher or live-host acceptance is claimed.
+
 ### Release and acceptance gates
 
 - **Can be developed now:** launcher source/UI, offline setup/recovery tests, server-independent solo policies, controller design, documentation, local-only release validation.
