@@ -17,7 +17,9 @@ public static class WorkbenchLayoutProbe
         var notes=new List<string>();
         var app=Application.Current
             ?? throw new InvalidOperationException("No WPF Application.");
-        foreach(var size in new[]{(1920.0,1080.0),(1600.0,900.0),(1200.0,860.0),(1024.0,720.0)})
+        // Logical work areas corresponding to a 1920x1080 display at 100%, 125%, and 150%,
+        // plus a compact 1024x720 fallback viewport.
+        foreach(var size in new[]{(1920.0,1080.0),(1536.0,864.0),(1280.0,720.0),(1024.0,720.0)})
         {
             var window=new MainWindow(skipStartup:true)
             {
