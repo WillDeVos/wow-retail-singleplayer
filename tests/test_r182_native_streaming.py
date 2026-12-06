@@ -27,7 +27,7 @@ class R182(unittest.TestCase):
         self.assertIn("RP6 portable QA: updates disabled",MAIN)
         self.assertIn("LauncherNoticeDialog.Show(this,message,heading)",MAIN)
         self.assertIn("if(buttons!=MessageBoxButton.OK)",MAIN)
-        self.assertEqual(MAIN.count("ConfirmApproval(")-1,14)
+        self.assertEqual(MAIN.count("ConfirmApproval(")-1,15)
         self.assertIn("LauncherApprovalDialog.Ask(this,question,heading)",MAIN)
     def test_modal_notice_controller_back_and_no_controller_hotplug_test(self):
         self.assertIn("LauncherPadAction.Back or LauncherPadAction.Activate",NOTICE)
