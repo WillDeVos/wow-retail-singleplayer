@@ -229,9 +229,9 @@ public partial class MainWindow
             var allowed=Enumerable.Range(0,expanded.Items.Count)
                 .Select(i=> expanded.Items[i] is not ComboBoxItem item || item.IsEnabled)
                 .ToArray();
-            var next=LauncherSelectionPolicy.Move(expanded.SelectedIndex,allowed,
+            var nextComboIndex=LauncherSelectionPolicy.Move(expanded.SelectedIndex,allowed,
                 action==LauncherPadAction.Down?1:-1);
-            if(next>=0)expanded.SelectedIndex=next;
+            if(nextComboIndex>=0)expanded.SelectedIndex=nextComboIndex;
             return;
         }
         if(selected is ListBox list
