@@ -90,7 +90,9 @@ class R174UpdateReadiness(unittest.TestCase):
                        "c.StaleMetadataBlocked"):
             self.assertIn(marker,PROBE)
         self.assertIn("--release-readiness-layout-report",APP)
-        self.assertNotIn("<ScrollViewer",UI)
+        self.assertEqual(UI.count("<ScrollViewer"),1)
+        self.assertIn('Name="WizardPanelViewport"',UI)
+        self.assertIn('VerticalScrollBarVisibility="Hidden"',UI)
 
 if __name__=="__main__":
     unittest.main()

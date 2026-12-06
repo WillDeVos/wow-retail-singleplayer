@@ -83,6 +83,9 @@ class R69ServerWizard(unittest.TestCase):
  def test_staging_folder_one_contextual_control_no_scroll_view(self):
   self.assertEqual(sum(x.get("Name")=="ServerStaging" for x in UI.iter()),1)
   server=element("TabItem","ServersTab")
-  self.assertFalse(any(x.tag==NS+"ScrollViewer" for x in server.iter()))
+  self.assertEqual([x.get("Name") for x in server.iter()
+    if x.tag==NS+"ScrollViewer"],["WizardPanelViewport"])
+  self.assertEqual(element("ScrollViewer","WizardPanelViewport").get(
+    "VerticalScrollBarVisibility"),"Hidden")
   self.assertEqual(element("TextBox","ServerStaging").get("TextChanged"),"StagingFolderChanged")
 if __name__=="__main__":unittest.main()

@@ -50,7 +50,8 @@ class R172AllTasks(unittest.TestCase):
         buttons=named("ItemsControl","HubTaskItems")
         self.assertIsNotNone(buttons)
         self.assertEqual(len(list(buttons.iter(NS+"UniformGrid"))),1)
-        self.assertFalse(any(x.tag==NS+"ScrollViewer" for x in TREE.iter()))
+        self.assertEqual([x.get("Name") for x in TREE.iter()
+            if x.tag==NS+"ScrollViewer"],["WizardPanelViewport"])
         for key in ("NavOverview","NavClient","NavServers","NavReleases","NavTools"):
             self.assertIsNotNone(named("Button",key))
 
@@ -66,7 +67,9 @@ class R172AllTasks(unittest.TestCase):
         menu=named("Button","NavTools")
         headers={x.get("Header") for x in menu.iter(NS+"MenuItem")}
         self.assertTrue({"Player accounts","Backups and restore","SSH terminal"}.issubset(headers))
-        self.assertNotIn("<ScrollViewer",UI)
+        self.assertEqual(UI.count("<ScrollViewer"),1)
+        self.assertIn('Name="WizardPanelViewport"',UI)
+        self.assertIn('VerticalScrollBarVisibility="Hidden"',UI)
 
     def test_native_100_125_150_percent_viewport_acceptance(self):
         self.assertIn("new[] {100,125,150}",PROBE)

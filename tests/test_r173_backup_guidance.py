@@ -71,7 +71,9 @@ class R173BackupGuidance(unittest.TestCase):
                           "File.WriteAllText(", "Process.Start("):
             self.assertNotIn(forbidden,POLICY)
         self.assertEqual(len(list(TREE.iter(N+"TabItem"))),8)
-        self.assertNotIn("<ScrollViewer",UI)
+        self.assertEqual(UI.count("<ScrollViewer"),1)
+        self.assertIn('Name="WizardPanelViewport"',UI)
+        self.assertIn('VerticalScrollBarVisibility="Hidden"',UI)
 
 if __name__=="__main__":
     unittest.main()

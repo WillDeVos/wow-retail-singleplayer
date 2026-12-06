@@ -87,7 +87,9 @@ class R178OriginalServiceControls(unittest.TestCase):
                           "File.Move(", "File.Copy("):
             self.assertNotIn(forbidden,POLICY)
         self.assertEqual(len(list(UI.iter(NS+"TabItem"))),8)
-        self.assertNotIn("<ScrollViewer",XAML)
+        self.assertEqual(XAML.count("<ScrollViewer"),1)
+        self.assertIn('Name="WizardPanelViewport"',XAML)
+        self.assertIn('VerticalScrollBarVisibility="Hidden"',XAML)
 
     def test_native_test_uses_production_policy_and_offline_fixtures(self):
         project=(ROOT/"tests/r178-service-controls/ServiceControls.Tests.csproj").read_text(encoding="utf-8")

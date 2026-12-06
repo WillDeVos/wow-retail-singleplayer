@@ -17,7 +17,10 @@ class R66UnifiedWorkbench(unittest.TestCase):
   for t in tabs:
    self.assertEqual(len(t),1)
    self.assertNotEqual(t[0].tag,N+"ScrollViewer",t.get("Header"))
-   self.assertFalse(any(c.tag==N+"ScrollViewer" for c in t.iter()),t.get("Header"))
+   self.assertEqual([c.get("Name") for c in t.iter()
+    if c.tag==N+"ScrollViewer"],
+    ["WizardPanelViewport"] if t.get("Name")=="ServersTab" else [],
+    t.get("Header"))
   self.assertEqual(XML.attrib["WindowState"],"Maximized")
   self.assertIn("MainWindowKeyDown",UI)
   for item in ("NavOverview","NavClient","NavReleases","NavServers","NavConsole",

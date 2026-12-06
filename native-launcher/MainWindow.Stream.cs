@@ -17,6 +17,10 @@ public partial class MainWindow
            ||heightDip<LauncherWorkspaceLayoutPolicy.MinimumHeightDip)
             throw new ArgumentOutOfRangeException(nameof(widthDip));
         SetViewportWidthForQa(widthDip);
+        // Same original production viewport height policy under the exact
+        // synthetic DIP profile, independent of hosted OS Window clamp.
+        WizardPanelViewport.MaxHeight=LauncherWizardViewportPolicy.MaximumContentHeightDip(
+            widthDip,heightDip);
         WorkbenchRoot.Width=widthDip;
         WorkbenchRoot.Height=heightDip;
         WorkbenchRoot.Measure(new Size(widthDip,heightDip));
