@@ -18,7 +18,11 @@ public static class StreamingEntryReadiness
         {
             "Current" when snapshot.OwnedEntries==1 && snapshot.ExactLauncherPath =>
                 new(snapshot.Provider,"CandidateMatch",
-                    "Same name and exact executable path found. Verify entry ownership and test launch in the provider UI.",false,false),
+                    "Same name and exact executable path found. "+
+                    (snapshot.IdentityStatus==StreamingProviderIdentity.ApolloUuidCandidate
+                        ?"An Apollo app UUID is present but is NOT proof that this launcher owns it. "
+                        :"No verified launcher-owned identifier is available. ")+
+                    "Verify ownership and test launch in the provider UI.",false,false),
             "Missing" or "NotFound" =>
                 new(snapshot.Provider,"NeedsRegistrationReview",
                     "No matching launcher entry confirmed. A separately approved registration plan and backup would be needed.",false,true),
