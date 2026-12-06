@@ -27,7 +27,7 @@
       <Setter Property="Template">
         <Setter.Value><ControlTemplate TargetType="Button">
           <Border x:Name="FocusFrame" CornerRadius="7" Background="{TemplateBinding Background}"
-                  BorderBrush="Transparent" BorderThickness="2" Padding="{TemplateBinding Padding}">
+                  BorderBrush="Transparent" BorderThickness="0" Padding="{TemplateBinding Padding}">
             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
           </Border>
           <ControlTemplate.Triggers>
