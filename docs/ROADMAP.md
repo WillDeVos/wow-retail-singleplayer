@@ -14,6 +14,13 @@
 4. **Gameplay features independent of protocol/build compatibility.** Maintain first-party, opt-in and disabled-by-default single-player balance calculations and isolated native tests, butler/quest navigation design and testable backend policies, Xbox-style controller and permitted ConsolePort/TomTom configuration guidance. Do not claim original-client functionality before genuine upstream-supported gameplay acceptance.
 5. **Build, licensing, release and quality.** Improve reproducible native Windows and Linux source builds, dependency provenance, test coverage, release checksums, rollback receipts, GPL compliance, accessibility, privacy, concise release notes and CI. Public PRs must not execute on owner-controlled runners.
 
+### R168 — Client-independent server setup and guarded roadmap QA
+
+- **Implemented in draft source:** The native WPF Overview now uses one shared, pure C# next-step policy for its button label and navigation. If a server is configured, the user may continue pinned-key SSH verification, read-only inspection and safe server preparation **without a verified retail client copy**. Initial discovery remains available when neither client nor server exists.
+- **Tested:** A dedicated hosted Windows R168 workflow initially passed the real C# policy's exhaustive 64-state matrix, existing Python source checks and an actual WPF Release compilation. The follow-up source revision additionally corrects the older `tools/check_docs.py` priority gate to strictly enforce R167's upstream-only compatibility boundary; its CI rerun must pass before final acceptance.
+- **Still blocked:** Game login and unsupported-build playability, original-client updates, key/protocol research, live server changes and deployment. The owner DELL machine and game vault remain untouched.
+- **Next:** Real owner visual acceptance at 100/125/150% DPI and recoverable error UX, using synthetic state first. Keep stacked R167/R168 PRs draft and unmerged.
+
 ### Release and acceptance gates
 
 - **Can be developed now:** launcher source/UI, offline setup/recovery tests, server-independent solo policies, controller design, documentation, local-only release validation.
