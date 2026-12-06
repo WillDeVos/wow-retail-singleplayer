@@ -20,17 +20,33 @@
       <Setter Property="Padding" Value="13,9"/>
       <Setter Property="Margin" Value="0,3,9,3"/>
       <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="MinWidth" Value="44"/>
+      <Setter Property="MinHeight" Value="44"/>
+      <Setter Property="FocusVisualStyle">
+        <Setter.Value><Style>
+          <Setter Property="Control.Template">
+            <Setter.Value><ControlTemplate>
+              <Rectangle Stroke="{StaticResource Gold}" StrokeThickness="3"
+                         StrokeDashArray="2 1" RadiusX="8" RadiusY="8"/>
+            </ControlTemplate></Setter.Value>
+          </Setter>
+        </Style></Setter.Value>
+      </Setter>
       <Setter Property="Background" Value="{StaticResource Gold}"/>
       <Setter Property="Foreground" Value="#14202E"/>
       <Setter Property="BorderThickness" Value="0"/>
       <Setter Property="FontWeight" Value="SemiBold"/>
       <Setter Property="Template">
         <Setter.Value><ControlTemplate TargetType="Button">
-          <Border CornerRadius="7" Background="{TemplateBinding Background}"
+          <Border x:Name="ActionFrame" CornerRadius="7" Background="{TemplateBinding Background}"
+                  BorderBrush="{StaticResource Gold}" BorderThickness="0"
                   Padding="{TemplateBinding Padding}">
             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
           </Border>
           <ControlTemplate.Triggers>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+              <Setter TargetName="ActionFrame" Property="BorderThickness" Value="3"/>
+            </Trigger>
             <Trigger Property="IsMouseOver" Value="True">
               <Setter Property="Background" Value="#F0D8A5"/>
             </Trigger>
@@ -42,6 +58,7 @@
       </Setter>
     </Style>
     <Style TargetType="TextBox">
+      <Setter Property="MinHeight" Value="44"/>
       <Setter Property="Padding" Value="11,8"/>
       <Setter Property="Margin" Value="0,5,0,9"/>
       <Setter Property="Background" Value="{StaticResource Raised}"/>
@@ -56,7 +73,7 @@
       <Setter Property="Padding" Value="10,7"/>
       <Setter Property="Margin" Value="0,4,0,10"/>
       <Setter Property="MinWidth" Value="160"/>
-      <Setter Property="MinHeight" Value="38"/>
+      <Setter Property="MinHeight" Value="44"/>
       <Setter Property="Background" Value="{StaticResource Raised}"/>
       <Setter Property="Foreground" Value="{StaticResource Foreground}"/>
       <Setter Property="BorderBrush" Value="#617B9A"/>
@@ -113,7 +130,7 @@
       <Setter Property="Foreground" Value="#EAF0F8"/>
       <Setter Property="Padding" Value="10,8"/>
       <Setter Property="FontSize" Value="14"/>
-      <Setter Property="MinHeight" Value="32"/>
+      <Setter Property="MinHeight" Value="44"/>
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="ComboBoxItem">
@@ -157,7 +174,7 @@
    <Setter Property="Foreground" Value="#EAF0F8"/>
    <Setter Property="Background" Value="#26384F"/>
    <Setter Property="Padding" Value="14,10"/>
-   <Setter Property="MinHeight" Value="34"/>
+   <Setter Property="MinHeight" Value="44"/>
    <Setter Property="Template">
     <Setter.Value><ControlTemplate TargetType="MenuItem">
      <Border x:Name="MenuRow" Background="{TemplateBinding Background}"
