@@ -71,6 +71,10 @@ public partial class MainWindow
     }
 
     // QA-only, source-backed entry points. Never perform privileged clicks.
+    internal bool IsCurrentWizardFocusWithinForQa(DependencyObject panel)=>
+        _controllerFocusedControl is { } control
+        && IsUsableControllerControl(control) && IsWithin(control,panel);
+    internal int WizardStepForQa=>_wizardStep;
     internal void RecoverWizardFocusForQa()=>RestoreWizardFocusAfterLayout();
     internal void SetWizardStepForQa(int step)=>SetWizardStep(step);
     internal ScrollViewer? CompactViewerForQa(TabItem tab)=>

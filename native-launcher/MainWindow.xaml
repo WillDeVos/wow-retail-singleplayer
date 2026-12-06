@@ -104,12 +104,12 @@
    </DockPanel>
   </Border>
   <Grid Grid.Row="1" Grid.Column="1" Margin="12,10,12,10">
-   <Grid.RowDefinitions><RowDefinition Height="47" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+   <Grid.RowDefinitions><RowDefinition Height="Auto" MinHeight="47" /><RowDefinition Height="*" /></Grid.RowDefinitions>
    <Grid Grid.Row="0">
     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
     <StackPanel>
-     <TextBlock Name="WorkspaceTitle" FontSize="20" FontWeight="SemiBold" Foreground="{StaticResource Gold}" Text="Overview" />
-     <TextBlock Name="WorkspaceSubtitle" FontSize="12" Foreground="{StaticResource Secondary}" Text="Check your setup and choose an action" />
+     <TextBlock TextWrapping="Wrap" Name="WorkspaceTitle" FontSize="20" FontWeight="SemiBold" Foreground="{StaticResource Gold}" Text="Overview" />
+     <TextBlock TextWrapping="Wrap" Name="WorkspaceSubtitle" FontSize="12" Foreground="{StaticResource Secondary}" Text="Check your setup and choose an action" />
     </StackPanel>
     <TextBlock Grid.Column="1" Text="Private client • Local control" Foreground="{StaticResource Secondary}" FontSize="12" VerticalAlignment="Center" />
    </Grid>
