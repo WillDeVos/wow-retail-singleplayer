@@ -65,6 +65,17 @@ public partial class App : Application
             }
             catch(Exception ex)
             {
+                try
+                {
+                    var path=System.IO.Path.GetFullPath(e.Args[1]);
+                    if(!System.IO.File.Exists(path))
+                    {
+                        var failure=new {Passed=false,ExceptionType=ex.GetType().Name,Error=ex.Message};
+                        System.IO.File.WriteAllText(path,
+                            System.Text.Json.JsonSerializer.Serialize(failure));
+                    }
+                }
+                catch { }
                 Console.Error.WriteLine(ex.Message);
                 Shutdown(2);
             }
