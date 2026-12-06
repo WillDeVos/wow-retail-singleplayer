@@ -8,5 +8,6 @@
   <ItemGroup>
     <Compile Include="../../native-launcher/Services/LauncherRp6ReadabilityPolicy.cs" Link="LauncherRp6ReadabilityPolicy.cs" />
     <Compile Include="../../native-launcher/Services/LauncherWorkspaceLayoutPolicy.cs" Link="LauncherWorkspaceLayoutPolicy.cs" />
+    <Compile Include="../../native-launcher/Services/LauncherPreferencePersistence.cs" Link="LauncherPreferencePersistence.cs" />
   </ItemGroup>
 </Project>

@@ -946,5 +946,14 @@
     "hosted_r171_recovery_run": "https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/47704607895",
     "hosted_r177_stage_run": "https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/47704607841",
     "hosted_r178_service_controls_run": "https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/47704607879"
+  },
+  "r194_readability_preference_recovery": {
+    "evidence_date": "2026-12-06",
+    "expected_settings_write_failures_show_recoverable_guidance": true,
+    "current_session_readability_change_remains_active": true,
+    "exception_text_and_paths_excluded_from_ui": true,
+    "compiled_synthetic_failure_cases": 3,
+    "hosted_ci_verified": false,
+    "real_user_settings_modified": false
   }
 }

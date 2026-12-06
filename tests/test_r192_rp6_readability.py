@@ -17,6 +17,16 @@ class R192Rp6RealReadability(unittest.TestCase):
         self.assertIn('_settings.Rp6ReadableMode=_rp6ReadableMode;',main)
         self.assertIn('RefreshRp6Toolbar();',main)
 
+    def test_readability_toggle_recovers_from_preference_write_failure(self):
+        handler=read("native-launcher/MainWindow.Rp6Readability.cs")
+        self.assertIn("LauncherPreferencePersistence.TrySave(",handler)
+        self.assertIn("LocalSettings.Save(_settings)",handler)
+        self.assertIn("RefreshRp6Toolbar();",handler)
+        helper=read("native-launcher/Services/LauncherPreferencePersistence.cs")
+        self.assertIn("This view is active for this session",helper)
+        self.assertIn("or UnauthorizedAccessException or SecurityException",helper)
+        self.assertNotIn("ex.Message",helper)
+
     def test_control_is_visible_and_controller_focusable(self):
         root=ET.fromstring(read("native-launcher/MainWindow.xaml"))
         buttons=[b for b in root.iter() if b.attrib.get("Name")=="Rp6ReadabilityButton"]

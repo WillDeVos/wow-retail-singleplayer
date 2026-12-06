@@ -1,3 +1,7 @@
+## December 6, 2026 — R194 draft: recoverable RP6 preference save
+
+The RP6 readable-view toggle now keeps working for the current session when the local presentation preference cannot be written, then shows fixed, nonsecret guidance to check settings-folder permissions. Synthetic C# cases cover successful writes and expected I/O, access-denied, and security failures. Hosted CI and immutable handover are pending. No user settings, client files, provider, server, or Windows display configuration were accessed.
+
 ## December 6, 2026 — R193 draft: inherited CI and compact WPF probe repair
 
 PR #55 is a source-only child draft of PR #54. It fixes the server staging and service-status WPF probes to recognize the original hidden, vertically pannable compact viewport; improves the vault recovery probe to locate the real panel and keep its choices sized to short effective viewports; and preserves the synthetic Unix MySQL socket path across Windows test runs. At source/test SHA `45ae8b737ff6ae0ad9d4ea96a9bf4cd9fb8983f1`, all 17 applicable GitHub-hosted workflows passed, including R192 original WPF synthetic readability acceptance. It does not change compatibility, client files, installed software, streaming providers, servers, or databases.
