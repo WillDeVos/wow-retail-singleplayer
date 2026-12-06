@@ -24,6 +24,9 @@ public partial class MainWindow : Window
     private bool _releaseMetadataFresh;
     private string? _stagedFile;
     private ReleaseAsset? _stagedAsset;
+    private string? _stagedReleaseTag;
+    private bool _stagedVerifiedThisSession;
+    private bool _stagePackageBusy;
     private ClientCopyReceipt? _selectedCopy;
     private bool _serverSessionVerified;
     private bool _serverInspected;
@@ -834,6 +837,7 @@ public partial class MainWindow : Window
         if (e.Source!=MainTabs) return;
         if (MainTabs.SelectedItem==ClientTab) RefreshCopiesInternal();
         if (MainTabs.SelectedItem==BackupsTab) RefreshBackupGuidance();
+        if (MainTabs.SelectedItem==ServersTab) RefreshStagePackageReadiness();
         UpdateWorkbenchNavigation();
         RefreshSetupGuide();
     }
@@ -900,6 +904,42 @@ public partial class MainWindow : Window
 
     private void FilterReleases(object sender,SelectionChangedEventArgs e)
         => FilterReleaseAssets();
+
+    private bool CurrentServerMatchesVerifiedSession() =>
+        _serverSessionVerified
+        && string.Equals(_settings.ServerHost,ServerHost.Text.Trim(),
+            StringComparison.OrdinalIgnoreCase)
+        && _settings.ServerSshUser==ServerUser.Text.Trim()
+        && _settings.ServerSshPort.ToString()==ServerPort.Text.Trim()
+        && _settings.ServerPlatform==Platform(ServerPlatform)
+        && _settings.ServerSshKeyPath==ServerKeyPath.Text.Trim()
+        && _settings.ServerHostKeySha256==ServerFingerprint.Text.Trim();
+
+    private ServerStageDecision CurrentStageDecision() =>
+        ServerStagePolicy.Review(_stagedAsset,_stagedFile,_stagedReleaseTag,
+            Path.Combine(LocalSettings.Home,"packages"),
+            Platform(ServerPlatform),ServerStaging.Text.Trim(),
+            _stagedVerifiedThisSession,_serverSessionVerified,
+            CurrentServerMatchesVerifiedSession());
+
+    private void RefreshStagePackageReadiness()
+    {
+        if(StagePackageButton is null || StagePackageReadinessText is null
+            || ServerPlatform is null || ServerStaging is null
+            || ServerHost is null || ServerUser is null || ServerPort is null
+            || ServerFingerprint is null || ServerKeyPath is null)
+            return;
+        var decision=CurrentStageDecision();
+        StagePackageReadinessText.Text=decision.Heading+". "+decision.NextAction;
+        StagePackageReadinessText.ToolTip=decision.Explanation;
+        StagePackageButton.IsEnabled=decision.CanStage && !_stagePackageBusy;
+    }
+
+    private void StageServerPlatformChanged(object sender,SelectionChangedEventArgs e)
+        => RefreshStagePackageReadiness();
+
+    private void StageServerIdentityChanged(object sender,TextChangedEventArgs e)
+        => RefreshStagePackageReadiness();
 
     private void FilterReleaseAssets()
     {
@@ -1257,6 +1297,7 @@ public partial class MainWindow : Window
             ?"SSH authenticated successfully. Your details are saved."
             :"SSH connection has not yet been verified.";
         UpdateWizardOutcome();
+        RefreshStagePackageReadiness();
     }
 
     private void OpenFingerprintVerification(object sender,RoutedEventArgs e)
@@ -1584,6 +1625,7 @@ public partial class MainWindow : Window
         _serverSetupReviewed=false;
         WizardPreparedStatus.Text="Folder selection changed. A safe read-only check is needed.";
         if(_wizardStep==4) UpdateWizardOutcome();
+        RefreshStagePackageReadiness();
     }
 
     private async void CheckWizardStaging(object sender,RoutedEventArgs e)
@@ -1776,6 +1818,7 @@ public partial class MainWindow : Window
                 SetWizardStep(0);
             }
             RefreshSetupGuide();
+            RefreshStagePackageReadiness();
             ServerLog.Text=sameSession
                 ? "Details saved; your authenticated SSH session remains valid."
                 : "Server identity or SSH credentials changed; test the new connection before any operations.";
@@ -1796,12 +1839,15 @@ public partial class MainWindow : Window
             _serverSessionVerified=true;
             SaveSettings();
             SetWizardStep(3);
+            RefreshStagePackageReadiness();
             WizardFeedback.Text="SSH connected. Inspecting existing server components.";
             RefreshSetupGuide();
             await InspectExistingServerAsync();
         }
         catch(Exception ex)
         {
+            _serverSessionVerified=false;
+            RefreshStagePackageReadiness();
             var failure=SshFailureSummary.Describe(ex);
             WizardFeedback.Text="SSH connection failed ("+failure.Code+"). "+failure.Guidance;
             ServerLog.Text=WizardFeedback.Text;
