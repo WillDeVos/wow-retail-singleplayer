@@ -1,3 +1,7 @@
+## December 6, 2026 — R195 draft: hosted screenshot viewport repair
+
+The original-WPF screenshot gate identified that its 910-DIP offscreen host could clip the 960-DIP handheld surface even though the PNG canvas was 1920×1080. The retained failure receipt showed an alpha-zero pixel at physical x=1840 (920 DIPs). The isolated renderer now allocates a larger host, records actual window dimensions, and rejects undersized hosts before capture. The workflow is enabled for matching pull requests. Hosted screenshot validation is pending. No device or client was accessed.
+
 ## December 6, 2026 - R194 handheld header: visible touch and controller actions (draft)
 
 Real native WPF handheld mode now places the four existing top-bar actions (RP6 readability, Keyboard, Tasks and Full screen) on their own full-width second row instead of squeezing them beside the application title. The header height changes from 68 to 122 WPF DIPs in RP6 mode, and returns to the original 68-DIP single-row layout in desktop mode. The original C# WPF player/controller probe now explicitly rejects an incorrect header-row arrangement at simulated 100/125/150 percent DPI. This changes presentation only, not the underlying action handlers. **Screenshot evidence remains blocked** by the unrelated offscreen Windows capture coverage defect; only the real WPF layout tests may establish source-readiness. No physical RP6 device testing or installed-launcher change is claimed.

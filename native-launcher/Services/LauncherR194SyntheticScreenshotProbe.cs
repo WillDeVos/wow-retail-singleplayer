@@ -21,6 +21,7 @@ public static class LauncherR194SyntheticScreenshotProbe
         double LayoutZoom, int DistinctSampledColors, string Sha256);
     public sealed record Report(bool Passed, bool SyntheticOnly,
         bool PhysicalRp6Accepted, int OutputWidth, int OutputHeight,
+        double HostedWindowWidthDip, double HostedWindowHeightDip,
         string Source, IReadOnlyList<ImageReceipt> Images);
 
     public static Report Run(string destination)
@@ -39,10 +40,14 @@ public static class LauncherR194SyntheticScreenshotProbe
         Directory.CreateDirectory(full);
         var owner=new MainWindow(skipStartup:true)
         {
-            Width=910,Height=512,ShowInTaskbar=false,ShowActivated=false,
+            // The original 960x540-DIP surface must fit in the WPF host before
+            // detachment; a 910-DIP host clips the last 10 DIPs in capture.
+            Width=1200,Height=720,ShowInTaskbar=false,ShowActivated=false,
             WindowState=WindowState.Normal,Left=-10000,Top=-10000
         };
         var results=new List<ImageReceipt>();
+        double captureWindowWidthDip=0;
+        double captureWindowHeightDip=0;
         try
         {
             // These are synthetic inputs only. No private local account,
@@ -64,6 +69,11 @@ public static class LauncherR194SyntheticScreenshotProbe
             owner.RestoreDestination.Text="";
             owner.Show();
             owner.UpdateLayout();
+            captureWindowWidthDip=owner.ActualWidth;
+            captureWindowHeightDip=owner.ActualHeight;
+            if(captureWindowWidthDip<984 || captureWindowHeightDip<564)
+                throw new InvalidOperationException(
+                    "Hosted WPF screenshot window is too small for the 960x540-DIP original surface.");
 
             var tabs=owner.MainTabs.Items.OfType<TabItem>().ToArray();
             if(tabs.Length!=8)
@@ -93,6 +103,7 @@ public static class LauncherR194SyntheticScreenshotProbe
             && results.Take(8).All(r=>Math.Abs(r.LayoutZoom-2)<0.001)
             && Math.Abs(results.Last().LayoutZoom-1)<0.001;
         var report=new Report(passed,true,false,WidthPixels,HeightPixels,
+            captureWindowWidthDip,captureWindowHeightDip,
             "original detached .NET 10/WPF direct synthetic 1920x1080 renderer",results);
         File.WriteAllText(Path.Combine(full,"R194-SYNTHETIC-EVIDENCE.json"),
             JsonSerializer.Serialize(report,new JsonSerializerOptions{WriteIndented=true}));

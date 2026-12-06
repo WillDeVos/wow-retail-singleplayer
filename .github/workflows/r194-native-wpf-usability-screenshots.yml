@@ -1,5 +1,10 @@
 name: R194 original WPF handheld screenshots and player navigation acceptance
 on:
+  pull_request:
+    paths:
+      - 'native-launcher/Services/LauncherR194SyntheticScreenshotProbe.cs'
+      - 'tests/test_r194_native_usability.py'
+      - '.github/workflows/r194-native-wpf-usability-screenshots.yml'
   push:
     branches:
       - engineering/r194-native-server-player-ux-screenshots-20261206
@@ -90,7 +95,8 @@ jobs:
           $result=Get-Content $json -Raw | ConvertFrom-Json
           Write-Output (Get-Content $json -Raw)
           if ($process.ExitCode -ne 0 -or !$result.Passed -or !$result.SyntheticOnly -or
-              $result.PhysicalRp6Accepted -or @($result.Images).Count -ne 9 -or
+              $result.PhysicalRp6Accepted -or $result.HostedWindowWidthDip -lt 984 -or
+              $result.HostedWindowHeightDip -lt 564 -or @($result.Images).Count -ne 9 -or
               @($result.Images | Where-Object { $_.Bytes -le 10000 -or $_.DistinctSampledColors -lt 15 }).Count -ne 0) {
             throw 'R194_WPF_PNG_SCREENSHOTS_INVALID_OR_BLANK'
           }
