@@ -668,14 +668,22 @@
     "explicit_switch_confirmation_source": true,
     "recovery_text_wraps_and_buttons_accessible_source": true,
     "real_wpf_viewport_simulation_defined": true,
-    "simulated_density_percent": [100, 125, 150],
+    "simulated_density_percent": [
+      100,
+      125,
+      150
+    ],
     "hosted_recovery_policy_tests_verified": true,
     "hosted_real_wpf_viewport_tests_verified": true,
     "hosted_windows_qa_source_commit": "6954a0152784f27c660e8b16859b5d8a7bdd8a9e",
     "hosted_windows_qa_run": "https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/47625995657",
     "hosted_recovery_synthetic_native_checks": 15,
     "hosted_python_source_regression_tests": 31,
-    "hosted_wpf_simulated_density_levels": [100, 125, 150],
+    "hosted_wpf_simulated_density_levels": [
+      100,
+      125,
+      150
+    ],
     "hosted_r170_regressions_run": "https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/47625995659",
     "hosted_r168_regressions_run": "https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/47625995653",
     "hosted_cplusplus_docs_run": "https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/47625995660",
@@ -694,14 +702,22 @@
     "task_catalogue_has_only_implemented_workspaces": true,
     "opening_and_searching_do_not_mutate_owner_data": true,
     "native_catalogue_tests_defined": true,
-    "wpf_simulated_density_levels": [100, 125, 150],
+    "wpf_simulated_density_levels": [
+      100,
+      125,
+      150
+    ],
     "hosted_r172_native_policy_tests_verified": true,
     "hosted_r172_wpf_layout_verified": true,
     "hosted_tested_original_source_sha": "d16dfd876611ac423750a0a4ec8f357347e5fe95",
     "hosted_qa_run": "https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/47627049596",
     "hosted_native_search_checks_passed": 25,
     "hosted_python_source_tests_passed": 52,
-    "real_wpf_simulated_density_levels_passed": [100, 125, 150],
+    "real_wpf_simulated_density_levels_passed": [
+      100,
+      125,
+      150
+    ],
     "hosted_all_five_workflows_green_tested_sha": true,
     "real_owner_monitor_dpi_acceptance_verified": false,
     "launcher_installed_or_released": false,
@@ -724,7 +740,11 @@
     "hosted_native_qa_run": "https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/47628077352",
     "hosted_original_csharp_synthetic_checks_passed": 39,
     "hosted_python_regression_tests_passed": 58,
-    "hosted_wpf_simulated_density_levels_passed": [100, 125, 150],
+    "hosted_wpf_simulated_density_levels_passed": [
+      100,
+      125,
+      150
+    ],
     "all_six_hosted_workflows_green_tested_sha": true,
     "owner_physical_dpi_acceptance_verified": false,
     "installed_launcher_changed": false,
@@ -741,14 +761,22 @@
     "previous_launcher_exe_read_only_inventory_source": true,
     "automatic_unverified_rollback_offered": false,
     "original_csharp_synthetic_policy_tests_defined": true,
-    "real_wpf_simulated_density_levels_defined": [100, 125, 150],
+    "real_wpf_simulated_density_levels_defined": [
+      100,
+      125,
+      150
+    ],
     "hosted_r174_native_policy_verified": true,
     "hosted_r174_wpf_layout_verified": true,
     "hosted_tested_original_source_sha": "21f4ad613e8daa1d3eeb0499c8386e409c46decc",
     "hosted_r174_native_windows_qa_run": "https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/47628995886",
     "hosted_original_csharp_synthetic_checks_passed": 35,
     "hosted_python_regression_tests_passed": 66,
-    "hosted_real_wpf_simulated_density_levels_passed": [100, 125, 150],
+    "hosted_real_wpf_simulated_density_levels_passed": [
+      100,
+      125,
+      150
+    ],
     "all_seven_hosted_workflows_green_tested_sha": true,
     "actual_owner_monitor_dpi_acceptance_verified": false,
     "installed_launcher_updated": false,
@@ -800,5 +828,20 @@
       "customizations"
     ],
     "notes": "Owner scope override; existing per-component capability flags are historical facts, not permission to resume compatibility work."
+  },
+  "r176_resume_space_preflight": {
+    "evidence_date": "2026-12-06",
+    "source_partial_manifest_validated_before_resume": true,
+    "resume_requires_remaining_files_plus_capacity_reserve": true,
+    "insufficient_space_keeps_partial_receipt_paused": true,
+    "synthetic_csharp_capacity_boundary_checks": 11,
+    "python_source_integration_checks": 3,
+    "hosted_ci_verified": false,
+    "final_tested_public_head": null,
+    "owner_client_vault_modified": false,
+    "full_client_rehashed": false,
+    "real_client_or_server_operation": false,
+    "compatibility_changed": false,
+    "documentation": "docs/UX-R176-RESUME-SPACE-PREFLIGHT.md"
   }
 }
