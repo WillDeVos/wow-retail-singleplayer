@@ -767,7 +767,9 @@
     "hosted_r175_source_workflow_passed": true,
     "hosted_r175_source_sha": "a182b9c1ab55d3d704d513094f387c10d6cee048",
     "hosted_r175_source_workflow_run": 47629803620,
-    "final_stacked_ci_verified_after_legacy_fixture_update": false,
+    "final_stacked_ci_verified_after_legacy_fixture_update": true,
+    "final_stacked_ci_all_workflows_green": 8,
+    "final_tested_public_head": "0b6325498ee7b0eeedf0563d1d056f7742e6cd86",
     "real_ssh_or_server_access_performed": false,
     "client_or_version_compatibility_changed": false
   },
