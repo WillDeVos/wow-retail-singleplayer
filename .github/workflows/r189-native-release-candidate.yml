@@ -1,0 +1,96 @@
+name: R189 v0.3.0 native WPF release candidate
+on:
+  push:
+    branches:
+      - engineering/r189-update-apollo-uac-20261206
+permissions:
+  contents: read
+jobs:
+  native-candidate:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - name: Checkout exact review source with no persistent credentials
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Install .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Source and controller regression
+        shell: pwsh
+        run: |
+          python -m unittest -q tests.test_r189_streaming_registration tests.test_r188_rp6_portable_qa tests.test_r188_wizard_transitions tests.test_r187_dynamic_resize tests.test_r186_all_workspaces tests.test_r185_fullhd_wpf tests.test_r184_native_scroll tests.test_r183_wpf_workspaces tests.test_r182_native_streaming tests.test_r181_approval_touch tests.test_r180_launcher_controller tests.test_native_launcher
+          if ($LASTEXITCODE -ne 0) { throw 'R189_PYTHON_FAILED' }
+      - name: Independently compiled production C# registration and channel tests
+        shell: pwsh
+        run: |
+          dotnet run --project tests/r189-streaming/R189.Tests.csproj --configuration Release
+          if ($LASTEXITCODE -ne 0) { throw 'R189_REGISTRATION_TESTS_FAILED' }
+          dotnet run --project tests/r188-rp6-qa/R188Rp6Qa.Tests.csproj --configuration Release -p:RP6PortableQa=false
+          if ($LASTEXITCODE -ne 0) { throw 'R189_STANDARD_CHANNEL_FAILED' }
+          dotnet run --project tests/r188-rp6-qa/R188Rp6Qa.Tests.csproj --configuration Release -p:RP6PortableQa=true
+          if ($LASTEXITCODE -ne 0) { throw 'R189_QA_CHANNEL_FAILED' }
+      - name: Build original native WPF Windows 11 release
+        shell: pwsh
+        run: |
+          $dest=Join-Path $env:RUNNER_TEMP 'native-release'
+          dotnet publish native-launcher/WoWRetailLauncher.csproj --configuration Release --runtime win-x64 -p:RP6PortableQa=false --output $dest
+          if ($LASTEXITCODE -ne 0) { throw 'R189_WPF_PUBLISH_FAILED' }
+          $exe=Join-Path $dest 'WoW-Retail-Singleplayer.exe'
+          if (!(Test-Path $exe) -or !(Get-Item $exe).VersionInfo.ProductVersion.StartsWith('0.3.0')) { throw 'R189_WRONG_EXE' }
+      - name: Native WPF same original UI R188 and R187 tests against actual release binary
+        shell: pwsh
+        run: |
+          $exe=Join-Path $env:RUNNER_TEMP 'native-release/WoW-Retail-Singleplayer.exe'
+          foreach($mode in @('r188-wizard-transition','r187-dynamic-resize')) {
+            $report=Join-Path $env:RUNNER_TEMP ($mode+'-r189.json')
+            $arg=if($mode -eq 'r188-wizard-transition') {'--r188-wizard-transition-layout-report'} else {'--r187-dynamic-resize-layout-report'}
+            $process=Start-Process -FilePath $exe -ArgumentList @($arg,('"'+$report+'"')) -PassThru
+            if (!$process.WaitForExit(90000)) { $process.Kill(); throw 'R189_WPF_PROBE_TIMEOUT' }
+            if ($process.ExitCode -ne 0 -or !(Test-Path $report)) { throw 'R189_WPF_PROBE_FAILED' }
+            $data=Get-Content $report -Raw | ConvertFrom-Json
+            if (!$data.Passed -or !$data.SyntheticOnly) { throw 'R189_WPF_PROBE_REPORT_FAILED' }
+          }
+      - name: Package exact existing-updater asset, hashes and source provenance
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          New-Item -ItemType Directory -Path 'r189-release-candidate' -ErrorAction Stop | Out-Null
+          $name='WoW-Retail-Singleplayer-Native-win-x64.exe'
+          Copy-Item (Join-Path $env:RUNNER_TEMP 'native-release/WoW-Retail-Singleplayer.exe') (Join-Path 'r189-release-candidate' $name)
+          Copy-Item COPYING 'r189-release-candidate/COPYING'
+          $sha=(Get-FileHash (Join-Path 'r189-release-candidate' $name) -Algorithm SHA256).Hash.ToLowerInvariant()
+          [IO.File]::WriteAllText('r189-release-candidate/SHA256SUMS',($sha+'  '+$name+[Environment]::NewLine))
+          $meta=[ordered]@{
+            component='WoW-Retail-Singleplayer-Native'
+            version='v0.3.0-native-preview'
+            exact_source_sha=$env:GITHUB_SHA
+            native='windows-wpf-net10-self-contained-win-x64'
+            rp6_physical_pixels='1920x1080'
+            uac_registration='explicit-consent-only'
+            auto_streaming_registration=$false
+            modifies_host_settings_in_ci=$false
+            physical_rp6_acceptance_passed=$false
+            sha256=$sha
+          }
+          $meta | ConvertTo-Json -Depth 4 | Set-Content 'r189-release-candidate/PROVENANCE.json' -Encoding utf8
+          @(
+            'Windows 11 x64 launcher v0.3.0 for LENOVO, streamed by Apollo or Sunshine to RP6.'
+            'Open installed v0.2.9, select Check for updates, confirm verified update.'
+            'In v0.3.0 open Tools and Settings, choose Apollo, then Add launcher to selected host (UAC).'
+            'Approve first-party dialog and Windows UAC locally on LENOVO if needed.'
+            'Existing app entries are not overwritten. Original provider apps.json gets a dated backup.'
+            'Refresh/restart Apollo from its UI when convenient; launch from RP6 Artemis.'
+            'No WoW retail client is included. Original-client 71240 remains TrinityCore-owned.'
+          ) | Set-Content 'r189-release-candidate/README-RP6-UPDATE.txt' -Encoding utf8
+          if ((Get-FileHash (Join-Path 'r189-release-candidate' $name) -Algorithm SHA256).Hash.ToLowerInvariant() -cne $sha) { throw 'R189_HASH_MISMATCH' }
+          Write-Output ("R189_RELEASE_CANDIDATE_SHA256="+$sha)
+      - name: Upload source-pinned release CANDIDATE only
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: wowrs-r189-native-v0.3.0-release-candidate
+          path: r189-release-candidate/
+          if-no-files-found: error
+          retention-days: 14
