@@ -56,6 +56,9 @@ public partial class MainWindow
         var width=e.NewSize.Width;
         var layout=LauncherWorkspaceLayoutPolicy.ForWidth(Math.Max(1,width));
         NavigationColumn.Width=new GridLength(layout.SidebarDip,GridUnitType.Pixel);
+        if(WizardPanelViewport is not null && e.NewSize.Height>0)
+            WizardPanelViewport.MaxHeight=LauncherWizardViewportPolicy.MaximumContentHeightDip(
+                width,e.NewSize.Height);
         if(_compactReady)ApplyCompactWorkspaces(width);
     }
 
