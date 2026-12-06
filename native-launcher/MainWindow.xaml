@@ -240,8 +240,8 @@
                 <ComboBoxItem Content="All" />
               </ComboBox>
             </WrapPanel>
-            <TextBlock Name="ReleasesStatus" Foreground="{StaticResource Secondary}" Margin="0,8" />
-            <TextBlock Name="ReleaseUpdateSummary" Foreground="{StaticResource Foreground}" Margin="0,5,0,8" Text="Updates will be checked when the launcher opens." />
+            <TextBlock Name="ReleasesStatus" Foreground="{StaticResource Secondary}" Margin="0,8" TextWrapping="Wrap" />
+            <TextBlock Name="ReleaseUpdateSummary" Foreground="{StaticResource Foreground}" Margin="0,5,0,8" TextWrapping="Wrap" Text="Updates will be checked when the launcher opens." />
             <ComboBox Name="ReleaseSelector" SelectionChanged="FilterReleases" Margin="0,8"
                 AutomationProperties.Name="Choose a published release">
               <ComboBox.ItemTemplate>
@@ -251,7 +251,10 @@
                 </DataTemplate>
               </ComboBox.ItemTemplate>
             </ComboBox>
-            </StackPanel></Border><Border Background="{StaticResource Surface}" CornerRadius="10" BorderBrush="#43556C" BorderThickness="1" Padding="15,10" Margin="4,3,7,3" Grid.Column="1" VerticalAlignment="Top"><StackPanel VerticalAlignment="Top"><ListView Name="AssetsList" AutomationProperties.Name="Published release assets" SizeChanged="AssetsListResized" Height="192" SelectionMode="Single" Background="{StaticResource Surface}" Foreground="{StaticResource Foreground}" BorderBrush="#3F5570" ScrollViewer.VerticalScrollBarVisibility="Disabled" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+            <TextBlock Name="LauncherRecoveryStatus" FontSize="11" Margin="0,8,0,0"
+                       TextWrapping="Wrap" Foreground="{StaticResource Secondary}"
+                       Text="Previous launcher recovery: use More release actions to review local copies. No automatic rollback." />
+            </StackPanel></Border><Border Background="{StaticResource Surface}" CornerRadius="10" BorderBrush="#43556C" BorderThickness="1" Padding="15,10" Margin="4,3,7,3" Grid.Column="1" VerticalAlignment="Top"><StackPanel VerticalAlignment="Top"><ListView Name="AssetsList" AutomationProperties.Name="Published release assets" SizeChanged="AssetsListResized" SelectionChanged="ReviewReleaseAsset" Height="192" SelectionMode="Single" Background="{StaticResource Surface}" Foreground="{StaticResource Foreground}" BorderBrush="#3F5570" ScrollViewer.VerticalScrollBarVisibility="Disabled" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
               <ListView.View><GridView>
                 <GridViewColumn Header="Component" Width="155" DisplayMemberBinding="{Binding Component}" />
                 <GridViewColumn Header="Platform" Width="95" DisplayMemberBinding="{Binding Platform}" />
@@ -259,23 +262,28 @@
                 <GridViewColumn Header="Bytes" Width="120" DisplayMemberBinding="{Binding Size}" />
               </GridView></ListView.View>
             </ListView>
+            <TextBlock Name="ReleaseStageReadinessText" Margin="0,6,0,1" FontSize="11"
+                       Foreground="{StaticResource Secondary}" TextWrapping="Wrap"
+                       AutomationProperties.LiveSetting="Polite"
+                       Text="Select an official release package to review safe private staging." />
             <WrapPanel Margin="0,6,0,0"><Button Name="PreviousAssetPageButton" Content="Previous" Click="PreviousAssetPage"
                      Style="{StaticResource QuietAction}" /><TextBlock Name="AssetPageLabel" Text="Page 1 of 1" Foreground="{StaticResource Secondary}" VerticalAlignment="Center" Margin="7,0,9,0" /><Button Name="NextAssetPageButton" Content="Next" Click="NextAssetPage"
                      Style="{StaticResource QuietAction}" /></WrapPanel><WrapPanel Margin="0,12,0,0">
-              <Button Content="Download &amp; verify selected asset" Click="DownloadAsset" />
+              <Button Name="DownloadVerifiedAssetButton" Content="Download &amp; verify selected asset" Click="DownloadAsset" />
               <Button Name="SelfUpdateButton" Visibility="Collapsed" Content="Update launcher" Click="SelfUpdate" />
               <Button Name="ReleaseMoreActionsButton" Content="More release actions  ▾"
                       Style="{StaticResource QuietAction}" Click="OpenContextActionMenu">
                 <Button.ContextMenu><ContextMenu Background="#26384F"
                                               Foreground="#EAF0F8" BorderBrush="#68809B" BorderThickness="1">
                   <MenuItem Header="Check for launcher updates" Click="SelfUpdate" />
+                  <MenuItem Header="Review previous launcher recovery" Click="InspectLauncherRollback" />
                   <MenuItem Header="Open public GitHub releases" Click="OpenGitHubReleases" />
                   <MenuItem Header="Open private downloads folder" Click="OpenPackageFolder" />
                 </ContextMenu></Button.ContextMenu>
               </Button>
             </WrapPanel>
             <ProgressBar Name="DownloadProgressBar" Height="14" Margin="0,15,0,7" Maximum="100" />
-            <TextBlock Name="DownloadsLog" Foreground="{StaticResource Secondary}" Text="Release checks and downloads are opt-in. The original game is never downloaded." />
+            <TextBlock Name="DownloadsLog" Foreground="{StaticResource Secondary}" TextWrapping="Wrap" Text="Release checks and downloads are opt-in. The original game is never downloaded." />
           </StackPanel></Border></Grid></TabItem>
       <TabItem Header="Servers" Name="ServersTab">
         <Grid Margin="14,10" ClipToBounds="True">

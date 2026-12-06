@@ -48,6 +48,13 @@
 - **Evidence gate:** native first-party C# policy tests with synthetic folders; original WPF no-scroll/100/125/150%-simulated viewport QA; independent hosted Windows compiler. Check actual CI before calling the current PR green.
 - **Next:** one complete native all-in-one operation at a time (update rollback review, backup/account guidance, controller/solo UI only with actual feature code), with original protected systems unchanged and all PRs draft.
 
+### R174 — Native update review before download and non-destructive rollback status
+
+- **Substantive draft:** Real Releases & updates WPF view now checks selected GitHub release/asset/platform, exact trusted URL/filename and SHA-256 metadata before enabling staged download. If outdated or unsafe, it explains what to select or refresh; the existing download code independently validates transferred bytes, and the launcher self-update still requires its own separate Yes/No approval.
+- **Recovery review:** Read-only inspection of previous timestamped launcher EXE copies in the installed launcher's own directory; no automatic recovery is offered for unverified files. No server, clients, backups or accounts are changed by reviewing.
+- **Testing:** Native production C# metadata and backup-file-presence fixtures, source regression guards and actual WPF view at simulated 100/125/150% density. GitHub-hosted CI is pending; do not claim installed launcher or owner screenshot acceptance.
+- **Next:** reliable, visible update/rollback guidance and single-workspace recovery with tested source, then controller and solo options only where genuinely integrated and compatible.
+
 ### Release and acceptance gates
 
 - **Can be developed now:** launcher source/UI, offline setup/recovery tests, server-independent solo policies, controller design, documentation, local-only release validation.
