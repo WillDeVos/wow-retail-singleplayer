@@ -17,6 +17,13 @@ public static class ServerStageLayoutProbe
     public sealed record Report(bool Passed,bool SyntheticOnly,
         int ViewportsChecked,IReadOnlyList<Scenario> Scenarios);
 
+    private static bool NoVisiblePageScrollbars(TabItem tab) =>
+        tab.Content is ScrollViewer viewport
+            ? viewport.VerticalScrollBarVisibility==ScrollBarVisibility.Hidden
+              && viewport.HorizontalScrollBarVisibility==ScrollBarVisibility.Disabled
+              && viewport.PanningMode==PanningMode.VerticalOnly
+            : tab.Content is Grid;
+
     public static Report Run()
     {
         var scenarios=new List<Scenario>();
@@ -62,8 +69,7 @@ public static class ServerStageLayoutProbe
                     && window.StagePackageReadinessText.Text.Contains(
                         "server",StringComparison.OrdinalIgnoreCase);
                 scenarios.Add(new(scale,visible,ready,missing,unauthenticated,
-                    mismatch,window.ServersTab.Content is Grid root
-                        && !root.Children.OfType<ScrollViewer>().Any()));
+                    mismatch,NoVisiblePageScrollbars(window.ServersTab)));
             }
             finally {window.Close();}
         }

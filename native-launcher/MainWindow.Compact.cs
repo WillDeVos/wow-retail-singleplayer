@@ -56,6 +56,9 @@ public partial class MainWindow
         if(NavigationColumn is null)return;
         // Turn 1920x1080 physical streaming pixels into a genuinely readable handheld work area.
         var readable=UpdateRp6ReadabilityViewport(e.NewSize.Width,e.NewSize.Height);
+        // Keep the saved-copy choices and recovery banner inside short effective viewports.
+        if(SavedCopiesList is not null)
+            SavedCopiesList.Height=readable.EffectiveHeightDip<800?56:82;
         var width=readable.EffectiveWidthDip;
         var layout=LauncherWorkspaceLayoutPolicy.ForWidth(Math.Max(1,width));
         NavigationColumn.Width=new GridLength(layout.SidebarDip,GridUnitType.Pixel);

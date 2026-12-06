@@ -115,6 +115,14 @@ class R177Source(unittest.TestCase):
                           "ClientManager","CopyAsync(", "Directory.Delete("):
             self.assertNotIn(forbidden,POLICY)
         self.assertEqual(len(list(TREE.iter(N+"TabItem"))),8)
+    def test_compact_server_page_has_hidden_touch_viewport(self):
+        for marker in ("private static bool NoVisiblePageScrollbars(TabItem tab)",
+                       "VerticalScrollBarVisibility==ScrollBarVisibility.Hidden",
+                       "HorizontalScrollBarVisibility==ScrollBarVisibility.Disabled",
+                       "PanningMode==PanningMode.VerticalOnly",
+                       "NoVisiblePageScrollbars(window.ServersTab)"):
+            self.assertIn(marker,PROBE)
+        self.assertNotIn("window.ServersTab.Content is Grid root",PROBE)
 
 if __name__=="__main__":
     unittest.main()

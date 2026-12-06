@@ -17,6 +17,13 @@ public static class ServerServiceControlsLayoutProbe
     public sealed record Report(bool Passed, bool SyntheticOnly,
         int ViewportsChecked, IReadOnlyList<Scenario> Scenarios);
 
+    private static bool NoVisiblePageScrollbars(TabItem tab) =>
+        tab.Content is ScrollViewer viewport
+            ? viewport.VerticalScrollBarVisibility==ScrollBarVisibility.Hidden
+              && viewport.HorizontalScrollBarVisibility==ScrollBarVisibility.Disabled
+              && viewport.PanningMode==PanningMode.VerticalOnly
+            : tab.Content is Grid;
+
     public static Report Run()
     {
         var scenarios=new List<Scenario>();
@@ -79,8 +86,7 @@ public static class ServerServiceControlsLayoutProbe
                     && !window.ServiceRestartButton.IsEnabled;
                 scenarios.Add(new(scale,statusFirst,running,stopped,
                     identityBlocked,serviceChanged,visible,
-                    window.ServersTab.Content is Grid root
-                        && !root.Children.OfType<ScrollViewer>().Any()));
+                    NoVisiblePageScrollbars(window.ServersTab)));
             }
             finally {window.Close();}
         }

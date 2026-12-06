@@ -108,6 +108,14 @@ class R178OriginalServiceControls(unittest.TestCase):
                        "x.VisibleAndInsideWindow", "x.NoPageScrollbars"):
             self.assertIn(phrase,PROBE)
         self.assertIn("--service-controls-layout-report",APP)
+    def test_compact_service_page_has_hidden_touch_viewport(self):
+        for marker in ("private static bool NoVisiblePageScrollbars(TabItem tab)",
+                       "VerticalScrollBarVisibility==ScrollBarVisibility.Hidden",
+                       "HorizontalScrollBarVisibility==ScrollBarVisibility.Disabled",
+                       "PanningMode==PanningMode.VerticalOnly",
+                       "NoVisiblePageScrollbars(window.ServersTab)"):
+            self.assertIn(marker,PROBE)
+        self.assertNotIn("window.ServersTab.Content is Grid root",PROBE)
 
 if __name__=="__main__":
     unittest.main()

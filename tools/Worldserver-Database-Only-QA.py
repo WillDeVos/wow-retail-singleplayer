@@ -30,9 +30,12 @@ def config_from_original(template, dest, root, source, run_id, password, socket)
     if any(x in password for x in (';', '"', '\n', '\r')) or len(password) != 40:
         raise ProbeRefused("REFUSE_UNSAFE_EPHEMERAL_MYSQL_PASSWORD")
     values = {}
+    # The disposable QA database is Unix-hosted even when this test module
+    # runs under Windows Path semantics. Keep the explicit Unix socket syntax.
+    socket_text = socket.as_posix()
     for category in CATEGORIES:
         db = f"wowrs_{category}_{run_id}"
-        values[DATABASE_KEYS[category]] = f'".;{socket};root;{password};{db}"'
+        values[DATABASE_KEYS[category]] = f'".;{socket_text};root;{password};{db}"'
     values.update({
         "Updates.EnableDatabases": "15",  # Original source-pinned updater on disposable 4 DBs ONLY
         "DataDir": f'"{root / "empty-owner-assets"}"',
