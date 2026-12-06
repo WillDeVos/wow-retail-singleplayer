@@ -1,0 +1,74 @@
+name: R179 live expiry for server status guidance
+
+on:
+  pull_request:
+    paths:
+      - 'native-launcher/MainWindow.xaml.cs'
+      - 'native-launcher/Services/ServerServiceActionPolicy.cs'
+      - 'native-launcher/Services/ServerServiceControlsLayoutProbe.cs'
+      - 'tests/r178-service-controls/**'
+      - 'tests/test_r179_service_status_expiry.py'
+      - '.github/workflows/r179-service-status-expiry.yml'
+  push:
+    branches:
+      - engineering/r179-expiring-service-status-guidance-20261206
+
+permissions:
+  contents: read
+
+jobs:
+  status-expiry:
+    runs-on: windows-2022
+    timeout-minutes: 18
+    steps:
+      - name: Checkout reviewed source (without persistent auth)
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+
+      - name: Use .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Run R179 and R178 original-source regression suites
+        shell: pwsh
+        run: |
+          python -m unittest -q tests.test_r179_service_status_expiry tests.test_r178_server_service_controls
+          if ($LASTEXITCODE -ne 0) { throw 'R179_SOURCE_REGRESSIONS_FAILED' }
+
+      - name: Compile production service policy and run synthetic assertions
+        shell: pwsh
+        run: |
+          dotnet run --project tests/r178-service-controls/ServiceControls.Tests.csproj --configuration Release
+          if ($LASTEXITCODE -ne 0) { throw 'R179_NATIVE_POLICY_TESTS_FAILED' }
+
+      - name: Publish original WPF launcher to disposable runner storage
+        shell: pwsh
+        run: |
+          dotnet publish native-launcher/WoWRetailLauncher.csproj --configuration Release --runtime win-x64 --output "$env:RUNNER_TEMP/r179-native"
+          if ($LASTEXITCODE -ne 0) { throw 'R179_WPF_PUBLISH_FAILED' }
+
+      - name: Check expired-status controls in original WPF at simulated display densities
+        shell: pwsh
+        run: |
+          $exe=Join-Path $env:RUNNER_TEMP 'r179-native/WoW-Retail-Singleplayer.exe'
+          $report=Join-Path $env:RUNNER_TEMP 'r179-service-expiry-layout.json'
+          if (!(Test-Path -LiteralPath $exe -PathType Leaf)) { throw 'R179_NATIVE_EXE_MISSING' }
+          $process=Start-Process -FilePath $exe -ArgumentList @('--service-controls-layout-report',('"' + $report + '"')) -PassThru
+          if (!$process.WaitForExit(90000)) {
+            $process.Kill()
+            throw 'R179_WPF_PROBE_TIMEOUT'
+          }
+          if ($process.ExitCode -ne 0) { throw "R179_WPF_PROBE_EXIT_$($process.ExitCode)" }
+          if (!(Test-Path -LiteralPath $report)) { throw 'R179_WPF_REPORT_MISSING' }
+          $data=Get-Content -LiteralPath $report -Raw | ConvertFrom-Json
+          if (!$data.Passed -or !$data.SyntheticOnly -or $data.ViewportsChecked -ne 3) {
+            throw 'R179_EXPIRED_STATUS_LAYOUT_FAILED'
+          }
+          if (@($data.Scenarios|Where-Object{-not $_.ExpiredStatusBlocks}).Count -ne 0) {
+            throw 'R179_EXPIRED_STATUS_BUTTONS_REMAIN_ENABLED'
+          }
+          $scales=@($data.Scenarios|ForEach-Object{$_.ScalePercent}) -join ','
+          if ($scales -ne '100,125,150') { throw 'R179_DENSITY_COVERAGE_INCOMPLETE' }
+          Write-Output ('R179_WPF_STATUS_EXPIRY_PASS simulated_dpi='+$scales+' synthetic_only=true')
