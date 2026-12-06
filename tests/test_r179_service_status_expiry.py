@@ -45,7 +45,7 @@ class R179ServiceStatusExpiry(unittest.TestCase):
         self.assertIn("x.ExpiredStatusBlocks",PROBE)
         self.assertIn("--service-controls-layout-report",APP)
         self.assertIn("SyntheticOnly",PROBE)
-        self.assertIn("no remote",PROBE.lower())
+        self.assertIn("No connections",PROBE)
 
 if __name__=="__main__":
     unittest.main()
