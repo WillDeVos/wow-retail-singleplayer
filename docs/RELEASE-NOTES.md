@@ -1,3 +1,11 @@
+## December 6, 2026 — R170 draft: keep multiple verified game versions safe
+
+The native Windows launcher now preserves your explicit client-copy selection. If your selected copy disappears or stops passing its saved integrity checks, it **will not silently switch to another Retail version**. Instead it explains that the saved version is unavailable and asks you to reconnect the drive or deliberately select another verified copy.
+
+The launcher also rechecks the saved SHA-256 of each verified copy's `Wow.exe` before selecting it. This catches an executable changed after the initial copy, even when its reported version stays the same. The change does not delete copies, modify original files, download game data or enable unsupported game versions.
+
+The R170 source includes a synthetic, isolated .NET test program and a new hosted Windows workflow. Native compilation and hosted test results remain pending until GitHub Actions finishes; this is **not** a new installed launcher release or live gameplay validation.
+
 ## December 6, 2026 — R168 preview source: server setup without selecting a game first
 
 The native Windows launcher now shows and follows a consistent next action. When your own server is already configured, you can continue secure SSH sign-in, read-only inspection and safe server preparation even if you have **not** selected a verified retail game copy. A completely new setup still suggests finding an existing game first; the Servers page remains available separately.
