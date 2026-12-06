@@ -636,7 +636,8 @@
     "full_wpf_release_compile_hosted_verified": true,
     "first_hosted_r168_success_run": "https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/47620260200",
     "owner_scope_docs_gate_updated_in_source": true,
-    "corrected_docs_gate_hosted_verified": false,
+    "corrected_docs_gate_hosted_verified": true,
+    "corrected_docs_gate_hosted_run": "https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/47620466699",
     "actual_owner_visual_dpi_acceptance_verified": false,
     "live_dell_or_client_modified": false,
     "playable_retail_login_verified": false
