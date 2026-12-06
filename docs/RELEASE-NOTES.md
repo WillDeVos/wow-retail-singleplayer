@@ -1,3 +1,6 @@
+## December 6, 2026 - R194 rejected native screenshot diagnosis (draft)
+
+The Windows-hosted original-WPF screenshot pipeline remains fail closed: the single-scale renderer rejected incomplete 1920x1080 alpha coverage. This update adds synthetic-only near-edge alpha coordinates to its error record and retains rejected synthetic PNGs for visual diagnosis for seven days. These images are not accepted as real full-HD launcher screenshots, nor as physical RP6 evidence. Account and client data remain excluded from hosted captures.
 ## December 6, 2026 - R194 pixel-coverage follow-up: one-scale original WPF capture candidate
 
 The previous hosted screenshot rebuild correctly **failed closed** when the original WPF visual remained clipped to the constrained Windows runner desktop. The R194 recorder now measures the same original WPF workspaces on a detached logical surface and draws them once at the target output size; this is a synthetic screenshot harness adjustment, **not an owner launcher UI change**. A four-corner opacity check still refuses partial canvases. If rendering fails, the isolated hosted runner emits a synthetic-only error-category diagnostic, not owner credentials. Native CI and visual acceptance of the corrected captures are pending. No physical RP6 pass is claimed.

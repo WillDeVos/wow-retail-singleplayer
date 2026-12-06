@@ -95,6 +95,14 @@ jobs:
             throw 'R194_WPF_PNG_SCREENSHOTS_INVALID_OR_BLANK'
           }
           Copy-Item $target 'r194-synthetic-screens' -Recurse
+      - name: Preserve synthetic-only rejected images for diagnosis when coverage gate fails
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: wowrs-r194-rejected-synthetic-pixel-coverage
+          path: ${{ runner.temp }}/r194-synthetic-screens/
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Package exact existing-updater EXE with SHA-256 and source receipt
         shell: pwsh
         run: |

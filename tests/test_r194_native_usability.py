@@ -79,6 +79,7 @@ class R194NativeUsability(unittest.TestCase):
         self.assertIn("Viewbox=new Rect(0,0,logicalWidth,logicalHeight)",src)
         self.assertIn("owner.Content=original;",src)
         self.assertIn("if(alpha<200)",src)
+        self.assertIn("Synthetic WPF alpha coverage refused:",src)
         self.assertNotIn("VisualBrush(owner.WorkbenchRoot)",src)
         self.assertIn("new PngBitmapEncoder()",src)
         self.assertIn("WidthPixels=1920",src)

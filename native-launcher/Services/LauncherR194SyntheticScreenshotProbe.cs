@@ -189,7 +189,7 @@ public static class LauncherR194SyntheticScreenshotProbe
             var alpha=buffer[y*stride+x*4+3];
             if(alpha<200)
                 throw new InvalidOperationException(
-                    "The rendered original WPF content did not fill 1920x1080.");
+                    "Synthetic WPF alpha coverage refused: x="+x+" y="+y+" alpha="+alpha+".");
         }
         var info=new FileInfo(path);
         var hash=Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(path)))
