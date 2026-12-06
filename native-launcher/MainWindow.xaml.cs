@@ -64,6 +64,7 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         InitializeControllerNavigation(skipStartup);
+        InitializeTouchEntry();
         SettingsVersionLabel.Text="Native launcher version: "+LauncherConstants.AppVersion;
         OriginalPath.Text = _settings.OriginalRetailRoot;
         CopyDestination.Text = _settings.CopiesDirectory;
@@ -148,11 +149,12 @@ public partial class MainWindow : Window
                 (Brush)Application.Current.Resources["Foreground"];
         }
     }
-    private static void ShowMenu(Button button)
+    private void ShowMenu(Button button)
     {
         if(button.ContextMenu is not { } menu) return;
         menu.PlacementTarget=button;
         menu.Placement=System.Windows.Controls.Primitives.PlacementMode.Bottom;
+        _controllerMenu=menu;
         menu.IsOpen=true;
     }
     private void OpenToolsMenu(object sender,RoutedEventArgs e)=>ShowMenu(NavTools);
