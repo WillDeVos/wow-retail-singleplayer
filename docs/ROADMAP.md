@@ -76,6 +76,13 @@
 - **Native acceptance:** Standalone first-party C# state-policy tests; original WPF source integration and offscreen real UI at simulated 100/125/150%-density hosted Windows, no owner device or live SSH. Check actual CI before calling the latest revision green.
 - **Continue:** one high-value original native update/recovery or server administration feature per pass, then controller/solo UI when real features exist; keep TrinityCore sole version-compatibility owner and all PRs draft.
 
+### R179B — Verify actual backup bytes before showing Restore in native WPF
+
+- **Substantive draft source:** an explicit, cancellable **Verify backup ZIP** reads the complete private backup, matching named SHA-256 receipt, original server-files-only manifest and **every decompressed file digest** without restoring anything. Restore remains disabled until verified in this session; path changes and file/receipt metadata changes invalidate proof.
+- **Preserve separate approvals:** the real restore rechecks protected original/vault directories and unused destination **before and after** its separate confirmation, then repeats the existing archive SHA-256 and safe extraction validation. No ZIP extraction or remote action in verification.
+- **Native acceptance:** original .NET 10 C# verifier compiled and tested with malformed/corrupt synthetic ZIPs, original WPF source regressions and offscreen real UI at simulated 100/125/150%-density hosted Windows; no protected LENOVO or DELL files. Check actual hosted results before claiming green.
+- **Concurrent work:** the independent R179 service-status expiry branch/draft PR #35 is untouched; R179B uses a separate draft PR #36 stacked on R178. Neither may be merged/deployed without separately scoped owner authorization.
+
 ### Release and acceptance gates
 
 - **Can be developed now:** launcher source/UI, offline setup/recovery tests, server-independent solo policies, controller design, documentation, local-only release validation.
