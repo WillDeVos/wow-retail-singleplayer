@@ -1151,6 +1151,16 @@ public partial class MainWindow : Window
         RefreshReleaseStageReview();
     }
 
+    // Synthetic UI acceptance only. Uses the existing R177 in-memory server
+    // fixture; does not initiate a connection or run service commands.
+    internal void SetSyntheticServiceObservationForQa(string? state)
+    {
+        _serviceObservation=state is "running" or "stopped"
+            ?new ServiceObservation(SelectedService(),Platform(ServerPlatform),
+                UseSystemSudo.IsChecked==true,state):null;
+        RefreshServiceActionReadiness();
+    }
+
     // Offline runner QA only: synthetic strings, no package file, credentials,
     // owner copy or remote connection. Closing skipStartup window never saves.
     internal void SetSyntheticServerStageForQa(bool verified,bool authenticated)
