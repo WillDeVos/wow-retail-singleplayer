@@ -20,6 +20,10 @@ public partial class MainWindow : Window
     private CancellationTokenSource? _backupVerificationCancellation;
     private bool _backupVerificationBusy;
     private readonly PlayerAccounts _accounts = new();
+    private GamepadButtonNavigator? _gamepadNavigator;
+    private readonly Stack<int> _gamepadBackHistory=new();
+    private int _previousTabIndex;
+    private bool _restoringPreviousTab;
     private readonly LauncherSettings _settings = LocalSettings.Load();
     private ClientInspection? _inspection;
     private CancellationTokenSource? _copyCancellation;
@@ -67,6 +71,10 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         SettingsVersionLabel.Text="Native launcher version: "+LauncherConstants.AppVersion;
+        _gamepadNavigator=new GamepadButtonNavigator(this,
+            ActiveGamepadButtons,GamepadBack);
+        StreamingHostPicker.SelectedIndex=0;
+        UpdateStreamingEntryPreview();
         OriginalPath.Text = _settings.OriginalRetailRoot;
         CopyDestination.Text = _settings.CopiesDirectory;
         ServerHost.Text = _settings.ServerHost;
@@ -85,10 +93,15 @@ public partial class MainWindow : Window
             ? Path.Combine(LocalSettings.Home, "servers") : _settings.LocalServerDirectory;
         BackupFolder.Text = string.IsNullOrWhiteSpace(_settings.BackupDirectory)
             ? Path.Combine(LocalSettings.Home, "backups") : _settings.BackupDirectory;
-        if (!skipStartup) Loaded += async (_,_) => await FirstLaunchAsync();
+        if (!skipStartup)
+        {
+            Loaded += (_,_)=>_gamepadNavigator?.Start();
+            Loaded += async (_,_) => await FirstLaunchAsync();
+        }
         Closing += (_,e) =>
         {
             _backupVerificationCancellation?.Cancel();
+            _gamepadNavigator?.Dispose();
             if(skipStartup) return;
             if (_copyCancellation!=null)
             {
@@ -117,6 +130,95 @@ public partial class MainWindow : Window
         "Preserve your game server and restore only into a new folder",
         "Manage local or protected remote TrinityCore accounts",
         "Review version, source code and security settings"};
+
+    private IEnumerable<System.Windows.Controls.Primitives.ButtonBase> ActiveGamepadButtons()
+    {
+        if(AllTasksOverlay.Visibility==Visibility.Visible)
+            return GamepadButtonNavigator.DescendantButtons(AllTasksOverlay);
+        var buttons=new List<System.Windows.Controls.Primitives.ButtonBase>
+        {
+            AllTasksButton,FullScreenButton,NavOverview,NavClient,
+            NavServers,NavReleases,NavTools
+        };
+        if(MainTabs.SelectedContent is DependencyObject workspace)
+            buttons.AddRange(GamepadButtonNavigator.DescendantButtons(workspace));
+        return buttons;
+    }
+
+    private void GamepadBack()
+    {
+        if(AllTasksOverlay.Visibility==Visibility.Visible)
+        {
+            CloseTaskHub(this,new RoutedEventArgs());
+            return;
+        }
+        var previous=_gamepadBackHistory.Count>0
+            ?_gamepadBackHistory.Pop():0;
+        if(previous<0 || previous>=MainTabs.Items.Count) previous=0;
+        _restoringPreviousTab=true;
+        try { MainTabs.SelectedIndex=previous; }
+        finally { _restoringPreviousTab=false; }
+        NavOverview.Focus();
+    }
+
+    // Only the synthetic WPF acceptance calls this directly; normal players
+    // use the actual Win32 XInput poller, never injected Windows key events.
+    internal void SimulateGamepadForQa(ushort mask) =>
+        _gamepadNavigator?.Handle(mask);
+
+    private void StreamingHostChanged(object sender,SelectionChangedEventArgs e)
+        => UpdateStreamingEntryPreview();
+
+    private void UpdateStreamingEntryPreview()
+    {
+        if(StreamingHostPicker is null || StreamingEntryStatus is null
+            || StreamingManageButton is null)return;
+        var provider=(StreamingHostPicker.SelectedItem as ComboBoxItem)?
+            .Content?.ToString();
+        var plan=StreamingEntryPolicy.Review(provider,Environment.ProcessPath);
+        StreamingEntryStatus.Text=plan.Ready
+            ?plan.Provider+": "+plan.Explanation+" Entry: "+plan.Command
+            :plan.Heading+". "+plan.Explanation;
+        StreamingManageButton.IsEnabled=plan.Ready;
+    }
+
+    private void ManageStreamingHostUac(object sender,RoutedEventArgs e)
+    {
+        var provider=(StreamingHostPicker.SelectedItem as ComboBoxItem)?
+            .Content?.ToString();
+        var plan=StreamingEntryPolicy.Review(provider,Environment.ProcessPath);
+        if(!plan.Ready)
+        {
+            StreamingEntryStatus.Text=plan.Heading+". "+plan.Explanation;
+            return;
+        }
+        if(MessageBox.Show(this,
+            "Windows UAC will open a purpose-specific host entry editor. "+
+            "No credentials or arbitrary commands are passed on the command line.\n\n"+
+            "Streaming host: "+plan.Provider+"\nEntry: "+plan.Command+"\n\n"+
+            "Sunshine can use its official authenticated localhost API; "+
+            "Apollo requires its cookie-authenticated local Web UI. "+
+            "No game client, remote server or existing host entry is modified yet.",
+            "Approve elevated streaming entry management",MessageBoxButton.YesNo,
+            MessageBoxImage.Question)!=MessageBoxResult.Yes)
+            return;
+        try
+        {
+            StreamingHostElevation.Launch(plan.Provider);
+            StreamingEntryStatus.Text="Windows UAC requested. "+
+                "Only the elevated, separately approved host editor may save an entry.";
+        }
+        catch(System.ComponentModel.Win32Exception)
+        {
+            StreamingEntryStatus.Text="UAC declined or unavailable. "+
+                "No streaming host configuration was changed.";
+        }
+        catch(InvalidOperationException)
+        {
+            StreamingEntryStatus.Text="Cannot open the installed native launcher "+
+                "for the elevated editor. No host configuration was changed.";
+        }
+    }
 
     private void NavigateWorkbench(object sender,RoutedEventArgs e)
     {
@@ -841,6 +943,17 @@ public partial class MainWindow : Window
     private void TabsChanged(object sender,SelectionChangedEventArgs e)
     {
         if (e.Source!=MainTabs) return;
+        var selected=MainTabs.SelectedIndex;
+        if(selected>=0 && selected!=_previousTabIndex)
+        {
+            if(!_restoringPreviousTab && _previousTabIndex>=0)
+            {
+                _gamepadBackHistory.Push(_previousTabIndex);
+                if(_gamepadBackHistory.Count>16)
+                    _gamepadBackHistory.Clear();
+            }
+            _previousTabIndex=selected;
+        }
         if (MainTabs.SelectedItem==ClientTab) RefreshCopiesInternal();
         if (MainTabs.SelectedItem==BackupsTab) RefreshBackupGuidance();
         if (MainTabs.SelectedItem==ServersTab)
