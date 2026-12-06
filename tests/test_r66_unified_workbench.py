@@ -57,7 +57,9 @@ class R66UnifiedWorkbench(unittest.TestCase):
   assets=next(x for x in XML.iter(N+"ListView") if x.get("Name")=="AssetsList")
   self.assertEqual(assets.get("Height"),"192")
   self.assertEqual(assets.get("SizeChanged"),"AssetsListResized")
-  self.assertIn("ScrollViewer.VerticalScrollBarVisibility=\"Disabled\"",UI)
+  self.assertEqual(assets.get("ScrollViewer.VerticalScrollBarVisibility"),"Hidden")
+  self.assertEqual(assets.get("ScrollViewer.HorizontalScrollBarVisibility"),"Disabled")
+  self.assertEqual(assets.get("ScrollViewer.PanningMode"),"VerticalOnly")
  def test_real_native_wpf_probe_is_registered_for_all_pages(self):
   app=(ROOT/"native-launcher/App.xaml.cs").read_text("utf-8")
   probe=(ROOT/"native-launcher/Services/WorkbenchLayoutProbe.cs").read_text("utf-8")
