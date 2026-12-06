@@ -73,8 +73,12 @@ public sealed class RemoteServer
             "bnetserver"=>"wowrs-bnetserver",
             _=>throw new InvalidOperationException("Unknown server service.")
         };
-        var command=action=="status"?"is-active":action;
-        var operation=$"systemctl {command} {name}.service";
+        // A stopped systemd unit must be readable (is-active returns a
+        // nonzero status for inactive units). Also require LoadState=loaded,
+        // so a missing unit cannot be mistaken for an installable service.
+        var operation=action=="status"
+            ?$"systemctl show -p LoadState -p ActiveState {name}.service"
+            :$"systemctl {action} {name}.service";
         return await Task.Run(() =>
         {
             ct.ThrowIfCancellationRequested();
@@ -137,8 +141,9 @@ public sealed class RemoteServer
         };
         if (platform=="Linux")
         {
-            var operation=action=="status"?"is-active":action;
-            return $"systemctl --user {operation} {name}.service";
+            return action=="status"
+                ?$"systemctl --user show -p LoadState -p ActiveState {name}.service"
+                :$"systemctl --user {action} {name}.service";
         }
         var cmd=action switch {
             "status" => $"(Get-Service -Name '{name}' -ErrorAction Stop).Status",
