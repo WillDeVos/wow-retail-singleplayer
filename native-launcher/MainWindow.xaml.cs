@@ -1139,6 +1139,37 @@ public partial class MainWindow : Window
         RefreshReleaseStageReview();
     }
 
+    // Offline runner QA only: synthetic strings, no package file, credentials,
+    // owner copy or remote connection. Closing skipStartup window never saves.
+    internal void SetSyntheticServerStageForQa(bool verified,bool authenticated)
+    {
+        const string release="r177-synthetic";
+        const string package="synthetic-server-ubuntu.zip";
+        _settings.ServerHost="synthetic.example";
+        _settings.ServerSshUser="synthetic";
+        _settings.ServerSshPort=22;
+        _settings.ServerPlatform="Linux";
+        _settings.ServerSshKeyPath=@"C:\synthetic\private-key-test";
+        _settings.ServerHostKeySha256="SHA256:"+new string('A',43);
+        _settings.ServerRemoteDirectory="r177-private";
+        ServerHost.Text=_settings.ServerHost;
+        ServerUser.Text=_settings.ServerSshUser;
+        ServerPort.Text="22";
+        ServerKeyPath.Text=_settings.ServerSshKeyPath;
+        ServerFingerprint.Text=_settings.ServerHostKeySha256;
+        ServerStaging.Text=_settings.ServerRemoteDirectory;
+        ServerPlatform.SelectedIndex=0;
+        _stagedReleaseTag=release;
+        _stagedAsset=new ReleaseAsset(package,1024,
+            "https://github.com/WillDeVos/wow-retail-singleplayer/releases/download/"
+               +release+"/"+package,
+            new string('A',64),"Server","Linux");
+        _stagedFile=Path.Combine(LocalSettings.Home,"packages",release,package);
+        _stagedVerifiedThisSession=verified;
+        _serverSessionVerified=authenticated;
+        RefreshStagePackageReadiness();
+    }
+
     internal void SetSyntheticConnectedServerForQa(bool withManagedServices)
     {
         _serverSessionVerified=true;
