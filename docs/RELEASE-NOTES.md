@@ -1,3 +1,11 @@
+## December 6, 2026 — R178 draft: check your server's service status before changing it
+
+The original Windows launcher now guides **Server & SSH → Advanced server tools** through **Check status** first. When your pinned SSH identity is verified, a read-only query checks whether the selected worldserver or bnetserver is installed and running. Only the relevant service change can then be selected, with its own Yes/No approval. An unknown, missing, transitional, stale or mismatched status blocks service changes.
+
+Changing the target host, account, port, SSH key, host fingerprint, service, operating system or Linux sudo scope clears the old status. The result expires after two minutes. The launcher never claims a service change worked until a fresh status query confirms it. Linux now reports separately whether a service is loaded and active, instead of treating inactive service state as a generic transport failure.
+
+This is unmerged draft native source with offline tests and simulated WPF display-scale acceptance only: no installed launcher, live DELL server, databases, clients, deployments or remote commands have been changed.
+
 ## December 6, 2026 — R177 draft: know when a server package is ready to stage
 
 The **Server** workspace's advanced tools now explain exactly when a previously downloaded verified component can be staged via SSH: the right release and platform, a verified download, a matching already-verified server identity and a safe private folder. The Stage button stays disabled until these conditions are met; **Find server packages** returns to the built-in release browser. Clicking Stage still requires a separate confirmation, then the existing pinned SFTP logic rehashes both local and remote data before making a staged file visible.
