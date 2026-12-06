@@ -14,6 +14,32 @@ public partial class App : Application
             Shutdown(SelfUpdater.Apply(e.Args));
             return;
         }
+        if (e.Args.Length==2 && e.Args[0]=="--r188-wizard-transition-layout-report")
+        {
+            ShutdownMode=ShutdownMode.OnExplicitShutdown;
+            try
+            {
+                var report=LauncherR188WizardProbe.Run();
+                var path=System.IO.Path.GetFullPath(e.Args[1]);
+                if(System.IO.File.Exists(path))
+                    throw new InvalidOperationException("Refusing to overwrite an existing QA report.");
+                System.IO.File.WriteAllText(path,
+                    System.Text.Json.JsonSerializer.Serialize(report));
+                Shutdown(report.Passed?0:1);
+            }
+            catch(Exception ex)
+            {
+                var path=System.IO.Path.GetFullPath(e.Args[1]);
+                if(!System.IO.File.Exists(path))
+                    System.IO.File.WriteAllText(path,
+                        System.Text.Json.JsonSerializer.Serialize(new {
+                            Passed=false,SyntheticOnly=true,ErrorType=ex.GetType().Name,
+                            Error=ex.Message,Stack=ex.StackTrace
+                        }));
+                Shutdown(2);
+            }
+            return;
+        }
         if (e.Args.Length==2 && e.Args[0]=="--r187-dynamic-resize-layout-report")
         {
             ShutdownMode=ShutdownMode.OnExplicitShutdown;
