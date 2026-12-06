@@ -32,3 +32,13 @@ See [R184 Apollo/Sunshine ownership evidence](STREAMING-R184-OWNED-ENTRY-READONL
 ## Preservation and R185
 
 No LENOVO, installed original launcher, C:/F: retail 71240/71319 originals/vault, Apollo/Sunshine configs, RP6, Artemis/Moonlight, DELL, SSH, services/accounts/SQL, game authentication keys or local network were touched. All commits are GitHub source and ephemeral hosted CI only; **no deployment/merge/installation/registration**. TrinityCore alone owns original-client version interoperability. R185 should exercise longer localized wizard text, real nested viewports after switching wizard steps, form focus after manual touch changes and edge cases of ListView virtualization. Physical device and live provider registration require separate scoped owner authorization. Verify the exact final documentation-head CI independently.
+
+
+## Owner correction — RP6 primary resolution (December 6, 2026)
+
+**Authoritative requirement:** The Retroid Pocket 6 is used at **1920×1080 output**. The previously shared screen recording was lower resolution due to the **recording/capture**, not the RP6 screen. **Do not describe 910×512 as the RP6 hardware or streaming target.**
+
+- **Primary actual-player acceptance:** streamed launcher visible and legible across the original RP6 **1920×1080** display, with D-pad/A/B and touch inputs; test real focus, overlays, server wizard and player forms at that output. Verify real device/stream rather than inferring from a recording.
+- At a 1920×1080 pixel output, WPF effective logical size depends on scaling: **1920×1080 DIP at 100%, 1536×864 DIP at 125%, 1280×720 DIP at 150%** (assuming a full-screen Windows rendering surface). Test each applicable scale without assuming the pixel count equals DIP dimensions.
+- **910×512 DIP is deliberately retained solely as a secondary constrained-viewport/stress/recording-friendly test**, not the baseline RP6 hardware resolution.
+- The GitHub-hosted CI clamped the nominal larger windows to **1044 DIP realized width**. It therefore verifies source safety and compact visual-tree behavior, **not** physical RP6 full-HD gameplay/launcher acceptance. A true 1920×1080 render and real streamed-client inspection remain outstanding.

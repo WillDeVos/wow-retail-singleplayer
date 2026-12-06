@@ -1,5 +1,7 @@
 # WoW Retail Single-Player — Active development roadmap
 
+**RP6 1920×1080 primary output — explicit owner correction:** The Retroid Pocket 6 target is **1920×1080 streamed pixels**, and lower-resolution recorded footage is only capture resolution. Do not equate the R183/R184 910×512 DIP compact stress cases with the actual RP6 display. Primary controller/touch acceptance must use a real full-HD output and the relevant WPF effective logical sizes (100%: 1920×1080 DIP, 125%: 1536×864 DIP, 150%: 1280×720 DIP). Hosted CI currently realizes nominal larger windows at 1044 DIP and cannot claim real 1920×1080 physical acceptance. Retain the 910×512 test as a useful fallback only. [R184 correction](UX-R184-NESTED-SCROLL-FOCUS-APOLLO-EVIDENCE-HANDOVER.md).
+
 ## 2026-12-06 — upstream compatibility boundary (supersedes earlier priorities)
 
 **Project decision:** The TrinityCore project owns client-build compatibility. This project will no longer independently recover or test retail authentication build keys, patch protected game executables, reverse-engineer version-specific protocol/opcodes, develop static-seed authentication substitutions, or port private-client DB2 formats to make unsupported builds work. Existing historical R70/R71 and related research below is preserved as an archive, **not an open work queue**. Do not automatically resume it, including through Codex jobs, scheduled GitHub Actions, self-hosted runners or local dispatchers.
