@@ -8,6 +8,28 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        if (e.Args.Length>0 && e.Args[0]=="--streaming-host-admin")
+        {
+            // Elevated, purpose-specific path. No default main workspace or
+            // network request is created before UAC identity validation.
+            if(!StreamingHostElevation.ValidAdminArgs(e.Args)
+                || !StreamingHostElevation.IsAdministrator())
+            {
+                Shutdown(4);
+                return;
+            }
+            ShutdownMode=ShutdownMode.OnMainWindowClose;
+            try
+            {
+                MainWindow=new StreamingHostAdminWindow(e.Args[1]);
+                MainWindow.Show();
+            }
+            catch(Exception)
+            {
+                Shutdown(5);
+            }
+            return;
+        }
         if (e.Args.Length>0 && e.Args[0]=="--apply-native-update")
         {
             ShutdownMode=ShutdownMode.OnExplicitShutdown;
