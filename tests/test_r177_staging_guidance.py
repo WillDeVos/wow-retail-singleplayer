@@ -92,7 +92,11 @@ class R177Source(unittest.TestCase):
                                ("TextBox","ServerFingerprint","StageServerIdentityChanged")):
             key="SelectionChanged" if tag=="ComboBox" else "TextChanged"
             self.assertEqual(named(tag,name).get(key),event)
-        self.assertIn("if (MainTabs.SelectedItem==ServersTab) RefreshStagePackageReadiness();",CODE)
+        tab_route=CODE[CODE.index("    private void TabsChanged("):
+                       CODE.index("    private async void RefreshReleases(")]
+        self.assertIn("if (MainTabs.SelectedItem==ServersTab)",tab_route)
+        self.assertIn("RefreshStagePackageReadiness();",tab_route)
+        self.assertIn("RefreshServiceActionReadiness();",tab_route)
 
     def test_wpf_density_probe_uses_offline_synthetic_state(self):
         for m in ("new[] {100,125,150}", "new MainWindow(skipStartup:true)",
