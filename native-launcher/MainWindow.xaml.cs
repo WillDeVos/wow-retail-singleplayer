@@ -973,7 +973,7 @@ public partial class MainWindow : Window
         var review=ReleaseStagePolicy.Inspect(release,asset,Platform(DownloadPlatform),
             _releaseMetadataFresh);
         RefreshReleaseStageReview();
-        if (!review.CanStage)
+        if (!review.CanStage || release is null || asset is null)
         {
             DownloadsLog.Text=review.Heading+": "+review.Explanation;
             return;
