@@ -9,5 +9,6 @@
     <Compile Include="../../native-launcher/Services/LauncherPadPolicy.cs" Link="LauncherPadPolicy.cs"/>
     <Compile Include="../../native-launcher/Services/LauncherApprovalPolicy.cs" Link="LauncherApprovalPolicy.cs"/>
     <Compile Include="../../native-launcher/Services/StreamingHostDiscovery.cs" Link="StreamingHostDiscovery.cs"/>
+    <Compile Include="../../native-launcher/Services/StreamingProviderIdentity.cs" Link="StreamingProviderIdentity.cs"/>
   </ItemGroup>
 </Project>

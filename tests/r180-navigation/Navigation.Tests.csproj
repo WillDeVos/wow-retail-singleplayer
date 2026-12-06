@@ -10,5 +10,6 @@
     <!-- Compiles the actual production policy and read-only parser unchanged. -->
     <Compile Include="../../native-launcher/Services/LauncherPadPolicy.cs" Link="LauncherPadPolicy.cs"/>
     <Compile Include="../../native-launcher/Services/StreamingHostDiscovery.cs" Link="StreamingHostDiscovery.cs"/>
+    <Compile Include="../../native-launcher/Services/StreamingProviderIdentity.cs" Link="StreamingProviderIdentity.cs"/>
   </ItemGroup>
 </Project>
