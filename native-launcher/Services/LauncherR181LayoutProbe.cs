@@ -6,7 +6,7 @@ public static class LauncherR181LayoutProbe
 {
     public sealed record Scenario(int ScalePercent,bool DefaultNo,bool BRefuses,
         bool ExplicitYes,bool TouchTargets,bool TextFocus,bool SecureInputTarget,
-        bool CheckboxActivation,bool ComboBoxBCloses);
+        bool CheckboxActivation,bool ComboBoxBCloses,bool ComboOpened,bool ComboClosed,bool WorkspaceUnchanged);
     public sealed record Report(bool Passed,bool SyntheticOnly,
         int ViewportsChecked,IReadOnlyList<Scenario> Scenarios);
 
@@ -31,7 +31,7 @@ public static class LauncherR181LayoutProbe
             {
                 Width=1920.0*100/scale,Height=1080.0*100/scale,
                 WindowState=WindowState.Normal,ShowInTaskbar=false,
-                ShowActivated=false,Left=-10000,Top=-10000
+                ShowActivated=true,Left=-10000,Top=-10000
             };
             try
             {
@@ -73,9 +73,10 @@ public static class LauncherR181LayoutProbe
                 var open=owner.ServerPlatform.IsDropDownOpen;
                 owner.ControllerActionForQa(LauncherPadAction.Back);
                 var closed=!owner.ServerPlatform.IsDropDownOpen;
+                var workspaceSafe=owner.MainTabs.SelectedItem==owner.ServersTab;
                 scenarios.Add(new Scenario(scale,noByDefault,bRefuses,explicitYes,
                     targets && owner.TouchKeyboardButton.MinHeight>=44,
-                    text,secure,checkbox,open&&closed));
+                    text,secure,checkbox,open&&closed&&workspaceSafe,open,closed,workspaceSafe));
             }
             finally{owner.Close();}
         }
