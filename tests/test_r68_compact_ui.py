@@ -65,9 +65,10 @@ class R68CompactUI(unittest.TestCase):
   self.assertEqual(len(tabs),8)
   for tab in tabs:
    self.assertFalse(any(x.tag==NS+"ScrollViewer" for x in tab.iter()),tab.get("Header"))
-  # R172 adds exactly three bounded controls: open hub, close hub and one
-  # reusable task-card template, without adding a ninth page or sidebar item.
-  self.assertLessEqual(UI.count("<Button"),75)
+  # R172 bounded task hub plus R179B's one explicit verification action:
+  # eight unchanged tabs, no page scrollbar, precisely one new Verify button.
+  self.assertLessEqual(UI.count("<Button"),76)
+  self.assertEqual(UI.count('Name="VerifyBackupArchiveButton"'),1)
   self.assertIn('Name="OverviewWorkspace"',UI)
   self.assertIn('borderBottom<=grid.ActualHeight+1',LAYOUT)
  def test_menus_use_actual_dark_popup_theme(self):
