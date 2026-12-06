@@ -9,7 +9,7 @@ public static class LauncherR183LayoutProbe
     public sealed record Scenario(int RequestedWidth,int RequestedHeight,
         double EffectiveWidth,bool CompactMode,
         bool EightWorkspacesWrapped,bool SixPanelsStacked,bool AllPanelsAccessible,
-        bool ClientFocusRestored,bool ServerFocusRestored,
+        bool EachWorkspaceRealized,bool ClientFocusRestored,bool ServerFocusRestored,
         bool WideSourceRestored,bool CompactRoundTrip,bool TouchPanningAvailable);
     public sealed record Report(bool Passed,bool SyntheticOnly,
         int ViewportsChecked,IReadOnlyList<Scenario> Scenarios);
@@ -41,6 +41,17 @@ public static class LauncherR183LayoutProbe
                     && v.VerticalScrollBarVisibility==ScrollBarVisibility.Hidden
                     && v.HorizontalScrollBarVisibility==ScrollBarVisibility.Disabled
                     && v.PanningMode==PanningMode.VerticalOnly);
+                // Actually select each original tab, including the native SSH
+                // console user control. This is a viewport/visibility test only:
+                // there is no connection, Click or privileged operation.
+                var eachRealized=true;
+                foreach(var tab in owner.MainTabs.Items.OfType<TabItem>())
+                {
+                    owner.MainTabs.SelectedItem=tab;
+                    owner.UpdateLayout();
+                    eachRealized &= tab.IsSelected && tab.Content is ScrollViewer scroll
+                        && scroll.IsVisible && scroll.ActualWidth>=1 && scroll.ActualHeight>=1;
+                }
 
                 // Navigate through the original workspaces. No button Click.
                 owner.MainTabs.SelectedItem=owner.ClientTab;
@@ -77,7 +88,7 @@ public static class LauncherR183LayoutProbe
                 var panning=owner.MainTabs.Items.OfType<TabItem>().All(t=>
                     t.Content is ScrollViewer v && v.PanningMode==PanningMode.VerticalOnly);
                 scenarios.Add(new Scenario(w,h,realized,compact,wrapped,stacked,
-                    accessible,clientRestored,serverRestored,wide,roundTrip,panning));
+                    accessible,eachRealized,clientRestored,serverRestored,wide,roundTrip,panning));
             }
             finally{owner.Close();}
         }
@@ -85,7 +96,7 @@ public static class LauncherR183LayoutProbe
         // actual effective viewport, not merely its requested dimension.
         return new Report(scenarios.Count==4 && scenarios.All(x=>
             x.CompactMode && x.EightWorkspacesWrapped && x.SixPanelsStacked
-            && x.AllPanelsAccessible && x.ClientFocusRestored
+            && x.AllPanelsAccessible && x.EachWorkspaceRealized && x.ClientFocusRestored
             && x.ServerFocusRestored && x.WideSourceRestored
             && x.CompactRoundTrip && x.TouchPanningAvailable),
             true,scenarios.Count,scenarios);

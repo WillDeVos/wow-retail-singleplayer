@@ -49,7 +49,7 @@ class R183(unittest.TestCase):
         for needle in ('(1920,1080)','(1536,864)','(1280,720)','(910,512)',
                        'new MainWindow(skipStartup:true)','EightWorkspacesWrapped',
                        'SixPanelsStacked','ClientFocusRestored','ServerFocusRestored',
-                       'WideSourceRestored','CompactRoundTrip'):
+                       'WideSourceRestored','CompactRoundTrip','EachWorkspaceRealized'):
             self.assertIn(needle,PROBE)
         self.assertIn("--r183-workspace-layout-report",APP)
         self.assertIn("SetViewportWidthForQa(1400)",PROBE)
