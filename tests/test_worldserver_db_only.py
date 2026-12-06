@@ -40,6 +40,25 @@ class OriginalWorldserverOnlyTests(unittest.TestCase):
             self.assertIn(".;/var/lib/mysql/wowrs-fourdb-fixture/mysql.sock;root;", configured)
             self.assertEqual(output.stat().st_mode & 0o777, 0o600)
 
+    def test_unix_socket_path_stays_posix_under_windows_path_semantics(self):
+        socket = Path("/var/lib/mysql/wowrs-fourdb-fixture/mysql.sock")
+        self.assertEqual(socket.as_posix(), "/var/lib/mysql/wowrs-fourdb-fixture/mysql.sock")
+        keys, value = self.config_fixture()
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            template = root / "worldserver.conf.dist"
+            template.write_text(value, encoding="utf-8")
+            output = root / "worldserver.conf"
+            probe.config_from_original(template, output, root, root,
+                "46818719025", "A"*40, socket)
+            configured = output.read_text(encoding="utf-8")
+            db_lines = [line for line in configured.splitlines()
+                        if line.startswith(tuple(probe.DATABASE_KEYS.values()))]
+            self.assertEqual(len(db_lines), 4)
+            self.assertTrue(all("/var/lib/mysql/wowrs-fourdb-fixture/mysql.sock" in line
+                                for line in db_lines))
+            self.assertFalse(any("\\var\\lib" in line for line in db_lines))
+
     def test_missing_duplicate_or_malicious_template_fails_closed(self):
         keys, value = self.config_fixture()
         with tempfile.TemporaryDirectory() as temp:

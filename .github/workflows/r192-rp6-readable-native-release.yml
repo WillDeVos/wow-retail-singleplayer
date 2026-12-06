@@ -1,5 +1,14 @@
 name: R192 v0.3.3 original RP6 5.5 inch physically readable WPF launcher candidate
 on:
+  pull_request:
+    paths:
+      - 'native-launcher/App.xaml.cs'
+      - 'native-launcher/MainWindow.Compact.cs'
+      - 'native-launcher/MainWindow.Rp6Readability.cs'
+      - 'native-launcher/Services/LauncherR192Rp6ReadabilityProbe.cs'
+      - 'native-launcher/Services/LauncherRp6ReadabilityPolicy.cs'
+      - 'tests/r192-rp6-readable/**'
+      - '.github/workflows/r192-rp6-readable-native-release.yml'
   push:
     branches:
       - engineering/r192-rp6-200-percent-readable-20261206

@@ -42,10 +42,13 @@ public static class VaultRecoveryLayoutProbe
                     +"version folder. Another version will never be selected automatically.";
                 window.UpdateLayout();
 
-                var workspace=window.ClientTab.Content as Grid
-                    ?? throw new InvalidOperationException("Client view is not a WPF Grid.");
+                var pageViewport=window.ClientTab.Content as ScrollViewer;
+                var workspace=pageViewport?.Content as Grid ?? window.ClientTab.Content as Grid
+                    ?? throw new InvalidOperationException("Client view does not expose its original WPF grid.");
                 var clientBorder=workspace.Children.OfType<Border>()
-                    .Single(x=>Grid.GetColumn(x)==0);
+                    .Single(x=>Grid.GetColumn(x)==0
+                        && x.Child is StackPanel left
+                        && left.Children.Contains(window.CopyRecoveryPanel));
                 var stack=clientBorder.Child as StackPanel
                     ?? throw new InvalidOperationException("Client view has no left panel.");
                 var recovery=window.CopyRecoveryPanel;
@@ -66,7 +69,13 @@ public static class VaultRecoveryLayoutProbe
                 var panelFits=bottom<=available+1
                     && stack.DesiredSize.Height<=available+1
                     && available>0;
-                var noScroll=!workspace.Children.OfType<ScrollViewer>().Any();
+                // Compact mode wraps the original page in a hidden, vertically
+                // pannable viewport. It has no visible scrollbar and preserves the
+                // original content; wide mode keeps the page grid directly attached.
+                var noScroll=pageViewport is null ||
+                    (pageViewport.VerticalScrollBarVisibility==ScrollBarVisibility.Hidden
+                     && pageViewport.HorizontalScrollBarVisibility==ScrollBarVisibility.Disabled
+                     && pageViewport.PanningMode==PanningMode.VerticalOnly);
                 scenarios.Add(new(scale,width,height,visible,wrapped,
                     controls,panelFits,noScroll,
                     Math.Round(bottom,1),Math.Round(available,1)));

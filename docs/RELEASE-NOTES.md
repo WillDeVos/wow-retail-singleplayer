@@ -1,3 +1,11 @@
+## December 6, 2026 — R193 draft: repair inherited compact WPF and cross-platform QA
+
+The newest RP6 readability source exposed three inherited native layout probes that still assumed every page remained directly attached to a `Grid`. They now recognize the existing hidden, touch-pannable compact page viewport and continue checking that its vertical scrollbar stays hidden and horizontal scrolling remains disabled. The missing-client recovery probe also locates the original recovery panel in the actual left column and scales its saved-copy list to the effective viewport height. Failed synthetic probe setup writes a small diagnostic receipt without including launcher settings.
+
+The database-only configuration test now renders its synthetic Unix socket as a POSIX path even when Python runs under Windows path semantics. The regression test asserts forward-slash socket syntax. These changes do not access a database or server.
+
+At source/test SHA `45ae8b737ff6ae0ad9d4ea96a9bf4cd9fb8983f1`, all 17 applicable GitHub-hosted workflows passed, including the native R192 WPF readability check and C++/documentation QA. Physical RP6, installed launcher, client, provider host, server, DELL, and production acceptance are not claimed.
+
 ## December 6, 2026 — R178 draft: check your server's service status before changing it
 
 The original Windows launcher now guides **Server & SSH → Advanced server tools** through **Check status** first. When your pinned SSH identity is verified, a read-only query checks whether the selected worldserver or bnetserver is installed and running. Only the relevant service change can then be selected, with its own Yes/No approval. An unknown, missing, transitional, stale or mismatched status blocks service changes.

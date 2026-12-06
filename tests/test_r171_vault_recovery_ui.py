@@ -86,6 +86,13 @@ class RecoveryUiContracts(unittest.TestCase):
         self.assertEqual(XAML.count("<ScrollViewer"),1)
         self.assertIn('Name="WizardPanelViewport"',XAML)
         self.assertIn('VerticalScrollBarVisibility="Hidden"',XAML)
+    def test_recovery_probe_tracks_compact_original_workspace(self):
+        for marker in ("SavedCopiesList.Height=readable.EffectiveHeightDip<800?56:82",
+                       "pageViewport?.Content as Grid",
+                       "PanningMode==PanningMode.VerticalOnly",
+                       "left.Children.Contains(window.CopyRecoveryPanel)",
+                       "R171 vault recovery WPF layout QA"):
+            self.assertIn(marker,PROBE+APP+(ROOT/"native-launcher/MainWindow.Compact.cs").read_text("utf-8"))
 
 
 if __name__=="__main__":

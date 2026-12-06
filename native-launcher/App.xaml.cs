@@ -400,7 +400,16 @@ public partial class App : Application
             }
             catch(Exception ex)
             {
-                Console.Error.WriteLine(ex.Message);
+                // Keep failed synthetic layout runs diagnosable without echoing app state.
+                var path=System.IO.Path.GetFullPath(e.Args[1]);
+                if (!System.IO.File.Exists(path))
+                    System.IO.File.WriteAllText(path,
+                        System.Text.Json.JsonSerializer.Serialize(new {
+                            Passed=false,ViewportsChecked=0,SyntheticOnly=true,
+                            Stage="R171 vault recovery WPF layout QA",
+                            ErrorType=ex.GetType().Name,Error=ex.Message
+                        }));
+                Console.Error.WriteLine(ex.GetType().Name);
                 Shutdown(2);
             }
             return;
