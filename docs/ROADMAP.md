@@ -69,6 +69,13 @@
 - **Native acceptance:** Original policy C# tests, source regressions and offscreen real WPF simulated 100/125/150%-density test. Pending hosted results until inspected; no owner/client/vault/server acceptance implied.
 - **Further roadmap:** after protected successful source tests, improve player control center and controller/solo UI when real features become integrated. Keep all versions/PRs untouched and upstream TrinityCore sole version-compatibility owner.
 
+### R178 — Clear, status-first server service controls in the original launcher
+
+- **Substantive draft source:** The built-in Windows WPF **Server & SSH → Advanced server tools** now requires a recent, read-only status check of the selected service on the exact authenticated, pinned SSH server before enabling Start, Stop or Restart. It explains which action is safe. Running permits Stop/Restart; stopped permits Start; missing, transient, old or uncertain states refuse changes.
+- **Preserve separate approvals:** Every service-changing command still requires confirmation and is rechecked after the dialog. A two-minute status-evidence limit, server identity/service/OS/sudo invalidation and busy controls prevent stale or duplicate requests. A completed action requires another status query before its result can be accepted.
+- **Native acceptance:** Standalone first-party C# state-policy tests; original WPF source integration and offscreen real UI at simulated 100/125/150%-density hosted Windows, no owner device or live SSH. Check actual CI before calling the latest revision green.
+- **Continue:** one high-value original native update/recovery or server administration feature per pass, then controller/solo UI when real features exist; keep TrinityCore sole version-compatibility owner and all PRs draft.
+
 ### Release and acceptance gates
 
 - **Can be developed now:** launcher source/UI, offline setup/recovery tests, server-independent solo policies, controller design, documentation, local-only release validation.
