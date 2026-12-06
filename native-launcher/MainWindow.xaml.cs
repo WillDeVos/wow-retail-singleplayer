@@ -65,6 +65,7 @@ public partial class MainWindow : Window
         InitializeComponent();
         InitializeControllerNavigation(skipStartup);
         InitializeTouchEntry();
+        InitializeCompactWorkspaces();
         SettingsVersionLabel.Text="Native launcher version: "+LauncherConstants.AppVersion;
         OriginalPath.Text = _settings.OriginalRetailRoot;
         CopyDestination.Text = _settings.CopiesDirectory;
