@@ -1981,7 +1981,43 @@ public partial class MainWindow : Window
     }
 
     private string SelectedService() =>
-        (ServerService.SelectedItem as ComboBoxItem)?.Content?.ToString()??"worldserver";
+        (ServerService.SelectedItem as ComboBoxItem)?.Content?.ToString()??"";
+
+    private void InvalidateServiceObservation()
+    {
+        _serviceObservation=null;
+        RefreshServiceActionReadiness();
+    }
+
+    private void ServiceSelectionChanged(object sender,SelectionChangedEventArgs e)
+        => InvalidateServiceObservation();
+
+    private void ServiceScopeChanged(object sender,RoutedEventArgs e)
+        => InvalidateServiceObservation();
+
+    private ServiceActionReadiness CurrentServiceActionReadiness() =>
+        ServerServiceActionPolicy.Review(_serverSessionVerified,
+            CurrentServerMatchesVerifiedSession(),_serviceActionBusy,
+            SelectedService(),Platform(ServerPlatform),UseSystemSudo.IsChecked==true,
+            _serviceObservation);
+
+    private void RefreshServiceActionReadiness()
+    {
+        // WPF can raise XAML events during InitializeComponent.
+        if(ServiceActionReadinessText is null || ServiceStatusButton is null
+            || ServiceStartButton is null || ServiceStopButton is null
+            || ServiceRestartButton is null || ServerService is null
+            || ServerPlatform is null || UseSystemSudo is null
+            || ServerHost is null || ServerUser is null || ServerPort is null
+            || ServerFingerprint is null || ServerKeyPath is null)
+            return;
+        var review=CurrentServiceActionReadiness();
+        ServiceActionReadinessText.Text=review.Heading+". "+review.Guidance;
+        ServiceStatusButton.IsEnabled=review.CanCheck;
+        ServiceStartButton.IsEnabled=review.CanStart;
+        ServiceStopButton.IsEnabled=review.CanStop;
+        ServiceRestartButton.IsEnabled=review.CanRestart;
+    }
 
     private async void ServerStatus(object sender,RoutedEventArgs e)
         => await ManageServiceAsync("status");
@@ -1994,27 +2030,111 @@ public partial class MainWindow : Window
 
     private async Task ManageServiceAsync(string action)
     {
-        if (action!="status" && MessageBox.Show(this,
-            $"{action.ToUpperInvariant()} the configured {SelectedService()} service on {ServerHost.Text.Trim()}?\n"
-            +"The service must already be installed on the server. No database changes are made.",
-            "Confirm remote service action",MessageBoxButton.YesNo,
-            MessageBoxImage.Warning)!=MessageBoxResult.Yes) return;
+        var review=CurrentServiceActionReadiness();
+        var permitted=action switch
+        {
+            "status"=>review.CanCheck,
+            "start"=>review.CanStart,
+            "stop"=>review.CanStop,
+            "restart"=>review.CanRestart,
+            _=>false
+        };
+        if(!permitted)
+        {
+            WizardFeedback.Text=review.Heading+". "+review.Guidance;
+            RefreshServiceActionReadiness();
+            return;
+        }
+
+        // Capture the exact service and scope being approved.
+        var name=SelectedService();
+        var platform=Platform(ServerPlatform);
+        var systemScope=UseSystemSudo.IsChecked==true;
+        if(action!="status" && MessageBox.Show(this,
+            "Request "+action.ToUpperInvariant()+" for "+name+
+            " on the currently verified "+platform+" SSH server?\n"+
+            "Your previous read-only status check indicated "+
+            (_serviceObservation?.State??"unknown")+".\n"+
+            "No database changes are requested. Select Status again "+
+            "afterwards to confirm the service's real state.",
+            "Confirm private server service operation",MessageBoxButton.YesNo,
+            MessageBoxImage.Warning)!=MessageBoxResult.Yes)
+            return;
+        // A modal dialog can change focus/settings, never bypass the guard.
+        review=CurrentServiceActionReadiness();
+        permitted=action switch
+        {
+            "status"=>review.CanCheck,
+            "start"=>review.CanStart,
+            "stop"=>review.CanStop,
+            "restart"=>review.CanRestart,
+            _=>false
+        };
+        if(!permitted || SelectedService()!=name
+            || Platform(ServerPlatform)!=platform
+            || (UseSystemSudo.IsChecked==true)!=systemScope)
+        {
+            WizardFeedback.Text="Service selection or identity changed. "+
+                "Check Status again; no remote command started.";
+            InvalidateServiceObservation();
+            return;
+        }
+
+        _serviceActionBusy=true;
+        _serviceObservation=null; // Never reuse state after an operation starts.
+        RefreshServiceActionReadiness();
         try
         {
-            ServerLog.Text="Remote "+action+"…";
             var profile=ReadRemoteProfile();
-            var result=UseSystemSudo.IsChecked==true
-                ?await _remote.ManageSystemServiceAsync(profile,SelectedService(),action,
+            var result=systemScope
+                ?await _remote.ManageSystemServiceAsync(profile,name,action,
                     ServerSudoPassword.Password,CancellationToken.None)
                 :(action=="status"
-                    ?await _remote.StatusAsync(profile,SelectedService(),CancellationToken.None)
-                    :await _remote.ManageAsync(profile,SelectedService(),action,CancellationToken.None));
-            ServerLog.Text="Remote "+SelectedService()+" "+action+": "+result;
-            _serverSessionVerified=true;
-            RefreshSetupGuide();
+                    ?await _remote.StatusAsync(profile,name,CancellationToken.None)
+                    :await _remote.ManageAsync(profile,name,action,CancellationToken.None));
+            if(!CurrentServerMatchesVerifiedSession()
+                || SelectedService()!=name
+                || Platform(ServerPlatform)!=platform
+                || (UseSystemSudo.IsChecked==true)!=systemScope)
+            {
+                WizardFeedback.Text="The server selection changed during the request. "+
+                    "Its response was discarded. Recheck Status.";
+                return;
+            }
+            if(action=="status")
+            {
+                var state=ServerServiceActionPolicy.ReadServiceState(result,platform);
+                if(state is null)
+                {
+                    WizardFeedback.Text="The service returned an unrecognized or missing "+
+                        "installed-service state. No change controls are available.";
+                }
+                else
+                {
+                    _serviceObservation=new ServiceObservation(name,platform,systemScope,state);
+                    WizardFeedback.Text=name+" reported "+state+
+                        ". You can review the enabled next action above.";
+                }
+            }
+            else
+            {
+                WizardFeedback.Text=name+" "+action+" request returned. "+
+                    "Its resulting state is NOT verified. Select Check status again.";
+            }
         }
-        catch(Exception ex) { Fail("Remote service action refused",ex); }
-        finally { ServerSudoPassword.Clear(); }
+        catch(Exception ex)
+        {
+            _serviceObservation=null;
+            var failure=SshFailureSummary.Describe(ex);
+            WizardFeedback.Text="Service request refused ("+failure.Code+"). "+
+                failure.Guidance+" No resulting service state is assumed.";
+        }
+        finally
+        {
+            ServerSudoPassword.Clear();
+            _serviceActionBusy=false;
+            RefreshServiceActionReadiness();
+        }
     }
 
     private void BrowseLocalServer(object sender,RoutedEventArgs e)
