@@ -930,7 +930,8 @@ public partial class MainWindow : Window
             || ServerFingerprint is null || ServerKeyPath is null)
             return;
         var decision=CurrentStageDecision();
-        StagePackageReadinessText.Text=decision.Heading+". "+decision.NextAction;
+        StagePackageReadinessText.Text=decision.Heading+". "+
+            (decision.CanStage?_stagedAsset?.Name+" · ":"")+decision.NextAction;
         StagePackageReadinessText.ToolTip=decision.Explanation;
         StagePackageButton.IsEnabled=decision.CanStage && !_stagePackageBusy;
     }
@@ -1018,8 +1019,14 @@ public partial class MainWindow : Window
             DownloadsLog.Text=review.Heading+": "+review.Explanation;
             return;
         }
-        // No path bypass: the actual downloader independently checks SHA-256,
-        // canonical release host, file name and expected file length.
+        // A newly requested download invalidates the previously staged
+        // asset. A failed download never leaves an old package selectable.
+        _stagedVerifiedThisSession=false;
+        _stagedFile=null;
+        _stagedAsset=null;
+        _stagedReleaseTag=null;
+        RefreshStagePackageReadiness();
+        // The downloader independently verifies the full byte digest/length.
         try
         {
             DownloadsLog.Text="Downloading and checking SHA-256: "+asset.Name;
@@ -1027,11 +1034,18 @@ public partial class MainWindow : Window
             _stagedFile=await _releasesClient.DownloadVerifiedAsync(asset,release.Tag,
                 progress,CancellationToken.None);
             _stagedAsset=asset;
+            _stagedReleaseTag=release.Tag;
+            _stagedVerifiedThisSession=true;
+            RefreshStagePackageReadiness();
             DownloadsLog.Text="SHA-256 verified: "+_stagedFile+
                 "\nStaged only. No live server files changed.";
             Status("Source-linked GitHub asset verified and staged.");
         }
-        catch(Exception ex) { Fail("Release download refused",ex); }
+        catch(Exception ex)
+        {
+            RefreshStagePackageReadiness();
+            Fail("Release download refused",ex);
+        }
     }
 
     private void OpenGitHubReleases(object sender,RoutedEventArgs e) =>
@@ -1079,6 +1093,12 @@ public partial class MainWindow : Window
             {
                 DownloadsLog.Text="Launcher update cancelled; no files changed.";return;
             }
+            // A launcher self-update is NOT a staged server component.
+            _stagedVerifiedThisSession=false;
+            _stagedReleaseTag=null;
+            _stagedFile=null;
+            _stagedAsset=null;
+            RefreshStagePackageReadiness();
             DownloadsLog.Text="Downloading and checking SHA-256: "+update.Release.Tag;
             DownloadProgressBar.Value=0;
             var progress=new Progress<double>(p=>DownloadProgressBar.Value=p);
@@ -1785,6 +1805,7 @@ public partial class MainWindow : Window
         {
             ServerLoginPassword.Clear();
             ServerSudoPassword.Clear();
+            RefreshStagePackageReadiness();
         }
     }
 
