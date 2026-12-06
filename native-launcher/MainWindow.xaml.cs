@@ -2317,7 +2317,7 @@ public partial class MainWindow : Window
                 " No files were restored.";
         }
         catch(Exception ex) when (ex is IOException or UnauthorizedAccessException
-            or System.Security.SecurityException or JsonException)
+            or System.Security.SecurityException or System.Text.Json.JsonException)
         {
             BackupLog.Text="Cannot read or verify this private backup. "+
                 "Check the ZIP and matching receipt; no restore was started.";
