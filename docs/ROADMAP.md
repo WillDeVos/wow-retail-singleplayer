@@ -28,6 +28,12 @@
 - **Verification:** Synthetic native .NET receipt/policy tests and a GitHub-hosted Windows WPF build gate are defined in the R170 branch. CI status remains pending until actual workflow evidence exists; owner installed EXE and two historical copies are unchanged.
 - **Next:** Verify native CI and synthetic UI state before any reviewed installer update; keep source PRs draft and unmerged, and continue treating original client-version compatibility as TrinityCore's responsibility.
 
+### R171 — Accessible recovery for a selected version
+
+- **Source implementation:** Show a wrapping recovery panel only when a previously selected verified copy disappears or fails its receipt validation. Retry is read-only; locating a copy requires choosing the exact versioned directory, never an arbitrary first child. Explicit Yes/No approval is required before switching historical versions.
+- **Test plan:** Pure original C# decision tests and actual off-screen WPF viewport geometry acceptance at logical 1920×1080 / 1536×864 / 1280×720 DIP, representing 100/125/150% scaled 1920×1080 space. This is not a physical monitor DPI test.
+- **Pending:** Native hosted GitHub CI and actual owner-screen acceptance; no client/DELL writes, releases, merges or unsupported gameplay. Keep R169/R170/R171 drafts unmerged.
+
 ### Release and acceptance gates
 
 - **Can be developed now:** launcher source/UI, offline setup/recovery tests, server-independent solo policies, controller design, documentation, local-only release validation.
