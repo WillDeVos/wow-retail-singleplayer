@@ -581,7 +581,7 @@
           </StackPanel></Border></Grid></TabItem>
       <TabItem Header="Settings &amp; Source" Name="SettingsTab">
         <Grid Name="SettingsWorkspace" Margin="3,0,3,0"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions><Border Background="{StaticResource Surface}" CornerRadius="10" BorderBrush="#43556C" BorderThickness="1" Padding="15,10" Margin="4,3,7,3" Grid.Column="0"><StackPanel VerticalAlignment="Top"><TextBlock Style="{StaticResource SectionTitle}" Margin="0,0,0,8">Settings and open-source development</TextBlock>
-            <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,8">
+            <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,8" TextWrapping="Wrap">
               This launcher is freely rebuildable from the public C# source. Players do not need
               Visual Studio, Python or a separate .NET runtime installation.
             </TextBlock>
