@@ -1,3 +1,5 @@
+**R187 same-window original WPF dynamic controller focus acceptance:** The real RP6 output is **1920×1080 pixels**; exact original WPF 100/125/150%-DPI logical sizes and secondary 910×512 stress were traversed **in one original Window**, not separate reconstructed views. After real WPF SizeChanged, production code schedules safe selected-control reveal after layout; it refuses hidden overlays and stale/disabled/out-of-workspace controls. The hosted Windows source acceptance passed **134 Python / 300 compiled C# / 27 original WPF scenarios** with all **eight original workspaces and eight safe B dismissals** in each of five resize transitions. Long wizard warning, Players text, focus continuity and action reachability passed. **No physical RP6 or provider streaming tested.** [R187 handover](UX-R187-DYNAMIC-RP6-FULLHD-FOCUS-RESIZE-HANDOVER.md).
+
 # Dynamic controller or keyboard/mouse interface (design and source status)
 
 Visitors use either a controller or keyboard and mouse, and should not need to reconfigure their WoW client each time. The intended behavior is:
