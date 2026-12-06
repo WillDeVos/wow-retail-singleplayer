@@ -36,6 +36,27 @@ public partial class App : Application
             Shutdown(SelfUpdater.Apply(e.Args));
             return;
         }
+        if (e.Args.Length==2 && e.Args[0]=="--streaming-layout-report")
+        {
+            ShutdownMode=ShutdownMode.OnExplicitShutdown;
+            try
+            {
+                var path=System.IO.Path.GetFullPath(e.Args[1]);
+                if (System.IO.File.Exists(path)
+                    || System.IO.File.Exists(System.IO.Path.ChangeExtension(path,".png")))
+                    throw new InvalidOperationException("Refusing to overwrite an existing QA report or screenshot.");
+                var report=StreamingUiLayoutProbe.Run(path);
+                System.IO.File.WriteAllText(path,
+                    System.Text.Json.JsonSerializer.Serialize(report));
+                Shutdown(report.Passed?0:1);
+            }
+            catch(Exception ex)
+            {
+                Console.Error.WriteLine(ex.Message);
+                Shutdown(2);
+            }
+            return;
+        }
         if (e.Args.Length==2 && e.Args[0]=="--backup-integrity-layout-report")
         {
             ShutdownMode=ShutdownMode.OnExplicitShutdown;
