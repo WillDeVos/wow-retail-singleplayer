@@ -47,9 +47,10 @@ internal static class ReleaseStagePolicy
             || !HexSha256.IsMatch(asset.Sha256)
             || !Uri.TryCreate(asset.Url,UriKind.Absolute,out var url)
             || url.Scheme!="https" || url.Host!="github.com"
-            || !url.AbsolutePath.StartsWith(
+            || !url.AbsolutePath.Equals(
                 "/WillDeVos/wow-retail-singleplayer/releases/download/"
-                  +Uri.EscapeDataString(release.Tag)+"/",
+                  +Uri.EscapeDataString(release.Tag)+"/"
+                  +Uri.EscapeDataString(asset.Name),
                 StringComparison.OrdinalIgnoreCase))
             return new(false,"Unverified package metadata",
                 "This asset is missing a trusted release URL, size or SHA-256 digest.",
