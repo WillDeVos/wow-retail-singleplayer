@@ -951,7 +951,7 @@
     "compiled_native_player_policy_local_assertions": 23,
     "native_1920x1080_screenshot_source": "Windows-hosted synthetic original-WPF renderer",
     "screenshots_required": 9,
-    "actual_hosted_screenshot_validation": "pending corrected screenshot CI",
+    "actual_hosted_screenshot_validation": "pending latest pixel-coverage acceptance",
     "physical_rp6_acceptance_passed": false,
     "source_review_draft_pr": "pending",
     "native_034_published_release": false,
@@ -961,6 +961,7 @@
     "live_apollo_restart_performed": false,
     "real_soap_ssh_account_operation_performed": false,
     "r194_synthetic_screenshot_clipped_output_detected": true,
-    "r194_detached_original_wpf_pixel_coverage_guard_source": true
+    "r194_detached_original_wpf_pixel_coverage_guard_source": true,
+    "r194_one_scale_original_wpf_renderer_source": true
   }
 }

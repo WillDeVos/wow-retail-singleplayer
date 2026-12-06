@@ -82,7 +82,11 @@ jobs:
           $process=Start-Process -FilePath $exe -ArgumentList @('--r194-synthetic-screenshots',('"'+$target+'"')) -PassThru
           if (!$process.WaitForExit(90000)) { $process.Kill(); throw 'R194_WPF_RENDER_TIMED_OUT' }
           $json=Join-Path $target 'R194-SYNTHETIC-EVIDENCE.json'
-          if (!(Test-Path $json)) { throw "R194_RENDER_REPORT_MISSING_EXIT_$($process.ExitCode)" }
+          if (!(Test-Path $json)) {
+            $failure=Join-Path $target 'R194-SYNTHETIC-FAILURE.txt'
+            if (Test-Path $failure) { Write-Output (Get-Content $failure -Raw) }
+            throw "R194_RENDER_REPORT_MISSING_EXIT_$($process.ExitCode)"
+          }
           $result=Get-Content $json -Raw | ConvertFrom-Json
           Write-Output (Get-Content $json -Raw)
           if ($process.ExitCode -ne 0 -or !$result.Passed -or !$result.SyntheticOnly -or

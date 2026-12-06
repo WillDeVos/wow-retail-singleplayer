@@ -118,23 +118,49 @@ public static class LauncherR194SyntheticScreenshotProbe
         // a second time and falsely clip the toolbar and headings.
         var bitmap=new RenderTargetBitmap(
             WidthPixels,HeightPixels,96,96,PixelFormats.Pbgra32);
-        // Hosted offscreen Window clamps to the desktop size. Temporarily
-        // detach the REAL original WPF root from that Window to remove the
-        // inherited parent clip, arrange its logical 960x540 handheld surface
-        // at 200% zoom, and reattach before another UI action or closing.
         var root=owner.WorkbenchRoot;
         var original=owner.Content;
+        var originalTransform=root.LayoutTransform;
+        var originalWidth=root.Width;
+        var originalHeight=root.Height;
+        var logicalWidth=WidthPixels/zoom;
+        var logicalHeight=HeightPixels/zoom;
         try
         {
+            // Hosted desktop clamps its WPF Window. Detach ACTUAL original
+            // WPF root and measure at true virtual 960x540 handheld work area.
+            // Render through ONE VisualBrush scale into 1920x1080.
             owner.Content=null;
+            root.LayoutTransform=Transform.Identity;
+            root.Width=logicalWidth;
+            root.Height=logicalHeight;
             root.InvalidateMeasure();
-            root.Measure(new Size(WidthPixels,HeightPixels));
-            root.Arrange(new Rect(0,0,WidthPixels,HeightPixels));
+            root.Measure(new Size(logicalWidth,logicalHeight));
+            root.Arrange(new Rect(0,0,logicalWidth,logicalHeight));
             root.UpdateLayout();
-            bitmap.Render(root);
+            var view=new VisualBrush(root)
+            {
+                ViewboxUnits=BrushMappingMode.Absolute,
+                Viewbox=new Rect(0,0,logicalWidth,logicalHeight),
+                Stretch=Stretch.Fill,
+                AlignmentX=AlignmentX.Left,
+                AlignmentY=AlignmentY.Top
+            };
+            var drawing=new DrawingVisual();
+            using(var dc=drawing.RenderOpen())
+            {
+                dc.DrawRectangle(Brushes.Transparent,null,
+                    new Rect(0,0,WidthPixels,HeightPixels));
+                dc.DrawRectangle(view,null,
+                    new Rect(0,0,WidthPixels,HeightPixels));
+            }
+            bitmap.Render(drawing);
         }
         finally
         {
+            root.LayoutTransform=originalTransform;
+            root.Width=originalWidth;
+            root.Height=originalHeight;
             owner.Content=original;
             owner.UpdateLayout();
         }

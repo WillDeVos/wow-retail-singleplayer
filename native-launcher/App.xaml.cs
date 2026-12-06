@@ -86,9 +86,19 @@ public partial class App : Application
             }
             catch(Exception ex)
             {
-                // Hosted-only diagnostics: category, not private server or account data.
-                System.Console.Error.WriteLine("R194_SCREENSHOT_PROBE_FAILED: "
-                    +ex.GetType().Name);
+                // Hosted-only test data, never real account or owner state.
+                if(Environment.GetEnvironmentVariable("GITHUB_ACTIONS")=="true")
+                {
+                    try
+                    {
+                        var folder=System.IO.Path.GetFullPath(e.Args[1]);
+                        if(System.IO.Directory.Exists(folder))
+                            System.IO.File.WriteAllText(
+                                System.IO.Path.Combine(folder,"R194-SYNTHETIC-FAILURE.txt"),
+                                ex.GetType().Name+": "+ex.Message);
+                    }
+                    catch(System.IO.IOException){}
+                }
                 Shutdown(2);
             }
             return;
