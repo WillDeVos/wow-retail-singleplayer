@@ -17,6 +17,15 @@ public static class LauncherR184LayoutProbe
     public sealed record Report(bool Passed,bool SyntheticOnly,
         int ViewportsChecked,IReadOnlyList<Scenario> Scenarios);
 
+    private static bool TargetIsVisibleInside(Control target,ScrollViewer viewport)
+    {
+        if(!target.IsVisible || target.ActualHeight<=0
+            || viewport.ViewportHeight<=1)return false;
+        var point=target.TranslatePoint(new Point(0,0),viewport);
+        return double.IsFinite(point.Y) && point.Y>=-12
+            && point.Y+target.ActualHeight<=viewport.ViewportHeight+12;
+    }
+
     private static ScrollViewer? FindScrollViewer(DependencyObject root)
     {
         if(root is ScrollViewer viewer)return viewer;
@@ -49,8 +58,9 @@ public static class LauncherR184LayoutProbe
                 owner.SetControllerFocusForQa(owner.PlayerPassword);
                 owner.UpdateLayout();
                 var playerOffset=playerViewport.VerticalOffset;
-                var playerFocus=playerOffset>1
-                    && owner.ControllerFocusedControlNameForQa=="PlayerPassword";
+                var playerFocus=owner.ControllerFocusedControlNameForQa=="PlayerPassword"
+                    && TargetIsVisibleInside(owner.PlayerPassword,playerViewport)
+                    && (w!=910 || playerOffset>1);
 
                 // Step change must not leave the D-pad on a hidden old field.
                 owner.MainTabs.SelectedItem=owner.ServersTab;
@@ -72,9 +82,9 @@ public static class LauncherR184LayoutProbe
                 owner.SetControllerFocusForQa(owner.ServerService);
                 owner.UpdateLayout();
                 var wizardOffset=wizardViewport.VerticalOffset;
-                var wizardRevealed=wizardOffset>1
-                    && owner.ServerService.IsVisible
-                    && owner.ControllerFocusedControlNameForQa=="ServerService";
+                var wizardRevealed=owner.ControllerFocusedControlNameForQa=="ServerService"
+                    && TargetIsVisibleInside(owner.ServerService,wizardViewport)
+                    && (w!=910 || wizardOffset>1);
 
                 // Original release ListView has a separate, touch-pannable
                 // 192-DIP internal viewport. Fixtures never trigger download.
@@ -93,7 +103,8 @@ public static class LauncherR184LayoutProbe
                 owner.SetControllerFocusForQa(owner.AssetsList);
                 owner.UpdateLayout();
                 var releaseOffset=releaseViewport.VerticalOffset;
-                var tableVisible=releaseOffset>1 && owner.AssetsList.IsVisible;
+                var tableVisible=TargetIsVisibleInside(owner.AssetsList,releaseViewport)
+                    && (w!=910 || releaseOffset>1);
                 var inner=FindScrollViewer(owner.AssetsList);
                 var before=inner?.VerticalOffset??0;
                 for(var i=0;i<13;i++)
