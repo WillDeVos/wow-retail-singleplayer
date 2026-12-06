@@ -85,7 +85,7 @@ class R180StreamingGamepad(unittest.TestCase):
         self.assertIn('AllowAutoRedirect=false',HOSTAPI)
         self.assertIn('UseCookies=false',HOSTAPI)
         self.assertIn('CryptographicOperations.FixedTimeEquals(',HOSTAPI)
-        self.assertIn('RemoteCertificateValidationCallback=',HOSTAPI)
+        self.assertIn('ServerCertificateCustomValidationCallback=',HOSTAPI)
         self.assertIn('StreamingHostApi.ObserveCertificateAsync(',ADMIN)
         self.assertIn('await api.GetAppsAsync(',ADMIN)
         self.assertIn('await api.SaveVerifiedAsync(',ADMIN)
