@@ -54,7 +54,55 @@ public partial class App : Application
             }
             return;
         }
-        if (e.Args.Length==2 && e.Args[0]=="--r192-rp6-legibility-report")
+        if (e.Args.Length==2 && e.Args[0]=="--r194-player-ux-report")
+        {
+            ShutdownMode=ShutdownMode.OnExplicitShutdown;
+            try
+            {
+                var report=LauncherR194PlayerUxProbe.Run();
+                var path=System.IO.Path.GetFullPath(e.Args[1]);
+                if(System.IO.File.Exists(path))throw new IOException("Report exists.");
+                System.IO.File.WriteAllText(path,
+                    System.Text.Json.JsonSerializer.Serialize(report));
+                Shutdown(report.Passed?0:1);
+            }
+            catch(Exception ex)
+            {
+                var path=System.IO.Path.GetFullPath(e.Args[1]);
+                if(!System.IO.File.Exists(path))
+                    System.IO.File.WriteAllText(path,
+                        System.Text.Json.JsonSerializer.Serialize(new
+                        {Passed=false,SyntheticOnly=true,ErrorType=ex.GetType().Name}));
+                Shutdown(2);
+            }
+            return;
+        }        if (e.Args.Length==2 && e.Args[0]=="--r194-synthetic-screenshots")
+        {
+            ShutdownMode=ShutdownMode.OnExplicitShutdown;
+            try
+            {
+                var report=LauncherR194SyntheticScreenshotProbe.Run(e.Args[1]);
+                Shutdown(report.Passed?0:1);
+            }
+            catch(Exception ex)
+            {
+                // Hosted-only test data, never real account or owner state.
+                if(Environment.GetEnvironmentVariable("GITHUB_ACTIONS")=="true")
+                {
+                    try
+                    {
+                        var folder=System.IO.Path.GetFullPath(e.Args[1]);
+                        if(System.IO.Directory.Exists(folder))
+                            System.IO.File.WriteAllText(
+                                System.IO.Path.Combine(folder,"R194-SYNTHETIC-FAILURE.txt"),
+                                ex.GetType().Name+": "+ex.Message);
+                    }
+                    catch(System.IO.IOException){}
+                }
+                Shutdown(2);
+            }
+            return;
+        }        if (e.Args.Length==2 && e.Args[0]=="--r192-rp6-legibility-report")
         {
             ShutdownMode=ShutdownMode.OnExplicitShutdown;
             try

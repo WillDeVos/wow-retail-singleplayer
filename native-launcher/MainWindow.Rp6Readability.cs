@@ -90,12 +90,26 @@ public partial class MainWindow
         if(WizardPanelViewport is not null)
             WizardPanelViewport.MaxHeight=LauncherWizardViewportPolicy.MaximumContentHeightDip(
                 profile.EffectiveWidthDip,profile.EffectiveHeightDip);
+        AdjustRp6Header();
         ApplyCompactWorkspaces(profile.EffectiveWidthDip);
         PrioritizeRp6Overview();
         RefreshRp6Toolbar();
         return profile;
     }
 
+    // The title and four header actions must not compete for one fixed
+    // horizontal row on a 5.5-inch RP6 display. Move REAL buttons onto an
+    // independent touch/controller row; desktop retains the original header.
+    private void AdjustRp6Header()
+    {
+        if(HeaderRow is null || HeaderActionsPanel is null)return;
+        HeaderRow.Height=new GridLength(_rp6ReadableMode?122:68,GridUnitType.Pixel);
+        Grid.SetRow(HeaderActionsPanel,_rp6ReadableMode?1:0);
+        Grid.SetColumn(HeaderActionsPanel,_rp6ReadableMode?0:1);
+        Grid.SetColumnSpan(HeaderActionsPanel,_rp6ReadableMode?2:1);
+        HeaderActionsPanel.HorizontalAlignment=_rp6ReadableMode
+            ? HorizontalAlignment.Left : HorizontalAlignment.Right;
+    }
     private void PrioritizeRp6Overview()
     {
         if(OverviewWorkspace is null)return;

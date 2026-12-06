@@ -31,7 +31,7 @@ class NativeLauncherSourceSafetyTests(unittest.TestCase):
             ET.parse(N/f)
         handlers=set(re.findall(r'(?:Click|SelectionChanged)="([A-Za-z][A-Za-z0-9_]*)"',UI))
         for handler in handlers:
-            self.assertRegex(WPF_HANDLERS,r'\b'+handler+r'\(object sender,(?:RoutedEventArgs|SelectionChangedEventArgs) e\)')
+            self.assertRegex(WPF_HANDLERS,r'\b'+handler+r'\(object sender,\s*(?:RoutedEventArgs|SelectionChangedEventArgs)\s+e\)')
         for feature in ('Overview','My Client','Releases &amp; Updates','Servers',
                         'Backups &amp; Restore','Players','Settings &amp; Source'):
             self.assertIn(feature,UI)

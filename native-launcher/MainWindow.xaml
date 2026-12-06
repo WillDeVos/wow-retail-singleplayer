@@ -28,20 +28,20 @@
  </Window.Resources>
  <Grid Name="WorkbenchRoot" Background="{StaticResource WindowBackground}">
   <Grid.RowDefinitions>
-   <RowDefinition Height="68" /><RowDefinition Height="*" /><RowDefinition Height="29" />
+   <RowDefinition Name="HeaderRow" Height="68" /><RowDefinition Height="*" /><RowDefinition Height="29" />
   </Grid.RowDefinitions>
   <Grid.ColumnDefinitions>
    <ColumnDefinition Name="NavigationColumn" Width="190" />
    <ColumnDefinition Width="*" />
   </Grid.ColumnDefinitions>
   <Border Grid.Row="0" Grid.ColumnSpan="2" Background="#1B2A3D" BorderBrush="#49617A" BorderThickness="0,0,0,1">
-   <Grid Margin="20,9">
-    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+   <Grid Name="HeaderLayoutGrid" Margin="20,9">
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
     <StackPanel>
      <TextBlock FontSize="22" FontWeight="Bold" Foreground="{StaticResource Gold}" Text="WoW Retail Single-Player" />
      <TextBlock FontSize="12" Foreground="{StaticResource Secondary}" Text="Your game • Your server • Your control center" />
     </StackPanel>
-    <WrapPanel Grid.Column="1" VerticalAlignment="Center">
+    <WrapPanel Name="HeaderActionsPanel" Grid.Row="0" Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Right">
      <Button Name="Rp6ReadabilityButton" Content="RP6 200% ON" Click="ToggleRp6Readability"
              Style="{StaticResource QuietAction}"
              ToolTip="Switch between large RP6 handheld controls and the original desktop layout. No Windows display or streaming settings are changed."
@@ -109,7 +109,7 @@
   <Grid Grid.Row="1" Grid.Column="1" Margin="12,10,12,10">
    <Grid.RowDefinitions><RowDefinition Height="Auto" MinHeight="47" /><RowDefinition Height="*" /></Grid.RowDefinitions>
    <Grid Grid.Row="0">
-    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
     <StackPanel>
      <TextBlock TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxHeight="45" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" Name="WorkspaceTitle" FontSize="20" FontWeight="SemiBold" Foreground="{StaticResource Gold}" Text="Overview" />
      <TextBlock TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxHeight="36" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" Name="WorkspaceSubtitle" FontSize="12" Foreground="{StaticResource Secondary}" Text="Check your setup and choose an action" />
@@ -146,6 +146,12 @@
                 <TextBlock TextWrapping="Wrap" Name="NextStepExplanation" Foreground="{StaticResource Secondary}" Margin="0,7,0,12" Text="We will use what is already configured." />
                 <WrapPanel>
                   <Button Name="NextStepButton" Content="Continue setup" Click="ContinueSetup" />
+                  <Button Name="OverviewServerShortcut" Content="Set up server" Click="OpenQuickServer"
+                          Style="{StaticResource QuietAction}"
+                          AutomationProperties.Name="Open private server setup without starting any operation"/>
+                  <Button Name="OverviewPlayersShortcut" Content="Manage players" Click="OpenQuickPlayers"
+                          Style="{StaticResource QuietAction}"
+                          AutomationProperties.Name="Open player account management without contacting any server"/>
 
                 </WrapPanel>
               </StackPanel>
@@ -577,18 +583,29 @@
               Passwords are never saved in launcher settings.
             </TextBlock>
             <TextBlock Text="SOAP administrator username" />
-            <TextBox Name="SoapUsername" HorizontalAlignment="Stretch" />
+            <TextBox Name="SoapUsername" HorizontalAlignment="Stretch" TextChanged="PlayerCredentialsChanged" AutomationProperties.Name="Restricted SOAP administrator username" />
             <TextBlock Text="SOAP administrator password" />
-            <PasswordBox Name="SoapPassword" HorizontalAlignment="Stretch" Background="{StaticResource Raised}" Foreground="White" Padding="8" Margin="0,5,0,10" />
-            <CheckBox Name="UseRemoteAccounts" Content="My SOAP server is remote; use verified SSH tunnel" Margin="0,10,0,10" Foreground="{StaticResource Foreground}" />
+            <PasswordBox Name="SoapPassword" HorizontalAlignment="Stretch" PasswordChanged="PlayerPasswordChanged" AutomationProperties.Name="Restricted SOAP administrator password" Background="{StaticResource Raised}" Foreground="White" Padding="8" Margin="0,5,0,10" />
+            <TextBlock Name="PlayerAdminReadiness" FontSize="13" Foreground="{StaticResource Secondary}"
+                       TextWrapping="Wrap" Margin="0,6,0,9"
+                       AutomationProperties.LiveSetting="Polite"
+                       Text="Step 1: enter your restricted SOAP administrator credentials."/>
+            <TextBlock Name="PlayerTransportReadiness" FontSize="12" Foreground="{StaticResource Secondary}"
+                       TextWrapping="Wrap" Margin="0,3,0,7"
+                       Text="Local mode uses loopback only. No connection has been made."/>
+            <CheckBox Name="UseRemoteAccounts" Content="My SOAP server is remote; use verified SSH tunnel" Checked="PlayerTransportChanged" Unchecked="PlayerTransportChanged" Margin="0,10,0,10" Foreground="{StaticResource Foreground}" />
             </StackPanel></Border><Border Background="{StaticResource Surface}" CornerRadius="10" BorderBrush="#43556C" BorderThickness="1" Padding="15,10" Margin="4,3,7,3" Grid.Column="1"><StackPanel VerticalAlignment="Top"><TextBlock Text="Player account username" />
-            <TextBox Name="PlayerUsername" HorizontalAlignment="Stretch" />
+            <TextBox Name="PlayerUsername" HorizontalAlignment="Stretch" TextChanged="PlayerCredentialsChanged" AutomationProperties.Name="Player account username" />
             <TextBlock Text="Player account password" />
-            <PasswordBox Name="PlayerPassword" HorizontalAlignment="Stretch" Background="{StaticResource Raised}" Foreground="White" Padding="8" Margin="0,5,0,10" />
+            <PasswordBox Name="PlayerPassword" HorizontalAlignment="Stretch" PasswordChanged="PlayerPasswordChanged" AutomationProperties.Name="Player account password" Background="{StaticResource Raised}" Foreground="White" Padding="8" Margin="0,5,0,10" />
+            <TextBlock Name="PlayerActionReadiness" FontSize="13" TextWrapping="Wrap"
+                       Foreground="{StaticResource Secondary}" Margin="0,9,0,6"
+                       AutomationProperties.LiveSetting="Polite"
+                       Text="Step 2: enter player username and password before creating or resetting."/>
             <WrapPanel Margin="0,12,0,5">
-              <Button Content="Create player account" Click="CreateAccount" />
-              <Button Content="Reset player password" Click="ResetAccount" />
-              <Button Content="List accounts" Click="ListAccounts" />
+              <Button Name="CreatePlayerAccountButton" Content="Create player account" Click="CreateAccount" IsEnabled="False" AutomationProperties.Name="Create player account after validation and approval" />
+              <Button Name="ResetPlayerPasswordButton" Content="Reset player password" Click="ResetAccount" IsEnabled="False" AutomationProperties.Name="Reset player password after validation and approval" />
+              <Button Name="ListPlayerAccountsButton" Content="List accounts" Click="ListAccounts" IsEnabled="False" AutomationProperties.Name="List player accounts with restricted credentials" />
             </WrapPanel>
             <TextBlock Name="AccountsLog" Foreground="{StaticResource Secondary}" TextWrapping="Wrap" Text="Administrator and player passwords remain in memory only." Margin="0,15" />
           </StackPanel></Border></Grid></TabItem>

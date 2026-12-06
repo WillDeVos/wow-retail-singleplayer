@@ -91,6 +91,7 @@ public partial class MainWindow : Window
             ? Path.Combine(LocalSettings.Home, "servers") : _settings.LocalServerDirectory;
         BackupFolder.Text = string.IsNullOrWhiteSpace(_settings.BackupDirectory)
             ? Path.Combine(LocalSettings.Home, "backups") : _settings.BackupDirectory;
+        RefreshPlayerFormReadiness();
         if (!skipStartup) Loaded += async (_,_) => await FirstLaunchAsync();
         Closing += (_,e) =>
         {
@@ -2527,53 +2528,96 @@ public partial class MainWindow : Window
     private RemoteProfile? AccountConnection() =>
         UseRemoteAccounts.IsChecked==true?ReadRemoteProfile():null;
 
+    // All SOAP actions share a single busy gate. A held controller A or
+    // repeated touch tap cannot overlap account creates/password resets.
+    // No action is started by merely opening the Players workspace.
+    private bool BeginPlayerAction(bool requiresPlayer)
+    {
+        if(_playerActionBusy)return false;
+        var state=CurrentPlayerFormReview();
+        if(!(requiresPlayer?state.CanMutate:state.CanList))
+        {
+            AccountsLog.Text=requiresPlayer
+                ? "Complete the administrator and player fields before this action."
+                : "Enter restricted SOAP administrator credentials before listing accounts.";
+            RefreshPlayerFormReadiness();
+            return false;
+        }
+        _playerActionBusy=true;
+        RefreshPlayerFormReadiness();
+        return true;
+    }
+
+    private void FinishPlayerAction()
+    {
+        _playerActionBusy=false;
+        RefreshPlayerFormReadiness();
+    }
+
     private async void CreateAccount(object sender,RoutedEventArgs e)
     {
+        if(_playerActionBusy || !CurrentPlayerFormReview().CanMutate)
+        {
+            RefreshPlayerFormReadiness();
+            return;
+        }
         if (ConfirmApproval(
             "Create player "+PlayerUsername.Text+" using your restricted SOAP administrator?\n"
             +"The player password is sent only to server loopback (or inside verified SSH), "
             +"and is never written to disk.",
             "Create player account",MessageBoxButton.YesNo,
             MessageBoxImage.Question)!=MessageBoxResult.Yes) return;
+        if(!BeginPlayerAction(requiresPlayer:true))return;
         try
         {
+            AccountsLog.Text="Sending one authorized player creation request.";
             var result=await _accounts.CreateAsync(PlayerUsername.Text,PlayerPassword.Password,
                 SoapUsername.Text,SoapPassword.Password,AccountConnection(),CancellationToken.None);
             AccountsLog.Text=result;
             PlayerPassword.Clear();
         }
         catch(Exception ex) { Fail("Account creation refused",ex); }
+        finally { FinishPlayerAction(); }
     }
 
     private async void ResetAccount(object sender,RoutedEventArgs e)
     {
+        if(_playerActionBusy || !CurrentPlayerFormReview().CanMutate)
+        {
+            RefreshPlayerFormReadiness();
+            return;
+        }
         if (ConfirmApproval(
             "Reset password for player "+PlayerUsername.Text+"?\n"
             +"This action changes that player's server account and cannot be undone without another reset.",
             "Confirm player password reset",MessageBoxButton.YesNo,
             MessageBoxImage.Warning)!=MessageBoxResult.Yes) return;
+        if(!BeginPlayerAction(requiresPlayer:true))return;
         try
         {
+            AccountsLog.Text="Sending one approved player password reset.";
             var result=await _accounts.ResetPasswordAsync(PlayerUsername.Text,PlayerPassword.Password,
                 SoapUsername.Text,SoapPassword.Password,AccountConnection(),CancellationToken.None);
             AccountsLog.Text=result;
             PlayerPassword.Clear();
         }
         catch(Exception ex) { Fail("Password reset refused",ex); }
+        finally { FinishPlayerAction(); }
     }
 
     private async void ListAccounts(object sender,RoutedEventArgs e)
     {
+        if(!BeginPlayerAction(requiresPlayer:false))return;
         try
         {
-            AccountsLog.Text="Querying restricted owner SOAP account service…";
+            AccountsLog.Text="Querying restricted owner SOAP account service.";
             var result=await _accounts.ListAsync(SoapUsername.Text,SoapPassword.Password,
                 AccountConnection(),CancellationToken.None);
             AccountsLog.Text=result;
         }
         catch(Exception ex) { Fail("Account listing refused",ex); }
+        finally { FinishPlayerAction(); }
     }
-
     private void OpenRepository(object sender,RoutedEventArgs e) =>
         OpenUrl("https://github.com/WillDeVos/wow-retail-singleplayer");
 
