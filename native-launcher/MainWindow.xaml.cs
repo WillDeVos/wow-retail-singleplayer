@@ -1157,7 +1157,7 @@ public partial class MainWindow : Window
     {
         _serviceObservation=state is "running" or "stopped"
             ?new ServiceObservation(SelectedService(),Platform(ServerPlatform),
-                UseSystemSudo.IsChecked==true,state):null;
+                UseSystemSudo.IsChecked==true,state,DateTimeOffset.UtcNow):null;
         RefreshServiceActionReadiness();
     }
 
@@ -2121,7 +2121,8 @@ public partial class MainWindow : Window
                 }
                 else
                 {
-                    _serviceObservation=new ServiceObservation(name,platform,systemScope,state);
+                    _serviceObservation=new ServiceObservation(name,platform,systemScope,state,
+                        DateTimeOffset.UtcNow);
                     WizardFeedback.Text=name+" reported "+state+
                         ". You can review the enabled next action above.";
                 }
