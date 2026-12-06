@@ -20,7 +20,7 @@ public static class LauncherR186AllWorkspaceProbe
         bool CorrectWideOrStressMode,bool LongOverviewWrapped,
         bool LongBackupsWrapped,bool LongPlayersWrapped,
         bool LongSettingsWrapped,bool LocalizedWizardHeaderWrapped,
-        double WizardViewportMaximumHeight,double WizardInnerScrollOffset,
+        double? WizardViewportMaximumHeight,double WizardInnerScrollOffset,
         double CompactOuterScrollOffset,bool WizardActionStillReachable,
         bool ReleaseAssetNameAccessible,bool ReleaseListDpadScroll,
         bool ReleaseListDisabledSkipped,bool PlayerFocusRestored,
@@ -218,7 +218,9 @@ public static class LauncherR186AllWorkspaceProbe
                     hostWidth,root.ActualWidth,root.ActualHeight,
                     selected,visible,safeBack,exact,responsive,
                     overviewWrapped,backupWrapped,playersWrapped,settingsWrapped,
-                    captionWrapped,wizardMax,innerOffset,outerOffset,
+                    captionWrapped,
+                    double.IsPositiveInfinity(wizardMax)?null:wizardMax,
+                    innerOffset,outerOffset,
                     actionReachable,nameAccessible,listScrolled,skipped,playerRestored,
                     touch,privileged));
             }
