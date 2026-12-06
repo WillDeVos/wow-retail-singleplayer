@@ -27,3 +27,23 @@ The all-in-one launcher already offers SHA-256 verified component downloads in *
 Original LENOVO `C:\Games\World of Warcraft` Retail version 71319, sealed `F:\WoW-Retail-Singleplayer\PlayableClients` 71240 (1780 verified files) and 71319 (1802 verified files), installed launcher/shortcuts and DELL services are explicitly untouched. No original-client authentication keys, binary reverse engineering, client-version opcode/DB2 work, runtime manipulation, live account/server/SQL/SSH actions, data deletion, installation or any PR merge. TrinityCore alone owns compatibility.
 
 **Next R178:** Check all exact final R177 hosted workflows, then advance one source-first player-facing update/recovery/server/admin behavior using synthetic native tests. Keep all PRs open draft and unmerged, one native interface, one clear next action and no forced scrollbars. Owner acceptance and real server deployment require separate explicit authorization.
+
+## Verified original native hosted acceptance — R177
+
+**Exactly tested implementation SHA:** `2148df6c536fe81e6897bf7f307d80433daf67a7`. All **nine** applicable GitHub-hosted CI workflows completed successfully for that source commit:
+
+- [R177 original server-staging policy, real WPF build and three-density UI acceptance, run 47642416677](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/47642416677) — success. **81/81 Python regression tests**, **39/39 original C# staging-policy checks** on synthetic paths/metadata, full .NET 10 native WPF Release publish and `R177_REAL_WPF_SERVER_STAGING_PASS simulated_dpi=100,125,150 synthetic_only=true`.
+- [R175 nonsecret SSH failure guidance, run 47642416727](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/47642416727) — success.
+- [R174 update/rollback readiness, run 47642416681](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/47642416681) — success.
+- [R173 guided backup/restore, run 47642416675](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/47642416675) — success.
+- [R172 in-window task hub, run 47642416709](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/47642416709) — success.
+- [R171 selected copy recovery, run 47642416672](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/47642416672) — success.
+- [R170 sealed client-copy receipt checks, run 47642416712](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/47642416712) — success.
+- [R168 native setup policy, run 47642416684](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/47642416684) — success.
+- [C++ module and public-docs safeguards, run 47642416706](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/47642416706) — success.
+
+The first R177 native CI run `47642293082` correctly failed compilation with two C# nullable-reference warnings treated as errors for a possibly-null input to `Path.IsPathFullyQualified`. We fixed original production `ServerStagePolicy.MatchesPrivateStage` to reject null/blank paths before path validation, with **no weakening of the safety checks**. The second exact-source run above passed.
+
+**Truthful boundary:** synthetic WPF geometry and state testing does NOT verify physical LENOVO monitor DPI, genuine game/client compatibility, running a live SSH session, remote SFTP upload, installing a server, performing automatic rollback or real gameplay. Both owner F: vaults, original C: client, DELL and installed launcher were untouched. R176 client-resume CI was previously green on its own draft PR #32 but was not re-triggered for source files outside its path filters in this stacked R177 PR.
+
+**R178 handover:** Verify final draft PR #33 HEAD and CI, then advance one substantial original single-window launcher usability/backup/admin/controller feature with synthetic native tests. Keep all PRs open draft and unmerged, and compatibility solely with TrinityCore. A documentation-only final commit is not independently the source-tested implementation until its own exact-head workflow result is inspected.
