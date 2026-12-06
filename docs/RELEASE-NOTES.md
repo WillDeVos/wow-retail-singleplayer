@@ -1,3 +1,9 @@
+## December 6, 2026 — R179 draft: service status expires visibly
+
+The native launcher now refreshes service-control readiness while a status snapshot is open. If the read-only server observation passes its two-minute lifetime, the Start/Stop/Restart controls visibly disable and the launcher explains that you need to select **Check status** again. The safe read-only refresh stays available, and each server-changing action still uses its existing identity checks and separate confirmation.
+
+The new offline C# assertions check the expiry boundary. The original offscreen WPF probe advances synthetic time past expiry and checks all three simulated display densities. This remains source-only pending hosted CI: no live server command, SSH session, installed launcher, client, deployment or compatibility change.
+
 ## December 6, 2026 — R178 draft: check your server's service status before changing it
 
 The original Windows launcher now guides **Server & SSH → Advanced server tools** through **Check status** first. When your pinned SSH identity is verified, a read-only query checks whether the selected worldserver or bnetserver is installed and running. Only the relevant service change can then be selected, with its own Yes/No approval. An unknown, missing, transitional, stale or mismatched status blocks service changes.
