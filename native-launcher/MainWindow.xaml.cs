@@ -328,6 +328,24 @@ public partial class MainWindow : Window
         return LauncherApprovalDialog.Ask(this,question,heading);
     }
 
+    private void BrowseStreamingAppList(object sender,RoutedEventArgs e)
+    {
+        var provider=(StreamingProvider.SelectedItem as ComboBoxItem)?.Content?.ToString()
+            ??"Sunshine";
+        var dialog=new OpenFileDialog
+        {
+            Title="Read existing "+provider+" apps.json (no changes)",
+            Filter="Streaming app list (apps.json)|apps.json",FileName="apps.json",
+            CheckFileExists=true,CheckPathExists=true,Multiselect=false,
+            RestoreDirectory=true
+        };
+        if(dialog.ShowDialog(this)!=true)return;
+        var result=StreamingHostDiscovery.ScanSelected(provider,dialog.FileName,
+            Environment.ProcessPath??string.Empty);
+        StreamingDiscoveryStatus.Text=provider+": "+result.State+" — "+result.Guidance;
+        Status("Selected streaming app list inspected read-only; no provider changes.");
+    }
+
     private void CheckStreamingEntries(object sender,RoutedEventArgs e)
     {
         // Explicit read-only inspection; never invoked automatically at startup.
