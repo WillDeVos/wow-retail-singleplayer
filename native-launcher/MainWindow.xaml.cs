@@ -252,7 +252,6 @@ public partial class MainWindow : Window
         var configured=host.Length>0 && user.Length>0 && fingerprint.StartsWith("SHA256:",StringComparison.Ordinal)
             && int.TryParse(ServerPort.Text,out var port) && port is >0 and <=65535;
         var hasKey=configured && File.Exists(ServerKeyPath.Text.Trim());
-        var compatible=hasCopy && _selectedCopy!.Version==LauncherConstants.PinnedServerClientBuild;
         OverviewClient.Text=hasCopy ? _selectedCopy!.Version+" (verified)" : "Not yet preserved";
         OverviewServer.Text=!configured ? "Not configured" :
             !hasKey ? "Sign-in setup needed" :
@@ -265,12 +264,7 @@ public partial class MainWindow : Window
             : hasKey ? "○ Server: saved details found; test SSH sign-in"
             : configured ? "○ Server: finish secure SSH sign-in"
             : "○ Server: choose a Windows or Linux server";
-        SetupCompatibilityStatus.Text=compatible
-            ? "○ Compatibility: build number matches; a real game login is still required"
-            : hasCopy
-                ? "⚠ Compatibility: saved client "+_selectedCopy!.Version+
-                    " differs from the current TrinityCore build "+LauncherConstants.PinnedServerClientBuild
-                : "○ Compatibility: will check after selecting your saved client";
+        SetupCompatibilityStatus.Text="⚠ client/server version unsupported. A matching build number does not establish upstream support; server preparation remains available.";
         if (!hasCopy)
         {
             NextStepTitle.Text="Find or select your existing game";
@@ -290,12 +284,12 @@ public partial class MainWindow : Window
             NextStepButton.Content="Test server connection";RailNextAction.Text=NextStepTitle.Text; return;
         }
         NextStepTitle.Text=_serverSetupReviewed
-            ? "Server prepared - awaiting compatible components"
+            ? "Server prepared - client/server version unsupported"
             : _serverInspected
                 ? "Continue server preparation"
                 : "Inspect your connected server";
         NextStepExplanation.Text=_serverSetupReviewed
-            ? "SSH and safe preparation have been saved. A compatible server release is not published yet; gameplay is not ready."
+            ? "SSH and safe preparation are saved. client/server version unsupported; gameplay waits for an upstream-supported version."
             : _serverInspected
                 ? "Next: check or prepare your private server workspace. Gameplay compatibility is a separate requirement."
                 : "SSH works. Next: inspect services and tools read-only. You can retry an inspection error without losing progress.";
@@ -597,11 +591,7 @@ public partial class MainWindow : Window
         {
             ClientStatus.Text="Select a fully verified retail copy first."; return;
         }
-        var matches=_selectedCopy.Version==LauncherConstants.PinnedServerClientBuild;
-        var note=matches
-            ? "Client build equals pinned TrinityCore authentication build. Full game login still requires a verified server and loader."
-            : $"Client {_selectedCopy.Version} does NOT match the current pinned server {LauncherConstants.PinnedServerClientBuild}. "
-            +"Your preserved files are safe; do not claim gameplay compatibility.";
+        var note=$"client/server version unsupported. Selected client {_selectedCopy.Version}; server source pin {LauncherConstants.PinnedServerClientBuild}. Upstream support is not verified. Server preparation remains available.";
         ClientStatus.Text=note;
         CompatibilityNote.Text=note;
         RefreshSetupGuide();
@@ -1023,11 +1013,7 @@ public partial class MainWindow : Window
                     ? "Private staging folder: not yet prepared"
                     : "Private staging folder: not checked";
             ServerCompatibilityNotice.Text=
-                "Gameplay is NOT ready. Your saved client "+
-                (_selectedCopy?.Version??"not yet selected")+
-                " is not a verified match for TrinityCore "+
-                LauncherConstants.PinnedServerClientBuild+
-                ". This does not block preparing or managing the server.";
+                "client/server version unsupported. Your saved client/server combination has no verified upstream support. This does not block safe server preparation or management.";
             WizardReadyNext.Text="Your preparation can be saved now. No verified compatible Linux server package is published yet. When available, return to Downloads & updates to stage a matching server package safely.";
         }
         else
