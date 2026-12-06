@@ -273,6 +273,12 @@ public partial class MainWindow : Window
         var hasKey=configured && File.Exists(ServerKeyPath.Text.Trim());
         var compatible=hasCopy && _selectedCopy!.Version==LauncherConstants.PinnedServerClientBuild;
         var savedCopyUnavailable=!hasCopy && !string.IsNullOrWhiteSpace(_settings.SelectedClientCopy);
+        CopyRecoveryPanel.Visibility=savedCopyUnavailable
+            ? Visibility.Visible : Visibility.Collapsed;
+        if (savedCopyUnavailable)
+            CopyRecoveryText.Text="Your selected client copy is missing or its receipt is invalid. "
+                +"Reconnect the drive and retry, or locate an exact verified version folder. "
+                +"Another version will never be selected automatically.";
         OverviewClient.Text=hasCopy ? _selectedCopy!.Version+" (verified)" :
             savedCopyUnavailable ? "Selected copy unavailable — choose a verified version" : "Not yet preserved";
         OverviewServer.Text=!configured ? "Not configured" :
@@ -559,47 +565,70 @@ public partial class MainWindow : Window
 
     private void RefreshCopies(object sender,RoutedEventArgs e) => RefreshCopiesInternal();
 
-    private void FindExistingCopy(object sender,RoutedEventArgs e)
+    private void RetrySavedCopy(object sender,RoutedEventArgs e)
     {
-        var dialog=new OpenFolderDialog { Title="Select an existing verified retail copy or its parent folder" };
-        if (dialog.ShowDialog(this)!=true) return;
-        var receipt=_client.ReadReceipt(dialog.FolderName)
-            ?? _client.ListCopies(dialog.FolderName).FirstOrDefault(c=>c.FullSha256Verified);
-        if (receipt==null || !receipt.FullSha256Verified)
+        // Read-only retry; neither moves game files nor selects an alternative.
+        RefreshCopiesInternal();
+        if (_selectedCopy is null)
+            Status("Selected copy still unavailable. Reconnect its drive or locate its exact folder.");
+        else
+            Status("Selected verified client recovered: "+_selectedCopy.Version);
+    }
+
+    private bool ApplyExplicitVerifiedCopy(ClientCopyReceipt? receipt)
+    {
+        var choice=VaultRecoveryPolicy.Decide(_settings.SelectedClientCopy,receipt);
+        if (choice==VaultRecoveryAction.RejectUnverified)
         {
-            MessageBox.Show(this,"This folder has no completed launcher SHA-256 verification receipt. No files were changed.",
-                "Existing copy not verified",MessageBoxButton.OK,MessageBoxImage.Information);
-            return;
+            MessageBox.Show(this,
+                "This exact folder has no complete verified launcher receipt. "
+                +"Select the versioned client folder itself; no files were changed.",
+                "Client copy not verified",MessageBoxButton.OK,MessageBoxImage.Information);
+            return false;
         }
-        _selectedCopy=receipt;
+        if (choice==VaultRecoveryAction.ConfirmExplicitVersionChange)
+        {
+            var previous=Path.GetFileName(_settings.SelectedClientCopy.TrimEnd(
+                Path.DirectorySeparatorChar,Path.AltDirectorySeparatorChar));
+            var selected=Path.GetFileName(receipt!.CopyRoot);
+            if (MessageBox.Show(this,
+                "Saved selection: "+previous+"\n"
+                +"New selection: "+selected+"\n\n"
+                +"Switch to this verified copy? Your other preserved versions will not "
+                +"be moved, replaced or deleted.",
+                "Confirm explicit client version change",
+                MessageBoxButton.YesNo,MessageBoxImage.Question)!=MessageBoxResult.Yes)
+                return false;
+        }
+        _selectedCopy=receipt!;
+        _settings.SelectedClientCopy=receipt!.CopyRoot;
         CopyDestination.Text=Path.GetDirectoryName(receipt.CopyRoot)!;
-        _settings.SelectedClientCopy=receipt.CopyRoot;
         SaveSettings();
         RefreshCopiesInternal();
         CheckSpaceInternal();
         CheckCompatibility(null!,null!);
-        Status("Existing verified client selected without copying: "+receipt.Version);
+        Status("Explicitly selected verified client: "+receipt.Version);
+        return true;
+    }
+
+    private void FindExistingCopy(object sender,RoutedEventArgs e)
+    {
+        // A parent directory may contain multiple historical builds. Never
+        // quietly select the first child or choose a version without consent.
+        var dialog=new OpenFolderDialog {
+            Title="Select the exact retail-<version>-<date>-<id> verified copy folder"
+        };
+        if (dialog.ShowDialog(this)!=true) return;
+        ApplyExplicitVerifiedCopy(_client.ReadReceipt(dialog.FolderName));
     }
 
     private void SelectCopy(object sender,RoutedEventArgs e)
     {
         if (SavedCopiesList.SelectedItem is not CopyChoice choice)
         {
-            MessageBox.Show(this,"Select a saved client copy from the list."); return;
+            MessageBox.Show(this,"Select a preserved client copy from the list."); return;
         }
-        var actual=_client.ReadReceipt(choice.Receipt.CopyRoot);
-        if (actual is null || !actual.FullSha256Verified)
-        {
-            MessageBox.Show(this,"This copy is incomplete or its receipt cannot be validated. Resume first.");
-            return;
-        }
-        _selectedCopy=actual;
-        _settings.SelectedClientCopy=actual.CopyRoot;
-        SaveSettings();
-        OverviewClient.Text=actual.Version+" (verified copy)";
-        ClientStatus.Text="Selected "+actual.Version+" · "+actual.CopyRoot;
-        CheckCompatibility(null!,null!);
-        RefreshSetupGuide();
+        ApplyExplicitVerifiedCopy(_client.ReadReceipt(choice.Receipt.CopyRoot));
     }
 
     private void CheckCompatibility(object sender,RoutedEventArgs e)
