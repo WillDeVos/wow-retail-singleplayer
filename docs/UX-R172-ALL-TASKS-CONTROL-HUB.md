@@ -11,7 +11,7 @@ The player should be able to do everything this project **actually implements** 
 - Add a prominent but secondary **All tasks · Ctrl+K** button in the header, plus a searchable, keyboard-accessible task hub as a compact overlay *inside the same existing WPF window*. It opens without contacting the network, finding game folders or changing account/server state.
 - Add an independently tested first-party `LauncherTaskCatalog.cs`. Its ten deliberately bounded, currently implemented destinations cover all **eight** existing workspaces: Overview/readiness, client versions and safe copying, release/update review, server setup and service review, SSH console, backup/restore, private player accounts, and settings/source. Each task has a plain-language name, succinct description, stable ID and searchable synonyms. Unknown IDs and empty/no-result queries cannot trigger actions or choose arbitrary tabs.
 - Ctrl+K toggles the hub; the search box receives focus; typing filters tasks; Enter selects the first matching result; Esc or Close dismisses it without changing workspaces. Search has a visible no-matches state. Buttons, descriptions and empty state have keyboard/screen-reader labels; no new window, scrollbars, dropdowns for a wizard's next step, or ninth workspace were added. The original Tools popup still works.
-- Choosing a result **only navigates** to an existing workspace. The SSH terminal still uses its current pinned-key/session verification route. No privileged action, update, game login, backup, player-account mutation or client copy starts just by opening the hub, typing or navigating.
+- Opening and searching are read-only. Choosing an ordinary result navigates to its existing workspace, retaining its individual approvals. **Selecting SSH terminal is itself an explicit user action** which calls the existing pinned-key connector only after its verified-session gate; an unmet gate redirects to Server setup with the actual error. No update, game login, backup, player-account mutation or client copy starts just by opening the hub or typing.
 
 This is a way to discover **implemented controls**, not a claim that disabled solo gameplay, controller configuration or unsupported Retail builds have become playable.
 
@@ -27,3 +27,17 @@ This is a way to discover **implemented controls**, not a claim that disabled so
 ## Next improvement
 
 Verify actual GitHub CI and fix real failures. Then continue the single-window control-center vision with readable readiness, safe update/rollback guidance and controller/solo UI **only when implemented**, backed by real native WPF and synthetic tests. Keep all draft PRs unmerged and retain the original server/client preservation gates.
+
+## Actual hosted test result for R172
+
+Source commit `d16dfd876611ac423750a0a4ec8f357347e5fe95` passed **all five** GitHub-hosted CI workflows:
+
+- [R172 Windows original WPF task hub, run 47627049596](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/47627049596) — success. **52 Python source tests passed**, original pure C# catalogue tests `R172_TASK_CATALOG_PASS checks=25 workspaces=8`, original native WPF published successfully, and real WPF layout reported `R172_REAL_WPF_ALL_TASKS_PASS simulated_dpi=100,125,150 tasks=10 synthetic_only=true`.
+- [R171 original client recovery QA, run 47627049621](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/47627049621) — success.
+- [R170 sealed client vault QA, run 47627049588](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/47627049588) — success.
+- [R168 setup wizard and WPF QA, run 47627049578](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/47627049578) — success.
+- [Original cross-platform module and public-docs checks, run 47627049617](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/47627049617) — success.
+
+A first R172 run `47626946472` correctly failed because a synthetic test expected only one result for `restore`, although both client recovery and backups legitimately matched. The test was corrected to require the backup/restore task first without hiding the other relevant result. Later small wording/diagnostic changes are source-only and must have their own final head workflow results checked before full current-HEAD success is claimed.
+
+**R173 handover direction:** Keep improving the **single in-app experience**: next focus on actionable safe update status, coherent server/backup/account task guidance, then owner-readable controller/solo configuration guidance only when actual supported feature code exists. Never imply version compatibility, merge, deploy or write to owner's protected client vault/DELL.
