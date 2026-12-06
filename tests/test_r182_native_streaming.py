@@ -22,7 +22,9 @@ NS="{http://schemas.microsoft.com/winfx/2006/xaml/presentation}"
 class R182(unittest.TestCase):
     def test_real_five_information_dialogs_now_first_party(self):
         self.assertNotIn("MessageBox.Show(this,",MAIN)
-        self.assertEqual(MAIN.count("ShowLauncherNotice("),7) # 5 invocations and 2 wrappers
+        self.assertEqual(MAIN.count("ShowLauncherNotice("),8) # 5 legacy invocations, 2 wrappers, 1 guarded RP6 QA notice
+        self.assertIn("if(!LauncherRuntimeChannel.AllowInPlaceUpdate)",MAIN)
+        self.assertIn("RP6 portable QA: updates disabled",MAIN)
         self.assertIn("LauncherNoticeDialog.Show(this,message,heading)",MAIN)
         self.assertIn("if(buttons!=MessageBoxButton.OK)",MAIN)
         self.assertEqual(MAIN.count("ConfirmApproval(")-1,13)
