@@ -26,3 +26,19 @@ R173 made backup and restore paths understandable. R174 makes package download/u
 Original Battle.net client `C:\Games\World of Warcraft` remains version 12.1.7.71319. Two verified F: vault copies remain separately preserved: 71240 (1780 verified files) and 71319 (1802 verified files). DELL, player accounts, firewall, databases and installed launcher are untouched. No original-client authentication keys, unsupported build protocol/DB2 engineering, game patches or client reverse engineering.
 
 **Next R175:** inspect exact current PR head/CI, fix any real failure; continue source-first single-window UX with a genuinely safe launcher recovery/updates review and later controller/solo UI when actual features exist. Keep all PRs draft and unmerged, and never describe file presence as a verified automatic rollback path.
+
+## Verified original hosted Windows acceptance — R174
+
+**Exact tested source commit:** `21f4ad613e8daa1d3eeb0499c8386e409c46decc` including the genuine WPF and pure original C# implementations. All **seven** GitHub-hosted workflows completed successfully for that SHA.
+
+- [R174 original native Release readiness and rollback QA, run 47628995886](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/47628995886) — **success**. **66/66 Python source regression tests**, **35/35 C# original policy checks** using synthetic metadata/launcher filenames, full WPF win-x64 Release publish and original offscreen WPF visual-tree geometry `R174_ORIGINAL_WPF_UPDATE_REVIEW_PASS simulated_dpi=100,125,150 synthetic_only=true`.
+- [R173 guided backup/restore and WPF QA, run 47628995934](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/47628995934) — success.
+- [R172 in-window All Tasks hub, run 47628995960](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/47628995960) — success.
+- [R171 selected version recovery, run 47628995882](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/47628995882) — success.
+- [R170 sealed client-vault receipt integrity, run 47628995880](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/47628995880) — success.
+- [R168 native setup policy, run 47628995870](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/47628995870) — success.
+- [Hosted C++ modules and public documentation QA, run 47628995872](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/47628995872) — success.
+
+The three WPF scaled views are **simulated logical viewport sizes** (1920×1080 at 100%, 1536×864 at 125%, 1280×720 at 150%), not physical monitor scaling on LENOVO. The C# recovery test uses disposable fake executable files only and does not verify a real rollback image. Neither install nor rollback is authorized or executed.
+
+**R175 forward handover:** Verify the latest R174 draft head and rerun CI; then advance a clearly reviewed native **launcher-only** recovery path or player-readable component update plan without skipping checks or modifying clients/DELL. Maintain one safe next action, minimal scrolling and controller/solo UI only where actual feature code exists. Keep all PRs draft/unmerged; leave TrinityCore client compatibility exclusively to upstream.
