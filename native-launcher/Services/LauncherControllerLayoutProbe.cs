@@ -6,7 +6,7 @@ namespace WoWRetailLauncher.Services;
 public static class LauncherControllerLayoutProbe
 {
     public sealed record Scenario(int ScalePercent,bool TouchTargets,bool FocusVisible,
-        bool HubDismissesOnB,bool AInvokesExistingClick,bool RootBackSafe);
+        bool HubDismissesOnB,bool AInvokesExistingClick,bool WorkspaceBackWorks,bool RootBackSafe);
     public sealed record Report(bool Passed,bool SyntheticOnly,
         int ViewportsChecked,IReadOnlyList<Scenario> Scenarios);
 
@@ -43,17 +43,23 @@ public static class LauncherControllerLayoutProbe
                 var onClose=window.ControllerFocusedNameForQa=="HubCloseButton";
                 window.ControllerActionForQa(LauncherPadAction.Activate);
                 var activated=onClose && !window.AllTasksOverlay.IsVisible;
+                window.MainTabs.SelectedIndex=0;
+                window.ResetControllerHistoryForQa();
+                window.MainTabs.SelectedItem=window.SettingsTab;
+                window.ControllerActionForQa(LauncherPadAction.Back);
+                var workBack=window.MainTabs.SelectedIndex==0;
+                window.ResetControllerHistoryForQa();
                 window.ControllerActionForQa(LauncherPadAction.Back);
                 var rootSafe=window.MainTabs.SelectedIndex==0 &&
                     !window.AllTasksOverlay.IsVisible;
                 scenarios.Add(new Scenario(scale,touch,visual,dismissed,
-                    activated,rootSafe));
+                    activated,workBack,rootSafe));
             }
             finally{window.Close();}
         }
         return new Report(scenarios.Count==3 && scenarios.All(x=>
             x.TouchTargets && x.FocusVisible && x.HubDismissesOnB
-            && x.AInvokesExistingClick && x.RootBackSafe),
+            && x.AInvokesExistingClick && x.WorkspaceBackWorks && x.RootBackSafe),
             true,scenarios.Count,scenarios);
     }
 }

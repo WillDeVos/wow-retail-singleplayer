@@ -23,6 +23,8 @@ public sealed class LauncherPadPolicy
         if (!_initialized)
         {
             _previous=buttons;
+            _repeatingDirection=(ushort)(buttons&Directions);
+            _nextRepeatAt=milliseconds+340;
             _initialized=true;
             return LauncherPadAction.None;
         }

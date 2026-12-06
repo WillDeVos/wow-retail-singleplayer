@@ -192,4 +192,9 @@ public partial class MainWindow
     // a game installation, SSH, network, streaming providers or profile writes.
     internal void ControllerActionForQa(LauncherPadAction action)=>ApplyControllerAction(action);
     internal string? ControllerFocusedNameForQa=>_controllerFocusedButton?.Name;
+    internal void ResetControllerHistoryForQa()
+    {
+        _workspaceBackStack.Clear();
+        _trackedWorkspace=MainTabs.SelectedIndex;
+    }
 }

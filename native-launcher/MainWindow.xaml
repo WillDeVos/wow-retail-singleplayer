@@ -648,7 +648,7 @@
                   Click="CloseTaskHub" Style="{StaticResource QuietAction}"
                   AutomationProperties.Name="Close launcher task hub" />
         </Grid>
-        <TextBox Name="HubSearchBox" Grid.Row="1" FontSize="15" MinHeight="38"
+        <TextBox Name="HubSearchBox" Grid.Row="1" FontSize="15" MinHeight="44"
                  VerticalContentAlignment="Center" Padding="12,4" Margin="0,0,0,8"
                  ToolTip="Search all launcher work areas. Press Enter to open the first result."
                  AutomationProperties.Name="Search launcher tasks"

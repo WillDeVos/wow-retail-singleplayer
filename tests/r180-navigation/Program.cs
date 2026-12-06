@@ -27,6 +27,13 @@ Check(policy.Sample(0,610)==LauncherPadAction.None,"reconnect release harmless")
 Check(policy.Sample(LauncherPadPolicy.ButtonB,620)==LauncherPadAction.Back,
     "fresh B after reconnect returns once");
 policy.Reset();
+Check(policy.Sample(LauncherPadPolicy.DpadDown,700)==LauncherPadAction.None,
+    "connected with held Dpad does not instantly move");
+Check(policy.Sample(LauncherPadPolicy.DpadDown,730)==LauncherPadAction.None,
+    "held Dpad only repeats after initial guard interval");
+Check(policy.Sample(LauncherPadPolicy.DpadDown,1041)==LauncherPadAction.Down,
+    "held Dpad resumes at bounded repeat delay");
+policy.Reset();
 Check(policy.Sample(0,0)==LauncherPadAction.None,"fresh Dpad baseline");
 Check(policy.Sample(LauncherPadPolicy.DpadDown,10)==LauncherPadAction.Down,"first Dpad down");
 Check(policy.Sample(LauncherPadPolicy.DpadDown,100)==LauncherPadAction.None,
