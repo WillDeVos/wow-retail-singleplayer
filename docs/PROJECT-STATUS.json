@@ -939,5 +939,26 @@
     "hosted_legacy_desktop_probe_reconciliation": "R193 correction pending final CI",
     "live_apollo_restart_performed": false,
     "wow_clients_or_dell_modified": false
+  },
+  "r194_native_server_player_ux": {
+    "evidence_date": "2026-12-06",
+    "source_base_sha": "f28b7a7079e1ba443cec70c6b5767d89426b17f3",
+    "original_wpf_overview_server_shortcut_source": true,
+    "original_wpf_overview_player_shortcut_source": true,
+    "player_soap_form_nonsecret_readiness_source": true,
+    "player_async_single_flight_source": true,
+    "original_server_ssh_and_confirmation_policies_preserved": true,
+    "compiled_native_player_policy_local_assertions": 23,
+    "native_1920x1080_screenshot_source": "Windows-hosted synthetic original-WPF renderer",
+    "screenshots_required": 9,
+    "actual_hosted_screenshot_validation": "pending CI",
+    "physical_rp6_acceptance_passed": false,
+    "source_review_draft_pr": "pending",
+    "native_034_published_release": false,
+    "installed_lenovo_034_verified": false,
+    "original_clients_modified": false,
+    "dell_contacted": false,
+    "live_apollo_restart_performed": false,
+    "real_soap_ssh_account_operation_performed": false
   }
 }

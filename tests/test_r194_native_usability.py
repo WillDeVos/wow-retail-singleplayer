@@ -1,0 +1,102 @@
+"""R194: original WPF server/player usability and strictly synthetic imagery."""
+import pathlib
+import unittest
+import xml.etree.ElementTree as ET
+
+ROOT=pathlib.Path(__file__).resolve().parents[1]
+def read(path):
+    return (ROOT/path).read_text(encoding="utf-8-sig")
+
+class R194NativeUsability(unittest.TestCase):
+    def test_exact_native_version(self):
+        self.assertIn("<Version>0.3.4</Version>",read("native-launcher/WoWRetailLauncher.csproj"))
+        self.assertIn("0.3.4-native-preview",read("native-launcher/Models/LauncherModels.cs"))
+
+    def test_workspaces_preserved_and_quick_actions_safe(self):
+        root=ET.fromstring(read("native-launcher/MainWindow.xaml"))
+        for name,handler in (("OverviewServerShortcut","OpenQuickServer"),
+                             ("OverviewPlayersShortcut","OpenQuickPlayers")):
+            matches=[x for x in root.iter() if x.attrib.get("Name")==name]
+            self.assertEqual(len(matches),1)
+            self.assertEqual(matches[0].attrib["Click"],handler)
+        src=read("native-launcher/MainWindow.PlayerUsability.cs")
+        self.assertIn("MainTabs.SelectedItem=ServersTab;",src)
+        self.assertIn("MainTabs.SelectedItem=AccountsTab;",src)
+        self.assertIn("FocusAndReveal(SoapUsername)",src)
+        self.assertIn("FocusAndReveal(ServerHost)",src)
+        self.assertNotIn("RunAsync(",src)
+        self.assertNotIn("CreateAsync(",src)
+        self.assertNotIn("ResetPasswordAsync(",src)
+        self.assertNotIn("Process.Start(",src)
+
+    def test_player_fields_have_live_nonsecret_guidance(self):
+        root=ET.fromstring(read("native-launcher/MainWindow.xaml"))
+        expected={"SoapUsername":"TextChanged","SoapPassword":"PasswordChanged",
+                  "PlayerUsername":"TextChanged","PlayerPassword":"PasswordChanged"}
+        for name,evt in expected.items():
+            items=[x for x in root.iter() if x.attrib.get("Name")==name]
+            self.assertEqual(len(items),1)
+            self.assertEqual(items[0].attrib[evt],
+                "PlayerCredentialsChanged" if evt=="TextChanged" else "PlayerPasswordChanged")
+        for name in ("PlayerAdminReadiness","PlayerActionReadiness",
+                     "PlayerTransportReadiness"):
+            self.assertEqual(len([x for x in root.iter() if x.attrib.get("Name")==name]),1)
+        for name in ("CreatePlayerAccountButton","ResetPlayerPasswordButton",
+                     "ListPlayerAccountsButton"):
+            items=[x for x in root.iter() if x.attrib.get("Name")==name]
+            self.assertEqual(len(items),1)
+            self.assertEqual(items[0].attrib["IsEnabled"],"False")
+        source=read("native-launcher/MainWindow.PlayerUsability.cs")
+        self.assertIn("PlayerAccounts.ValidatePlayer(",source)
+        self.assertIn("CurrentPlayerFormReview()",source)
+        self.assertIn("!string.IsNullOrEmpty(SoapPassword.Password)",source)
+        self.assertIn("ListPlayerAccountsButton.IsEnabled=result.CanList;",source)
+        self.assertIn("CreatePlayerAccountButton.IsEnabled=result.CanMutate;",source)
+
+    def test_all_async_soap_actions_are_single_flight_and_approval_preserved(self):
+        src=read("native-launcher/MainWindow.xaml.cs")
+        self.assertIn("private bool BeginPlayerAction(bool requiresPlayer)",src)
+        self.assertIn("if(_playerActionBusy)return false;",src)
+        self.assertIn("private void FinishPlayerAction()",src)
+        self.assertIn("if(!BeginPlayerAction(requiresPlayer:true))return;",src)
+        self.assertIn("if(!BeginPlayerAction(requiresPlayer:false))return;",src)
+        self.assertEqual(src.count("finally { FinishPlayerAction(); }"),3)
+        self.assertIn('"Create player account",MessageBoxButton.YesNo',src)
+        self.assertIn('"Confirm player password reset",MessageBoxButton.YesNo',src)
+        self.assertIn("AccountConnection()",src)
+        self.assertIn("PlayerPassword.Clear();",src)
+        self.assertNotIn("SoapPassword.Clear()",src)
+
+    def test_synthetic_screenshot_gate_never_reads_owner_device(self):
+        src=read("native-launcher/Services/LauncherR194SyntheticScreenshotProbe.cs")
+        self.assertIn('Environment.GetEnvironmentVariable("GITHUB_ACTIONS")!="true"',src)
+        self.assertIn('Environment.GetEnvironmentVariable("RUNNER_TEMP")',src)
+        self.assertIn("new MainWindow(skipStartup:true)",src)
+        self.assertIn("RenderTargetBitmap",src)
+        self.assertIn("VisualBrush(owner.WorkbenchRoot)",src)
+        self.assertIn("new PngBitmapEncoder()",src)
+        self.assertIn("WidthPixels=1920",src)
+        self.assertIn("HeightPixels=1080",src)
+        self.assertIn("results.Count==9",src)
+        self.assertIn("PhysicalRp6Accepted",src)
+        self.assertIn("owner.ServerKeyPath.Text=\"\";",src)
+        self.assertIn("owner.SoapPassword.Clear();",src)
+        self.assertIn("owner.PlayerPassword.Clear();",src)
+        self.assertNotIn("Download",src)
+
+    def test_native_test_entrypoints_real_wpf_and_controller(self):
+        src=read("native-launcher/Services/LauncherR194PlayerUxProbe.cs")
+        app=read("native-launcher/App.xaml.cs")
+        self.assertIn("new MainWindow(skipStartup:true)",src)
+        self.assertIn("SetControllerFocusForQa(owner.OverviewServerShortcut)",src)
+        self.assertIn("SetControllerFocusForQa(owner.OverviewPlayersShortcut)",src)
+        self.assertIn("ControllerActionForQa(LauncherPadAction.Activate)",src)
+        self.assertIn("ControllerActionForQa(LauncherPadAction.Back)",src)
+        self.assertIn("SetPlayerBusyForQa(true)",src)
+        self.assertIn("PlayerListEnabledForQa",src)
+        self.assertIn("PlayerMutationsEnabledForQa",src)
+        self.assertIn("--r194-player-ux-report",app)
+        self.assertIn("--r194-synthetic-screenshots",app)
+
+if __name__=="__main__":
+    unittest.main()

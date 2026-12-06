@@ -54,7 +54,45 @@ public partial class App : Application
             }
             return;
         }
-        if (e.Args.Length==2 && e.Args[0]=="--r192-rp6-legibility-report")
+        if (e.Args.Length==2 && e.Args[0]=="--r194-player-ux-report")
+        {
+            ShutdownMode=ShutdownMode.OnExplicitShutdown;
+            try
+            {
+                var report=LauncherR194PlayerUxProbe.Run();
+                var path=System.IO.Path.GetFullPath(e.Args[1]);
+                if(System.IO.File.Exists(path))throw new IOException("Report exists.");
+                System.IO.File.WriteAllText(path,
+                    System.Text.Json.JsonSerializer.Serialize(report));
+                Shutdown(report.Passed?0:1);
+            }
+            catch(Exception ex)
+            {
+                var path=System.IO.Path.GetFullPath(e.Args[1]);
+                if(!System.IO.File.Exists(path))
+                    System.IO.File.WriteAllText(path,
+                        System.Text.Json.JsonSerializer.Serialize(new
+                        {Passed=false,SyntheticOnly=true,ErrorType=ex.GetType().Name}));
+                Shutdown(2);
+            }
+            return;
+        }        if (e.Args.Length==2 && e.Args[0]=="--r194-synthetic-screenshots")
+        {
+            ShutdownMode=ShutdownMode.OnExplicitShutdown;
+            try
+            {
+                var report=LauncherR194SyntheticScreenshotProbe.Run(e.Args[1]);
+                Shutdown(report.Passed?0:1);
+            }
+            catch(Exception ex)
+            {
+                // Hosted-only diagnostics: category, not private server or account data.
+                System.Console.Error.WriteLine("R194_SCREENSHOT_PROBE_FAILED: "
+                    +ex.GetType().Name);
+                Shutdown(2);
+            }
+            return;
+        }        if (e.Args.Length==2 && e.Args[0]=="--r192-rp6-legibility-report")
         {
             ShutdownMode=ShutdownMode.OnExplicitShutdown;
             try
