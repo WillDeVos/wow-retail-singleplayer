@@ -3,6 +3,7 @@ using WoWRetailLauncher.Services;
 // Production policy compiled on the GitHub-hosted Windows runner.
 // No external connectivity or game/owner file operations are permitted.
 var checks=0;
+var now=new DateTimeOffset(2026,12,6,12,0,0,TimeSpan.Zero);
 void Check(bool ok,string name)
 {
     if(!ok) throw new InvalidOperationException("R178_SERVICE_POLICY_FAIL: "+name);
@@ -10,11 +11,11 @@ void Check(bool ok,string name)
 }
 ServiceObservation Observation(string service="worldserver",
     string platform="Linux",bool system=false,string state="running")
-    =>new(service,platform,system,state);
+    =>new(service,platform,system,state,now);
 ServiceActionReadiness Decide(ServiceObservation? last=null,
     bool auth=true,bool same=true,bool busy=false,
     string service="worldserver",string platform="Linux",bool sudo=false)
-    =>ServerServiceActionPolicy.Review(auth,same,busy,service,platform,sudo,last);
+    =>ServerServiceActionPolicy.Review(auth,same,busy,service,platform,sudo,last,now);
 void NoChanges(ServiceActionReadiness plan,string name)
     =>Check(!plan.CanStart&&!plan.CanStop&&!plan.CanRestart,name);
 
@@ -63,6 +64,16 @@ Check(windows.CanStart && !windows.CanStop && !windows.CanRestart,
 var sudoLinux=Decide(Observation("worldserver","Linux",true,"running"),sudo:true);
 Check(sudoLinux.CanStop && sudoLinux.CanRestart && !sudoLinux.CanStart,
     "separate Linux system scope status accepted only in its scope");
+
+Check(!ServerServiceActionPolicy.Review(true,true,false,"worldserver","Linux",false,
+    Observation() with { CheckedAtUtc=now.AddMinutes(-3) },now).CanStart,
+    "service status expired after two minutes");
+Check(!ServerServiceActionPolicy.Review(true,true,false,"worldserver","Linux",false,
+    Observation() with { CheckedAtUtc=now.AddSeconds(1) },now).CanStop,
+    "future observation refused");
+Check(ServerServiceActionPolicy.Review(true,true,false,"worldserver","Linux",false,
+    Observation() with { CheckedAtUtc=now.AddMinutes(-2) },now).CanStop,
+    "exact two-minute observation remains valid");
 
 // The Linux status command reports BOTH LoadState and ActiveState. A unit that
 // isn't loaded cannot be used as evidence for safe start/stop.
