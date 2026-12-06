@@ -153,7 +153,9 @@
               </StackPanel>
             </Border>
             <Border BorderBrush="#596A80" BorderThickness="1" CornerRadius="9" Padding="16" Margin="0,16,0,0">
-              <TextBlock Name="CompatibilityNote" Foreground="{StaticResource Secondary}" Text="Client build 12.1.7.71240 is not yet a verified match for TrinityCore 12.1.5.70961. Copies are safe; gameplay needs a matching server." />
+              <TextBlock Name="CompatibilityNote" Foreground="{StaticResource Secondary}"
+                         TextWrapping="Wrap"
+                         Text="Client support depends on an officially verified TrinityCore server. The game copies are safe, but gameplay is not ready." />
             </Border>
 </StackPanel></StackPanel></Border></Grid></Grid></TabItem>
       <TabItem Header="My Client" Name="ClientTab">
@@ -180,6 +182,23 @@
                </ContextMenu></Button.ContextMenu>
               </Button>
             </WrapPanel>
+            <Border Name="CopyRecoveryPanel" Visibility="Collapsed"
+                    Background="#37312B" BorderBrush="#B99B69" BorderThickness="1"
+                    CornerRadius="8" Padding="10,8" Margin="0,8,0,0">
+              <StackPanel>
+                <TextBlock Name="CopyRecoveryText" Foreground="#F6DFC1"
+                           FontSize="12" TextWrapping="Wrap"
+                           Text="Selected copy unavailable. Reconnect its drive or locate that exact verified copy folder." />
+                <WrapPanel Margin="0,6,0,0">
+                  <Button Name="RetrySavedCopyButton" Content="Retry saved copy"
+                          Click="RetrySavedCopy" Style="{StaticResource QuietAction}"
+                          AutomationProperties.Name="Retry verification of the previously selected copy" />
+                  <Button Name="LocateSavedCopyButton" Content="Locate verified copy"
+                          Click="FindExistingCopy" Style="{StaticResource QuietAction}"
+                          AutomationProperties.Name="Locate an exact verified client copy folder" />
+                </WrapPanel>
+              </StackPanel>
+            </Border>
             </StackPanel></Border><Border Background="{StaticResource Surface}" CornerRadius="10" BorderBrush="#43556C" BorderThickness="1" Padding="15,10" Margin="4,3,7,3" Grid.Column="1" VerticalAlignment="Top"><StackPanel VerticalAlignment="Top"><TextBlock Style="{StaticResource SectionTitle}" Margin="0,0,0,8">Choose where to save your playable copy</TextBlock>
             <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,8">Choose a destination for a new copy, or select an existing verified copy below.</TextBlock>
             <ListBox Name="DestinationList" Height="36" Background="{StaticResource Surface}" Foreground="{StaticResource Foreground}" BorderThickness="0" SelectionChanged="DestinationSelected" ScrollViewer.VerticalScrollBarVisibility="Hidden" /><WrapPanel Margin="0,3,0,6"><Button Name="PreviousDestinationPageButton" Content="Previous"
@@ -196,7 +215,9 @@
             </WrapPanel>
             <ProgressBar Name="CopyProgressBar" Height="16" Minimum="0" Maximum="100" Foreground="{StaticResource Green}" Margin="0,4,0,3" />
             <TextBlock Name="CopyProgressLabel" Text="Ready" Foreground="{StaticResource Secondary}" />
-            <TextBlock Name="ClientStatus" Foreground="{StaticResource Secondary}" Margin="0,10" Text="A complete SHA-256 verified copy is required before launching." />
+            <TextBlock Name="ClientStatus" Foreground="{StaticResource Secondary}" Margin="0,10"
+                       TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"
+                       Text="A complete SHA-256 verified copy is required before launching." />
           </StackPanel></Border></Grid></TabItem>
       <TabItem Header="Releases &amp; Updates" Name="ReleasesTab">
         <Grid Name="ReleasesWorkspace" Margin="3,0,3,0"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions><Border Background="{StaticResource Surface}" CornerRadius="10" BorderBrush="#43556C" BorderThickness="1" Padding="15,10" Margin="4,3,7,3" Grid.Column="0" VerticalAlignment="Top"><StackPanel VerticalAlignment="Top"><TextBlock Style="{StaticResource SectionTitle}" Margin="0,0,0,8">Open-source releases and verified updates</TextBlock>
