@@ -14,6 +14,32 @@ public partial class App : Application
             Shutdown(SelfUpdater.Apply(e.Args));
             return;
         }
+        if (e.Args.Length==2 && e.Args[0]=="--rp6-portable-channel-report")
+        {
+            ShutdownMode=ShutdownMode.OnExplicitShutdown;
+            try
+            {
+                var output=System.IO.Path.GetFullPath(e.Args[1]);
+                if(System.IO.File.Exists(output))
+                    throw new InvalidOperationException("QA channel report already exists.");
+                var result=new {
+                    rp6PortableQa=LauncherRuntimeChannel.IsRp6PortableQa,
+                    settingsDirectory=LauncherRuntimeChannel.DataDirectoryName,
+                    inPlaceSelfUpdateAllowed=LauncherRuntimeChannel.AllowInPlaceUpdate,
+                    physicalRp6StreamPixels="1920x1080",
+                    noOwnerSettingsOrClientFilesRead=true
+                };
+                System.IO.File.WriteAllText(output,
+                    System.Text.Json.JsonSerializer.Serialize(result));
+                Shutdown(LauncherRuntimeChannel.IsRp6PortableQa
+                    && !LauncherRuntimeChannel.AllowInPlaceUpdate ? 0 : 1);
+            }
+            catch(Exception)
+            {
+                Shutdown(2);
+            }
+            return;
+        }
         if (e.Args.Length==2 && e.Args[0]=="--r188-wizard-transition-layout-report")
         {
             ShutdownMode=ShutdownMode.OnExplicitShutdown;

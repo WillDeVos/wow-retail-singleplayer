@@ -25,5 +25,9 @@ class R188Rp6Qa(unittest.TestCase):
     def test_original_rp6_input_not_reimplemented(self):
         self.assertIn("LauncherR188WizardProbe.Run",
                       read("native-launcher/App.xaml.cs"))
+        self.assertIn("--rp6-portable-channel-report",
+                      read("native-launcher/App.xaml.cs"))
+        self.assertIn("inPlaceSelfUpdateAllowed=LauncherRuntimeChannel.AllowInPlaceUpdate",
+                      read("native-launcher/App.xaml.cs"))
         self.assertIn("1920x1080",read("native-launcher/Services/LauncherRuntimeChannel.cs"))
 if __name__=="__main__":unittest.main()
