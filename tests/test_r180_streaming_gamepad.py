@@ -22,14 +22,17 @@ def named(tag,name):
 
 class R180StreamingGamepad(unittest.TestCase):
     def test_existing_settings_workspace_has_host_picker_and_uac(self):
-        picker=named("ComboBox","StreamingHostPicker")
-        self.assertEqual(picker.get("SelectionChanged"),"StreamingHostChanged")
-        options=[x.get("Content") for x in picker.findall(N+"ComboBoxItem")]
-        self.assertEqual(options,["Sunshine","Apollo"])
+        for name,handler in (("StreamingSelectSunshine","SelectStreamingSunshine"),
+                             ("StreamingSelectApollo","SelectStreamingApollo")):
+            button=named("Button",name)
+            self.assertEqual(button.get("Click"),handler)
+            self.assertGreaterEqual(int(button.get("MinHeight")),44)
+        self.assertNotIn('Name="StreamingHostPicker"',UI)
         button=named("Button","StreamingManageButton")
         self.assertEqual(button.get("Click"),"ManageStreamingHostUac")
         self.assertGreaterEqual(int(button.get("MinHeight")),44)
-        self.assertGreaterEqual(int(picker.get("MinHeight")),44)
+        self.assertIn("StreamingSelectSunshine.Background=",MAIN)
+        self.assertIn("StreamingSelectApollo.Background=",MAIN)
         self.assertEqual(named("TextBlock","StreamingEntryStatus").get(
             "AutomationProperties.LiveSetting"),"Polite")
         self.assertEqual(len(list(TREE.iter(N+"TabItem"))),8)
@@ -105,7 +108,7 @@ class R180StreamingGamepad(unittest.TestCase):
 
     def test_real_wpf_viewport_screenshot_and_safe_synthetic_input(self):
         for phrase in ('new[] {100,125,150}', 'new MainWindow(skipStartup:true)',
-                       'window.StreamingHostPicker.SelectedIndex=1',
+                       'window.StreamingSelectApollo.RaiseEvent(',
                        'window.SimulateGamepadForQa(ControllerNavigationPolicy.B)',
                        'new RenderTargetBitmap(', 'PngBitmapEncoder()',
                        'ScreenshotName','NoPageScrollbars'):
