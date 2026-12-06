@@ -23,6 +23,7 @@ public partial class MainWindow : Window
     private GamepadButtonNavigator? _gamepadNavigator;
     private readonly Stack<int> _gamepadBackHistory=new();
     private int _previousTabIndex;
+    private string _selectedStreamingHost="Sunshine";
     private bool _restoringPreviousTab;
     private readonly LauncherSettings _settings = LocalSettings.Load();
     private ClientInspection? _inspection;
@@ -73,7 +74,6 @@ public partial class MainWindow : Window
         SettingsVersionLabel.Text="Native launcher version: "+LauncherConstants.AppVersion;
         _gamepadNavigator=new GamepadButtonNavigator(this,
             ActiveGamepadButtons,GamepadBack);
-        StreamingHostPicker.SelectedIndex=0;
         UpdateStreamingEntryPreview();
         OriginalPath.Text = _settings.OriginalRetailRoot;
         CopyDestination.Text = _settings.CopiesDirectory;
@@ -166,16 +166,31 @@ public partial class MainWindow : Window
     internal void SimulateGamepadForQa(ushort mask) =>
         _gamepadNavigator?.Handle(mask);
 
-    private void StreamingHostChanged(object sender,SelectionChangedEventArgs e)
-        => UpdateStreamingEntryPreview();
+    private void SelectStreamingSunshine(object sender,RoutedEventArgs e)
+    {
+        _selectedStreamingHost="Sunshine";
+        UpdateStreamingEntryPreview();
+    }
+
+    private void SelectStreamingApollo(object sender,RoutedEventArgs e)
+    {
+        _selectedStreamingHost="Apollo";
+        UpdateStreamingEntryPreview();
+    }
 
     private void UpdateStreamingEntryPreview()
     {
-        if(StreamingHostPicker is null || StreamingEntryStatus is null
-            || StreamingManageButton is null)return;
-        var provider=(StreamingHostPicker.SelectedItem as ComboBoxItem)?
-            .Content?.ToString();
-        var plan=StreamingEntryPolicy.Review(provider,Environment.ProcessPath);
+        if(StreamingSelectSunshine is null || StreamingSelectApollo is null
+            || StreamingEntryStatus is null || StreamingManageButton is null)return;
+        StreamingSelectSunshine.Background=(System.Windows.Media.Brush)
+            Application.Current.Resources[_selectedStreamingHost=="Sunshine"?"Gold":"Raised"];
+        StreamingSelectSunshine.Foreground=(System.Windows.Media.Brush)
+            Application.Current.Resources[_selectedStreamingHost=="Sunshine"?"WindowBackground":"Foreground"];
+        StreamingSelectApollo.Background=(System.Windows.Media.Brush)
+            Application.Current.Resources[_selectedStreamingHost=="Apollo"?"Gold":"Raised"];
+        StreamingSelectApollo.Foreground=(System.Windows.Media.Brush)
+            Application.Current.Resources[_selectedStreamingHost=="Apollo"?"WindowBackground":"Foreground"];
+        var plan=StreamingEntryPolicy.Review(_selectedStreamingHost,Environment.ProcessPath);
         StreamingEntryStatus.Text=plan.Ready
             ?plan.Provider+": "+plan.Explanation+" Entry: "+plan.Command
             :plan.Heading+". "+plan.Explanation;
@@ -184,8 +199,7 @@ public partial class MainWindow : Window
 
     private void ManageStreamingHostUac(object sender,RoutedEventArgs e)
     {
-        var provider=(StreamingHostPicker.SelectedItem as ComboBoxItem)?
-            .Content?.ToString();
+        var provider=_selectedStreamingHost;
         var plan=StreamingEntryPolicy.Review(provider,Environment.ProcessPath);
         if(!plan.Ready)
         {
