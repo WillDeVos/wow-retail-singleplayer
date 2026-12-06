@@ -597,11 +597,12 @@
                        Text="Streaming host entry" Margin="0,0,0,6" />
             <TextBlock Foreground="{StaticResource Secondary}" TextWrapping="Wrap" FontSize="12"
                        Text="Let Artemis / Moonlight show our native launcher. No WoW client EXE is modified. Host changes require Windows UAC and your streaming-host login." />
-            <ComboBox Name="StreamingHostPicker" SelectionChanged="StreamingHostChanged"
-                      MinHeight="44" AutomationProperties.Name="Choose streaming host Apollo or Sunshine">
-              <ComboBoxItem Content="Sunshine" IsSelected="True" />
-              <ComboBoxItem Content="Apollo" />
-            </ComboBox>
+            <WrapPanel Margin="0,5,0,3" AutomationProperties.Name="Streaming host choices with D-pad and touch">
+              <Button Name="StreamingSelectSunshine" Content="Sunshine" Click="SelectStreamingSunshine"
+                      MinHeight="44" MinWidth="135" AutomationProperties.Name="Choose Sunshine streaming host" />
+              <Button Name="StreamingSelectApollo" Content="Apollo" Click="SelectStreamingApollo"
+                      MinHeight="44" MinWidth="135" AutomationProperties.Name="Choose Apollo streaming host" />
+            </WrapPanel>
             <TextBlock Name="StreamingEntryStatus" TextWrapping="Wrap" FontSize="12"
                        Foreground="{StaticResource Secondary}" Margin="0,4,0,6"
                        AutomationProperties.LiveSetting="Polite"
