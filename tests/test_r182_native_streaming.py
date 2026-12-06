@@ -52,7 +52,11 @@ class R182(unittest.TestCase):
         self.assertIn('MinWidth="910"',WPF)
         self.assertIn('MinHeight="512"',WPF)
         self.assertIn('SizeChanged="WorkbenchSizeChanged"',WPF)
-        self.assertIn("width<1050?162:190",COMPACT)
+        self.assertIn("LauncherWorkspaceLayoutPolicy.ForWidth",COMPACT)
+        policy=read("native-launcher/Services/LauncherWorkspaceLayoutPolicy.cs")
+        self.assertIn("availableWidth<NarrowSidebarThresholdDip?162:190",policy)
+        self.assertIn("NarrowSidebarThresholdDip=1050",policy)
+        self.assertIn("StackThresholdDip=1200",policy)
         for marker in ('(1920,1080)','(1536,864)','(1280,720)','(910,512)',
                        'new MainWindow(skipStartup:true)','NoticeFits',
                        'ApprovalFits','ComboSkipsDisabled','TouchTargets'):
