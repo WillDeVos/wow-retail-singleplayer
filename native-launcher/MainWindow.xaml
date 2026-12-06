@@ -70,7 +70,7 @@
      <Button Name="NavServers" Style="{StaticResource SidebarAction}" Content="Server" Tag="3" Click="NavigateWorkbench" />
      <Button Name="NavReleases" Style="{StaticResource SidebarAction}" Content="Downloads &amp; updates" Tag="2" Click="NavigateWorkbench" />
      <Button Name="NavTools" Style="{StaticResource SidebarAction}" Content="Tools and settings  ▾"
-             Click="OpenToolsMenu" ToolTip="Terminal, backups, accounts, settings and rescan (Ctrl+K)">
+             Click="OpenToolsMenu" ToolTip="Secondary tools; press Ctrl+K to search everything in the launcher">
       <Button.ContextMenu><ContextMenu Background="#26384F" Foreground="#EAF0F8"
                                     BorderBrush="#68809B" BorderThickness="1">
        <MenuItem Header="SSH terminal" Click="OpenSshConsole" />
