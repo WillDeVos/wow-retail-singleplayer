@@ -67,8 +67,10 @@ class R68CompactUI(unittest.TestCase):
    self.assertFalse(any(x.tag==NS+"ScrollViewer" for x in tab.iter()),tab.get("Header"))
   # R172 bounded task hub plus R179B's one explicit verification action:
   # eight unchanged tabs, no page scrollbar, precisely one new Verify button.
-  self.assertLessEqual(UI.count("<Button"),76)
+  # R180 adds exactly one in-window touch-sized streaming host button.
+  self.assertLessEqual(UI.count("<Button"),77)
   self.assertEqual(UI.count('Name="VerifyBackupArchiveButton"'),1)
+  self.assertEqual(UI.count('Name="StreamingManageButton"'),1)
   self.assertIn('Name="OverviewWorkspace"',UI)
   self.assertIn('borderBottom<=grid.ActualHeight+1',LAYOUT)
  def test_menus_use_actual_dark_popup_theme(self):
