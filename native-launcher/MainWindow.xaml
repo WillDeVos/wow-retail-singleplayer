@@ -470,14 +470,23 @@
                       <Button Content="Find server packages" Click="OpenReleases" Margin="6,0,0,0"
                               Style="{StaticResource QuietAction}" />
                     </WrapPanel>
-                    <TextBlock Style="{StaticResource FormLabel}" Text="Installed service" />
-                    <ComboBox Name="ServerService" Width="210" HorizontalAlignment="Left">
+                    <TextBlock Style="{StaticResource FormLabel}" Text="Manage an installed service" />
+                    <ComboBox Name="ServerService" Width="210" HorizontalAlignment="Left"
+                              SelectionChanged="ServiceSelectionChanged" AutomationProperties.Name="Choose private server service">
                       <ComboBoxItem Content="worldserver" IsSelected="True" /><ComboBoxItem Content="bnetserver" />
                     </ComboBox>
+                    <TextBlock Name="ServiceActionReadinessText" Text="First verify your server's SSH connection."
+                               FontSize="12" TextWrapping="Wrap" Foreground="{StaticResource Secondary}"
+                               Margin="0,6,0,6" AutomationProperties.LiveSetting="Polite" />
                     <WrapPanel>
-                      <Button Content="Status" Click="ServerStatus" /><Button Content="Start" Click="ServerStart" />
-                      <Button Content="Stop" Click="ServerStop" /><Button Content="Restart" Click="ServerRestart" />
-                      <CheckBox Name="UseSystemSudo" Content="Linux system service (sudo)" Foreground="{StaticResource Foreground}" VerticalAlignment="Center" />
+                      <Button Name="ServiceStatusButton" Content="Check status" Click="ServerStatus"
+                              Style="{StaticResource QuietAction}" IsEnabled="False" />
+                      <Button Name="ServiceStartButton" Content="Start" Click="ServerStart" IsEnabled="False" />
+                      <Button Name="ServiceStopButton" Content="Stop" Click="ServerStop" IsEnabled="False" />
+                      <Button Name="ServiceRestartButton" Content="Restart" Click="ServerRestart" IsEnabled="False" />
+                      <CheckBox Name="UseSystemSudo" Content="Linux system service (sudo)"
+                                Foreground="{StaticResource Foreground}" VerticalAlignment="Center"
+                                Checked="ServiceScopeChanged" Unchecked="ServiceScopeChanged" />
                     </WrapPanel>
                   </StackPanel>
                 </Expander>

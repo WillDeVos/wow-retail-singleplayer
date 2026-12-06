@@ -1,0 +1,123 @@
+using WoWRetailLauncher.Services;
+
+// Production policy compiled on the GitHub-hosted Windows runner.
+// No external connectivity or game/owner file operations are permitted.
+var checks=0;
+var now=new DateTimeOffset(2026,12,6,12,0,0,TimeSpan.Zero);
+void Check(bool ok,string name)
+{
+    if(!ok) throw new InvalidOperationException("R178_SERVICE_POLICY_FAIL: "+name);
+    checks++;
+}
+ServiceObservation Observation(string service="worldserver",
+    string platform="Linux",bool system=false,string state="running")
+    =>new(service,platform,system,state,now);
+ServiceActionReadiness Decide(ServiceObservation? last=null,
+    bool auth=true,bool same=true,bool busy=false,
+    string service="worldserver",string platform="Linux",bool sudo=false)
+    =>ServerServiceActionPolicy.Review(auth,same,busy,service,platform,sudo,last,now);
+void NoChanges(ServiceActionReadiness plan,string name)
+    =>Check(!plan.CanStart&&!plan.CanStop&&!plan.CanRestart,name);
+
+var noStatus=Decide();
+Check(noStatus.CanCheck,"verified identity allows read-only status");
+NoChanges(noStatus,"no status means no service mutations");
+Check(noStatus.Heading=="Check the service first","plain-language next step");
+
+var running=Decide(Observation());
+Check(running.CanCheck,"status refresh remains available while running");
+Check(!running.CanStart && running.CanStop && running.CanRestart,
+    "running allows only stop or restart after review");
+Check(running.Guidance.Contains("separate confirmation",StringComparison.Ordinal),
+    "mutation requires approval");
+var stopped=Decide(Observation(state:"stopped"));
+Check(stopped.CanCheck && stopped.CanStart && !stopped.CanStop && !stopped.CanRestart,
+    "stopped allows only start");
+Check(stopped.Guidance.Contains("refresh Status",StringComparison.Ordinal),
+    "must verify actual state again");
+var failed=Decide(Observation(state:"unexpected"));
+Check(failed.CanCheck,"unknown status may be queried again");
+NoChanges(failed,"unknown service state blocks all mutation");
+NoChanges(Decide(Observation(),auth:false),"unverified SSH blocks change");
+Check(!Decide(auth:false).CanCheck,"unverified SSH blocks remote status");
+NoChanges(Decide(Observation(),same:false),"changed pinned identity blocks change");
+Check(!Decide(same:false).CanCheck,"changed SSH identity blocks remote status");
+NoChanges(Decide(Observation(),busy:true),"busy state blocks changes");
+Check(!Decide(busy:true).CanCheck,"busy state blocks duplicate status");
+NoChanges(Decide(Observation("bnetserver")),"observation for another service ignored");
+NoChanges(Decide(Observation(platform:"Windows")),"observation for another OS ignored");
+NoChanges(Decide(Observation(system:true)),"observation for other sudo scope ignored");
+Check(Decide(Observation(),service:"bnetserver").CanCheck,
+    "alternate supported service can request status");
+NoChanges(Decide(Observation(),service:"bnetserver"),
+    "alternate service cannot reuse other status");
+NoChanges(Decide(Observation(),service:"unknown"),
+    "unknown service refused");
+Check(!Decide(service:"unknown").CanCheck,"unknown service cannot request status");
+Check(!Decide(platform:"Solaris").CanCheck,"unknown OS cannot query");
+Check(!Decide(platform:"Windows",sudo:true).CanCheck,
+    "sudo not offered on Windows");
+var windows=Decide(Observation("bnetserver","Windows",false,"stopped"),
+    service:"bnetserver",platform:"Windows");
+Check(windows.CanStart && !windows.CanStop && !windows.CanRestart,
+    "Windows stopped service may start after explicit approval");
+var sudoLinux=Decide(Observation("worldserver","Linux",true,"running"),sudo:true);
+Check(sudoLinux.CanStop && sudoLinux.CanRestart && !sudoLinux.CanStart,
+    "separate Linux system scope status accepted only in its scope");
+
+Check(!ServerServiceActionPolicy.Review(true,true,false,"worldserver","Linux",false,
+    Observation() with { CheckedAtUtc=now.AddMinutes(-3) },now).CanStart,
+    "service status expired after two minutes");
+Check(!ServerServiceActionPolicy.Review(true,true,false,"worldserver","Linux",false,
+    Observation() with { CheckedAtUtc=now.AddSeconds(1) },now).CanStop,
+    "future observation refused");
+Check(ServerServiceActionPolicy.Review(true,true,false,"worldserver","Linux",false,
+    Observation() with { CheckedAtUtc=now.AddMinutes(-2) },now).CanStop,
+    "exact two-minute observation remains valid");
+
+// The Linux status command reports BOTH LoadState and ActiveState. A unit that
+// isn't loaded cannot be used as evidence for safe start/stop.
+string? Parse(string? output,string platform="Linux") =>
+    ServerServiceActionPolicy.ReadServiceState(output,platform);
+Check(Parse("LoadState=loaded\nActiveState=active")=="running",
+    "Linux installed active service recognized");
+Check(Parse("ActiveState=inactive\nLoadState=loaded")=="stopped",
+    "Linux loaded inactive recognized regardless of field order");
+Check(Parse("LoadState=loaded\r\nActiveState=failed\n")=="stopped",
+    "Linux failed installed service recognized with CRLF");
+Check(Parse("LoadState=not-found\nActiveState=inactive") is null,
+    "missing Linux unit cannot be treated as installed");
+Check(Parse("LoadState=masked\nActiveState=inactive") is null,
+    "masked Linux unit cannot be started");
+Check(Parse("LoadState=loaded\nActiveState=activating") is null,
+    "transitional status blocked");
+Check(Parse("LoadState=loaded\nActiveState=deactivating") is null,
+    "pending shutdown blocked");
+Check(Parse("LoadState=loaded\nActiveState=active\nExtra=bad") is null,
+    "malformed output blocked");
+Check(Parse("ActiveState=active") is null,
+    "bare active state without loaded unit rejected");
+Check(Parse("LoadState=loaded\nLoadState=loaded") is null,
+    "duplicate load without active state rejected");
+Check(Parse("LoadState=loaded\nActiveState=active\nActiveState=failed") is null,
+    "ambiguous double state rejected");
+Check(Parse("LoadState=loaded\nActiveState=active","Windows") is null,
+    "systemd status not accepted as Windows PowerShell output");
+Check(Parse("Running","Windows")=="running",
+    "Windows Get-Service Running recognized");
+Check(Parse("Stopped","Windows")=="stopped",
+    "Windows Get-Service Stopped recognized");
+Check(Parse("Starting","Windows") is null,
+    "Windows transient state blocked");
+Check(Parse("StopPending","Windows") is null,
+    "Windows pending state blocked");
+Check(Parse("running","Windows") is null,
+    "Windows status parse is explicit, never substring guessing");
+Check(Parse("Running\nStopped","Windows") is null,
+    "multiple Windows states rejected");
+Check(Parse("","Windows") is null,
+    "empty output refused");
+Check(Parse(null) is null,"null status refused");
+Check(Parse("Running","Unknown") is null,
+    "unknown platform can't supply service state");
+Console.WriteLine($"R178_SERVER_SERVICE_POLICY_PASS checks={checks} synthetic=true network=false client_io=false");
