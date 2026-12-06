@@ -1,3 +1,11 @@
+## December 6, 2026 — R180 draft: Apollo/Sunshine streaming entry and controller/touch navigation
+
+The native Windows launcher's Settings page now offers a streaming-host choice (Apollo/Artemis or Sunshine/Moonlight). The entry targets our **native launcher executable**, not an original Blizzard client. Saving an entry is a separate, explicitly UAC-approved action. Sunshine's local API supports a reviewed application entry after host login and manual TLS certificate approval; Apollo uses the official local cookie-authenticated Web UI because Basic authentication does not work for its API. No host configuration changes at startup.
+
+Xbox-style controllers use D-pad to move across enabled buttons, A to select and B to return. Press-and-hold does not repeat actions. A visible focus ring and 44-DIP streaming controls support gamepad and touchscreen use; mouse and keyboard remain available.
+
+This is unmerged **source-only** work. Synthetic hosted Windows tests build the real native WPF launcher, exercise the controls at simulated 100/125/150%-density and create an actual screenshot artifact. No original C:/F: game data, DELL, installed launcher or streaming host was touched. Official TrinityCore master was checked: latest visible 5 December change `f5a3869`, published allowed build remains 12.1.5.70961; 71240/71319 not claimed playable.
+
 ## December 6, 2026 — R179B draft: verify local backup ZIP before restore
 
 In the original Windows launcher **Backups & restore** now has a separate **Verify backup ZIP** control. It calculates the full ZIP SHA-256 and checks the original file inventory and the digest of every archived server file, without extracting anything. Verification can be cancelled. Restore stays disabled until that backup has passed verification in this session, then requires separate approval and repeats all existing safety checks before creating a new recovery folder.
