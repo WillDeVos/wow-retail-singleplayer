@@ -642,6 +642,20 @@
     "live_dell_or_client_modified": false,
     "playable_retail_login_verified": false
   },
+  "r170_vault_recovery": {
+    "evidence_date": "2026-12-06",
+    "standalone_copy_selection_policy_source": true,
+    "selected_version_unavailable_fails_closed_in_source": true,
+    "copied_wow_exe_sha256_receipt_recheck_source": true,
+    "read_only_copy_discovery_and_selection": true,
+    "synthetic_native_tests_defined": true,
+    "hosted_r170_native_tests_verified": false,
+    "hosted_r170_wpf_compile_verified": false,
+    "owner_installed_launcher_updated": false,
+    "real_client_copies_modified": false,
+    "real_server_modified": false,
+    "new_client_version_compatibility_verified": false
+  },
   "scope_policy": {
     "effective_date": "2026-12-06",
     "authority": "TrinityCore upstream",
