@@ -945,6 +945,9 @@
       "cpp_docs": 47697429706
     },
     "hosted_validation_scope": "all 17 applicable hosted workflows passed at hosted_tested_source_sha",
-    "documentation_only_followup_current_head_pending": true
+    "documentation_only_followup_current_head_pending": false,
+    "documentation_only_followup_sha": "9d7736c688aeffdd632d1ac93a6bbb4030e2b790",
+    "documentation_only_followup_applicable_workflow_count": 16,
+    "documentation_only_followup_green": true
   }
 }
