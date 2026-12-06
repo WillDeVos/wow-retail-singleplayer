@@ -85,7 +85,7 @@ class R69ServerWizard(unittest.TestCase):
   server=element("TabItem","ServersTab")
   self.assertEqual([x.get("Name") for x in server.iter()
     if x.tag==NS+"ScrollViewer"],["WizardPanelViewport"])
-   self.assertEqual(element("ScrollViewer","WizardPanelViewport").get(
+  self.assertEqual(element("ScrollViewer","WizardPanelViewport").get(
     "VerticalScrollBarVisibility"),"Hidden")
   self.assertEqual(element("TextBox","ServerStaging").get("TextChanged"),"StagingFolderChanged")
 if __name__=="__main__":unittest.main()
