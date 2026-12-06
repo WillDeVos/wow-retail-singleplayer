@@ -1,0 +1,85 @@
+name: R174 native verified update and rollback readiness
+
+on:
+  pull_request:
+    paths:
+      - 'native-launcher/MainWindow.xaml'
+      - 'native-launcher/MainWindow.xaml.cs'
+      - 'native-launcher/App.xaml.cs'
+      - 'native-launcher/Services/ReleaseClient.cs'
+      - 'native-launcher/Services/ReleaseModels.cs'
+      - 'native-launcher/Services/ReleaseStagePolicy.cs'
+      - 'native-launcher/Services/LauncherRollbackInspector.cs'
+      - 'native-launcher/Services/ReleaseReadinessLayoutProbe.cs'
+      - 'tests/r174-update-review/**'
+      - 'tests/test_r174_update_readiness.py'
+      - '.github/workflows/r174-update-readiness.yml'
+  push:
+    branches:
+      - engineering/r174-update-rollback-readiness-20261206
+
+permissions:
+  contents: read
+
+jobs:
+  native-update-readiness:
+    runs-on: windows-2022
+    timeout-minutes: 18
+    steps:
+      - name: Checkout reviewed source (without persistent auth)
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+
+      - name: Use .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: WPF source and existing functional regressions
+        shell: pwsh
+        run: |
+          python -m unittest -q tests.test_r174_update_readiness tests.test_r173_backup_guidance tests.test_r172_all_tasks_hub tests.test_r171_vault_recovery_ui tests.test_r170_vault_contract tests.test_r169_dpi_contract tests.test_r168_clientless_setup tests.test_r68_compact_ui tests.test_r66_unified_workbench tests.test_native_launcher
+          if ($LASTEXITCODE -ne 0) { throw 'R174_SOURCE_REGRESSION_FAILED' }
+
+      - name: Genuine production release and rollback decisions with synthetic fixtures
+        shell: pwsh
+        run: |
+          dotnet run --project tests/r174-update-review/UpdateReview.Tests.csproj --configuration Release
+          if ($LASTEXITCODE -ne 0) { throw 'R174_NATIVE_POLICY_FAILED' }
+
+      - name: Build original Windows WPF executable in disposable runner temporary folder
+        shell: pwsh
+        run: |
+          dotnet publish native-launcher/WoWRetailLauncher.csproj --configuration Release --runtime win-x64 --output "$env:RUNNER_TEMP/r174-native"
+          if ($LASTEXITCODE -ne 0) { throw 'R174_REAL_WPF_PUBLISH_FAILED' }
+
+      - name: Check real WPF update screen at simulated 100 125 150 percent DPI
+        shell: pwsh
+        run: |
+          $exe=Join-Path $env:RUNNER_TEMP 'r174-native/WoW-Retail-Singleplayer.exe'
+          $report=Join-Path $env:RUNNER_TEMP 'r174-update-readiness-layout.json'
+          if (!(Test-Path -LiteralPath $exe -PathType Leaf)) { throw 'R174_NO_NATIVE_LAUNCHER' }
+          $process=Start-Process -FilePath $exe -ArgumentList @('--release-readiness-layout-report',('"'+$report+'"')) -PassThru
+          if (!$process.WaitForExit(90000)) {
+            $process.Kill()
+            throw 'R174_WPF_LAYOUT_TIMED_OUT'
+          }
+          if (Test-Path -LiteralPath $report) {
+            Write-Output 'R174_WPF_LAYOUT_DIAGNOSTIC_JSON:'
+            Write-Output (Get-Content -LiteralPath $report -Raw)
+          }
+          if ($process.ExitCode -ne 0) { throw "R174_WPF_LAYOUT_EXIT_$($process.ExitCode)" }
+          if (!(Test-Path -LiteralPath $report)) { throw 'R174_LAYOUT_REPORT_MISSING' }
+          $data=Get-Content -LiteralPath $report -Raw | ConvertFrom-Json
+          if (!$data.Passed -or !$data.SyntheticOnly -or $data.ViewportsChecked -ne 3) {
+            throw 'R174_UNREADABLE_OR_UNSAFE_UPDATE_LAYOUT'
+          }
+          $scales=@($data.Scenarios|ForEach-Object{$_.ScalePercent}) -join ','
+          if ($scales -ne '100,125,150') { throw 'R174_INCOMPLETE_DENSITY_COVERAGE' }
+          foreach($case in $data.Scenarios) {
+            if (!$case.ReadyEnabled -or !$case.MissingDigestBlocked -or !$case.StaleMetadataBlocked -or !$case.BothPanelsFit) {
+              throw "R174_UPDATE_GUARD_FAILED_$($case.ScalePercent)"
+            }
+          }
+          Write-Output ('R174_ORIGINAL_WPF_UPDATE_REVIEW_PASS simulated_dpi='+$scales+' synthetic_only=true')
