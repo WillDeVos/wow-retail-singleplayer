@@ -1,3 +1,11 @@
+## December 6, 2026 — R172 draft: find everything in one launcher
+
+Use **All tasks** in the top bar, or Ctrl+K, to find the client vault, copying, server setup, updates, SSH terminal, backups/restore, private player accounts or settings. Search by an everyday term such as *restore*, *Ubuntu*, *player*, *copy* or *updates*. Press Enter or click a task to open its existing area; Esc closes the hub.
+
+The new task finder does not run remote commands, install updates, copy game files or change accounts when opened. Existing confirmation and security checks remain enforced. The launcher still cannot play an unsupported Retail version.
+
+R172 adds native C# task-catalog regression tests and an offscreen WPF three-density geometry acceptance; this is draft development source until GitHub-hosted tests and a separately authorized installed-client UI check pass.
+
 ## December 6, 2026 — R171 draft: recover a selected client copy clearly
 
 When a previously selected game copy is missing or fails its integrity receipt, the Windows launcher now shows a clear wrapping recovery message with **Retry saved copy** and **Locate verified copy**. Selecting a parent containing multiple versions no longer silently picks the first; changing a previously chosen version requires a Yes/No confirmation. The user's original installation and other preserved copies are never changed by these actions.
