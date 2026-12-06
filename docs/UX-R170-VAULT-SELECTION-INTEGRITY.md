@@ -24,3 +24,15 @@ The Overview warning explicitly distinguishes an unavailable previously selected
 TrinityCore alone owns unsupported-client version compatibility, cryptographic authentication and opcode/DB2 support. R170 makes no such changes. In particular it does not claim that a copied client is safe to log in merely because its receipt validates. No real owner installation on C:/F:, DELL server, firewall, account, database, saved receipt or launcher EXE changed. No auto-delete of failed or older versions. Installed launcher acceptance is deferred until a separate reviewed release action; all PRs remain draft/unmerged.
 
 **Next safe milestone:** observe actual hosted R170 tests; fix any genuine failures; then verify the saved-selection/unavailable warning in an isolated native Windows GUI session at 100/125/150% DPI. No client file operations, live servers or proprietary binaries are needed.
+
+## Verified hosted acceptance — R170
+
+**Exactly tested implementation SHA:** `b42a563173391a81555e24703b3c9477c1058993`. All three workflows completed successfully for that commit.
+
+- [R170 standalone Windows vault and full WPF build, run 47624725755](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/47624725755) — **success**. Native `ClientManager` and `ClientVaultSelectionPolicy` synthetic test executable reported `R170_VAULT_POLICY_PASS checks=20 synthetic_only=true`; 30 Python source regressions passed; full .NET 10 WPF Release compilation succeeded. No game files involved.
+- [R168 native wizard policy and WPF build, run 47624725837](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/47624725837) — **success**.
+- [Original cross-platform module and public-docs checks, run 47624725826](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/47624725826) — **success**.
+
+These are independently returned hosted CI results, not an installed LENOVO binary/GUI interaction, full game-data SHA re-audit, actual WoW launch or successful TrinityCore compatibility. Later documentation commits do not alter the source-tested implementation; their own new GitHub workflow run must be checked separately before considering the latest head green.
+
+**Next handover:** Verify final current draft PR CI, then advance only independent client version-vault management/launcher accessibility using safe synthetic data. Original C:/F: copies remain owner-protected and R169/R170 stay unmerged.
