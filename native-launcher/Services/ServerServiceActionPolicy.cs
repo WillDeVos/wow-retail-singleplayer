@@ -6,7 +6,8 @@ namespace WoWRetailLauncher.Services;
 /// No SSH, process, file, client, database or server operation occurs here.
 /// </summary>
 internal readonly record struct ServiceObservation(
-    string Service, string Platform, bool SystemScope, string State);
+    string Service, string Platform, bool SystemScope, string State,
+    DateTimeOffset CheckedAtUtc);
 
 internal readonly record struct ServiceActionReadiness(
     bool CanCheck, bool CanStart, bool CanStop, bool CanRestart,
@@ -47,7 +48,7 @@ internal static class ServerServiceActionPolicy
     internal static ServiceActionReadiness Review(
         bool authenticated, bool identicalSavedSshIdentity, bool busy,
         string? service, string? platform, bool systemScope,
-        ServiceObservation? lastRead)
+        ServiceObservation? lastRead, DateTimeOffset? nowUtc=null)
     {
         if (busy) return Block("Service request in progress",
             "The previous service operation has not completed. No second command can start.");
@@ -62,12 +63,17 @@ internal static class ServerServiceActionPolicy
             return Block("System service scope is Linux only",
                 "Turn off Linux system service (sudo) for a Windows host.");
 
+        // A service may change externally at any moment. Only a recent
+        // read-only observation can inform the next guarded operation.
+        var now=nowUtc??DateTimeOffset.UtcNow;
         if (lastRead is null
             || lastRead.Value.Service!=service
             || lastRead.Value.Platform!=platform
-            || lastRead.Value.SystemScope!=systemScope)
+            || lastRead.Value.SystemScope!=systemScope
+            || lastRead.Value.CheckedAtUtc>now
+            || now-lastRead.Value.CheckedAtUtc>TimeSpan.FromMinutes(2))
             return new(true,false,false,false,"Check the service first",
-                "Select Status to query this server and service. Start, Stop and Restart stay disabled until a matching read-only status succeeds.");
+                "Select Check status to query this server and service. Start, Stop and Restart stay disabled until a recent matching read-only status succeeds.");
 
         return lastRead.Value.State switch
         {
