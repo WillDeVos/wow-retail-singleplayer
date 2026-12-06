@@ -1,3 +1,9 @@
+## December 6, 2026 — R177 draft: know when a server package is ready to stage
+
+The **Server** workspace's advanced tools now explain exactly when a previously downloaded verified component can be staged via SSH: the right release and platform, a verified download, a matching already-verified server identity and a safe private folder. The Stage button stays disabled until these conditions are met; **Find server packages** returns to the built-in release browser. Clicking Stage still requires a separate confirmation, then the existing pinned SFTP logic rehashes both local and remote data before making a staged file visible.
+
+A failed or replaced download cannot silently select an old component. Server identity changes invalidate the staging readiness until SSH is verified again. No server update/installation, automatic rollback, live-client patch, database migration or WoW client-version compatibility is claimed. This work remains draft source pending hosted/owner QA.
+
 ## December 6, 2026 — R176 draft: safer interrupted-copy resume
 
 The Windows launcher validates partial-copy manifest records and checks available space for remaining files plus reserve before resuming. Low space keeps the operation paused; the preflight does not change any copied files. At tested code head `58cbeb8bb4a3e0db74ef68eda25c1aa5f6fcb51f`, GitHub-hosted CI passed 31 Python regression tests (including 3 R176 integration checks), 11 compiled C# synthetic capacity assertions, the full WPF Release build (run 47634248737), the existing R170 vault tests (run 47634248729), and C++/documentation QA (run 47634248726). No original or saved client copy was inspected or changed.

@@ -24,6 +24,9 @@ public partial class MainWindow : Window
     private bool _releaseMetadataFresh;
     private string? _stagedFile;
     private ReleaseAsset? _stagedAsset;
+    private string? _stagedReleaseTag;
+    private bool _stagedVerifiedThisSession;
+    private bool _stagePackageBusy;
     private ClientCopyReceipt? _selectedCopy;
     private bool _serverSessionVerified;
     private bool _serverInspected;
@@ -834,6 +837,7 @@ public partial class MainWindow : Window
         if (e.Source!=MainTabs) return;
         if (MainTabs.SelectedItem==ClientTab) RefreshCopiesInternal();
         if (MainTabs.SelectedItem==BackupsTab) RefreshBackupGuidance();
+        if (MainTabs.SelectedItem==ServersTab) RefreshStagePackageReadiness();
         UpdateWorkbenchNavigation();
         RefreshSetupGuide();
     }
@@ -900,6 +904,43 @@ public partial class MainWindow : Window
 
     private void FilterReleases(object sender,SelectionChangedEventArgs e)
         => FilterReleaseAssets();
+
+    private bool CurrentServerMatchesVerifiedSession() =>
+        _serverSessionVerified
+        && string.Equals(_settings.ServerHost,ServerHost.Text.Trim(),
+            StringComparison.OrdinalIgnoreCase)
+        && _settings.ServerSshUser==ServerUser.Text.Trim()
+        && _settings.ServerSshPort.ToString()==ServerPort.Text.Trim()
+        && _settings.ServerPlatform==Platform(ServerPlatform)
+        && _settings.ServerSshKeyPath==ServerKeyPath.Text.Trim()
+        && _settings.ServerHostKeySha256==ServerFingerprint.Text.Trim();
+
+    private ServerStageDecision CurrentStageDecision() =>
+        ServerStagePolicy.Review(_stagedAsset,_stagedFile,_stagedReleaseTag,
+            Path.Combine(LocalSettings.Home,"packages"),
+            Platform(ServerPlatform),ServerStaging.Text.Trim(),
+            _stagedVerifiedThisSession,_serverSessionVerified,
+            CurrentServerMatchesVerifiedSession());
+
+    private void RefreshStagePackageReadiness()
+    {
+        if(StagePackageButton is null || StagePackageReadinessText is null
+            || ServerPlatform is null || ServerStaging is null
+            || ServerHost is null || ServerUser is null || ServerPort is null
+            || ServerFingerprint is null || ServerKeyPath is null)
+            return;
+        var decision=CurrentStageDecision();
+        StagePackageReadinessText.Text=decision.Heading+". "+
+            (decision.CanStage?_stagedAsset?.Name+" · ":"")+decision.NextAction;
+        StagePackageReadinessText.ToolTip=decision.Explanation;
+        StagePackageButton.IsEnabled=decision.CanStage && !_stagePackageBusy;
+    }
+
+    private void StageServerPlatformChanged(object sender,SelectionChangedEventArgs e)
+        => RefreshStagePackageReadiness();
+
+    private void StageServerIdentityChanged(object sender,TextChangedEventArgs e)
+        => RefreshStagePackageReadiness();
 
     private void FilterReleaseAssets()
     {
@@ -978,8 +1019,14 @@ public partial class MainWindow : Window
             DownloadsLog.Text=review.Heading+": "+review.Explanation;
             return;
         }
-        // No path bypass: the actual downloader independently checks SHA-256,
-        // canonical release host, file name and expected file length.
+        // A newly requested download invalidates the previously staged
+        // asset. A failed download never leaves an old package selectable.
+        _stagedVerifiedThisSession=false;
+        _stagedFile=null;
+        _stagedAsset=null;
+        _stagedReleaseTag=null;
+        RefreshStagePackageReadiness();
+        // The downloader independently verifies the full byte digest/length.
         try
         {
             DownloadsLog.Text="Downloading and checking SHA-256: "+asset.Name;
@@ -987,11 +1034,18 @@ public partial class MainWindow : Window
             _stagedFile=await _releasesClient.DownloadVerifiedAsync(asset,release.Tag,
                 progress,CancellationToken.None);
             _stagedAsset=asset;
+            _stagedReleaseTag=release.Tag;
+            _stagedVerifiedThisSession=true;
+            RefreshStagePackageReadiness();
             DownloadsLog.Text="SHA-256 verified: "+_stagedFile+
                 "\nStaged only. No live server files changed.";
             Status("Source-linked GitHub asset verified and staged.");
         }
-        catch(Exception ex) { Fail("Release download refused",ex); }
+        catch(Exception ex)
+        {
+            RefreshStagePackageReadiness();
+            Fail("Release download refused",ex);
+        }
     }
 
     private void OpenGitHubReleases(object sender,RoutedEventArgs e) =>
@@ -1039,6 +1093,12 @@ public partial class MainWindow : Window
             {
                 DownloadsLog.Text="Launcher update cancelled; no files changed.";return;
             }
+            // A launcher self-update is NOT a staged server component.
+            _stagedVerifiedThisSession=false;
+            _stagedReleaseTag=null;
+            _stagedFile=null;
+            _stagedAsset=null;
+            RefreshStagePackageReadiness();
             DownloadsLog.Text="Downloading and checking SHA-256: "+update.Release.Tag;
             DownloadProgressBar.Value=0;
             var progress=new Progress<double>(p=>DownloadProgressBar.Value=p);
@@ -1077,6 +1137,37 @@ public partial class MainWindow : Window
         FilterReleaseAssets();
         AssetsList.SelectedIndex=0;
         RefreshReleaseStageReview();
+    }
+
+    // Offline runner QA only: synthetic strings, no package file, credentials,
+    // owner copy or remote connection. Closing skipStartup window never saves.
+    internal void SetSyntheticServerStageForQa(bool verified,bool authenticated)
+    {
+        const string release="r177-synthetic";
+        const string package="synthetic-server-ubuntu.zip";
+        _settings.ServerHost="synthetic.example";
+        _settings.ServerSshUser="synthetic";
+        _settings.ServerSshPort=22;
+        _settings.ServerPlatform="Linux";
+        _settings.ServerSshKeyPath=@"C:\synthetic\private-key-test";
+        _settings.ServerHostKeySha256="SHA256:"+new string('A',43);
+        _settings.ServerRemoteDirectory="r177-private";
+        ServerHost.Text=_settings.ServerHost;
+        ServerUser.Text=_settings.ServerSshUser;
+        ServerPort.Text="22";
+        ServerKeyPath.Text=_settings.ServerSshKeyPath;
+        ServerFingerprint.Text=_settings.ServerHostKeySha256;
+        ServerStaging.Text=_settings.ServerRemoteDirectory;
+        ServerPlatform.SelectedIndex=0;
+        _stagedReleaseTag=release;
+        _stagedAsset=new ReleaseAsset(package,1024,
+            "https://github.com/WillDeVos/wow-retail-singleplayer/releases/download/"
+               +release+"/"+package,
+            new string('A',64),"Server","Linux");
+        _stagedFile=Path.Combine(LocalSettings.Home,"packages",release,package);
+        _stagedVerifiedThisSession=verified;
+        _serverSessionVerified=authenticated;
+        RefreshStagePackageReadiness();
     }
 
     internal void SetSyntheticConnectedServerForQa(bool withManagedServices)
@@ -1257,6 +1348,7 @@ public partial class MainWindow : Window
             ?"SSH authenticated successfully. Your details are saved."
             :"SSH connection has not yet been verified.";
         UpdateWizardOutcome();
+        RefreshStagePackageReadiness();
     }
 
     private void OpenFingerprintVerification(object sender,RoutedEventArgs e)
@@ -1584,6 +1676,7 @@ public partial class MainWindow : Window
         _serverSetupReviewed=false;
         WizardPreparedStatus.Text="Folder selection changed. A safe read-only check is needed.";
         if(_wizardStep==4) UpdateWizardOutcome();
+        RefreshStagePackageReadiness();
     }
 
     private async void CheckWizardStaging(object sender,RoutedEventArgs e)
@@ -1743,6 +1836,7 @@ public partial class MainWindow : Window
         {
             ServerLoginPassword.Clear();
             ServerSudoPassword.Clear();
+            RefreshStagePackageReadiness();
         }
     }
 
@@ -1776,6 +1870,7 @@ public partial class MainWindow : Window
                 SetWizardStep(0);
             }
             RefreshSetupGuide();
+            RefreshStagePackageReadiness();
             ServerLog.Text=sameSession
                 ? "Details saved; your authenticated SSH session remains valid."
                 : "Server identity or SSH credentials changed; test the new connection before any operations.";
@@ -1796,12 +1891,15 @@ public partial class MainWindow : Window
             _serverSessionVerified=true;
             SaveSettings();
             SetWizardStep(3);
+            RefreshStagePackageReadiness();
             WizardFeedback.Text="SSH connected. Inspecting existing server components.";
             RefreshSetupGuide();
             await InspectExistingServerAsync();
         }
         catch(Exception ex)
         {
+            _serverSessionVerified=false;
+            RefreshStagePackageReadiness();
             var failure=SshFailureSummary.Describe(ex);
             WizardFeedback.Text="SSH connection failed ("+failure.Code+"). "+failure.Guidance;
             ServerLog.Text=WizardFeedback.Text;
@@ -1810,31 +1908,59 @@ public partial class MainWindow : Window
 
     private async void UploadServerPackage(object sender,RoutedEventArgs e)
     {
-        if (_stagedFile==null || _stagedAsset?.Sha256==null)
+        if (_stagePackageBusy) return;
+        var decision=CurrentStageDecision();
+        RefreshStagePackageReadiness();
+        if (!decision.CanStage || _stagedFile is null ||
+            _stagedAsset?.Sha256 is null)
         {
-            MessageBox.Show(this,"First download a SHA-256 verified server package in Releases."); return;
+            ServerLog.Text=decision.Heading+". "+decision.NextAction;
+            return;
         }
-        if (_stagedAsset.Component is not ("Server" or "Configuration" or "Database" or "Extractors"))
-        {
-            MessageBox.Show(this,"Only verified server/configuration/database/tool packages can be remotely staged."); return;
-        }
-        var remotePlatform=Platform(ServerPlatform);
-        if (_stagedAsset.Platform is not "Universal" && _stagedAsset.Platform!=remotePlatform)
-        {
-            MessageBox.Show(this,"Package platform differs from the selected remote server. Nothing staged."); return;
-        }
+        // No remote call before explicit, per-package player confirmation.
         if (MessageBox.Show(this,
-            "Stage "+_stagedAsset.Name+" to the private remote SFTP directory?\n"
-            +"No running files, databases or services will be replaced.",
-            "Confirm non-destructive staging",MessageBoxButton.YesNo,
-            MessageBoxImage.Question)!=MessageBoxResult.Yes) return;
+            "Verified downloaded package: "+_stagedAsset.Name+"\n"
+            +"Target platform: "+Platform(ServerPlatform)+"\n"
+            +"Remote staging folder: "+ServerStaging.Text.Trim()+"\n\n"
+            +"Upload this package via pinned-key SFTP into the private staging "
+            +"folder only? The server package will be rehashed after transfer. "
+            +"No running files, services or databases will be replaced.",
+            "Confirm private server package staging",MessageBoxButton.YesNo,
+            MessageBoxImage.Question)!=MessageBoxResult.Yes)
+            return;
+
+        // Recheck identity and package choice after the confirmation.
+        decision=CurrentStageDecision();
+        if (!decision.CanStage || _stagedFile is null ||
+            _stagedAsset?.Sha256 is null)
+        {
+            ServerLog.Text="Staging cancelled safely: "+decision.NextAction;
+            RefreshStagePackageReadiness();
+            return;
+        }
+        _stagePackageBusy=true;
+        RefreshStagePackageReadiness();
         try
         {
+            ServerLog.Text="Uploading approved verified component to private staging only…";
             var result=await _remote.StageVerifiedPackageAsync(ReadRemoteProfile(),
                 _stagedFile,_stagedAsset.Sha256,CancellationToken.None);
-            ServerLog.Text=result;
+            ServerLog.Text="Private server staging completed. No server installation performed. "
+                +result;
         }
-        catch(Exception ex) { Fail("Remote staging refused",ex); }
+        catch(Exception ex)
+        {
+            // No exception text containing host, account, key paths or remote
+            // operation details may be shown in the player-facing UI.
+            var failure=SshFailureSummary.Describe(ex);
+            ServerLog.Text="Private staging refused ("+failure.Code+"). "
+                +failure.Guidance+" No live server files were installed.";
+        }
+        finally
+        {
+            _stagePackageBusy=false;
+            RefreshStagePackageReadiness();
+        }
     }
 
     private string SelectedService() =>
