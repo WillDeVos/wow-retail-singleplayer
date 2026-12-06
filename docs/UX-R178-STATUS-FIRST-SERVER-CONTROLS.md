@@ -25,3 +25,24 @@ R177 made **private server package staging** readably safe. R178 closes the play
 No original C: Retail 71319 or F: vault 71240 (1780 verified files) / 71319 (1802 verified files) touched, inspected or rehashed. No installed launcher or DELL SSH/systemd process touched, no live database/credentials/client authentication work, no update, deployment, backup restore, release or PR merge. All stacked PRs remain draft/unmerged; original client-version compatibility remains owned by upstream TrinityCore.
 
 **R179 suggested next substantive feature:** only after exact hosted CI, improve backup/recovery action guidance in the same window and controller/solo settings if genuinely implemented. Verify current source and any concurrent automation branch before editing. Native synthetic tests must accompany every code pass. No premature gameplay or physical monitor-acceptance claims.
+
+## Verified original hosted Windows acceptance — R178
+
+**Exact tested original implementation/source SHA:** `54dddc474440d02356330b38c63573636de0f718`. The real Windows-hosted runs show **all ten applicable workflows completed successfully**:
+
+- [R178 actual original WPF status-first controls, run 47644491097](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/47644491097) — **success**. **99/99 Python regressions**, **51/51 original compiled C# policy checks** using synthetic service states, full original WPF win-x64 Release publish, and `R178_ORIGINAL_WPF_STATUS_FIRST_PASS simulated_dpi=100,125,150 synthetic_only=true`.
+- [R177 original private server package stage and WPF QA, run 47644491142](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/47644491142) — success.
+- [R175 fixed nonsecret SSH diagnostics, run 47644491189](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/47644491189) — success.
+- [R174 released-component review, run 47644491114](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/47644491114) — success.
+- [R173 backed-up server files/restore, run 47644491099](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/47644491099) — success.
+- [R172 in-window task hub, run 47644491149](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/47644491149) — success.
+- [R171 selected verified client recovery, run 47644491170](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/47644491170) — success.
+- [R170 sealed vault receipt integrity, run 47644491153](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/47644491153) — success.
+- [R168 server wizard, run 47644491138](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/47644491138) — success.
+- [Original C++ and public-docs safeguards, run 47644491173](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/47644491173) — success.
+
+The first run `47644426231` found a **single obsolete R177 source assertion** expecting the original Server tab refresh statement to be one line. R178 correctly combines the pre-existing staging refresh and the new service-control refresh in a multi-line block; the regression was updated to check **both operations in the actual event-handler section**. No service-safety check was weakened.
+
+**Not claimed:** actual LENOVO monitor-DPI acceptance, client-version compatibility or original-client login, live service-status reads, SFTP uploads, real service changes, updated installed launcher, or any DELL acceptance. R176 copy-resume CI was previously green on its own draft PR #32 and is path-scoped, so it was not re-triggered for this R178 service-control change. A following documentation-only final commit still needs exact-head CI inspection before an all-green final-head claim.
+
+**Next R179:** inspect current exact R178 PR head and any concurrent automation branch first. Continue substantial native one-window guided update/recovery, component readiness or user-friendly independent solo/controller feature integration with real synthetic native tests, keeping everything draft/unmerged and untouched owner assets. Do not start original-client authentication/protocol/DB2 engineering; TrinityCore alone owns compatibility.
