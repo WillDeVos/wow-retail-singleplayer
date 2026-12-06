@@ -62,6 +62,13 @@
 - **Scope:** No SSH session, server, client, database, account, endpoint, or owner-controlled runner was accessed. The helper only formats exceptions from existing code.
 - **Still pending:** Final stacked Windows and C++/documentation workflow results at the updated draft head. No installed launcher or live-host acceptance is claimed.
 
+### R177 — Make server package staging a safe, obvious launcher next step
+
+- **Substantive draft source:** add a first-party policy that ties a SHA-256 verified downloaded server package to its exact private release location, allowlisted component, intended server OS, already authenticated and unchanged pinned SSH identity, and a safe staging-folder name. A disabled **Stage selected verified package** action and wrapping status explain the next step when not ready.
+- **Never stage silently:** Repeat all guards before and after the existing explicit SFTP confirmation. The underlying pinned SFTP stage path rehashes local and transferred files, refuses overwrites/partial collisions and never installs/activates anything.
+- **Native acceptance:** Original policy C# tests, source regressions and offscreen real WPF simulated 100/125/150%-density test. Pending hosted results until inspected; no owner/client/vault/server acceptance implied.
+- **Further roadmap:** after protected successful source tests, improve player control center and controller/solo UI when real features become integrated. Keep all versions/PRs untouched and upstream TrinityCore sole version-compatibility owner.
+
 ### Release and acceptance gates
 
 - **Can be developed now:** launcher source/UI, offline setup/recovery tests, server-independent solo policies, controller design, documentation, local-only release validation.
