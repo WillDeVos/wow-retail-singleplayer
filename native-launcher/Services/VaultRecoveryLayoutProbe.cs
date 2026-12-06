@@ -46,7 +46,9 @@ public static class VaultRecoveryLayoutProbe
                 var workspace=pageViewport?.Content as Grid ?? window.ClientTab.Content as Grid
                     ?? throw new InvalidOperationException("Client view does not expose its original WPF grid.");
                 var clientBorder=workspace.Children.OfType<Border>()
-                    .Single(x=>Grid.GetColumn(x)==0);
+                    .Single(x=>Grid.GetColumn(x)==0
+                        && x.Child is StackPanel left
+                        && left.Children.Contains(window.CopyRecoveryPanel));
                 var stack=clientBorder.Child as StackPanel
                     ?? throw new InvalidOperationException("Client view has no left panel.");
                 var recovery=window.CopyRecoveryPanel;
