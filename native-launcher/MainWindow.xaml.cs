@@ -1314,9 +1314,10 @@ public partial class MainWindow : Window
         }
         catch(Exception ex)
         {
-            Status("SSH console: "+ex.Message);
+            var failure=SshFailureSummary.Describe(ex);
+            Status("SSH console: "+failure.Code);
             MainTabs.SelectedItem=ServersTab;
-            WizardFeedback.Text="SSH console not ready: "+ex.Message;
+            WizardFeedback.Text="SSH console not ready ("+failure.Code+"). "+failure.Guidance;
         }
     }
 
@@ -1495,8 +1496,8 @@ public partial class MainWindow : Window
         }
         catch(Exception ex)
         {
-            WizardFeedback.Text="Could not read SSH fingerprint: "+ex.Message
-                +". Confirm that the server is online, SSH is listening on this port, and your network can reach it.";
+            var failure=SshFailureSummary.Describe(ex);
+            WizardFeedback.Text="Could not read SSH fingerprint ("+failure.Code+"). "+failure.Guidance;
             ServerLog.Text=WizardFeedback.Text;
         }
     }
@@ -1543,7 +1544,8 @@ public partial class MainWindow : Window
         }
         catch(Exception ex)
         {
-            _serverScanError=ex.Message;
+            var failure=SshFailureSummary.Describe(ex);
+            _serverScanError=failure.Code;
             _serverInspected=false;
             _serverInventory=null;
             ServerInspectionTitle.Text="Inspection needs another attempt";
@@ -1551,9 +1553,8 @@ public partial class MainWindow : Window
             ServerInspectionDetails.Text=
                 "Nothing was changed on your Linux server. Choose Retry server inspection. "+
                 "If the issue persists, Continue without inspection prepares only your safe private folder.";
-            // Store technical diagnostics in the hidden console log, not next to
-            // the action. Never claim a successful scan on an error path.
-            ServerLog.Text="Read-only server inspection: "+ex.Message;
+            // Store only the fixed nonsecret category. Never echo SSH exception text.
+            ServerLog.Text="Read-only server inspection ("+failure.Code+"): "+failure.Guidance;
             WizardFeedback.Foreground=Brushes.Salmon;
             WizardFeedback.Text="Could not inspect the server. Retry or continue manually.";
             Status("SSH connected; optional inspection did not complete.");
@@ -1729,9 +1730,13 @@ public partial class MainWindow : Window
         catch(Exception ex)
         {
             WizardFeedback.Foreground=Brushes.Salmon;
-            WizardFeedback.Text=ex is ArgumentOutOfRangeException
-                ? "SSH permissions could not be configured. This launcher version needs an update; do not retry an obsolete executable."
-                : "First-time sign-in failed: "+ex.Message;
+            if(ex is ArgumentOutOfRangeException)
+                WizardFeedback.Text="SSH permissions could not be configured. This launcher version needs an update; do not retry an obsolete executable.";
+            else
+            {
+                var failure=SshFailureSummary.Describe(ex);
+                WizardFeedback.Text="First-time sign-in failed ("+failure.Code+"). "+failure.Guidance;
+            }
             ServerLog.Text=WizardFeedback.Text;
         }
         finally
@@ -1797,7 +1802,8 @@ public partial class MainWindow : Window
         }
         catch(Exception ex)
         {
-            WizardFeedback.Text="SSH connection failed: "+ex.Message;
+            var failure=SshFailureSummary.Describe(ex);
+            WizardFeedback.Text="SSH connection failed ("+failure.Code+"). "+failure.Guidance;
             ServerLog.Text=WizardFeedback.Text;
         }
     }
