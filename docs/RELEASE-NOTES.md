@@ -4,7 +4,7 @@ The newest RP6 readability source exposed three inherited native layout probes t
 
 The database-only configuration test now renders its synthetic Unix socket as a POSIX path even when Python runs under Windows path semantics. The regression test asserts forward-slash socket syntax. These changes do not access a database or server.
 
-This is draft source. Exact-head hosted Windows and C++/documentation validation is pending; no physical RP6, installed launcher, client, provider host, server, DELL, or production acceptance is claimed.
+At source/test SHA `45ae8b737ff6ae0ad9d4ea96a9bf4cd9fb8983f1`, all 17 applicable GitHub-hosted workflows passed, including the native R192 WPF readability check and C++/documentation QA. Physical RP6, installed launcher, client, provider host, server, DELL, and production acceptance are not claimed.
 
 ## December 6, 2026 — R178 draft: check your server's service status before changing it
 

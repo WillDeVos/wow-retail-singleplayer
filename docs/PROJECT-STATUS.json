@@ -926,8 +926,11 @@
     "defaults_to_200_percent_physical_readability": true,
     "preserves_desktop_preference_and_os_display_settings": true,
     "owner_physical_rp6_acceptance": false,
-    "hosted_native_wpf_acceptance_pending": true,
-    "client_compatibility_changed": false
+    "hosted_native_wpf_acceptance_pending": false,
+    "client_compatibility_changed": false,
+    "hosted_native_wpf_acceptance_passed": true,
+    "hosted_tested_source_sha": "45ae8b737ff6ae0ad9d4ea96a9bf4cd9fb8983f1",
+    "hosted_native_wpf_acceptance_run": "https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/47704607851"
   },
   "r193_inherited_ci_repair": {
     "evidence_date": "2026-12-06",
@@ -935,6 +938,13 @@
     "preserves_unix_socket_config_when_windows_tests_run": true,
     "synthetic_regressions_added": true,
     "exact_head_hosted_ci_pending": true,
-    "live_systems_or_clients_changed": false
+    "live_systems_or_clients_changed": false,
+    "hosted_tested_source_sha": "45ae8b737ff6ae0ad9d4ea96a9bf4cd9fb8983f1",
+    "hosted_workflows_passed": 17,
+    "hosted_native_wpf_r192_run": "https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/47704607851",
+    "hosted_cross_platform_cpp_docs_run": "https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/47704607852",
+    "hosted_r171_recovery_run": "https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/47704607895",
+    "hosted_r177_stage_run": "https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/47704607841",
+    "hosted_r178_service_controls_run": "https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/47704607879"
   }
 }
