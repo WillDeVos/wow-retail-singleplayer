@@ -137,6 +137,7 @@ public partial class MainWindow
         // Crucial when the original panel is stacked into a touch-pannable
         // 910×512 ScrollViewer: D-pad targets must not remain offscreen.
         control.BringIntoView();
+        RevealInCompactWorkspace(control);
     }
 
     private void RestoreWorkspaceFocus(int workspaceIndex)
@@ -272,17 +273,21 @@ public partial class MainWindow
         if(selected is ListBox list
             && action is LauncherPadAction.Up or LauncherPadAction.Down)
         {
-            if(list.Items.Count>0)
-                list.SelectedIndex=Math.Clamp(list.SelectedIndex+
-                    (action==LauncherPadAction.Down?1:-1),0,list.Items.Count-1);
-            return;
-        }
-        if(selected is ListView view
-            && action is LauncherPadAction.Up or LauncherPadAction.Down)
-        {
-            if(view.Items.Count>0)
-                view.SelectedIndex=Math.Clamp(view.SelectedIndex+
-                    (action==LauncherPadAction.Down?1:-1),0,view.Items.Count-1);
+            // ListView derives from ListBox: use one tested path for both.
+            // Skip disabled rows and scroll the selected item inside its own
+            // ListView viewport, without activating downloads or account ops.
+            var enabled=Enumerable.Range(0,list.Items.Count).Select(i=>
+                (list.Items[i] as Control)?.IsEnabled!=false
+                && (list.ItemContainerGenerator.ContainerFromIndex(i) as Control)?.IsEnabled!=false)
+                .ToArray();
+            var index=LauncherSelectionPolicy.Move(list.SelectedIndex,enabled,
+                action==LauncherPadAction.Down?1:-1);
+            if(index>=0)
+            {
+                list.SelectedIndex=index;
+                list.ScrollIntoView(list.Items[index]);
+                RevealInCompactWorkspace(list);
+            }
             return;
         }
         var points=controls.Select(c=>
@@ -305,8 +310,6 @@ public partial class MainWindow
         if(AllTasksOverlay.Visibility==Visibility.Visible)
         {
             CloseTaskHub(this,new RoutedEventArgs());
-            _controllerFocusedButton=AllTasksButton;
-            _controllerFocusedControl=AllTasksButton;
             return;
         }
         if(MainTabs.SelectedItem==ServersTab)
@@ -333,6 +336,7 @@ public partial class MainWindow
     internal string? ControllerFocusedNameForQa=>_controllerFocusedButton?.Name;
     internal string? ControllerFocusedControlNameForQa=>_controllerFocusedControl?.Name;
     internal bool ControllerComboPendingForQa=>_controllerOpenedCombo is not null;
+    internal int ControllerBackHistoryDepthForQa=>_workspaceBackStack.Count;
     internal void SetControllerComboForQa(ComboBox combo)
     {
         _controllerFocusedControl=combo;

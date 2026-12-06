@@ -174,6 +174,11 @@ public partial class MainWindow : Window
     {
         AllTasksOverlay.Visibility=Visibility.Collapsed;
         AllTasksButton.Focus();
+        _controllerFocusedButton=AllTasksButton;
+        _controllerFocusedControl=AllTasksButton;
+        // A task hub is an overlay, not a new navigation-history entry.
+        // Restore the last safe workspace control if still available.
+        RestoreWorkspaceFocus(MainTabs.SelectedIndex);
     }
 
     private void HubSearchChanged(object sender,TextChangedEventArgs e)
@@ -1427,6 +1432,7 @@ public partial class MainWindow : Window
         UpdateWizardOutcome();
         RefreshStagePackageReadiness();
         RefreshServiceActionReadiness();
+        ScheduleWizardFocusRecovery();
     }
 
     private void OpenFingerprintVerification(object sender,RoutedEventArgs e)
@@ -1463,6 +1469,7 @@ public partial class MainWindow : Window
         WizardStepLabel.Text=_advancedServerOpen?"Optional server tools":WizardTitles[_wizardStep];
         WizardStepDescription.Text=_advancedServerOpen?"Optional server operations":WizardDescriptions[_wizardStep];
         if(!_advancedServerOpen)SetWizardStep(_wizardStep);
+        ScheduleWizardFocusRecovery();
     }
 
     private async void OpenSshConsole(object sender,RoutedEventArgs e)
