@@ -1,6 +1,6 @@
 ## December 6, 2026 — R176 draft: safer interrupted-copy resume
 
-The Windows launcher validates partial-copy manifest records and checks available space for remaining files plus reserve before resuming. Low space keeps the operation paused; the preflight does not change any copied files. At tested code head `58cbeb8bb4a3e0db74ef68eda25c1aa5f6fcb51f`, GitHub-hosted CI passed 11 Python integration checks, 11 compiled C# synthetic capacity assertions, the full WPF Release build (run 47634248737), the existing R170 vault tests (run 47634248729), and C++/documentation QA (run 47634248726). No original or saved client copy was inspected or changed.
+The Windows launcher validates partial-copy manifest records and checks available space for remaining files plus reserve before resuming. Low space keeps the operation paused; the preflight does not change any copied files. At tested code head `58cbeb8bb4a3e0db74ef68eda25c1aa5f6fcb51f`, GitHub-hosted CI passed 31 Python regression tests (including 3 R176 integration checks), 11 compiled C# synthetic capacity assertions, the full WPF Release build (run 47634248737), the existing R170 vault tests (run 47634248729), and C++/documentation QA (run 47634248726). No original or saved client copy was inspected or changed.
 
 ## December 6, 2026 — R175 draft: safe SSH failure guidance
 
