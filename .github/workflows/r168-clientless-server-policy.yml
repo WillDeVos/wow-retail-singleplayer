@@ -7,6 +7,8 @@ on:
       - 'native-launcher/Services/SetupNextStepPolicy.cs'
       - 'tests/r168-setup-next-step-policy/**'
       - 'tests/test_r168_clientless_setup.py'
+      - 'tests/test_r168_scope_policy.py'
+      - 'tools/check_docs.py'
       - 'tests/test_smart_setup.py'
       - 'tests/test_r67_server_setup.py'
       - '.github/workflows/r168-clientless-server-policy.yml'
@@ -32,7 +34,7 @@ jobs:
       - name: Run existing and R168 offline Python source guards
         shell: pwsh
         run: |
-          python -m unittest tests.test_r168_clientless_setup tests.test_smart_setup tests.test_r67_server_setup tests.test_r68_compact_ui tests.test_r69_server_wizard -q
+          python -m unittest tests.test_r168_clientless_setup tests.test_r168_scope_policy tests.test_smart_setup tests.test_r67_server_setup tests.test_r68_compact_ui tests.test_r69_server_wizard -q
           if ($LASTEXITCODE -ne 0) { throw 'R168_SOURCE_REGRESSION' }
 
       - name: Compile and run exact production C# state policy with 64 synthetic combinations
