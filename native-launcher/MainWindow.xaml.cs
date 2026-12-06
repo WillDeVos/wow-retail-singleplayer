@@ -66,7 +66,11 @@ public partial class MainWindow : Window
         InitializeControllerNavigation(skipStartup);
         InitializeTouchEntry();
         InitializeCompactWorkspaces();
-        SettingsVersionLabel.Text="Native launcher version: "+LauncherConstants.AppVersion;
+        SettingsVersionLabel.Text=LauncherRuntimeChannel.IsRp6PortableQa
+            ?LauncherRuntimeChannel.ChannelLabel+" — side-by-side, isolated settings, no self-updates"
+            :"Native launcher version: "+LauncherConstants.AppVersion;
+        if(LauncherRuntimeChannel.IsRp6PortableQa)
+            Title="WoW Retail Single-Player — R188 RP6 PORTABLE QA (no installation)";
         OriginalPath.Text = _settings.OriginalRetailRoot;
         CopyDestination.Text = _settings.CopiesDirectory;
         ServerHost.Text = _settings.ServerHost;
@@ -1135,6 +1139,14 @@ public partial class MainWindow : Window
 
     private async void SelfUpdate(object sender,RoutedEventArgs e)
     {
+        if(!LauncherRuntimeChannel.AllowInPlaceUpdate)
+        {
+            ShowLauncherNotice(
+                "This RP6 QA launcher uses its own settings folder and will never overwrite your installed v0.2.9 launcher. New QA versions must be extracted alongside it.",
+                "RP6 portable QA: updates disabled",
+                MessageBoxButton.OK,MessageBoxImage.Information);
+            return;
+        }
         if (_launcherUpdateBusy) return;
         _launcherUpdateBusy=true;
         SelfUpdateButton.IsEnabled=false;
