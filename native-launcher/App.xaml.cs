@@ -29,7 +29,20 @@ public partial class App : Application
             }
             catch(Exception ex)
             {
-                Console.Error.WriteLine(ex.Message);
+                // Synthetic-only hosted CI diagnostic. Never overwrite an
+                // existing report, and never dump app settings or form values.
+                var receipt=System.IO.Path.GetFullPath(e.Args[1]);
+                if (!System.IO.File.Exists(receipt))
+                    System.IO.File.WriteAllText(receipt,
+                        System.Text.Json.JsonSerializer.Serialize(new
+                        {
+                            Passed=false,SyntheticOnly=true,
+                            Stage="R186 original WPF hosted QA",
+                            ErrorType=ex.GetType().Name,
+                            Error=ex.Message,
+                            Stack=ex.StackTrace
+                        }));
+                Console.Error.WriteLine(ex.GetType().Name);
                 Shutdown(2);
             }
             return;
