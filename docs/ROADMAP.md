@@ -24,9 +24,9 @@
 ### R169 — Compact per-monitor DPI support (draft)
 
 - **Implemented in draft source:** The Windows manifest declares PerMonitorV2 with the legacy `true/pm` fallback. The maximized WPF window's minimum height is reduced from 700 to 560 logical pixels so scaled 1920×1080 displays retain room for the Windows chrome and taskbar.
-- **Tested:** Three offline XML/layout contract checks pass. The R169 hosted Windows/WPF build remains pending; no visual acceptance is claimed until 100%, 125% and 150% display captures are reviewed.
+- **Tested:** Four offline contract checks pass. Hosted Windows run [47625920930](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/47625920930) compiled the full WPF launcher and ran its offscreen geometry probe: 32 pages passed at 1920×1080, 1536×864, 1280×720 and 1024×720 logical pixels with navigation visible, controls fitting and no page scrollbars. This validates layout geometry at the corresponding effective work areas; it is not a physical DPI screenshot or owner visual acceptance.
 - **CI correction:** A synthetic POSIX socket fixture now uses `PurePosixPath` instead of host-specific `Path`, so Windows tests preserve Linux remote path separators. No database or server was accessed.
-- **Still blocked:** Real display screenshots and owner acceptance at all three scales.
+- **Still pending:** Owner review on real displays at 100%, 125% and 150%.
 - **Review:** Draft PR #25 is stacked on R168 and remains unmerged; no release was created.
 
 ### Release and acceptance gates
