@@ -212,10 +212,13 @@ public partial class MainWindow : Window
         // Only navigate to existing UI; each workspace retains its secure
         // checks, confirmation dialogs, and explicit player action.
         if(task.PageIndex==4)
+        {
+            // Console opening may fail its pinned-SSH prerequisites. Preserve
+            // that real diagnostic instead of falsely reporting success.
             OpenSshConsole(this,new RoutedEventArgs());
-        else
-            MainTabs.SelectedIndex=task.PageIndex;
-
+            return;
+        }
+        MainTabs.SelectedIndex=task.PageIndex;
         Status("Opened "+task.Title+". Choose the next action in this workspace.");
     }
 
