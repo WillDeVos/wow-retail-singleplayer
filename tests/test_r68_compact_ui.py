@@ -70,7 +70,12 @@ class R68CompactUI(unittest.TestCase):
      tab.get("Header"))
   # R181 adds an explicit touch keyboard and selected read-only apps.json
   # inspection; existing eight-panel no-page-scroll constraint remains; one bounded server wizard scroller is permitted.
-  self.assertLessEqual(UI.count("<Button"),78)
+  # Three deliberate first-party actions were added after R181:
+  # streaming registration, streaming host restart, and RP6 readability.
+  # Keep the original eight page surfaces / no-page-scrollbar rule.
+  self.assertLessEqual(UI.count("<Button"),81)
+  for required in ("RegisterStreamingButton","RestartStreamingHostButton","Rp6ReadabilityButton"):
+   self.assertIsNotNone(named("Button",required))
   self.assertIn('Name="TouchKeyboardButton"',UI)
   self.assertIn('Click="BrowseStreamingAppList"',UI)
   self.assertIn('Name="OverviewWorkspace"',UI)
