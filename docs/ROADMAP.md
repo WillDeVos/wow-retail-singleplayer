@@ -73,6 +73,10 @@ The project-status JSON records this owner policy independently of older impleme
 
 ---
 
+### R176 — safe resume preflight for interrupted client copies
+
+The launcher validates partial manifest records against the selected source inventory and checks free space for the remaining files plus the safety reserve before resuming. Insufficient capacity leaves the copy paused and reports the required bytes. Synthetic hosted CI is pending; no original/vault files are used.
+
 ## Historical roadmap (retained for context; compatibility tasks are not active)
 
 ## R72 — read-only retail evidence
