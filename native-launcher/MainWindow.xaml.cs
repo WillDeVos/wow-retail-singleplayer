@@ -21,6 +21,7 @@ public partial class MainWindow : Window
     private ClientInspection? _inspection;
     private CancellationTokenSource? _copyCancellation;
     private IReadOnlyList<ProjectRelease> _releases = Array.Empty<ProjectRelease>();
+    private bool _releaseMetadataFresh;
     private string? _stagedFile;
     private ReleaseAsset? _stagedAsset;
     private ClientCopyReceipt? _selectedCopy;
@@ -846,7 +847,7 @@ public partial class MainWindow : Window
             _releases,LauncherConstants.AppVersion);
         var native=_latestNativeUpdate is null
             ? "Launcher "+LauncherConstants.AppVersion+" is current."
-            : "New launcher "+_latestNativeUpdate.Release.Tag+" available (SHA-256 verified metadata).";
+            : "New launcher "+_latestNativeUpdate.Release.Tag+" available (GitHub SHA-256 metadata present; download not yet verified).";
         var details=ReleaseClient.DescribePublishedComponents(_releases);
         RuntimeUpdatesSummary.Text=native+" "+details;
         ReleaseUpdateSummary.Text=native+" "+details;
@@ -866,10 +867,13 @@ public partial class MainWindow : Window
         ReleasesStatus.Text="Checking official GitHub releases…";
         RuntimeUpdatesSummary.Text="Checking all published components and launcher updates…";
         ReleaseUpdateSummary.Text="Checking release versions and checksum availability…";
+        _releaseMetadataFresh=false;
+        RefreshReleaseStageReview();
         try
         {
             var releases=await _releasesClient.GetReleasesAsync(CancellationToken.None);
             _releases=releases;
+            _releaseMetadataFresh=true;
             var previouslySelected=(ReleaseSelector.SelectedItem as ProjectRelease)?.Tag;
             ReleaseSelector.ItemsSource=releases;
             var selected=releases.ToList().FindIndex(r=>r.Tag==previouslySelected);
@@ -883,6 +887,8 @@ public partial class MainWindow : Window
         }
         catch(Exception ex)
         {
+            _releaseMetadataFresh=false;
+            RefreshReleaseStageReview();
             var notice="Update check unavailable: "+ex.Message
                 +". Your installed launcher and game were not changed. Retry from Releases & Updates.";
             ReleasesStatus.Text=notice;
@@ -919,7 +925,36 @@ public partial class MainWindow : Window
             ? Visibility.Visible:Visibility.Collapsed;
         AssetPageLabel.Visibility=pageCount>1?Visibility.Visible:Visibility.Collapsed;
         AssetPageLabel.Text=$"Page {_assetPage+1} of {pageCount}  |  {_assetFiltered.Length} available assets";
+        RefreshReleaseStageReview();
     }
+    private void ReviewReleaseAsset(object sender,SelectionChangedEventArgs e)
+        => RefreshReleaseStageReview();
+
+    private void RefreshReleaseStageReview()
+    {
+        if (ReleaseStageReadinessText is null || DownloadVerifiedAssetButton is null
+            || ReleaseSelector is null || AssetsList is null || DownloadPlatform is null)
+            return;
+        var plan=ReleaseStagePolicy.Inspect(
+            ReleaseSelector.SelectedItem as ProjectRelease,
+            AssetsList.SelectedItem as ReleaseAsset,
+            Platform(DownloadPlatform),_releaseMetadataFresh);
+        ReleaseStageReadinessText.Text=plan.Heading+". "+plan.NextAction;
+        ReleaseStageReadinessText.ToolTip=plan.Explanation;
+        DownloadVerifiedAssetButton.IsEnabled=plan.CanStage && !_launcherUpdateBusy;
+    }
+
+    private void InspectLauncherRollback(object sender,RoutedEventArgs e)
+    {
+        // This only lists previous native EXEs beside the current launcher;
+        // it cannot install/recover them and never inspects the WoW client.
+        var report=LauncherRollbackInspector.Inspect(Environment.ProcessPath);
+        LauncherRecoveryStatus.Text=report.Explanation;
+        Status(report.CandidateCount==0
+            ? "No previous launcher recovery candidate found."
+            : "Previous launcher file(s) found; automatic rollback remains disabled.");
+    }
+
     private void PreviousAssetPage(object sender,RoutedEventArgs e)
     {
         _assetPage--;
@@ -933,11 +968,18 @@ public partial class MainWindow : Window
 
     private async void DownloadAsset(object sender,RoutedEventArgs e)
     {
-        if (AssetsList.SelectedItem is not ReleaseAsset asset ||
-            ReleaseSelector.SelectedItem is not ProjectRelease release)
+        var release=ReleaseSelector.SelectedItem as ProjectRelease;
+        var asset=AssetsList.SelectedItem as ReleaseAsset;
+        var review=ReleaseStagePolicy.Inspect(release,asset,Platform(DownloadPlatform),
+            _releaseMetadataFresh);
+        RefreshReleaseStageReview();
+        if (!review.CanStage)
         {
-            MessageBox.Show(this,"Select a platform-specific GitHub release asset."); return;
+            DownloadsLog.Text=review.Heading+": "+review.Explanation;
+            return;
         }
+        // No path bypass: the actual downloader independently checks SHA-256,
+        // canonical release host, file name and expected file length.
         try
         {
             DownloadsLog.Text="Downloading and checking SHA-256: "+asset.Name;
