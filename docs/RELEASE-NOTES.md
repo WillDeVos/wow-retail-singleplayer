@@ -2,7 +2,7 @@
 
 The native launcher now refreshes service-control readiness while a status snapshot is open. If the read-only server observation passes its two-minute lifetime, the Start/Stop/Restart controls visibly disable and the launcher explains that you need to select **Check status** again. The safe read-only refresh stays available, and each server-changing action still uses its existing identity checks and separate confirmation.
 
-The new offline C# assertions check the expiry boundary. The original offscreen WPF probe advances synthetic time past expiry and checks all three simulated display densities. This remains source-only pending hosted CI: no live server command, SSH session, installed launcher, client, deployment or compatibility change.
+At exact source head `86b6c3f49b83d9945719a6314a7c8af98a612aa1`, all ten applicable GitHub-hosted workflows passed, including 100 Python regressions, 53 compiled C# synthetic policy assertions, a full WPF Release publish and original offscreen WPF checks at simulated 100%, 125% and 150% display density (R178 run 47649277894; C++/docs 47649277959). This remains draft source only: no live server command, SSH session, installed launcher, client, deployment or compatibility change.
 
 ## December 6, 2026 — R178 draft: check your server's service status before changing it
 
