@@ -25,7 +25,7 @@ public static class StreamingEntryReadiness
                     "Verify ownership and test launch in the provider UI.",false,false),
             "Missing" or "NotFound" =>
                 new(snapshot.Provider,"NeedsRegistrationReview",
-                    "No matching launcher entry confirmed. A separately approved registration plan and backup would be needed.",false,true),
+                    "Host detected. One-time launcher registration can be initiated by the UAC button.",false,true),
             "Stale" =>
                 new(snapshot.Provider,"NeedsManualReconciliation",
                     "A same-named entry points elsewhere. Verify ownership before any reversible repair.",false,true),

@@ -8,8 +8,8 @@ def read(path):
 
 class R189StreamingRegistrationTests(unittest.TestCase):
     def test_build_is_newer_native_preview(self):
-        self.assertIn('<Version>0.3.0</Version>', read('native-launcher/WoWRetailLauncher.csproj'))
-        self.assertIn('0.3.0-native-preview', read('native-launcher/Models/LauncherModels.cs'))
+        self.assertIn('<Version>0.3.1</Version>', read('native-launcher/WoWRetailLauncher.csproj'))
+        self.assertIn('0.3.1-native-preview', read('native-launcher/Models/LauncherModels.cs'))
 
     def test_elevation_is_explicit_and_scoped(self):
         text = read('native-launcher/Services/StreamingRegistration.cs')

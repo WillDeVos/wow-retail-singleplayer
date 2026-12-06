@@ -365,19 +365,23 @@ public partial class MainWindow : Window
         var result=StreamingHostDiscovery.ScanSelected(provider,dialog.FileName,
             Environment.ProcessPath??string.Empty);
         var plan=StreamingEntryReadiness.Review(result);
-        StreamingDiscoveryStatus.Text=provider+": "+result.State+" — "+result.Guidance
-            +"\nNext: "+plan.NextStep;
+        StreamingDiscoveryStatus.Text=StreamingHostStatusText.Describe(result)+"\nReview: "+plan.NextStep;
         Status("Selected streaming app list inspected read-only; no provider changes.");
     }
 
+    private void StreamingProviderChanged(object sender,SelectionChangedEventArgs e)
+    {
+        if(RegisterStreamingButton is null || StreamingProvider is null) return;
+        var provider=(StreamingProvider.SelectedItem as ComboBoxItem)?.Content?.ToString()??"Apollo";
+        RegisterStreamingButton.Content="Register WoW launcher in "+provider+" (Windows UAC)";
+    }
     private void CheckStreamingEntries(object sender,RoutedEventArgs e)
     {
-        // Explicit read-only inspection; never invoked automatically at startup.
+        // Detect at launch and refresh; never register without explicit approval.
         var executable=Environment.ProcessPath??string.Empty;
         var programFiles=Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
         var results=StreamingHostDiscovery.ScanDefaults(programFiles,executable);
-        StreamingDiscoveryStatus.Text=string.Join("\n",results.Select(r=>
-            r.Provider+": "+r.State+" — "+r.Guidance+"\nNext: "+StreamingEntryReadiness.Review(r).NextStep));
+        StreamingDiscoveryStatus.Text=string.Join("\n\n",results.Select(StreamingHostStatusText.Describe));
         Status("Streaming entry check complete (read-only; no provider changes).");
     }
 
@@ -395,7 +399,7 @@ public partial class MainWindow : Window
         var check=StreamingRegistration.Inspect(provider,executable);
         if(check.Decision=="AlreadyCurrent")
         {
-            StreamingDiscoveryStatus.Text=provider+": "+check.Detail;
+            StreamingDiscoveryStatus.Text=provider+" detected. WoW launcher is already registered to this executable.";
             return;
         }
         if(check.Decision!="Missing")

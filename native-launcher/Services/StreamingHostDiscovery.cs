@@ -131,7 +131,7 @@ public static class StreamingHostDiscovery
             if(count>1) return new Snapshot(provider,"Duplicates",count,false,
                 "Multiple same-named entries: no changes made. Review each entry in the provider UI.",identity);
             if(count==0) return new Snapshot(provider,"Missing",0,false,
-                "No same-named launcher entry found. Read-only inspection only.",identity);
+                "Host detected. Its app list is readable, but the WoW launcher is not registered.",identity);
             return exact
                 ?new Snapshot(provider,"Current",1,true,
                     "Matching name and exact executable command. Ownership is not independently proven.",identity)

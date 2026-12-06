@@ -612,19 +612,21 @@
             </TextBlock>
             <TextBlock Margin="0,15,0,7" FontWeight="SemiBold">Streaming application entries</TextBlock>
             <TextBlock Text="Custom Apollo / Sunshine application list" Margin="0,4,0,2"/>
-            <ComboBox Name="StreamingProvider" Width="175" HorizontalAlignment="Left">
+            <ComboBox Name="StreamingProvider" Width="175" HorizontalAlignment="Left" SelectionChanged="StreamingProviderChanged">
               <ComboBoxItem Content="Apollo" IsSelected="True"/><ComboBoxItem Content="Sunshine"/>
             </ComboBox>
+            <Button Name="RegisterStreamingButton" Content="Register WoW launcher in Apollo (Windows UAC)"
+                    Click="RegisterStreamingEntry" HorizontalAlignment="Stretch"
+                    MinHeight="44" Margin="0,10,0,8" HorizontalContentAlignment="Center"
+                    AutomationProperties.Name="One-time register WoW launcher in selected Apollo or Sunshine host, requesting Windows UAC"/>
+            <TextBlock Text="One-time Windows approval; only selected app list changes. Existing apps are backed up."
+                       TextWrapping="Wrap" Foreground="{StaticResource Secondary}" FontSize="12"
+                       Margin="0,0,0,6"/>
             <WrapPanel>
-              <Button Content="Check default entries (read-only)"
-                      HorizontalAlignment="Left" Click="CheckStreamingEntries"
+              <Button Content="Recheck host entries (read-only)" Click="CheckStreamingEntries"
                       AutomationProperties.Name="Inspect default Apollo and Sunshine entries without changes"/>
-              <Button Content="Choose apps.json (read-only)" Click="BrowseStreamingAppList"
-                      HorizontalAlignment="Left"
+              <Button Content="Choose custom apps.json (read-only)" Click="BrowseStreamingAppList"
                       AutomationProperties.Name="Choose a streaming app list for read-only inspection"/>
-               <Button Name="RegisterStreamingButton" Content="Add launcher to selected host (UAC)"
-                       Click="RegisterStreamingEntry" HorizontalAlignment="Left"
-                       AutomationProperties.Name="Register this launcher in selected Apollo or Sunshine host with Windows UAC confirmation"/>
             </WrapPanel>
             <TextBlock Name="StreamingDiscoveryStatus" Foreground="{StaticResource Secondary}"
                        TextWrapping="Wrap" FontSize="12"
