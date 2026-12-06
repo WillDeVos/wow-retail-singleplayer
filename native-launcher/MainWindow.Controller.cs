@@ -39,6 +39,10 @@ public partial class MainWindow
     {
         _trackedWorkspace=MainTabs.SelectedIndex;
         MainTabs.SelectionChanged+=RememberWorkspaceChange;
+        // Real touch/keyboard focus must become the next D-pad anchor as well.
+        // Never capture entered text, password or keyboard scan codes.
+        WorkbenchRoot.AddHandler(Keyboard.GotKeyboardFocusEvent,
+            new KeyboardFocusChangedEventHandler(WorkbenchKeyboardFocusChanged),true);
         if(skipStartup) return; // Hosted synthetic WPF acceptance never probes hardware.
         Loaded+=(_,_) =>
         {
@@ -126,6 +130,24 @@ public partial class MainWindow
         if(_trackedWorkspace>=0 && IsWithin(control,MainTabs))
             _workspaceFocus[_trackedWorkspace]=new WeakReference<Control>(control);
     }
+
+    private void WorkbenchKeyboardFocusChanged(object sender,KeyboardFocusChangedEventArgs e)
+    {
+        if(e.NewFocus is Control control)TrackWorkspaceControlFocus(control);
+    }
+
+    private void TrackWorkspaceControlFocus(Control control)
+    {
+        if(!IsWithin(control,MainTabs)||!IsUsableControllerControl(control)
+            ||AllTasksOverlay.Visibility==Visibility.Visible)return;
+        _controllerFocusedControl=control;
+        _controllerFocusedButton=control as Button;
+        RememberFocus(control);
+        RevealInCompactWorkspace(control);
+    }
+
+    internal void TrackWorkspaceFocusForQa(Control control)=>
+        TrackWorkspaceControlFocus(control);
 
     private void FocusAndReveal(Control control)
     {
