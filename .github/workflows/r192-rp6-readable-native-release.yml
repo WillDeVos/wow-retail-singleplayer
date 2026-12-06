@@ -72,7 +72,8 @@ jobs:
               @($result.Steps).Count -ne 3) {
             throw 'R192_ORIGINAL_WPF_RP6_READABILITY_ACCEPTANCE_FAILED'
           }
-          Write-Output 'R192_ACTUAL_COMPILED_ORIGINAL_WPF_RP6_GEOMETRY_GREEN synthetic_only=true'      - name: Package exact existing-updater asset, hashes and source provenance
+          Write-Output 'R192_ACTUAL_COMPILED_ORIGINAL_WPF_RP6_GEOMETRY_GREEN synthetic_only=true'
+      - name: Package exact existing-updater asset, hashes and source provenance
         shell: pwsh
         run: |
           $ErrorActionPreference='Stop'
@@ -90,9 +91,9 @@ jobs:
             rp6_physical_pixels='1920x1080'
             uac_registration='explicit-consent-only'
             service_restart='explicit-confirmation-plus-uac-only'
-            rp6_readability_default_on=True
+            rp6_readability_default_on=$true
             rp6_target_physical_zoom=2.0
-            rp6_readability_restores_original_desktop=True
+            rp6_readability_restores_original_desktop=$true
             auto_streaming_registration=$false
             modifies_host_settings_in_ci=$false
             physical_rp6_acceptance_passed=$false

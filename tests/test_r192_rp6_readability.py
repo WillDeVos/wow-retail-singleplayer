@@ -73,5 +73,15 @@ class R192Rp6RealReadability(unittest.TestCase):
         self.assertIn('physicalZoom / dpiScale',policy)
         self.assertIn('44 * physicalZoom',policy)
 
+    def test_native_windows_build_workflow_remains_parseable_and_complete(self):
+        workflow=read(".github/workflows/r192-rp6-readable-native-release.yml")
+        self.assertIn("runs-on: windows-2022",workflow)
+        self.assertIn("dotnet publish native-launcher/WoWRetailLauncher.csproj",workflow)
+        self.assertIn("R192_ORIGINAL_WPF_RP6_READABILITY_ACCEPTANCE_FAILED",workflow)
+        self.assertIn("      - name: Package exact existing-updater asset",workflow)
+        self.assertIn("rp6_readability_default_on=$true",workflow)
+        self.assertIn("rp6_readability_restores_original_desktop=$true",workflow)
+        self.assertEqual(workflow.count("      - name: "),9)
+        self.assertNotIn("synthetic_only=true'      - name:",workflow)
 if __name__=="__main__":
     unittest.main()
