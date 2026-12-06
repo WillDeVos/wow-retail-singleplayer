@@ -979,7 +979,12 @@
     "capture_keeps_original_wpf_root_attached": true,
     "viewport_bounds_recorded_in_receipt": true,
     "hosted_ci_pr_triggered": true,
-    "exact_head_screenshot_acceptance_passed": false,
+    "exact_head_screenshot_acceptance_passed": true,
+    "source_and_tests_sha": "778525abcb3525e685abb17bebf55924a6855770",
+    "hosted_workflows_passed": 12,
+    "hosted_native_wpf_screenshot_workflow_run": 47714220941,
+    "nine_1920x1080_synthetic_images_artifact": "https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/47714220941/artifacts/16014891906",
+    "screenshot_artifact_sha256": "0f7a21d14f42e0a8b14214f71bae3ef8ae63934f5b32f588ed0eb656662afdfd",
     "physical_rp6_acceptance_passed": false,
     "owner_device_or_client_accessed": false
   }

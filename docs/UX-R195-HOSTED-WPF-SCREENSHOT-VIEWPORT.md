@@ -15,7 +15,7 @@ The R194 synthetic screenshot gate rejected the original WPF render because the 
 
 ## Hosted validation
 
-Pending exact-head GitHub-hosted CI for the root-background-composited capture. No screenshot is accepted until the native WPF capture produces all nine full-viewport images and the alpha checks pass.
+At original source-and-test SHA `778525abcb3525e685abb17bebf55924a6855770`, all 12 applicable GitHub-hosted workflows passed. The original WPF renderer emitted all nine full 1920×1080 images and passed the strict four-point alpha coverage and nonblank-image checks. [Review the synthetic screenshots](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/47714220941/artifacts/16014891906); artifact SHA-256: `0f7a21d14f42e0a8b14214f71bae3ef8ae63934f5b32f588ed0eb656662afdfd`. This proves hosted simulation only, not physical RP6 acceptance.
 
 ## Boundaries
 
