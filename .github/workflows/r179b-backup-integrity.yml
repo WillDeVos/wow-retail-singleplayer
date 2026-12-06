@@ -1,0 +1,77 @@
+name: R179B offline backup integrity before recovery
+
+on:
+  pull_request:
+    paths:
+      - 'native-launcher/MainWindow.xaml'
+      - 'native-launcher/MainWindow.xaml.cs'
+      - 'native-launcher/App.xaml.cs'
+      - 'native-launcher/Services/ServerBackupArchiveVerifier.cs'
+      - 'native-launcher/Services/BackupIntegrityLayoutProbe.cs'
+      - 'tests/r179b-backup-verifier/**'
+      - 'tests/test_r179b_backup_verification.py'
+      - '.github/workflows/r179b-backup-integrity.yml'
+  push:
+    branches:
+      - engineering/r179b-offline-backup-integrity-review-20261206
+
+permissions:
+  contents: read
+
+jobs:
+  native-safe-backup-review:
+    runs-on: windows-2022
+    timeout-minutes: 18
+    steps:
+      - name: Checkout reviewed source (without persistent credentials)
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+
+      - name: Use .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Original WPF verification and existing source regressions
+        shell: pwsh
+        run: |
+          python -m unittest -q tests.test_r179b_backup_verification tests.test_r178_server_service_controls tests.test_r177_staging_guidance tests.test_r176_client_resume_space tests.test_r175_ssh_failure_summary tests.test_r174_update_readiness tests.test_r173_backup_guidance tests.test_r172_all_tasks_hub tests.test_r171_vault_recovery_ui tests.test_r170_vault_contract tests.test_r169_dpi_contract tests.test_r168_clientless_setup tests.test_r69_server_wizard tests.test_r68_compact_ui tests.test_r66_unified_workbench tests.test_native_launcher
+          if ($LASTEXITCODE -ne 0) { throw 'R179B_SOURCE_REGRESSION_FAILED' }
+
+      - name: Compile original read-only ZIP verifier and test with disposable corrupt archives
+        shell: pwsh
+        run: |
+          dotnet run --project tests/r179b-backup-verifier/BackupVerifier.Tests.csproj --configuration Release
+          if ($LASTEXITCODE -ne 0) { throw 'R179B_NATIVE_ARCHIVE_VERIFICATION_FAILED' }
+
+      - name: Publish actual original Windows WPF launcher to disposable runner directory
+        shell: pwsh
+        run: |
+          dotnet publish native-launcher/WoWRetailLauncher.csproj --configuration Release --runtime win-x64 --output "$env:RUNNER_TEMP/r179b-native"
+          if ($LASTEXITCODE -ne 0) { throw 'R179B_NATIVE_LAUNCHER_PUBLISH_FAILED' }
+
+      - name: Verify native WPF backup proof gating and geometry at simulated 100 125 150 percent DPI
+        shell: pwsh
+        run: |
+          $exe=Join-Path $env:RUNNER_TEMP 'r179b-native/WoW-Retail-Singleplayer.exe'
+          $report=Join-Path $env:RUNNER_TEMP 'r179b-integrity-layout.json'
+          if (!(Test-Path -LiteralPath $exe -PathType Leaf)) { throw 'R179B_NATIVE_EXE_MISSING' }
+          $process=Start-Process -FilePath $exe -ArgumentList @('--backup-integrity-layout-report',('"'+$report+'"')) -PassThru
+          if (!$process.WaitForExit(90000)) {
+            $process.Kill()
+            throw 'R179B_WPF_PROBE_TIMEOUT'
+          }
+          if (Test-Path -LiteralPath $report) {
+            Write-Output 'R179B_WPF_LAYOUT_DIAGNOSTIC_JSON:'
+            Write-Output (Get-Content -LiteralPath $report -Raw)
+          }
+          if ($process.ExitCode -ne 0) { throw "R179B_WPF_LAYOUT_EXIT_$($process.ExitCode)" }
+          if (!(Test-Path -LiteralPath $report)) { throw 'R179B_WPF_REPORT_MISSING' }
+          $data=Get-Content -LiteralPath $report -Raw | ConvertFrom-Json
+          if (!$data.Passed -or !$data.SyntheticOnly -or $data.ViewportsChecked -ne 3) {
+            throw 'R179B_BACKUP_VERIFICATION_UI_OR_LAYOUT_FAILED'
+          }
+          $scales=@($data.Scenarios|ForEach-Object{$_.ScalePercent}) -join ','
+          if ($scales -ne '100,125,150') { throw 'R179B_INCOMPLETE_DENSITY_COVERAGE' }
+          Write-Output ('R179B_NATIVE_BACKUP_VERIFY_PASS simulated_dpi='+$scales+' synthetic_only=true')
