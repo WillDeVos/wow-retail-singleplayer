@@ -25,15 +25,52 @@ REQUIRED = [
 
 REQUIRED += ['docs/NATIVE-LAUNCHER.md', '.github/workflows/native-launcher-windows.yml', 'native-launcher/WoWRetailLauncher.csproj', 'native-launcher/GlobalUsings.cs', 'native-launcher/App.xaml', 'native-launcher/MainWindow.xaml', 'native-launcher/MainWindow.xaml.cs', 'native-launcher/Services/ClientManager.cs', 'native-launcher/Services/ReleaseClient.cs', 'native-launcher/Services/RemoteServer.cs', 'native-launcher/Services/PlayerAccounts.cs', 'native-launcher/Services/SelfUpdater.cs', 'native-launcher/Services/ServerBackups.cs', 'native-launcher/Services/SelfTest.cs', 'native-launcher/Models/LauncherModels.cs', 'tests/test_native_launcher.py']
 
+
+def validate_scope_policy(status):
+    """Enforce the owner's new scope without discarding historical evidence."""
+    active = [
+        "native-launcher-usability",
+        "client-copy-and-update-recovery",
+        "server-admin-and-setup",
+        "independent-solo-and-controller-features",
+        "build-release-quality",
+    ]
+    old = ["public-github", "server", "retail-client", "customizations"]
+    if status.get("schema") != 1 or status.get("priority_order") != active:
+        raise ValueError("Invalid project status/priority schema")
+    scope = status.get("scope_policy")
+    if not isinstance(scope, dict):
+        raise ValueError("Missing new owner scope policy")
+    if (scope.get("effective_date") != "2026-12-06"
+        or scope.get("authority") != "TrinityCore upstream"
+        or scope.get("client_version_compatibility_owner") != "TrinityCore/TrinityCore"
+        or scope.get("noncompatibility_workstreams") != active
+        or scope.get("historical_priority_order") != old):
+        raise ValueError("Scope ownership and priorities disagree")
+    restricted = (
+        "owner_develops_build_auth_keys",
+        "owner_reverse_engineers_retail_client",
+        "owner_patches_client_authentication",
+        "owner_ports_unsupported_version_protocol",
+        "owner_ports_unsupported_version_db2",
+        "unmatched_build_allows_gameplay",
+    )
+    protected = (
+        "legacy_compatibility_dispatcher_should_be_disabled",
+        "unmatched_build_allows_safe_server_preparation",
+        "supported_build_requires_upstream_and_acceptance",
+    )
+    if any(scope.get(key) is not False for key in restricted) or any(
+        scope.get(key) is not True for key in protected
+    ):
+        raise ValueError("Compatibility scope must fail closed")
+
 def check():
     for path in REQUIRED:
         if not (ROOT / path).is_file():
             raise ValueError(f"Missing mandatory current documentation/source: {path}")
     status = json.loads((ROOT / "docs/PROJECT-STATUS.json").read_text(encoding="utf-8"))
-    if status.get("schema") != 1 or status.get("priority_order") != [
-        "public-github", "server", "retail-client", "customizations"
-    ]:
-        raise ValueError("Invalid project status/priority schema")
+    validate_scope_policy(status)
     # Private development handovers are never tracked or linked from the public tree.
     if status.get("latest_handover") is not None:
         raise ValueError("Internal handover references must not be public")

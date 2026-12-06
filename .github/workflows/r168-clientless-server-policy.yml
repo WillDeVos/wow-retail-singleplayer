@@ -1,0 +1,50 @@
+name: R168 independent launcher next-step policy QA
+
+on:
+  pull_request:
+    paths:
+      - 'native-launcher/MainWindow.xaml.cs'
+      - 'native-launcher/Services/SetupNextStepPolicy.cs'
+      - 'tests/r168-setup-next-step-policy/**'
+      - 'tests/test_r168_clientless_setup.py'
+      - 'tests/test_r168_scope_policy.py'
+      - 'tools/check_docs.py'
+      - 'tests/test_smart_setup.py'
+      - 'tests/test_r67_server_setup.py'
+      - '.github/workflows/r168-clientless-server-policy.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  offline-native-source:
+    runs-on: windows-2022
+    timeout-minutes: 18
+    steps:
+      - name: Checkout only reviewed public source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+
+      - name: Install .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Run existing and R168 offline Python source guards
+        shell: pwsh
+        run: |
+          python -m unittest tests.test_r168_clientless_setup tests.test_r168_scope_policy tests.test_smart_setup tests.test_r67_server_setup tests.test_r68_compact_ui tests.test_r69_server_wizard -q
+          if ($LASTEXITCODE -ne 0) { throw 'R168_SOURCE_REGRESSION' }
+
+      - name: Compile and run exact production C# state policy with 64 synthetic combinations
+        shell: pwsh
+        run: |
+          dotnet run --project tests/r168-setup-next-step-policy/SetupNextStepPolicy.Tests.csproj --configuration Release
+          if ($LASTEXITCODE -ne 0) { throw 'R168_NATIVE_POLICY_TEST_FAILED' }
+
+      - name: Compile full original WPF launcher without starting the game or server
+        shell: pwsh
+        run: |
+          dotnet build native-launcher/WoWRetailLauncher.csproj --configuration Release --runtime win-x64
+          if ($LASTEXITCODE -ne 0) { throw 'R168_WPF_COMPILE_FAILED' }

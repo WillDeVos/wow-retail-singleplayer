@@ -626,6 +626,22 @@
     "server_staging_allowed_by_evidence_tool": true,
     "protocol_auth_gameplay_verified": false
   },
+  "r168_independent_launcher": {
+    "evidence_date": "2026-12-06",
+    "production_csharp_next_step_policy_integrated": true,
+    "client_copy_not_required_for_configured_server_preparation": true,
+    "pinned_ssh_and_session_gate_preserved": true,
+    "standalone_native_state_policy_hosted_verified": true,
+    "hosted_policy_all_64_state_combinations": true,
+    "full_wpf_release_compile_hosted_verified": true,
+    "first_hosted_r168_success_run": "https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/47620260200",
+    "owner_scope_docs_gate_updated_in_source": true,
+    "corrected_docs_gate_hosted_verified": true,
+    "corrected_docs_gate_hosted_run": "https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/47620466699",
+    "actual_owner_visual_dpi_acceptance_verified": false,
+    "live_dell_or_client_modified": false,
+    "playable_retail_login_verified": false
+  },
   "scope_policy": {
     "effective_date": "2026-12-06",
     "authority": "TrinityCore upstream",

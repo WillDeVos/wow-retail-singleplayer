@@ -27,7 +27,10 @@ class SmartSetupContracts(unittest.TestCase):
             self.assertIn(value,UI+CODE)
         self.assertNotIn("First-time setup",UI)
         self.assertIn("_serverSessionVerified",CODE)
-        self.assertIn("connection health has not been tested",CODE)
+        policy=(ROOT/"native-launcher/Services/SetupNextStepPolicy.cs").read_text(encoding="utf-8")
+        self.assertIn("SetupNextStepPolicy.Resolve(",CODE)
+        self.assertIn("Test pinned-key SSH sign-in",policy)
+        self.assertIn("Gameplay is not ready",policy)
     def test_local_server_paths_are_persisted(self):
         self.assertIn("_settings.LocalServerDirectory=LocalServerPath.Text.Trim()",CODE)
         self.assertIn("_settings.BackupDirectory=BackupFolder.Text.Trim()",CODE)

@@ -1,3 +1,9 @@
+## December 6, 2026 — R168 preview source: server setup without selecting a game first
+
+The native Windows launcher now shows and follows a consistent next action. When your own server is already configured, you can continue secure SSH sign-in, read-only inspection and safe server preparation even if you have **not** selected a verified retail game copy. A completely new setup still suggests finding an existing game first; the Servers page remains available separately.
+
+The first dedicated hosted Windows QA workflow successfully ran the production C# state policy through all 64 state combinations, Python source regressions and full WPF Release compilation. A separate C++ workflow initially rejected R167's changed priority list because its older documentation checker expected the historical priorities; R168 fixes that checker and adds tests that fail if authentication-key work, reverse engineering or unsupported gameplay is reenabled. Both the final R168 Windows policy/WPF QA and separate hosted C++/repository QA passed at source commit `25af62eb835c74ffd8829ed1f4a232b5d6194282` (GitHub runs 47620466701 and 47620466699). This proves source/build acceptance, not installation or live gameplay. No new executable release, game login, client changes or server deployment is claimed.
+
 ## R72 — read-only retail evidence
 
 The read-only report checks receipt consistency and the R70 preparation policy; it does not re-verify all client contents or establish gameplay compatibility. See [R72 evidence](R72-RETAIL-BUILD-EVIDENCE.md).

@@ -242,15 +242,34 @@ public partial class MainWindow : Window
         LocalSettings.Save(_settings);
     }
 
+    // One source of truth for the Overview next action and its navigation.
+    // The safe server setup path must not depend on a verified game copy.
+    private bool HasConfiguredSshServer()
+    {
+        return !string.IsNullOrWhiteSpace(ServerHost.Text)
+            && !string.IsNullOrWhiteSpace(ServerUser.Text)
+            && ServerFingerprint.Text.Trim().StartsWith("SHA256:",StringComparison.Ordinal)
+            && int.TryParse(ServerPort.Text,out var port) && port is >0 and <=65535;
+    }
+
+    private SetupNextAction ResolveSetupNextAction()
+    {
+        var configured=HasConfiguredSshServer();
+        var hasKey=configured && File.Exists(ServerKeyPath.Text.Trim());
+        return SetupNextStepPolicy.Resolve(
+            _selectedCopy?.FullSha256Verified==true,
+            configured,
+            hasKey,
+            _serverSessionVerified,
+            _serverInspected,
+            _serverSetupReviewed);
+    }
+
     private void RefreshSetupGuide()
     {
         if (NextStepTitle==null) return;
         var hasCopy=_selectedCopy?.FullSha256Verified==true;
-        var host=ServerHost.Text.Trim();
-        var user=ServerUser.Text.Trim();
-        var fingerprint=ServerFingerprint.Text.Trim();
-        var configured=host.Length>0 && user.Length>0 && fingerprint.StartsWith("SHA256:",StringComparison.Ordinal)
-            && int.TryParse(ServerPort.Text,out var port) && port is >0 and <=65535;
+        var configured=HasConfiguredSshServer();
         var hasKey=configured && File.Exists(ServerKeyPath.Text.Trim());
         var compatible=hasCopy && _selectedCopy!.Version==LauncherConstants.PinnedServerClientBuild;
         OverviewClient.Text=hasCopy ? _selectedCopy!.Version+" (verified)" : "Not yet preserved";
@@ -271,53 +290,35 @@ public partial class MainWindow : Window
                 ? "⚠ Compatibility: saved client "+_selectedCopy!.Version+
                     " differs from the current TrinityCore build "+LauncherConstants.PinnedServerClientBuild
                 : "○ Compatibility: will check after selecting your saved client";
-        if (!hasCopy)
-        {
-            NextStepTitle.Text="Find or select your existing game";
-            NextStepExplanation.Text="We search your drives for a previously verified copy before asking for another large download or copy.";
-            NextStepButton.Content="Open my client";RailNextAction.Text=NextStepTitle.Text; return;
-        }
-        if (!configured || !hasKey)
-        {
-            NextStepTitle.Text="Connect your own server";
-            NextStepExplanation.Text="Your game is preserved. Add a server and verify its SSH identity; you won't need to copy the game again.";
-            NextStepButton.Content="Configure server";RailNextAction.Text=NextStepTitle.Text; return;
-        }
-        if (!_serverSessionVerified)
-        {
-            NextStepTitle.Text="Check your saved server connection";
-            NextStepExplanation.Text="Your previous settings were found, but connection health has not been tested during this launch.";
-            NextStepButton.Content="Test server connection";RailNextAction.Text=NextStepTitle.Text; return;
-        }
-        NextStepTitle.Text=_serverSetupReviewed
-            ? "Server prepared - awaiting compatible components"
-            : _serverInspected
-                ? "Continue server preparation"
-                : "Inspect your connected server";
-        NextStepExplanation.Text=_serverSetupReviewed
-            ? "SSH and safe preparation have been saved. A compatible server release is not published yet; gameplay is not ready."
-            : _serverInspected
-                ? "Next: check or prepare your private server workspace. Gameplay compatibility is a separate requirement."
-                : "SSH works. Next: inspect services and tools read-only. You can retry an inspection error without losing progress.";
-        NextStepButton.Content=_serverSetupReviewed?"Review server readiness":
-            _serverInspected?"Continue setup":"Scan my server";
-        RailNextAction.Text=NextStepTitle.Text;
+        var guidance=ResolveSetupNextAction();
+        NextStepTitle.Text=guidance.Title;
+        NextStepExplanation.Text=guidance.Explanation;
+        NextStepButton.Content=guidance.ButtonText;
+        RailNextAction.Text=guidance.Title;
     }
 
     private void ContinueSetup(object sender,RoutedEventArgs e)
     {
-        if (_selectedCopy?.FullSha256Verified!=true) MainTabs.SelectedItem=ClientTab;
-        else if (string.IsNullOrWhiteSpace(ServerHost.Text) ||
-            !File.Exists(ServerKeyPath.Text.Trim()) || !_serverSessionVerified)
-            MainTabs.SelectedItem=ServersTab;
-        else
+        // Use the same policy as the visible button, including when a server
+        // exists but no game copy has been selected or verified.
+        var next=ResolveSetupNextAction();
+        if (next.Destination==SetupDestination.MyClient)
         {
-            MainTabs.SelectedItem=ServersTab;
-            SetWizardStep(_serverSetupReviewed?5:Math.Max(3,_wizardStep));
-            if(_wizardStep==3 && !_serverInspected && !_serverInventoryBusy)
-                _=InspectExistingServerAsync();
-            else if(_wizardStep==4) _=CheckWizardStagingAsync();
+            MainTabs.SelectedItem=ClientTab;
+            return;
         }
+
+        MainTabs.SelectedItem=ServersTab;
+        if (!HasConfiguredSshServer()
+            || !File.Exists(ServerKeyPath.Text.Trim())
+            || !_serverSessionVerified)
+            return;
+
+        SetWizardStep(_serverSetupReviewed?5:Math.Max(3,_wizardStep));
+        if(_wizardStep==3 && !_serverInspected && !_serverInventoryBusy)
+            _=InspectExistingServerAsync();
+        else if(_wizardStep==4)
+            _=CheckWizardStagingAsync();
     }
 
     private async void RescanSetup(object sender,RoutedEventArgs e)

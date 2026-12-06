@@ -23,7 +23,12 @@ class R67ServerSetup(unittest.TestCase):
  def test_ssh_success_auto_inspects_without_compatibility_gate(self):
   guide=CS[CS.index("    private void RefreshSetupGuide()"):CS.index("    private void ContinueSetup(")]
   self.assertNotIn('NextStepTitle.Text="Find matching server components"',guide)
-  self.assertIn('_serverInspected',guide)
+  self.assertIn('var guidance=ResolveSetupNextAction();',guide)
+  self.assertIn('NextStepButton.Content=guidance.ButtonText;',guide)
+  action=CS[CS.index("    private SetupNextAction ResolveSetupNextAction()"):CS.index("    private void RefreshSetupGuide()")]
+  self.assertIn('_serverInspected',action)
+  policy=(R/"native-launcher/Services/SetupNextStepPolicy.cs").read_text("utf-8")
+  self.assertIn('Gameplay is not ready',policy)
   continuation=CS[CS.index("    private void ContinueSetup("):CS.index("    private async void RescanSetup(")]
   self.assertNotIn("MainTabs.SelectedItem=ReleasesTab",continuation)
   self.assertIn('InspectExistingServerAsync()',continuation)
