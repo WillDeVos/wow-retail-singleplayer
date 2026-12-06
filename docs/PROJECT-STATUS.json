@@ -642,6 +642,16 @@
     "live_dell_or_client_modified": false,
     "playable_retail_login_verified": false
   },
+  "r169_launcher_dpi": {
+    "evidence_date": "2026-12-06",
+    "per_monitor_v2_manifest_source": true,
+    "legacy_dpi_fallback_source": true,
+    "window_starts_maximized": true,
+    "minimum_height_logical_px": 560,
+    "offline_xml_contract_tests_passed": true,
+    "hosted_wpf_compile_verified": false,
+    "actual_visual_acceptance_100_125_150_verified": false
+  },
   "scope_policy": {
     "effective_date": "2026-12-06",
     "authority": "TrinityCore upstream",
