@@ -317,7 +317,19 @@ public partial class MainWindow : Window
     private void Fail(string title,Exception ex)
     {
         Status(title+": "+ex.Message);
-        MessageBox.Show(this,ex.Message,title,MessageBoxButton.OK,MessageBoxImage.Warning);
+        ShowLauncherNotice(ex.Message,title,MessageBoxButton.OK,MessageBoxImage.Warning);
+    }
+
+    // Information only; the 13 privileged Yes/No operations use ConfirmApproval.
+    private MessageBoxResult ShowLauncherNotice(string message)
+        =>LauncherNoticeDialog.Show(this,message,"Launcher information");
+
+    private MessageBoxResult ShowLauncherNotice(string message,string heading,
+        MessageBoxButton buttons,MessageBoxImage image)
+    {
+        if(buttons!=MessageBoxButton.OK)
+            throw new InvalidOperationException("Not a read-only information dialog.");
+        return LauncherNoticeDialog.Show(this,message,heading);
     }
 
     private MessageBoxResult ConfirmApproval(string question,string heading,
@@ -712,7 +724,7 @@ public partial class MainWindow : Window
         var choice=VaultRecoveryPolicy.Decide(_settings.SelectedClientCopy,receipt);
         if (choice==VaultRecoveryAction.RejectUnverified)
         {
-            MessageBox.Show(this,
+            ShowLauncherNotice(
                 "This exact folder has no complete verified launcher receipt. "
                 +"Select the versioned client folder itself; no files were changed.",
                 "Client copy not verified",MessageBoxButton.OK,MessageBoxImage.Information);
@@ -758,7 +770,7 @@ public partial class MainWindow : Window
     {
         if (SavedCopiesList.SelectedItem is not CopyChoice choice)
         {
-            MessageBox.Show(this,"Select a preserved client copy from the list."); return;
+            ShowLauncherNotice("Select a preserved client copy from the list."); return;
         }
         ApplyExplicitVerifiedCopy(_client.ReadReceipt(choice.Receipt.CopyRoot));
     }
@@ -847,7 +859,7 @@ public partial class MainWindow : Window
             Status("Full independent client copy verified: "+result.Version);
             ClientStatus.Text="Saved and SHA-256 verified "+result.TotalFiles+" files at "+target
                 +". Compatible server still required for gameplay.";
-            MessageBox.Show(this,"Your independent retail client copy passed all file SHA-256 checks.\n"
+            ShowLauncherNotice("Your independent retail client copy passed all file SHA-256 checks.\n"
                 +target+"\n\nThe Battle.net original was untouched.",
                 "Client preserved",MessageBoxButton.OK,MessageBoxImage.Information);
         }
@@ -1129,7 +1141,7 @@ public partial class MainWindow : Window
             if (update is null)
             {
                 DownloadsLog.Text="No newer checksum-backed native Windows launcher is available.";
-                MessageBox.Show(this,"You're using the latest available verified native launcher ("
+                ShowLauncherNotice("You're using the latest available verified native launcher ("
                     +LauncherConstants.AppVersion+").","Launcher is up to date",
                     MessageBoxButton.OK,MessageBoxImage.Information);
                 return;
