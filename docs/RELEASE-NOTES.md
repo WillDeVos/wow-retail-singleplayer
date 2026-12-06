@@ -1,3 +1,9 @@
+## December 6, 2026 — R179B draft: verify local backup ZIP before restore
+
+In the original Windows launcher **Backups & restore** now has a separate **Verify backup ZIP** control. It calculates the full ZIP SHA-256 and checks the original file inventory and the digest of every archived server file, without extracting anything. Verification can be cancelled. Restore stays disabled until that backup has passed verification in this session, then requires separate approval and repeats all existing safety checks before creating a new recovery folder.
+
+Changing paths or the selected archive invalidates the displayed verification. Corrupt receipts, mismatched manifests, duplicate/traversal ZIP entries, symlink entries and unexpected SQL inclusion are refused. This remains source-only draft native work pending hosted/owner acceptance, with no live DELL operation, installed launcher change or original Retail client copy/patch. Concurrent R179 service-status development remains separate.
+
 ## December 6, 2026 — R178 draft: check your server's service status before changing it
 
 The original Windows launcher now guides **Server & SSH → Advanced server tools** through **Check status** first. When your pinned SSH identity is verified, a read-only query checks whether the selected worldserver or bnetserver is installed and running. Only the relevant service change can then be selected, with its own Yes/No approval. An unknown, missing, transitional, stale or mismatched status blocks service changes.
