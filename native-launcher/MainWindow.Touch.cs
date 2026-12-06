@@ -55,3 +55,4 @@ public partial class MainWindow
             Status("Windows touch keyboard could not open; no settings changed.");
         }
     }
+}
