@@ -64,13 +64,22 @@ public static class ServerBackupGuidanceLayoutProbe
                     });
                     var labels=window.BackupReadinessText.IsVisible
                         && window.RestoreReadinessText.IsVisible
+                        && window.BackupVerificationText.IsVisible
                         && window.BackupReadinessText.Text.StartsWith("Ready:",StringComparison.Ordinal)
-                        && window.RestoreReadinessText.Text.StartsWith("Ready:",StringComparison.Ordinal)
+                        && window.RestoreReadinessText.Text.StartsWith(
+                            "Before restoring:",StringComparison.Ordinal)
+                        && window.RestoreReadinessText.Text.Contains(
+                            "Verify backup ZIP first",StringComparison.Ordinal)
                         && window.BackupReadinessText.TextWrapping==TextWrapping.Wrap
-                        && window.RestoreReadinessText.TextWrapping==TextWrapping.Wrap;
+                        && window.RestoreReadinessText.TextWrapping==TextWrapping.Wrap
+                        && window.BackupVerificationText.TextWrapping==TextWrapping.Wrap;
+                    // Safe paths permit a read-only ZIP verification, NOT
+                    // restoration before every archive entry has been checked.
                     var enabled=window.CreateServerBackupButton.IsEnabled
-                        && window.RestoreServerBackupButton.IsEnabled
+                        && window.VerifyBackupArchiveButton.IsEnabled
+                        && !window.RestoreServerBackupButton.IsEnabled
                         && window.CreateServerBackupButton.IsVisible
+                        && window.VerifyBackupArchiveButton.IsVisible
                         && window.RestoreServerBackupButton.IsVisible;
                     window.RestoreDestination.Text=server;
                     window.UpdateLayout();
