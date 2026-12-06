@@ -82,7 +82,9 @@ internal static class ServerStagePolicy
     {
         try
         {
-            if (!Path.IsPathFullyQualified(fullPath)
+            if (string.IsNullOrWhiteSpace(fullPath)
+                || string.IsNullOrWhiteSpace(packageRoot)
+                || !Path.IsPathFullyQualified(fullPath)
                 || !Path.IsPathFullyQualified(packageRoot))
                 return false;
             var expected=Path.GetFullPath(Path.Combine(packageRoot,tag,fileName));
