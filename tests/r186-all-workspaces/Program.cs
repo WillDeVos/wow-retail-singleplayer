@@ -6,8 +6,8 @@ void Check(bool ok,string detail)
     count++;
 }
 foreach(var (scale,width,height,expectedMax) in new[]{
-    (100,1920d,1080d,518d),(125,1536d,864d,414d),
-    (150,1280d,720d,345d)})
+    (100,1920d,1080d,518d),(125,1536d,864d,345d),
+    (150,1280d,720d,230d)})
 {
     var rp6=LauncherStreamDisplayProfiles.ForRp6(scale);
     Check(rp6.OutputPixelsWidth==1920 && rp6.OutputPixelsHeight==1080,
@@ -28,12 +28,12 @@ Check(double.IsPositiveInfinity(compact),
 Check(double.IsPositiveInfinity(
     LauncherWizardViewportPolicy.MaximumContentHeightDip(1199,1080)),
     "below-1200 WPF layout remains single-scroll");
-Check(LauncherWizardViewportPolicy.MaximumContentHeightDip(1200,720)==345,
+Check(LauncherWizardViewportPolicy.MaximumContentHeightDip(1200,720)==230,
     "at-1200 boundary switches to bounded wizard viewport");
 Check(LauncherWizardViewportPolicy.MinimumWideContentHeightDip==220,
     "keep reachable minimum native panel");
-Check(LauncherWizardViewportPolicy.WideContentHeightFraction==.48,
-    "responsive content budget unchanged");
+Check(LauncherWizardViewportPolicy.WideContentHeightFraction==.8,
+    "continuous resized content budget");
 Check(LauncherWizardViewportPolicy.MaximumContentHeightDip(1280,200)==220,
     "very-short wide layout minimum safe wizard content");
 foreach(var value in new[]{double.NaN,double.PositiveInfinity,
@@ -49,9 +49,9 @@ foreach(var value in new[]{double.NaN,double.PositiveInfinity,
 foreach(var width in new[]{1200d,1280d,1536d,1920d})
 {
     var cap=LauncherWizardViewportPolicy.MaximumContentHeightDip(width,720);
-    Check(cap==345,"wide logical viewport never overflows at 150% "+width);
+    Check(cap==230,"wide logical viewport never overflows at 150% "+width);
 }
-Check(LauncherWizardViewportPolicy.MaximumContentHeightDip(1280,721)==346,
+Check(LauncherWizardViewportPolicy.MaximumContentHeightDip(1280,722)==231,
     "continuous resizing uses new original viewport height");
 Console.WriteLine("R186_NATIVE_WIZARD_FULLHD_PASS checks="+count+
     " rp6_pixels=1920x1080 dpi=100,125,150 compact_stress_separate=true"+

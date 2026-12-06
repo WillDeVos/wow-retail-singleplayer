@@ -41,7 +41,8 @@ class R186(unittest.TestCase):
         self.assertEqual(names["WizardStepDescription"].get("Grid.Column"),"1")
         self.assertIn("WizardPanelViewport.MaxHeight=LauncherWizardViewportPolicy.MaximumContentHeightDip",STREAM)
         self.assertIn("LauncherWizardViewportPolicy.MaximumContentHeightDip(",COMPACT)
-        self.assertIn("WideContentHeightFraction=0.48",POLICY)
+        self.assertIn("WideContentHeightFraction=0.8",POLICY)
+        self.assertIn("ReservedHeaderAndActionSpaceDip=346",POLICY)
         self.assertIn("WizardInnerScrollOffset>0",PROBE)
         self.assertIn("WizardActionStillReachable",PROBE)
 

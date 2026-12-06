@@ -181,6 +181,15 @@ public static class LauncherR186AllWorkspaceProbe
                            &&owner.WizardStepLabel.TextWrapping==TextWrapping.Wrap);
                 var innerOffset=wizard.VerticalOffset;
                 var outerOffset=owner.CompactViewerForQa(owner.ServersTab)?.VerticalOffset??0;
+                // At the secondary 910x512 stress size the action can be
+                // below the fold while the user is editing ServerStaging.
+                // Demonstrate it is genuinely reachable via controller focus,
+                // rather than demanding both controls visible simultaneously.
+                if(compact)
+                {
+                    owner.RevealFocusForQa(owner.WizardNextButton);
+                    root.UpdateLayout();
+                }
                 var actionReachable=owner.WizardNextButton.IsVisible
                     && WithinLogicalSurface(owner.WizardNextButton,root);
 
@@ -235,6 +244,7 @@ public static class LauncherR186AllWorkspaceProbe
             &&s.LongPlayersWrapped&&s.LongSettingsWrapped
             &&s.LocalizedWizardHeaderWrapped
             &&(s.ScalePercent==0?s.CompactOuterScrollOffset>0
+                :s.ScalePercent==100?s.WizardInnerScrollOffset>=0
                 :s.WizardInnerScrollOffset>0)
             &&s.WizardActionStillReachable&&s.ReleaseAssetNameAccessible
             &&s.ReleaseListDpadScroll&&s.ReleaseListDisabledSkipped

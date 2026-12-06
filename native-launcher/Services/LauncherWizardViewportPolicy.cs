@@ -9,7 +9,8 @@ namespace WoWRetailLauncher.Services;
 public static class LauncherWizardViewportPolicy
 {
     public const double WideLayoutThresholdDip=1200;
-    public const double WideContentHeightFraction=0.48;
+    public const double WideContentHeightFraction=0.8;
+    public const double ReservedHeaderAndActionSpaceDip=346;
     public const double MinimumWideContentHeightDip=220;
 
     public static double MaximumContentHeightDip(double widthDip,double heightDip)
@@ -20,6 +21,7 @@ public static class LauncherWizardViewportPolicy
         return widthDip<WideLayoutThresholdDip
             ?double.PositiveInfinity
             :Math.Max(MinimumWideContentHeightDip,
-                Math.Floor(heightDip*WideContentHeightFraction));
+                Math.Floor(heightDip*WideContentHeightFraction
+                    -ReservedHeaderAndActionSpaceDip));
     }
 }
