@@ -1,0 +1,80 @@
+name: R172 unified in-launcher All Tasks hub
+
+on:
+  pull_request:
+    paths:
+      - 'native-launcher/MainWindow.xaml'
+      - 'native-launcher/MainWindow.xaml.cs'
+      - 'native-launcher/App.xaml.cs'
+      - 'native-launcher/Services/LauncherTaskCatalog.cs'
+      - 'native-launcher/Services/LauncherTaskHubLayoutProbe.cs'
+      - 'tests/r172-task-hub/**'
+      - 'tests/test_r172_all_tasks_hub.py'
+      - 'tests/test_r68_compact_ui.py'
+      - '.github/workflows/r172-all-tasks-hub.yml'
+  push:
+    branches:
+      - engineering/r172-all-tasks-command-hub-20261206
+
+permissions:
+  contents: read
+
+jobs:
+  all-tasks-hub-windows:
+    runs-on: windows-2022
+    timeout-minutes: 18
+    steps:
+      - name: Checkout reviewed source only
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+
+      - name: Install .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Test full existing WPF and new task hub source contracts
+        shell: pwsh
+        run: |
+          python -m unittest -q tests.test_r172_all_tasks_hub tests.test_r171_vault_recovery_ui tests.test_r170_vault_contract tests.test_r169_dpi_contract tests.test_r168_clientless_setup tests.test_r68_compact_ui tests.test_r66_unified_workbench tests.test_native_launcher
+          if ($LASTEXITCODE -ne 0) { throw 'R172_SOURCE_REGRESSIONS_FAILED' }
+
+      - name: Test original C# task discovery and safe route selection
+        shell: pwsh
+        run: |
+          dotnet run --project tests/r172-task-hub/TaskHub.Tests.csproj --configuration Release
+          if ($LASTEXITCODE -ne 0) { throw 'R172_TASK_CATALOG_TEST_FAILED' }
+
+      - name: Publish actual original native WPF launcher to runner temporary storage
+        shell: pwsh
+        run: |
+          dotnet publish native-launcher/WoWRetailLauncher.csproj --configuration Release --runtime win-x64 --output "$env:RUNNER_TEMP/r172-native"
+          if ($LASTEXITCODE -ne 0) { throw 'R172_WPF_BUILD_FAILED' }
+
+      - name: Accept real WPF in-window hub geometry at simulated 100 125 150 percent
+        shell: pwsh
+        run: |
+          $exe=Join-Path $env:RUNNER_TEMP 'r172-native/WoW-Retail-Singleplayer.exe'
+          $report=Join-Path $env:RUNNER_TEMP 'r172-task-hub-layout.json'
+          if (!(Test-Path -LiteralPath $exe -PathType Leaf)) { throw 'R172_NATIVE_EXE_MISSING' }
+          $process=Start-Process -FilePath $exe -ArgumentList @('--task-hub-layout-report',('"'+$report+'"')) -PassThru
+          if (!$process.WaitForExit(90000)) {
+            $process.Kill()
+            throw 'R172_LAYOUT_TEST_TIMEOUT'
+          }
+          if ($process.ExitCode -ne 0) { throw "R172_LAYOUT_EXIT_$($process.ExitCode)" }
+          if (!(Test-Path -LiteralPath $report)) { throw 'R172_NO_LAYOUT_REPORT' }
+          $result=Get-Content -LiteralPath $report -Raw | ConvertFrom-Json
+          if (!$result.Passed -or !$result.SyntheticOnly -or $result.ViewportsChecked -ne 3) {
+            Write-Output (Get-Content -LiteralPath $report -Raw)
+            throw 'R172_HUB_LAYOUT_FAILED'
+          }
+          $sizes=@($result.Scenarios|ForEach-Object{$_.ScalePercent}) -join ','
+          if ($sizes -ne '100,125,150') { throw 'R172_HUB_MISSING_DENSITY' }
+          foreach($scenario in $result.Scenarios) {
+            if (!$scenario.CardFits -or !$scenario.TaskButtonsVisible -or !$scenario.SearchWorks -or !$scenario.EmptySearchExplained -or !$scenario.TabUnchangedOnDismiss) {
+              throw "R172_HUB_BAD_LAYOUT_$($scenario.ScalePercent)"
+            }
+          }
+          Write-Output ('R172_REAL_WPF_ALL_TASKS_PASS simulated_dpi='+$sizes+' tasks='+$result.Scenarios[0].VisibleTasks+' synthetic_only=true')

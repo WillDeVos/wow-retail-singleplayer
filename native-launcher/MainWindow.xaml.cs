@@ -149,6 +149,83 @@ public partial class MainWindow : Window
         menu.IsOpen=true;
     }
     private void OpenToolsMenu(object sender,RoutedEventArgs e)=>ShowMenu(NavTools);
+
+    // Player-facing single-window task finder; opening/searching is read-only.
+    private void OpenTaskHub(object sender,RoutedEventArgs e)
+    {
+        AllTasksOverlay.Visibility=Visibility.Visible;
+        HubSearchBox.Text=string.Empty;
+        UpdateTaskHubResults();
+        HubSearchBox.Focus();
+        Keyboard.Focus(HubSearchBox);
+    }
+
+    private void CloseTaskHub(object sender,RoutedEventArgs e)
+    {
+        AllTasksOverlay.Visibility=Visibility.Collapsed;
+        AllTasksButton.Focus();
+    }
+
+    private void HubSearchChanged(object sender,TextChangedEventArgs e)
+    {
+        if(HubTaskItems is not null && HubResultCount is not null)
+            UpdateTaskHubResults();
+    }
+
+    private void UpdateTaskHubResults()
+    {
+        var filtered=LauncherTaskCatalog.Search(HubSearchBox.Text);
+        HubTaskItems.ItemsSource=filtered;
+        HubResultCount.Text=filtered.Count==1
+            ? "1 matching task" : filtered.Count+" matching tasks";
+        HubEmptyMessage.Visibility=filtered.Count==0
+            ? Visibility.Visible:Visibility.Collapsed;
+    }
+
+    private void HubSearchKeyDown(object sender,KeyEventArgs e)
+    {
+        if(e.Key==Key.Escape)
+        {
+            CloseTaskHub(sender,new RoutedEventArgs());
+            e.Handled=true;
+        }
+        else if(e.Key==Key.Enter)
+        {
+            var match=LauncherTaskCatalog.Search(HubSearchBox.Text).FirstOrDefault();
+            if(match is not null) NavigateToHubTask(match.Id);
+            e.Handled=true;
+        }
+    }
+
+    private void ChooseHubTask(object sender,RoutedEventArgs e)
+    {
+        if(sender is Button button && button.Tag is string id)
+            NavigateToHubTask(id);
+    }
+
+    private void NavigateToHubTask(string id)
+    {
+        var task=LauncherTaskCatalog.Find(id);
+        if(task is null) return;
+        AllTasksOverlay.Visibility=Visibility.Collapsed;
+
+        // Only navigate to existing UI; each workspace retains its secure
+        // checks, confirmation dialogs, and explicit player action.
+        if(task.PageIndex==4)
+        {
+            // Console opening may fail its pinned-SSH prerequisites. Preserve
+            // that real diagnostic instead of falsely reporting success.
+            OpenSshConsole(this,new RoutedEventArgs());
+            return;
+        }
+        MainTabs.SelectedIndex=task.PageIndex;
+        Status("Opened "+task.Title+". Choose the next action in this workspace.");
+    }
+
+    internal void OpenTaskHubForQa() => OpenTaskHub(this,new RoutedEventArgs());
+    internal void SearchTaskHubForQa(string term) => HubSearchBox.Text=term;
+    internal void CloseTaskHubForQa() => CloseTaskHub(this,new RoutedEventArgs());
+
     private void OpenContextActionMenu(object sender,RoutedEventArgs e)
     {
         if(sender is Button button) ShowMenu(button);
@@ -204,7 +281,16 @@ public partial class MainWindow : Window
     {
         if(e.Key==Key.K && Keyboard.Modifiers.HasFlag(ModifierKeys.Control))
         {
-            OpenToolsMenu(NavTools,new RoutedEventArgs());
+            if(AllTasksOverlay.Visibility==Visibility.Visible)
+                CloseTaskHub(sender,new RoutedEventArgs());
+            else
+                OpenTaskHub(sender,new RoutedEventArgs());
+            e.Handled=true;
+            return;
+        }
+        if(e.Key==Key.Escape && AllTasksOverlay.Visibility==Visibility.Visible)
+        {
+            CloseTaskHub(sender,new RoutedEventArgs());
             e.Handled=true;
             return;
         }

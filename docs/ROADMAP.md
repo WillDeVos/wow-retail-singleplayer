@@ -34,6 +34,13 @@
 - **Test plan:** Pure original C# decision tests and actual off-screen WPF viewport geometry acceptance at logical 1920×1080 / 1536×864 / 1280×720 DIP, representing 100/125/150% scaled 1920×1080 space. This is not a physical monitor DPI test.
 - **Pending:** Native hosted GitHub CI and actual owner-screen acceptance; no client/DELL writes, releases, merges or unsupported gameplay. Keep R169/R170/R171 drafts unmerged.
 
+### R172 — Everything in one launcher, searchable and safely routed
+
+- **Implemented in draft:** the original native WPF launcher now has a compact, keyboard-searchable **All tasks** overlay accessible from the header and Ctrl+K. It lists ten plain-language tasks across all eight existing workspaces without extra windows, a new tab, new hidden console, or any automatic destructive operation.
+- **Preserved:** the existing recommended next action remains primary, the five-item sidebar remains compact, every former Tools popup action remains accessible, and individual SSH/backup/account/update safety approvals remain unchanged. The hub merely navigates to existing work areas.
+- **Acceptance:** source contract and production C# catalog tests, then real offscreen WPF visual-tree checks at logical viewport sizes equivalent to 100/125/150% display density; hosted CI is pending until actually verified. Owner monitor screenshots/installed executable are not changed.
+- **Continue:** one high-value first-party update/restore/solo/controller UX improvement per pass, no unsupported-client auth/protocol/DB2 work; protect two F: vault copies and original C: Retail.
+
 ### Release and acceptance gates
 
 - **Can be developed now:** launcher source/UI, offline setup/recovery tests, server-independent solo policies, controller design, documentation, local-only release validation.
