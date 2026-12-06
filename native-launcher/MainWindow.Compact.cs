@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Threading;
 using WoWRetailLauncher.Services;
 
 namespace WoWRetailLauncher;
@@ -59,8 +60,29 @@ public partial class MainWindow
         if(WizardPanelViewport is not null && e.NewSize.Height>0)
             WizardPanelViewport.MaxHeight=LauncherWizardViewportPolicy.MaximumContentHeightDip(
                 width,e.NewSize.Height);
-        if(_compactReady)ApplyCompactWorkspaces(width);
+        if(_compactReady)
+        {
+            ApplyCompactWorkspaces(width);
+            // Real WPF layout is asynchronous. Preserve only the selected
+            // original control, never replay a click or resurrect an overlay.
+            Dispatcher.BeginInvoke(new Action(RevealFocusedControlAfterResize),
+                DispatcherPriority.Loaded);
+        }
     }
+
+    private void RevealFocusedControlAfterResize()
+    {
+        if(AllTasksOverlay.Visibility==Visibility.Visible
+           || MainTabs.SelectedIndex<0)return;
+        if(_controllerFocusedControl is not { } target
+           || !IsWithin(target,MainTabs)
+           || !IsUsableControllerControl(target))return;
+        target.BringIntoView();
+        RevealInCompactWorkspace(target);
+    }
+
+    internal void RevealFocusedControlAfterResizeForQa()=>
+        RevealFocusedControlAfterResize();
 
     private void ApplyCompactWorkspaces(double availableWidth)
     {

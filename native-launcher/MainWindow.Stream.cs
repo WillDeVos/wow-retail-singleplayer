@@ -26,5 +26,7 @@ public partial class MainWindow
         WorkbenchRoot.Measure(new Size(widthDip,heightDip));
         WorkbenchRoot.Arrange(new Rect(0,0,widthDip,heightDip));
         WorkbenchRoot.UpdateLayout();
+        RevealFocusedControlAfterResizeForQa();
+        WorkbenchRoot.UpdateLayout();
     }
 }
