@@ -648,7 +648,7 @@
                    Text="No matching task. Try client, server, backup or player." />
         <TextBlock Grid.Row="4" Margin="2,11,0,0" FontSize="11" TextWrapping="Wrap"
                    Foreground="{StaticResource Secondary}"
-                   Text="This hub navigates only. Protected connections, backups, updates and account changes still require their existing approvals. Unsupported game versions remain blocked." />
+                   Text="Searching never starts an operation. Opening SSH requires existing verified sign-in; backups, updates and account changes retain their own approvals. Unsupported game versions stay blocked." />
       </Grid>
     </Border>
   </Grid>
