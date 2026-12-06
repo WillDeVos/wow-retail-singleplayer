@@ -75,7 +75,10 @@ public static class ServerBackupGuidanceLayoutProbe
                     window.RestoreDestination.Text=server;
                     window.UpdateLayout();
                     var unsafeRestore=!window.RestoreServerBackupButton.IsEnabled
-                        && window.RestoreReadinessText.Text.Contains("server",StringComparison.OrdinalIgnoreCase);
+                        && window.RestoreReadinessText.Text.StartsWith(
+                            "Before restoring:",StringComparison.Ordinal)
+                        && window.RestoreReadinessText.Text.Contains(
+                            "already exists",StringComparison.OrdinalIgnoreCase);
                     window.RestoreDestination.Text=dest;
                     window.BackupFolder.Text=server;
                     window.UpdateLayout();
