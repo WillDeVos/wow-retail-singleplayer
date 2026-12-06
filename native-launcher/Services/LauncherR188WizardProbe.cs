@@ -18,7 +18,7 @@ public static class LauncherR188WizardProbe
         int SixWizardStepsVisited,int SafeStepPanelFocusTransitions,
         bool OriginalWizardPanelsExclusive,bool SameStepPreservesScroll,
         bool ChangedStepResetsScroll,bool NativeBReturnsOneStep,
-        bool WizardBackContinueReachable,bool BoundedInnerWizard,
+        bool WizardAvailableActionReachable,bool BoundedInnerWizard,
         bool LongClientWrapped,bool LongReleaseWrapped,
         bool LongBackupsWrapped,bool LongAccountsWrapped,
         bool LongSettingsWrapped,bool NoPrivilegedActivation,
@@ -188,14 +188,19 @@ public static class LauncherR188WizardProbe
                         &&owner.WizardStepForQa==step;
                     if(owner.IsCurrentWizardFocusWithinForQa(panels[step]))
                         safePanelFocus++;
-                    owner.RevealFocusForQa(owner.WizardNextButton);
+                    // The original SSH verification gate deliberately
+                    // hides Continue on step 3. Focus the currently authorized
+                    // visible Verify SSH action, never fabricate readiness.
+                    Control permittedAction=owner.WizardNextButton.IsVisible
+                        ?owner.WizardNextButton:owner.WizardReconnectButton;
+                    owner.RevealFocusForQa(permittedAction);
                     root.UpdateLayout();
-                    var buttonInside=Inside(owner.WizardNextButton,root);
+                    var buttonInside=Inside(permittedAction,root);
                     if(!buttonInside && firstUnreachableStep<0)
                     {
                         firstUnreachableStep=step;
-                        firstActionBottom=owner.WizardNextButton.TranslatePoint(
-                            new Point(0,owner.WizardNextButton.ActualHeight),root).Y;
+                        firstActionBottom=permittedAction.TranslatePoint(
+                            new Point(0,permittedAction.ActualHeight),root).Y;
                         firstHeaderHeight=owner.WorkspaceTitle.ActualHeight+
                             owner.WorkspaceSubtitle.ActualHeight;
                     }
@@ -240,9 +245,11 @@ public static class LauncherR188WizardProbe
                     &&owner.ServersTab.IsSelected;
                 // The original 910x512 compact viewer is the secondary
                 // stress path; controller focus must reveal the action.
-                owner.RevealFocusForQa(owner.WizardNextButton);
+                Control finalAction=owner.WizardNextButton.IsVisible
+                    ?owner.WizardNextButton:owner.WizardReconnectButton;
+                owner.RevealFocusForQa(finalAction);
                 root.UpdateLayout();
-                actionsReachable &=Inside(owner.WizardNextButton,root);
+                actionsReachable &=Inside(finalAction,root);
                 var privileged=!owner.StagePackageButton.IsEnabled
                     &&!owner.ServiceStartButton.IsEnabled
                     &&!owner.ServiceRestartButton.IsEnabled;
@@ -266,7 +273,7 @@ public static class LauncherR188WizardProbe
             &&s.SameStepPreservesScroll
             &&s.ChangedStepResetsScroll
             &&s.NativeBReturnsOneStep
-            &&s.WizardBackContinueReachable
+            &&s.WizardAvailableActionReachable
             &&s.BoundedInnerWizard
             &&s.LongClientWrapped&&s.LongReleaseWrapped
             &&s.LongBackupsWrapped&&s.LongAccountsWrapped

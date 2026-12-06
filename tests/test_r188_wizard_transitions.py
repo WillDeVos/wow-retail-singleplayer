@@ -23,6 +23,11 @@ class R188(unittest.TestCase):
             "wasAdvanced || wasFingerprint"):
             self.assertIn(phrase,POLICY)
         self.assertIn("generation!=_wizardFocusRecoveryGeneration",FOCUS)
+        # Never force an unverified Continue in original step 3.
+        self.assertIn("WizardReconnectButton",PROBE)
+        self.assertIn("WizardNextButton.IsVisible",PROBE)
+        self.assertIn("WizardAvailableActionReachable",PROBE)
+        self.assertIn('WizardNextButton.Visibility=Visibility.Collapsed',SOURCE)
         self.assertIn("AllTasksOverlay.Visibility==Visibility.Visible",FOCUS)
 
     def test_original_real_wpf_wizard_and_long_client_status(self):
