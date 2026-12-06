@@ -938,6 +938,30 @@
     "dell_modified": false,
     "release_or_deployment_performed": false,
     "client_version_compatibility_changed": false,
-    "documentation": "docs/UX-R179-SERVICE-STATUS-EXPIRY.md"
+    "documentation": "docs/UX-R179-SERVICE-STATUS-EXPIRY.md",
+    "source_code_tested_sha": "86b6c3f49b83d9945719a6314a7c8af98a612aa1",
+    "hosted_ci_verified": true,
+    "all_applicable_hosted_workflows_passed": 10,
+    "hosted_r178_run": 47649277894,
+    "hosted_r177_run": 47649277855,
+    "hosted_cpp_docs_run": 47649277959,
+    "hosted_inherited_runs": {
+      "r168": 47649277862,
+      "r170": 47649277924,
+      "r171": 47649277898,
+      "r172": 47649277940,
+      "r173": 47649277868,
+      "r174": 47649277937,
+      "r175": 47649277863
+    },
+    "python_source_regression_tests": 100,
+    "compiled_csharp_synthetic_assertions": 53,
+    "full_wpf_release_publish_passed": true,
+    "offscreen_wpf_expiry_probe_passed": true,
+    "offscreen_simulated_density_levels": [
+      100,
+      125,
+      150
+    ]
   }
 }
