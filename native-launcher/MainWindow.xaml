@@ -172,7 +172,7 @@
             <StackPanel Margin="0,3,0,5"><TextBox Name="OriginalPath" HorizontalAlignment="Stretch" />
             <WrapPanel><Button Content="Choose installed game" Click="BrowseOriginal"
                       Style="{StaticResource QuietAction}" />
-              </WrapPanel></StackPanel><TextBlock Name="ClientInspectionLabel" Foreground="{StaticResource Secondary}" Text="No original retail installation selected." Margin="0,2,0,5" />
+              </WrapPanel></StackPanel><TextBlock TextWrapping="Wrap" Name="ClientInspectionLabel" Foreground="{StaticResource Secondary}" Text="No original retail installation selected." Margin="0,2,0,5" />
             <TextBlock Style="{StaticResource SectionTitle}" Margin="0,0,0,8">My preserved client versions</TextBlock>
             <ListBox Name="SavedCopiesList" Height="82" Background="{StaticResource Surface}" Foreground="{StaticResource Foreground}" BorderThickness="0" ScrollViewer.VerticalScrollBarVisibility="Hidden" /><WrapPanel Margin="0,3,0,6"><Button Name="PreviousCopyPageButton" Content="Previous" Style="{StaticResource QuietAction}"
                              Click="PreviousCopyPage" /><TextBlock Name="ClientCopyPageLabel" Text="Page 1 of 1" Foreground="{StaticResource Secondary}" Margin="5,0,8,0" VerticalAlignment="Center" /><Button Name="NextCopyPageButton" Content="Next" Style="{StaticResource QuietAction}"
@@ -215,14 +215,14 @@
             <StackPanel Margin="0,9,0,0"><TextBox Name="CopyDestination" HorizontalAlignment="Stretch" />
             <WrapPanel><Button Content="Choose destination" Click="BrowseCopyDestination"
                       Style="{StaticResource QuietAction}" />
-              </WrapPanel></StackPanel><TextBlock Name="DiskInfo" Foreground="{StaticResource Secondary}" Text="Select an original game before choosing storage." Margin="0,2,0,4" />
+              </WrapPanel></StackPanel><TextBlock TextWrapping="Wrap" Name="DiskInfo" Foreground="{StaticResource Secondary}" Text="Select an original game before choosing storage." Margin="0,2,0,4" />
             <WrapPanel>
               <Button Name="CreateCopyButton" Visibility="Collapsed" Content="Create verified game copy" Click="CreateCopy" />
               <Button Name="ResumeCopyButton" Visibility="Collapsed" Content="Resume incomplete copy" Click="ResumeCopy" />
               <Button Name="PauseCopyButton" Visibility="Collapsed" Content="Pause copy" Click="PauseCopy" IsEnabled="False" />
             </WrapPanel>
             <ProgressBar Name="CopyProgressBar" Height="16" Minimum="0" Maximum="100" Foreground="{StaticResource Green}" Margin="0,4,0,3" />
-            <TextBlock Name="CopyProgressLabel" Text="Ready" Foreground="{StaticResource Secondary}" />
+            <TextBlock TextWrapping="Wrap" Name="CopyProgressLabel" Text="Ready" Foreground="{StaticResource Secondary}" />
             <TextBlock Name="ClientStatus" Foreground="{StaticResource Secondary}" Margin="0,10"
                        TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"
                        Text="A complete SHA-256 verified copy is required before launching." />
