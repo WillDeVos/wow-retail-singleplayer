@@ -1,0 +1,83 @@
+name: R173 guided backup restore preflight and native WPF QA
+
+on:
+  pull_request:
+    paths:
+      - 'native-launcher/MainWindow.xaml'
+      - 'native-launcher/MainWindow.xaml.cs'
+      - 'native-launcher/App.xaml.cs'
+      - 'native-launcher/Services/ServerBackupPreflight.cs'
+      - 'native-launcher/Services/ServerBackupGuidanceLayoutProbe.cs'
+      - 'tests/r173-backup-preflight/**'
+      - 'tests/test_r173_backup_guidance.py'
+      - '.github/workflows/r173-backup-preflight.yml'
+  push:
+    branches:
+      - engineering/r173-backup-restore-guided-preflight-20261206
+
+permissions:
+  contents: read
+
+jobs:
+  guided-server-file-backup:
+    runs-on: windows-2022
+    timeout-minutes: 18
+    steps:
+      - name: Checkout reviewed source (no persistent credentials)
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+
+      - name: Install .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Original WPF and backup source regressions, no protected files
+        shell: pwsh
+        run: |
+          python -m unittest -q tests.test_r173_backup_guidance tests.test_r172_all_tasks_hub tests.test_r171_vault_recovery_ui tests.test_r170_vault_contract tests.test_r169_dpi_contract tests.test_r168_clientless_setup tests.test_r68_compact_ui tests.test_r66_unified_workbench tests.test_native_launcher
+          if ($LASTEXITCODE -ne 0) { throw 'R173_SOURCE_CONTRACT_FAILED' }
+
+      - name: Native first-party backup review tests with synthetic directories
+        shell: pwsh
+        run: |
+          dotnet run --project tests/r173-backup-preflight/BackupPreflight.Tests.csproj --configuration Release
+          if ($LASTEXITCODE -ne 0) { throw 'R173_BACKUP_REVIEW_FAILED' }
+
+      - name: Publish real WPF launcher to isolated GitHub runner temporary storage
+        shell: pwsh
+        run: |
+          dotnet publish native-launcher/WoWRetailLauncher.csproj --configuration Release --runtime win-x64 --output "$env:RUNNER_TEMP/r173-native"
+          if ($LASTEXITCODE -ne 0) { throw 'R173_REAL_WPF_PUBLISH_FAILED' }
+
+      - name: Measure real WPF backup guidance and unsafe-action buttons at 100 125 150 percent simulated scaling
+        shell: pwsh
+        run: |
+          $exe=Join-Path $env:RUNNER_TEMP 'r173-native/WoW-Retail-Singleplayer.exe'
+          $report=Join-Path $env:RUNNER_TEMP 'r173-backup-layout.json'
+          if (!(Test-Path -LiteralPath $exe -PathType Leaf)) { throw 'R173_NATIVE_EXE_MISSING' }
+          $process=Start-Process -FilePath $exe -ArgumentList @('--backup-guidance-layout-report',('"'+$report+'"')) -PassThru
+          if (!$process.WaitForExit(90000)) {
+            $process.Kill()
+            throw 'R173_WPF_LAYOUT_TIMED_OUT'
+          }
+          if (Test-Path -LiteralPath $report) {
+            Write-Output 'R173_WPF_LAYOUT_DIAGNOSTIC_JSON:'
+            Write-Output (Get-Content -LiteralPath $report -Raw)
+          }
+          if ($process.ExitCode -ne 0) { throw "R173_WPF_LAYOUT_EXIT_$($process.ExitCode)" }
+          if (!(Test-Path -LiteralPath $report)) { throw 'R173_WPF_LAYOUT_NO_REPORT' }
+          $result=Get-Content -LiteralPath $report -Raw | ConvertFrom-Json
+          if (!$result.Passed -or !$result.SyntheticOnly -or $result.ViewportsChecked -ne 3) {
+            Write-Output (Get-Content -LiteralPath $report -Raw)
+            throw 'R173_WPF_BACKUP_LAYOUT_FAILED'
+          }
+          $scales=@($result.Scenarios|ForEach-Object{$_.ScalePercent}) -join ','
+          if ($scales -ne '100,125,150') { throw 'R173_MISSING_DENSITY' }
+          foreach($case in $result.Scenarios) {
+            if (!$case.ReviewLabelsVisible -or !$case.ButtonsEnabled -or !$case.UnsafeRestoreBlocked -or !$case.UnsafeBackupBlocked -or !$case.BothPanelsFit) {
+              throw "R173_UNREADABLE_BACKUP_$($case.ScalePercent)"
+            }
+          }
+          Write-Output ('R173_REAL_WPF_BACKUP_GUIDE_PASS simulated_dpi='+$scales+' synthetic_only=true')

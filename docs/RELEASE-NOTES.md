@@ -1,3 +1,9 @@
+## December 6, 2026 — R173 draft: guided local backups and safe recovery
+
+The native Windows **Backups & restore** screen now tells you immediately whether your folder choices are ready and what you need to change. You cannot start a server-file backup into its own source folder or into your Retail installation/client vault. Restoring requires a separate existing backup ZIP, its checksum receipt and a brand-new destination folder. Each button repeats the checks and still asks for permission. Backing up four SQL databases remains a **separate** authorized operation.
+
+The readiness preview does not open or cryptographically verify the ZIP; real restore still performs all existing SHA-256 and archive checks. This is draft source with synthetic tests and a hosted Windows WPF geometry gate—not a release, installation, or gameplay claim.
+
 ## December 6, 2026 — R172 draft: find everything in one launcher
 
 Use **All tasks** in the top bar, or Ctrl+K, to find the client vault, copying, server setup, updates, SSH terminal, backups/restore, private player accounts or settings. Search by an everyday term such as *restore*, *Ubuntu*, *player*, *copy* or *updates*. Press Enter or click a task to open its existing area; Esc closes the hub.

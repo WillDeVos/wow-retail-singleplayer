@@ -832,6 +832,7 @@ public partial class MainWindow : Window
     {
         if (e.Source!=MainTabs) return;
         if (MainTabs.SelectedItem==ClientTab) RefreshCopiesInternal();
+        if (MainTabs.SelectedItem==BackupsTab) RefreshBackupGuidance();
         UpdateWorkbenchNavigation();
         RefreshSetupGuide();
     }
@@ -1838,8 +1839,47 @@ public partial class MainWindow : Window
                 "wowrs-restore-"+DateTime.UtcNow.ToString("yyyyMMddTHHmmss"));
     }
 
+    // Read-only checks; never enumerate large client folders or access DELL.
+    private string?[] ProtectedClientBackupPaths() => new string?[]
+    {
+        _settings.OriginalRetailRoot,OriginalPath.Text,
+        _settings.CopiesDirectory,CopyDestination.Text,
+        _settings.SelectedClientCopy,_selectedCopy?.CopyRoot
+    };
+
+    private void BackupPathsChanged(object sender,TextChangedEventArgs e)
+    {
+        // WPF can fire TextChanged during InitializeComponent.
+        if (BackupReadinessText is not null && RestoreReadinessText is not null)
+            RefreshBackupGuidance();
+    }
+
+    private void RefreshBackupGuidance()
+    {
+        if (BackupReadinessText is null || RestoreReadinessText is null)
+            return;
+        var protectedRoots=ProtectedClientBackupPaths();
+        var backup=ServerBackupPreflight.Backup(
+            LocalServerPath.Text,BackupFolder.Text,protectedRoots);
+        var restore=ServerBackupPreflight.Restore(
+            BackupArchive.Text,RestoreDestination.Text,
+            LocalServerPath.Text,BackupFolder.Text,protectedRoots);
+        BackupReadinessText.Text=(backup.Ready?"Ready: ":"Before backing up: ")+backup.Explanation;
+        RestoreReadinessText.Text=(restore.Ready?"Ready: ":"Before restoring: ")+restore.Explanation;
+        CreateServerBackupButton.IsEnabled=backup.Ready;
+        RestoreServerBackupButton.IsEnabled=restore.Ready;
+    }
+
     private async void CreateServerBackup(object sender,RoutedEventArgs e)
     {
+        var preflight=ServerBackupPreflight.Backup(LocalServerPath.Text,
+            BackupFolder.Text,ProtectedClientBackupPaths());
+        RefreshBackupGuidance();
+        if (!preflight.Ready)
+        {
+            BackupLog.Text=preflight.Explanation;
+            return;
+        }
         if (MessageBox.Show(this,
             "Create a private backup of the selected server FILES and configurations?\n"
             +"SQL databases are NOT included; use a separate database backup. "
@@ -1860,6 +1900,15 @@ public partial class MainWindow : Window
 
     private async void RestoreServerBackup(object sender,RoutedEventArgs e)
     {
+        var preflight=ServerBackupPreflight.Restore(BackupArchive.Text,
+            RestoreDestination.Text,LocalServerPath.Text,BackupFolder.Text,
+            ProtectedClientBackupPaths());
+        RefreshBackupGuidance();
+        if (!preflight.Ready)
+        {
+            BackupLog.Text=preflight.Explanation;
+            return;
+        }
         if (MessageBox.Show(this,
             "Verify backup checksum, every ZIP entry and restore into a NEW EMPTY folder?\n"
             +"No running files, original data or existing database will be overwritten.",

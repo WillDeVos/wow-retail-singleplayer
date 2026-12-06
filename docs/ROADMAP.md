@@ -41,6 +41,13 @@
 - **Acceptance:** source contract and production C# catalog tests, then real offscreen WPF visual-tree checks at logical viewport sizes equivalent to 100/125/150% display density; hosted CI is pending until actually verified. Owner monitor screenshots/installed executable are not changed.
 - **Continue:** one high-value first-party update/restore/solo/controller UX improvement per pass, no unsupported-client auth/protocol/DB2 work; protect two F: vault copies and original C: Retail.
 
+### R173 — Backup and restore made safe and understandable
+
+- **Substantive draft source:** add live, read-only local server-file backup/restore preflight in the actual native WPF screen. Both primary actions stay disabled for unsafe or missing paths, and repeat their checks before the original approval dialog. Messages explain how to choose a separate backup folder and a brand-new restore destination.
+- **Preserve all client installations:** refuse paths overlapping the original C: Retail install or either selected F: vault directory, as well as symlinked locations. No automatic server, client, database or production writes during preview.
+- **Evidence gate:** native first-party C# policy tests with synthetic folders; original WPF no-scroll/100/125/150%-simulated viewport QA; independent hosted Windows compiler. Check actual CI before calling the current PR green.
+- **Next:** one complete native all-in-one operation at a time (update rollback review, backup/account guidance, controller/solo UI only with actual feature code), with original protected systems unchanged and all PRs draft.
+
 ### Release and acceptance gates
 
 - **Can be developed now:** launcher source/UI, offline setup/recovery tests, server-independent solo policies, controller design, documentation, local-only release validation.
