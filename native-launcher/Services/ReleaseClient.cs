@@ -126,10 +126,13 @@ public sealed class ReleaseClient
         IProgress<double>? percent, CancellationToken ct)
     {
         if (!SafeFileName.IsMatch(asset.Name) || !SafeFileName.IsMatch(releaseTag)
+            || asset.Name.Contains("..",StringComparison.Ordinal)
+            || releaseTag.Contains("..",StringComparison.Ordinal)
             || !Uri.TryCreate(asset.Url,UriKind.Absolute,out var uri)
             || uri.Scheme!="https" || uri.Host!="github.com"
-            || !uri.AbsolutePath.StartsWith(
-                "/WillDeVos/wow-retail-singleplayer/releases/download/",
+            || !uri.AbsolutePath.Equals(
+                "/WillDeVos/wow-retail-singleplayer/releases/download/"
+                  +Uri.EscapeDataString(releaseTag)+"/"+Uri.EscapeDataString(asset.Name),
                 StringComparison.OrdinalIgnoreCase)
             || asset.Sha256 is null || !ShaPattern.IsMatch(asset.Sha256))
             throw new InvalidOperationException("The selected release asset lacks trusted GitHub SHA-256 provenance.");
