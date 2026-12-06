@@ -367,7 +367,20 @@ public partial class App : Application
             }
             catch(Exception ex)
             {
-                Console.Error.WriteLine(ex.Message);
+                // Hosted synthetic diagnostics only: write a minimal report with no
+                // launcher settings, paths, credentials or client/server data.
+                try
+                {
+                    var path=System.IO.Path.GetFullPath(e.Args[1]);
+                    if(!System.IO.File.Exists(path))
+                        System.IO.File.WriteAllText(path,
+                            System.Text.Json.JsonSerializer.Serialize(new {
+                                Passed=false,ViewportsChecked=0,SyntheticOnly=true,
+                                ErrorType=ex.GetType().Name,Error=ex.Message
+                            }));
+                }
+                catch(Exception) { }
+                Console.Error.WriteLine(ex.GetType().Name);
                 Shutdown(2);
             }
             return;

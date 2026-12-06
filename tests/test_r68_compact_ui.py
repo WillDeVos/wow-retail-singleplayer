@@ -68,9 +68,12 @@ class R68CompactUI(unittest.TestCase):
      if x.tag==NS+"ScrollViewer"],
      ["WizardPanelViewport"] if tab.get("Name")=="ServersTab" else [],
      tab.get("Header"))
-  # R181 adds an explicit touch keyboard and selected read-only apps.json
-  # inspection; existing eight-panel no-page-scroll constraint remains; one bounded server wizard scroller is permitted.
-  self.assertLessEqual(UI.count("<Button"),78)
+  # R189 adds one explicit host-registration action. The no-page-scroll rule
+  # is measured by real WPF layout tests; this source guard tracks known
+  # controls without rejecting that single new approved action.
+  self.assertLessEqual(UI.count("<Button"),79)
+  register=named("Button","RegisterStreamingButton")
+  self.assertEqual(register.get("Click"),"RegisterStreamingEntry")
   self.assertIn('Name="TouchKeyboardButton"',UI)
   self.assertIn('Click="BrowseStreamingAppList"',UI)
   self.assertIn('Name="OverviewWorkspace"',UI)

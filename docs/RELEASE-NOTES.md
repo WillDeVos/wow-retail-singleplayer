@@ -1,3 +1,11 @@
+## December 6, 2026 — R190 draft: recover compact layout and shared CI checks
+
+The R189 streaming-registration control added one intentional launcher action, so the compact UI source ceiling now accounts for it while native WPF layout jobs continue checking actual panel fit. The client-copy workspace also reduces its saved-copy list height below 800 effective DIPs, keeping recovery text and both explicit choices in view at simulated high scaling. The R171 Windows job emits its synthetic layout receipt before reporting a failure, and the launcher records only a minimal exception type/message if the probe itself fails. Release notes and project status remain explicit that this is draft source, not a client compatibility or gameplay milestone.
+
+Hosted validation: pending for this repair branch.
+
+No client copy, installed launcher, server, account, database, network, DELL, or production system was accessed or changed.
+
 ## December 6, 2026 — R178 draft: check your server's service status before changing it
 
 The original Windows launcher now guides **Server & SSH → Advanced server tools** through **Check status** first. When your pinned SSH identity is verified, a read-only query checks whether the selected worldserver or bnetserver is installed and running. Only the relevant service change can then be selected, with its own Yes/No approval. An unknown, missing, transitional, stale or mismatched status blocks service changes.
