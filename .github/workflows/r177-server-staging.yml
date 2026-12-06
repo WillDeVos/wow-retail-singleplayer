@@ -1,0 +1,77 @@
+name: R177 guided verified server-package staging
+
+on:
+  pull_request:
+    paths:
+      - 'native-launcher/MainWindow.xaml'
+      - 'native-launcher/MainWindow.xaml.cs'
+      - 'native-launcher/App.xaml.cs'
+      - 'native-launcher/Services/ServerStagePolicy.cs'
+      - 'native-launcher/Services/ServerStageLayoutProbe.cs'
+      - 'tests/r177-server-stage/**'
+      - 'tests/test_r177_staging_guidance.py'
+      - '.github/workflows/r177-server-staging.yml'
+  push:
+    branches:
+      - engineering/r177-verified-server-package-staging-guide-20261206
+
+permissions:
+  contents: read
+
+jobs:
+  native-server-staging-guidance:
+    runs-on: windows-2022
+    timeout-minutes: 18
+    steps:
+      - name: Checkout reviewed source (without persistent auth)
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+
+      - name: Set up .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: New staging and existing native source regression checks
+        shell: pwsh
+        run: |
+          python -m unittest -q tests.test_r177_staging_guidance tests.test_r176_client_resume_space tests.test_r175_ssh_failure_summary tests.test_r174_update_readiness tests.test_r173_backup_guidance tests.test_r172_all_tasks_hub tests.test_r171_vault_recovery_ui tests.test_r170_vault_contract tests.test_r169_dpi_contract tests.test_r168_clientless_setup tests.test_r68_compact_ui tests.test_r66_unified_workbench tests.test_native_launcher
+          if ($LASTEXITCODE -ne 0) { throw 'R177_SOURCE_REGRESSIONS_FAILED' }
+
+      - name: Run actual first-party C# staging guard with synthetic metadata
+        shell: pwsh
+        run: |
+          dotnet run --project tests/r177-server-stage/ServerStage.Tests.csproj --configuration Release
+          if ($LASTEXITCODE -ne 0) { throw 'R177_NATIVE_STAGE_POLICY_FAILED' }
+
+      - name: Publish actual WPF Windows launcher to runner temporary directory
+        shell: pwsh
+        run: |
+          dotnet publish native-launcher/WoWRetailLauncher.csproj --configuration Release --runtime win-x64 --output "$env:RUNNER_TEMP/r177-native"
+          if ($LASTEXITCODE -ne 0) { throw 'R177_NATIVE_LAUNCHER_PUBLISH_FAILED' }
+
+      - name: Measure real WPF staging controls at simulated 100 125 150 percent DPI
+        shell: pwsh
+        run: |
+          $exe=Join-Path $env:RUNNER_TEMP 'r177-native/WoW-Retail-Singleplayer.exe'
+          $report=Join-Path $env:RUNNER_TEMP 'r177-server-staging-layout.json'
+          if (!(Test-Path -LiteralPath $exe -PathType Leaf)) { throw 'R177_NO_NATIVE_EXE' }
+          $process=Start-Process -FilePath $exe -ArgumentList @('--server-stage-layout-report',('"'+$report+'"')) -PassThru
+          if (!$process.WaitForExit(90000)) {
+            $process.Kill()
+            throw 'R177_WPF_LAYOUT_TIMED_OUT'
+          }
+          if (Test-Path -LiteralPath $report) {
+            Write-Output 'R177_WPF_LAYOUT_DIAGNOSTIC_JSON:'
+            Write-Output (Get-Content -LiteralPath $report -Raw)
+          }
+          if ($process.ExitCode -ne 0) { throw "R177_WPF_LAYOUT_EXIT_$($process.ExitCode)" }
+          if (!(Test-Path -LiteralPath $report)) { throw 'R177_WPF_LAYOUT_NO_REPORT' }
+          $data=Get-Content -LiteralPath $report -Raw | ConvertFrom-Json
+          if (!$data.Passed -or !$data.SyntheticOnly -or $data.ViewportsChecked -ne 3) {
+            throw 'R177_NATIVE_STAGING_LAYOUT_FAILED'
+          }
+          $scales=@($data.Scenarios|ForEach-Object{$_.ScalePercent}) -join ','
+          if ($scales -ne '100,125,150') { throw 'R177_INCOMPLETE_DENSITY_COVERAGE' }
+          Write-Output ('R177_REAL_WPF_SERVER_STAGING_PASS simulated_dpi='+$scales+' synthetic_only=true')
