@@ -15,6 +15,8 @@ internal readonly record struct ServiceActionReadiness(
 
 internal static class ServerServiceActionPolicy
 {
+    internal static readonly TimeSpan StatusLifetime = TimeSpan.FromMinutes(2);
+
     internal static string? ReadServiceState(string? reported, string? platform)
     {
         if (string.IsNullOrWhiteSpace(reported)) return null;
@@ -70,10 +72,12 @@ internal static class ServerServiceActionPolicy
             || lastRead.Value.Service!=service
             || lastRead.Value.Platform!=platform
             || lastRead.Value.SystemScope!=systemScope
-            || lastRead.Value.CheckedAtUtc>now
-            || now-lastRead.Value.CheckedAtUtc>TimeSpan.FromMinutes(2))
+            || lastRead.Value.CheckedAtUtc>now)
             return new(true,false,false,false,"Check the service first",
                 "Select Check status to query this server and service. Start, Stop and Restart stay disabled until a recent matching read-only status succeeds.");
+        if (now-lastRead.Value.CheckedAtUtc>StatusLifetime)
+            return new(true,false,false,false,"Status expired",
+                "This read-only status check is over two minutes old. Select Check status again; service actions are disabled.");
 
         return lastRead.Value.State switch
         {
