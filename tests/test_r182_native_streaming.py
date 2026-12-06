@@ -22,12 +22,12 @@ NS="{http://schemas.microsoft.com/winfx/2006/xaml/presentation}"
 class R182(unittest.TestCase):
     def test_real_five_information_dialogs_now_first_party(self):
         self.assertNotIn("MessageBox.Show(this,",MAIN)
-        self.assertEqual(MAIN.count("ShowLauncherNotice("),8) # 5 legacy invocations, 2 wrappers, 1 guarded RP6 QA notice
+        self.assertEqual(MAIN.count("ShowLauncherNotice("),9) # 5 legacy, 2 wrappers, portable QA and UAC-registration notices
         self.assertIn("if(!LauncherRuntimeChannel.AllowInPlaceUpdate)",MAIN)
         self.assertIn("RP6 portable QA: updates disabled",MAIN)
         self.assertIn("LauncherNoticeDialog.Show(this,message,heading)",MAIN)
         self.assertIn("if(buttons!=MessageBoxButton.OK)",MAIN)
-        self.assertEqual(MAIN.count("ConfirmApproval(")-1,13)
+        self.assertEqual(MAIN.count("ConfirmApproval(")-1,14)
         self.assertIn("LauncherApprovalDialog.Ask(this,question,heading)",MAIN)
     def test_modal_notice_controller_back_and_no_controller_hotplug_test(self):
         self.assertIn("LauncherPadAction.Back or LauncherPadAction.Activate",NOTICE)

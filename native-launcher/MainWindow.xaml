@@ -613,7 +613,7 @@
             <TextBlock Margin="0,15,0,7" FontWeight="SemiBold">Streaming application entries</TextBlock>
             <TextBlock Text="Custom Apollo / Sunshine application list" Margin="0,4,0,2"/>
             <ComboBox Name="StreamingProvider" Width="175" HorizontalAlignment="Left">
-              <ComboBoxItem Content="Apollo"/><ComboBoxItem Content="Sunshine" IsSelected="True"/>
+              <ComboBoxItem Content="Apollo" IsSelected="True"/><ComboBoxItem Content="Sunshine"/>
             </ComboBox>
             <WrapPanel>
               <Button Content="Check default entries (read-only)"
@@ -622,6 +622,9 @@
               <Button Content="Choose apps.json (read-only)" Click="BrowseStreamingAppList"
                       HorizontalAlignment="Left"
                       AutomationProperties.Name="Choose a streaming app list for read-only inspection"/>
+               <Button Name="RegisterStreamingButton" Content="Add launcher to selected host (UAC)"
+                       Click="RegisterStreamingEntry" HorizontalAlignment="Left"
+                       AutomationProperties.Name="Register this launcher in selected Apollo or Sunshine host with Windows UAC confirmation"/>
             </WrapPanel>
             <TextBlock Name="StreamingDiscoveryStatus" Foreground="{StaticResource Secondary}"
                        TextWrapping="Wrap" FontSize="12"

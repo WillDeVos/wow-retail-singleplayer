@@ -381,6 +381,71 @@ public partial class MainWindow : Window
         Status("Streaming entry check complete (read-only; no provider changes).");
     }
 
+    private async void RegisterStreamingEntry(object sender,RoutedEventArgs e)
+    {
+        if(LauncherRuntimeChannel.IsRp6PortableQa)
+        {
+            ShowLauncherNotice("RP6 portable QA cannot install or change streaming registrations. "
+                +"Use a published standard launcher release.",
+                "Portable QA is isolated",MessageBoxButton.OK,MessageBoxImage.Information);
+            return;
+        }
+        var provider=(StreamingProvider.SelectedItem as ComboBoxItem)?.Content?.ToString()??"Apollo";
+        var executable=Environment.ProcessPath??string.Empty;
+        var check=StreamingRegistration.Inspect(provider,executable);
+        if(check.Decision=="AlreadyCurrent")
+        {
+            StreamingDiscoveryStatus.Text=provider+": "+check.Detail;
+            return;
+        }
+        if(check.Decision!="Missing")
+        {
+            StreamingDiscoveryStatus.Text=provider+": "+check.Detail
+                +" Resolve an existing, inaccessible or ambiguous entry using the provider UI.";
+            return;
+        }
+        if(ConfirmApproval(
+            "Add ONLY this launcher to "+provider+" for Artemis/Moonlight on RP6?\n\n"
+            +"Launcher: "+Path.GetFileName(executable)+"\n"
+            +"Config: "+StreamingRegistration.DefaultPath(provider)+"\n\n"
+            +"Windows will ask for UAC approval. A dated original apps.json backup is saved. "
+            +"Existing streaming apps and host settings are preserved. "
+            +"The host may need a manual restart to refresh its app list.",
+            "Approve streaming registration",MessageBoxButton.YesNo,MessageBoxImage.Question)
+            !=MessageBoxResult.Yes) return;
+        RegisterStreamingButton.IsEnabled=false;
+        try
+        {
+            StreamingDiscoveryStatus.Text="Windows UAC is requesting permission for the selected "+provider
+                +". If the secure desktop is not visible over RP6, approve on LENOVO.";
+            using var elevated=StreamingRegistration.StartElevated(provider);
+            await elevated.WaitForExitAsync();
+            var outcome=elevated.ExitCode;
+            var verify=StreamingRegistration.Inspect(provider,executable);
+            if((outcome==0 || outcome==10) && verify.Decision=="AlreadyCurrent")
+            {
+                StreamingDiscoveryStatus.Text=provider+": registration verified. "
+                    +"The original app list was preserved with a backup. "
+                    +"Refresh/restart the streaming host from its own UI, then reconnect on RP6.";
+                Status(provider+" launcher registration verified; manual host refresh may be required.");
+            }
+            else
+                StreamingDiscoveryStatus.Text=provider+": registration not completed (result "
+                    +outcome+"). "+verify.Detail+" Existing settings were not intentionally overwritten.";
+        }
+        catch(System.ComponentModel.Win32Exception ex)
+        {
+            StreamingDiscoveryStatus.Text=ex.NativeErrorCode==1223
+                ?"UAC cancelled. Apollo/Sunshine settings unchanged."
+                :"Unable to launch the elevated registration helper. "+ex.Message;
+        }
+        catch(Exception ex)
+        {
+            StreamingDiscoveryStatus.Text=provider+": "+ex.Message;
+        }
+        finally { RegisterStreamingButton.IsEnabled=true; }
+    }
+
     private void SaveSettings()
     {
         _settings.OriginalRetailRoot=OriginalPath.Text.Trim();
@@ -504,6 +569,8 @@ public partial class MainWindow : Window
     {
         RefreshCopiesInternal();
         MainTabs.SelectedItem=OverviewTab;
+        // Detect installed Apollo/Sunshine registration state without provider writes.
+        CheckStreamingEntries(this,new RoutedEventArgs());
         // Start a read-only release check at launch, in parallel with local game inspection.
         // Never install any update or modify a server as a side effect of startup.
         var releaseCheck=RefreshReleaseListAsync(false);

@@ -22,9 +22,9 @@ def button(name):
 
 class R181(unittest.TestCase):
     def test_all_13_yes_no_approvals_use_first_party_modal_and_keep_policy(self):
-        self.assertEqual(MAIN.count("MessageBoxButton.YesNo"),14)  # 13 routes plus wrapper
-        self.assertEqual(MAIN.count("ConfirmApproval(")-1,13)  # exactly 13 actual callers
-        self.assertEqual(MAIN.count("ConfirmApproval("),14)  # 13 routes + method
+        self.assertEqual(MAIN.count("MessageBoxButton.YesNo"),15)  # 14 routes, including explicit streaming UAC, plus wrapper
+        self.assertEqual(MAIN.count("ConfirmApproval(")-1,14)  # 14 actual callers, including opt-in streaming registration
+        self.assertEqual(MAIN.count("ConfirmApproval("),15)  # 14 routes plus method
         self.assertIn("return LauncherApprovalDialog.Ask(this,question,heading);",MAIN)
         self.assertIn("MessageBoxButton.YesNo",MAIN)
         self.assertIn("if(buttons!=MessageBoxButton.YesNo)",MAIN)
