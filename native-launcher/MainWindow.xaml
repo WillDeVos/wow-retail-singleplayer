@@ -504,22 +504,24 @@
               Database backups are a separate operation requiring server-side MySQL access.
             </TextBlock>
             <TextBlock Text="Local server directory" />
-            <StackPanel Margin="0,3,0,5"><TextBox Name="LocalServerPath" HorizontalAlignment="Stretch" />
+            <StackPanel Margin="0,3,0,5"><TextBox Name="LocalServerPath" HorizontalAlignment="Stretch" TextChanged="BackupPathsChanged" />
             <WrapPanel><Button Content="Browse…" Click="BrowseLocalServer" Padding="10,6" />
               </WrapPanel></StackPanel><TextBlock Text="Private backup destination folder" Margin="0,8,0,0" />
-            <StackPanel Margin="0,3,0,5"><TextBox Name="BackupFolder" HorizontalAlignment="Stretch" />
+            <StackPanel Margin="0,3,0,5"><TextBox Name="BackupFolder" HorizontalAlignment="Stretch" TextChanged="BackupPathsChanged" />
             <WrapPanel><Button Content="Browse…" Click="BrowseBackupFolder" Padding="10,6" />
-              </WrapPanel></StackPanel><Button Content="Back up server files and configs" Click="CreateServerBackup" HorizontalAlignment="Left" Margin="0,12,0,8" />
+              </WrapPanel></StackPanel><Button Name="CreateServerBackupButton" Content="Back up server files and configs" Click="CreateServerBackup" HorizontalAlignment="Left" Margin="0,12,0,8" />
+            <TextBlock Name="BackupReadinessText" Text="Choose server and backup folders to review safety." Margin="0,5,0,0" TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource Secondary}" AutomationProperties.LiveSetting="Polite" />
             </StackPanel></Border><Border Background="{StaticResource Surface}" CornerRadius="10" BorderBrush="#43556C" BorderThickness="1" Padding="15,10" Margin="4,3,7,3" Grid.Column="1"><StackPanel VerticalAlignment="Top"><TextBlock Text="Existing backup ZIP to verify and restore" Margin="0,10,0,0" />
-            <StackPanel Margin="0,3,0,5"><TextBox Name="BackupArchive" HorizontalAlignment="Stretch" />
+            <StackPanel Margin="0,3,0,5"><TextBox Name="BackupArchive" HorizontalAlignment="Stretch" TextChanged="BackupPathsChanged" />
             <WrapPanel><Button Content="Browse…" Click="BrowseBackupArchive" Padding="10,6" />
               </WrapPanel></StackPanel><TextBlock Text="New EMPTY restore directory (never the running server)" Margin="0,10,0,0" />
-            <StackPanel Margin="0,3,0,5"><TextBox Name="RestoreDestination" HorizontalAlignment="Stretch" />
+            <StackPanel Margin="0,3,0,5"><TextBox Name="RestoreDestination" HorizontalAlignment="Stretch" TextChanged="BackupPathsChanged" />
             <WrapPanel><Button Content="Browse…" Click="BrowseRestoreDestination" Padding="10,6" />
               </WrapPanel></StackPanel><WrapPanel Margin="0,10,0,0">
-              <Button Content="Verify and restore to new folder" Click="RestoreServerBackup" />
+              <Button Name="RestoreServerBackupButton" Content="Verify and restore to new folder" Click="RestoreServerBackup" />
               <Button Content="Back up Linux four databases over SSH" Click="BackupRemoteDatabases" />
             </WrapPanel>
+            <TextBlock Name="RestoreReadinessText" Text="Select a signed backup ZIP and a brand-new restore folder." Margin="0,8,0,0" TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource Secondary}" AutomationProperties.LiveSetting="Polite" />
             <TextBlock Name="BackupLog" Text="No backup or restore in progress." Foreground="{StaticResource Secondary}" Margin="0,15" />
             <TextBlock Foreground="{StaticResource Secondary}">
               Private backups can contain credentials. Store them in a protected folder, not in GitHub or a public release.
