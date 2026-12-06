@@ -27,6 +27,8 @@ public partial class MainWindow : Window
     private string? _stagedReleaseTag;
     private bool _stagedVerifiedThisSession;
     private bool _stagePackageBusy;
+    private ServiceObservation? _serviceObservation;
+    private bool _serviceActionBusy;
     private ClientCopyReceipt? _selectedCopy;
     private bool _serverSessionVerified;
     private bool _serverInspected;
@@ -837,7 +839,11 @@ public partial class MainWindow : Window
         if (e.Source!=MainTabs) return;
         if (MainTabs.SelectedItem==ClientTab) RefreshCopiesInternal();
         if (MainTabs.SelectedItem==BackupsTab) RefreshBackupGuidance();
-        if (MainTabs.SelectedItem==ServersTab) RefreshStagePackageReadiness();
+        if (MainTabs.SelectedItem==ServersTab)
+        {
+            RefreshStagePackageReadiness();
+            RefreshServiceActionReadiness();
+        }
         UpdateWorkbenchNavigation();
         RefreshSetupGuide();
     }
@@ -937,10 +943,16 @@ public partial class MainWindow : Window
     }
 
     private void StageServerPlatformChanged(object sender,SelectionChangedEventArgs e)
-        => RefreshStagePackageReadiness();
+    {
+        InvalidateServiceObservation();
+        RefreshStagePackageReadiness();
+    }
 
     private void StageServerIdentityChanged(object sender,TextChangedEventArgs e)
-        => RefreshStagePackageReadiness();
+    {
+        InvalidateServiceObservation();
+        RefreshStagePackageReadiness();
+    }
 
     private void FilterReleaseAssets()
     {
@@ -1349,6 +1361,7 @@ public partial class MainWindow : Window
             :"SSH connection has not yet been verified.";
         UpdateWizardOutcome();
         RefreshStagePackageReadiness();
+        RefreshServiceActionReadiness();
     }
 
     private void OpenFingerprintVerification(object sender,RoutedEventArgs e)
@@ -1869,8 +1882,10 @@ public partial class MainWindow : Window
                 _serverScanError=null;
                 SetWizardStep(0);
             }
+            if (!sameSession) InvalidateServiceObservation();
             RefreshSetupGuide();
             RefreshStagePackageReadiness();
+            RefreshServiceActionReadiness();
             ServerLog.Text=sameSession
                 ? "Details saved; your authenticated SSH session remains valid."
                 : "Server identity or SSH credentials changed; test the new connection before any operations.";
@@ -1892,6 +1907,7 @@ public partial class MainWindow : Window
             SaveSettings();
             SetWizardStep(3);
             RefreshStagePackageReadiness();
+            RefreshServiceActionReadiness();
             WizardFeedback.Text="SSH connected. Inspecting existing server components.";
             RefreshSetupGuide();
             await InspectExistingServerAsync();
@@ -1899,6 +1915,7 @@ public partial class MainWindow : Window
         catch(Exception ex)
         {
             _serverSessionVerified=false;
+            InvalidateServiceObservation();
             RefreshStagePackageReadiness();
             var failure=SshFailureSummary.Describe(ex);
             WizardFeedback.Text="SSH connection failed ("+failure.Code+"). "+failure.Guidance;
