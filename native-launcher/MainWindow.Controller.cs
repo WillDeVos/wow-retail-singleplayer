@@ -51,7 +51,7 @@ public partial class MainWindow
             _padTimer.Start();
         };
         Closed+=(_,_)=>_padTimer?.Stop();
-        Deactivated+=(_,_)=>{ _padPolicy.Reset(); _controllerFocusedButton=null; _controllerFocusedControl=null; };
+        Deactivated+=(_,_)=>{ _padPolicy.Reset(); _controllerFocusedButton=null; _controllerFocusedControl=null; _controllerOpenedCombo=null; };
     }
 
     private void RememberWorkspaceChange(object sender,SelectionChangedEventArgs e)
@@ -63,6 +63,7 @@ public partial class MainWindow
         _trackedWorkspace=current;
         _controllerFocusedButton=null;
         _controllerFocusedControl=null;
+        _controllerOpenedCombo=null;
     }
 
     private void PollController(object? sender,EventArgs e)
@@ -112,6 +113,7 @@ public partial class MainWindow
 
     private ContextMenu? _controllerMenu;
     private Control? _controllerFocusedControl;
+    private ComboBox? _controllerOpenedCombo;
 
     private bool IsUsableControllerButton(Button button) =>
         button.IsVisible && button.IsEnabled && button.Focusable
@@ -178,8 +180,18 @@ public partial class MainWindow
         if(ApplyControllerMenu(action))return;
         if(action==LauncherPadAction.Back)
         {
-            if(_controllerFocusedControl is ComboBox {IsDropDownOpen:true} dropdown)
-            {dropdown.IsDropDownOpen=false;return;}
+            // In an offscreen/remote WPF session the ComboBox popup may close
+            // asynchronously on focus loss. Consume this B press anyway, so
+            // it can never accidentally navigate out of a server form.
+            if(_controllerOpenedCombo is { } dropdown)
+            {
+                dropdown.IsDropDownOpen=false;
+                _controllerOpenedCombo=null;
+                dropdown.Focus();
+                return;
+            }
+            if(_controllerFocusedControl is ComboBox {IsDropDownOpen:true} opened)
+            {opened.IsDropDownOpen=false;return;}
             HandleControllerBack();return;
         }
         var root=AllTasksOverlay.Visibility==Visibility.Visible
@@ -197,7 +209,11 @@ public partial class MainWindow
             else if(selected is CheckBox checkbox)
                 checkbox.IsChecked=checkbox.IsChecked!=true;
             else if(selected is ComboBox combo)
-                combo.IsDropDownOpen=!combo.IsDropDownOpen;
+            {
+                var opening=!combo.IsDropDownOpen;
+                _controllerOpenedCombo=opening?combo:null;
+                combo.IsDropDownOpen=opening;
+            }
             else if(selected is TextBox or PasswordBox)
                 OpenTouchKeyboard(this,new RoutedEventArgs());
             return;
@@ -237,6 +253,8 @@ public partial class MainWindow
             selected is null?-1:Array.IndexOf(controls,selected),action);
         if(next>=0)
         {
+            if(!ReferenceEquals(controls[next],_controllerOpenedCombo))
+                _controllerOpenedCombo=null;
             _controllerFocusedControl=controls[next];
             _controllerFocusedButton=controls[next] as Button;
             controls[next].Focus();Keyboard.Focus(controls[next]);
@@ -275,8 +293,10 @@ public partial class MainWindow
     internal void ControllerActionForQa(LauncherPadAction action)=>ApplyControllerAction(action);
     internal string? ControllerFocusedNameForQa=>_controllerFocusedButton?.Name;
     internal string? ControllerFocusedControlNameForQa=>_controllerFocusedControl?.Name;
+    internal bool ControllerComboPendingForQa=>_controllerOpenedCombo is not null;
     internal void SetControllerFocusForQa(Control control)
     {
+        _controllerOpenedCombo=null;
         _controllerFocusedControl=control;_controllerFocusedButton=control as Button;
         control.Focus();Keyboard.Focus(control);
     }

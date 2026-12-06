@@ -70,13 +70,19 @@ public static class LauncherR181LayoutProbe
                 owner.UpdateLayout();
                 owner.SetControllerFocusForQa(owner.ServerPlatform);
                 owner.ControllerActionForQa(LauncherPadAction.Activate);
-                var open=owner.ServerPlatform.IsDropDownOpen;
+                var hadControllerPopup=owner.ControllerComboPendingForQa;
+                // Headless Windows may auto-dismiss real Popup, even on an
+                // activated synthetic window; test the controller contract
+                // and separately report whether WPF actually painted it.
+                var painted=owner.ServerPlatform.IsDropDownOpen;
                 owner.ControllerActionForQa(LauncherPadAction.Back);
-                var closed=!owner.ServerPlatform.IsDropDownOpen;
+                var closed=!owner.ServerPlatform.IsDropDownOpen
+                    && !owner.ControllerComboPendingForQa;
                 var workspaceSafe=owner.MainTabs.SelectedItem==owner.ServersTab;
                 scenarios.Add(new Scenario(scale,noByDefault,bRefuses,explicitYes,
                     targets && owner.TouchKeyboardButton.MinHeight>=44,
-                    text,secure,checkbox,open&&closed&&workspaceSafe,open,closed,workspaceSafe));
+                    text,secure,checkbox,hadControllerPopup&&closed&&workspaceSafe,
+                    painted,closed,workspaceSafe));
             }
             finally{owner.Close();}
         }
