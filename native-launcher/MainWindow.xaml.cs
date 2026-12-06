@@ -63,6 +63,7 @@ public partial class MainWindow : Window
     internal MainWindow(bool skipStartup)
     {
         InitializeComponent();
+        InitializeControllerNavigation(skipStartup);
         SettingsVersionLabel.Text="Native launcher version: "+LauncherConstants.AppVersion;
         OriginalPath.Text = _settings.OriginalRetailRoot;
         CopyDestination.Text = _settings.CopiesDirectory;
@@ -315,6 +316,17 @@ public partial class MainWindow : Window
     {
         Status(title+": "+ex.Message);
         MessageBox.Show(this,ex.Message,title,MessageBoxButton.OK,MessageBoxImage.Warning);
+    }
+
+    private void CheckStreamingEntries(object sender,RoutedEventArgs e)
+    {
+        // Explicit read-only inspection; never invoked automatically at startup.
+        var executable=Environment.ProcessPath??string.Empty;
+        var programFiles=Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
+        var results=StreamingHostDiscovery.ScanDefaults(programFiles,executable);
+        StreamingDiscoveryStatus.Text=string.Join("\n",results.Select(r=>
+            r.Provider+": "+r.State+" — "+r.Guidance));
+        Status("Streaming entry check complete (read-only; no provider changes).");
     }
 
     private void SaveSettings()
