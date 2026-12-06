@@ -83,6 +83,14 @@
 - **Native acceptance:** original .NET 10 C# verifier compiled and tested with malformed/corrupt synthetic ZIPs, original WPF source regressions and offscreen real UI at simulated 100/125/150%-density hosted Windows; no protected LENOVO or DELL files. Check actual hosted results before claiming green.
 - **Concurrent work:** the independent R179 service-status expiry branch/draft PR #35 is untouched; R179B uses a separate draft PR #36 stacked on R178. Neither may be merged/deployed without separately scoped owner authorization.
 
+### R180 — Stream the independent launcher to Artemis or Moonlight, with gamepad and touch
+
+- **Native in-window streaming entry:** A compact Settings card selects Apollo or Sunshine and previews one hosted entry that launches only the compiled native WoW Retail Single-Player EXE, not Blizzard Wow.exe. No remote writes on preview or startup.
+- **UAC only when changing host configuration:** The launcher stays unelevated; explicit approval launches its own narrow admin editor using Windows `runas`, no secrets in command line. Sunshine uses pinned TLS `https://localhost:47990`, read-only GET/review, verified official POST for the exact named entry, and re-read verification. Apollo's cookie-based login is not incorrectly treated as Sunshine Basic; currently uses its official local Web UI within the UAC-approved management workflow.
+- **Gamepad/touch:** XInput D-pad cycles real visible enabled WPF buttons, A clicks the selected button and B returns/undoes the task overlay. Button-down edge processing prevents held-button repeats; high-contrast focus rings and 44-DIP streaming touch targets. Existing eight workspaces preserved.
+- **Genuine QA and image evidence:** Hosted Windows .NET 10 standalone source policy tests, real WPF Release publish, simulated 100/125/150%-density UI checks, and authentic WPF screenshot PNG artifact of Streaming Settings. No real owner controller, client, server or streaming host acceptance is implied.
+- **Parallel drafts:** R179 service-status #35 and R179B recovery #36 remain separate draft/unmerged; R180 stacks on R179B and does not change original clients. TrinityCore alone owns compatibility.
+
 ### Release and acceptance gates
 
 - **Can be developed now:** launcher source/UI, offline setup/recovery tests, server-independent solo policies, controller design, documentation, local-only release validation.

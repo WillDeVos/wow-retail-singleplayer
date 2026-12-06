@@ -26,11 +26,15 @@
       <Setter Property="FontWeight" Value="SemiBold"/>
       <Setter Property="Template">
         <Setter.Value><ControlTemplate TargetType="Button">
-          <Border CornerRadius="7" Background="{TemplateBinding Background}"
-                  Padding="{TemplateBinding Padding}">
+          <Border x:Name="FocusFrame" CornerRadius="7" Background="{TemplateBinding Background}"
+                  BorderBrush="Transparent" BorderThickness="0" Padding="{TemplateBinding Padding}">
             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
           </Border>
           <ControlTemplate.Triggers>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+              <Setter TargetName="FocusFrame" Property="BorderBrush" Value="#FFFFFF"/>
+              <Setter TargetName="FocusFrame" Property="BorderThickness" Value="3"/>
+            </Trigger>
             <Trigger Property="IsMouseOver" Value="True">
               <Setter Property="Background" Value="#F0D8A5"/>
             </Trigger>

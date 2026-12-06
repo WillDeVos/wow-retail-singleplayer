@@ -1,0 +1,78 @@
+name: R180 streaming host + controller/touch native WPF
+
+on:
+  pull_request:
+    paths:
+      - 'native-launcher/**'
+      - 'tests/r180-streaming-navigation/**'
+      - 'tests/test_r180_streaming_gamepad.py'
+      - 'tests/test_r68_compact_ui.py'
+      - '.github/workflows/r180-streaming-gamepad.yml'
+  push:
+    branches:
+      - engineering/r180-streaming-entries-gamepad-touch-uac-20261206
+
+permissions:
+  contents: read
+
+jobs:
+  streaming-native:
+    runs-on: windows-2022
+    timeout-minutes: 18
+    steps:
+      - name: Checkout reviewed source (without credentials)
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+
+      - name: Use .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Actual WPF and old first-party source tests
+        shell: pwsh
+        run: |
+          python -m unittest -q tests.test_r180_streaming_gamepad tests.test_r179b_backup_verification tests.test_r178_server_service_controls tests.test_r177_staging_guidance tests.test_r176_client_resume_space tests.test_r175_ssh_failure_summary tests.test_r174_update_readiness tests.test_r173_backup_guidance tests.test_r172_all_tasks_hub tests.test_r171_vault_recovery_ui tests.test_r170_vault_contract tests.test_r169_dpi_contract tests.test_r168_clientless_setup tests.test_r69_server_wizard tests.test_r68_compact_ui tests.test_r66_unified_workbench tests.test_native_launcher
+          if ($LASTEXITCODE -ne 0) { throw 'R180_SOURCE_TESTS_FAILED' }
+
+      - name: Compile real streaming-plan and controller policy with synthetic cases
+        shell: pwsh
+        run: |
+          dotnet run --project tests/r180-streaming-navigation/StreamingNavigation.Tests.csproj --configuration Release
+          if ($LASTEXITCODE -ne 0) { throw 'R180_CSHARP_POLICY_FAILED' }
+
+      - name: Publish genuine original Win64 WPF launcher to runner TEMP
+        shell: pwsh
+        run: |
+          dotnet publish native-launcher/WoWRetailLauncher.csproj --configuration Release --runtime win-x64 --output "$env:RUNNER_TEMP/r180-native"
+          if ($LASTEXITCODE -ne 0) { throw 'R180_ORIGINAL_WPF_BUILD_FAILED' }
+
+      - name: Exercise actual Apollo Sunshine WPF UI at 100 125 150 percent simulated DPI
+        shell: pwsh
+        run: |
+          $exe=Join-Path $env:RUNNER_TEMP 'r180-native/WoW-Retail-Singleplayer.exe'
+          $report=Join-Path $env:RUNNER_TEMP 'r180-streaming-layout.json'
+          $png=Join-Path $env:RUNNER_TEMP 'r180-streaming-layout.png'
+          if (!(Test-Path -LiteralPath $exe -PathType Leaf)) { throw 'R180_NATIVE_EXE_MISSING' }
+          $process=Start-Process -FilePath $exe -ArgumentList @('--streaming-layout-report',('"'+$report+'"')) -PassThru
+          if (!$process.WaitForExit(90000)) { $process.Kill(); throw 'R180_NATIVE_UI_TIMED_OUT' }
+          if (Test-Path -LiteralPath $report) { Write-Output (Get-Content -LiteralPath $report -Raw) }
+          if ($process.ExitCode -ne 0) { throw "R180_WPF_UI_EXIT_$($process.ExitCode)" }
+          if (!(Test-Path -LiteralPath $png -PathType Leaf)) { throw 'R180_GENUINE_WPF_SCREENSHOT_MISSING' }
+          $result=Get-Content -LiteralPath $report -Raw | ConvertFrom-Json
+          if (!$result.Passed -or !$result.SyntheticOnly -or $result.ViewportsChecked -ne 3) {
+            throw 'R180_CONTROLLER_TOUCH_LAYOUT_FAILED'
+          }
+          Write-Output 'R180_REAL_NATIVE_WPF_STREAMING_PASS simulated_dpi=100,125,150 screenshot=true synthetic_only=true'
+
+      - name: Share real native WPF screenshot and diagnostic JSON
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: r180-native-wpf-streaming-screenshot
+          path: |
+            ${{ runner.temp }}/r180-streaming-layout.png
+            ${{ runner.temp }}/r180-streaming-layout.json
+          if-no-files-found: warn
+          retention-days: 14

@@ -581,7 +581,7 @@
           </StackPanel></Border></Grid></TabItem>
       <TabItem Header="Settings &amp; Source" Name="SettingsTab">
         <Grid Name="SettingsWorkspace" Margin="3,0,3,0"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions><Border Background="{StaticResource Surface}" CornerRadius="10" BorderBrush="#43556C" BorderThickness="1" Padding="15,10" Margin="4,3,7,3" Grid.Column="0"><StackPanel VerticalAlignment="Top"><TextBlock Style="{StaticResource SectionTitle}" Margin="0,0,0,8">Settings and open-source development</TextBlock>
-            <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,8">
+            <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,8" TextWrapping="Wrap">
               This launcher is freely rebuildable from the public C# source. Players do not need
               Visual Studio, Python or a separate .NET runtime installation.
             </TextBlock>
@@ -593,7 +593,29 @@
               <Button Content="Open source repository" Click="OpenRepository" />
               <Button Content="View build instructions" Click="OpenBuildInstructions" />
             </WrapPanel>
-            </StackPanel></Border><Border Background="{StaticResource Surface}" CornerRadius="10" BorderBrush="#43556C" BorderThickness="1" Padding="15,10" Margin="4,3,7,3" Grid.Column="1"><StackPanel VerticalAlignment="Top"><TextBlock Margin="0,20,0,8" FontWeight="SemiBold">What this launcher does not do</TextBlock>
+            </StackPanel></Border><Border Background="{StaticResource Surface}" CornerRadius="10" BorderBrush="#43556C" BorderThickness="1" Padding="15,10" Margin="4,3,7,3" Grid.Column="1"><StackPanel VerticalAlignment="Top"><TextBlock FontWeight="SemiBold" FontSize="17" Foreground="{StaticResource Gold}"
+                       Text="Streaming host entry" Margin="0,0,0,6" />
+            <TextBlock Foreground="{StaticResource Secondary}" TextWrapping="Wrap" FontSize="12"
+                       Text="Let Artemis / Moonlight show our native launcher. No WoW client EXE is modified. Host changes require Windows UAC and your streaming-host login." />
+            <WrapPanel Margin="0,5,0,3" AutomationProperties.Name="Streaming host choices with D-pad and touch">
+              <Button Name="StreamingSelectSunshine" Content="Sunshine" Click="SelectStreamingSunshine"
+                      MinHeight="44" MinWidth="135" AutomationProperties.Name="Choose Sunshine streaming host" />
+              <Button Name="StreamingSelectApollo" Content="Apollo" Click="SelectStreamingApollo"
+                      MinHeight="44" MinWidth="135" AutomationProperties.Name="Choose Apollo streaming host" />
+            </WrapPanel>
+            <TextBlock Name="StreamingEntryStatus" TextWrapping="Wrap" FontSize="12"
+                       Foreground="{StaticResource Secondary}" Margin="0,4,0,6"
+                       AutomationProperties.LiveSetting="Polite"
+                       Text="Preparing a local streaming-host application entry…" />
+            <Button Name="StreamingManageButton" Content="Manage streaming entry (UAC)"
+                    MinHeight="44" Click="ManageStreamingHostUac"
+                    AutomationProperties.Name="Open UAC-approved streaming host entry management"
+                    HorizontalAlignment="Left" />
+            <TextBlock Foreground="{StaticResource Secondary}" FontSize="12"
+                       TextWrapping="Wrap" Margin="0,5,0,12"
+                       Text="Controller: D-pad moves between buttons, A selects, B goes back. Touch buttons are available." />
+            <Border BorderBrush="#43556C" BorderThickness="0,1,0,0" Margin="0,3,0,8" />
+            <TextBlock Margin="0,3,0,8" FontWeight="SemiBold">What this launcher does not do</TextBlock>
             <TextBlock Foreground="{StaticResource Secondary}">
               It will not download retail Blizzard client files, generate or fabricate authentication keys,
               silently change a compatible server version, skip release checksums,
@@ -608,7 +630,7 @@
   </Grid>
   <Border Grid.Row="2" Grid.ColumnSpan="2" Background="#1B2A3D" BorderBrush="#415671" BorderThickness="0,1,0,0">
    <DockPanel Margin="17,0">
-    <TextBlock DockPanel.Dock="Right" FontSize="11" Text="F11 Fullscreen • Esc Exit" Foreground="{StaticResource Secondary}" VerticalAlignment="Center" Margin="18,0,0,0" />
+    <TextBlock DockPanel.Dock="Right" FontSize="11" Text="D-pad Move  •  A Select  •  B Back  •  Touch ready" Foreground="{StaticResource Secondary}" VerticalAlignment="Center" Margin="18,0,0,0" />
     <TextBlock Name="FooterStatus" Text="Checking your saved setup." Foreground="{StaticResource Secondary}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
    </DockPanel>
   </Border>

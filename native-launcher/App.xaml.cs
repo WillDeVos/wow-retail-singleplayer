@@ -8,10 +8,53 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        if (e.Args.Length>0 && e.Args[0]=="--streaming-host-admin")
+        {
+            // Elevated, purpose-specific path. No default main workspace or
+            // network request is created before UAC identity validation.
+            if(!StreamingHostElevation.ValidAdminArgs(e.Args)
+                || !StreamingHostElevation.IsAdministrator())
+            {
+                Shutdown(4);
+                return;
+            }
+            ShutdownMode=ShutdownMode.OnMainWindowClose;
+            try
+            {
+                MainWindow=new StreamingHostAdminWindow(e.Args[1]);
+                MainWindow.Show();
+            }
+            catch(Exception)
+            {
+                Shutdown(5);
+            }
+            return;
+        }
         if (e.Args.Length>0 && e.Args[0]=="--apply-native-update")
         {
             ShutdownMode=ShutdownMode.OnExplicitShutdown;
             Shutdown(SelfUpdater.Apply(e.Args));
+            return;
+        }
+        if (e.Args.Length==2 && e.Args[0]=="--streaming-layout-report")
+        {
+            ShutdownMode=ShutdownMode.OnExplicitShutdown;
+            try
+            {
+                var path=System.IO.Path.GetFullPath(e.Args[1]);
+                if (System.IO.File.Exists(path)
+                    || System.IO.File.Exists(System.IO.Path.ChangeExtension(path,".png")))
+                    throw new InvalidOperationException("Refusing to overwrite an existing QA report or screenshot.");
+                var report=StreamingUiLayoutProbe.Run(path);
+                System.IO.File.WriteAllText(path,
+                    System.Text.Json.JsonSerializer.Serialize(report));
+                Shutdown(report.Passed?0:1);
+            }
+            catch(Exception ex)
+            {
+                Console.Error.WriteLine(ex.Message);
+                Shutdown(2);
+            }
             return;
         }
         if (e.Args.Length==2 && e.Args[0]=="--backup-integrity-layout-report")

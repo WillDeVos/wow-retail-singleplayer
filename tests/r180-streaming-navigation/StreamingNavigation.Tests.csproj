@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../native-launcher/Services/StreamingEntryPolicy.cs" Link="StreamingEntryPolicy.cs"/>
+    <Compile Include="../../native-launcher/Services/ControllerNavigationPolicy.cs" Link="ControllerNavigationPolicy.cs"/>
+  </ItemGroup>
+</Project>
