@@ -21,6 +21,7 @@ public static class LauncherR194SyntheticScreenshotProbe
         double LayoutZoom, int DistinctSampledColors, string Sha256);
     public sealed record Report(bool Passed, bool SyntheticOnly,
         bool PhysicalRp6Accepted, int OutputWidth, int OutputHeight,
+        double HostedWindowWidthDip, double HostedWindowHeightDip,
         string Source, IReadOnlyList<ImageReceipt> Images);
 
     public static Report Run(string destination)
@@ -39,10 +40,14 @@ public static class LauncherR194SyntheticScreenshotProbe
         Directory.CreateDirectory(full);
         var owner=new MainWindow(skipStartup:true)
         {
-            Width=910,Height=512,ShowInTaskbar=false,ShowActivated=false,
+            // Keep the full original WPF root inside a larger offscreen host.
+            // A 910-DIP host previously clipped the 960-DIP capture viewport.
+            Width=1200,Height=720,ShowInTaskbar=false,ShowActivated=false,
             WindowState=WindowState.Normal,Left=-10000,Top=-10000
         };
         var results=new List<ImageReceipt>();
+        double captureWindowWidthDip=0;
+        double captureWindowHeightDip=0;
         try
         {
             // These are synthetic inputs only. No private local account,
@@ -64,6 +69,11 @@ public static class LauncherR194SyntheticScreenshotProbe
             owner.RestoreDestination.Text="";
             owner.Show();
             owner.UpdateLayout();
+            captureWindowWidthDip=owner.ActualWidth;
+            captureWindowHeightDip=owner.ActualHeight;
+            if(captureWindowWidthDip<984 || captureWindowHeightDip<564)
+                throw new InvalidOperationException(
+                    "Hosted WPF screenshot window is too small for the 960x540-DIP original surface.");
 
             var tabs=owner.MainTabs.Items.OfType<TabItem>().ToArray();
             if(tabs.Length!=8)
@@ -93,7 +103,8 @@ public static class LauncherR194SyntheticScreenshotProbe
             && results.Take(8).All(r=>Math.Abs(r.LayoutZoom-2)<0.001)
             && Math.Abs(results.Last().LayoutZoom-1)<0.001;
         var report=new Report(passed,true,false,WidthPixels,HeightPixels,
-            "original detached .NET 10/WPF direct synthetic 1920x1080 renderer",results);
+            captureWindowWidthDip,captureWindowHeightDip,
+            "original attached .NET 10/WPF direct synthetic 1920x1080 renderer",results);
         File.WriteAllText(Path.Combine(full,"R194-SYNTHETIC-EVIDENCE.json"),
             JsonSerializer.Serialize(report,new JsonSerializerOptions{WriteIndented=true}));
         return report;
@@ -119,7 +130,6 @@ public static class LauncherR194SyntheticScreenshotProbe
         var bitmap=new RenderTargetBitmap(
             WidthPixels,HeightPixels,96,96,PixelFormats.Pbgra32);
         var root=owner.WorkbenchRoot;
-        var original=owner.Content;
         var originalTransform=root.LayoutTransform;
         var originalWidth=root.Width;
         var originalHeight=root.Height;
@@ -127,10 +137,10 @@ public static class LauncherR194SyntheticScreenshotProbe
         var logicalHeight=HeightPixels/zoom;
         try
         {
-            // Hosted desktop clamps its WPF Window. Detach ACTUAL original
-            // WPF root and measure at true virtual 960x540 handheld work area.
-            // Render through ONE VisualBrush scale into 1920x1080.
-            owner.Content=null;
+            // Keep the original root attached to its oversized hosted window
+            // so WPF resources and opaque backgrounds are composed normally.
+            // The window is wider/taller than this 960x540-DIP surface, avoiding
+            // the former 910-DIP clamp. Render through ONE VisualBrush scale.
             root.LayoutTransform=Transform.Identity;
             root.Width=logicalWidth;
             root.Height=logicalHeight;
@@ -149,7 +159,11 @@ public static class LauncherR194SyntheticScreenshotProbe
             var drawing=new DrawingVisual();
             using(var dc=drawing.RenderOpen())
             {
-                dc.DrawRectangle(Brushes.Transparent,null,
+                // VisualBrush renders the root's children but does not carry its
+                // own Background into this separate DrawingVisual. Paint the
+                // same original WPF root background underneath to keep every
+                // pixel opaque without fabricating screenshot content.
+                dc.DrawRectangle(root.Background??owner.Background??Brushes.Transparent,null,
                     new Rect(0,0,WidthPixels,HeightPixels));
                 dc.DrawRectangle(view,null,
                     new Rect(0,0,WidthPixels,HeightPixels));
@@ -161,7 +175,6 @@ public static class LauncherR194SyntheticScreenshotProbe
             root.LayoutTransform=originalTransform;
             root.Width=originalWidth;
             root.Height=originalHeight;
-            owner.Content=original;
             owner.UpdateLayout();
         }
         var path=Path.Combine(directory,name+".png");

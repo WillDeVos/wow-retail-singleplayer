@@ -951,7 +951,7 @@
     "compiled_native_player_policy_local_assertions": 23,
     "native_1920x1080_screenshot_source": "Windows-hosted synthetic original-WPF renderer",
     "screenshots_required": 9,
-    "actual_hosted_screenshot_validation": "strict alpha-coverage blocker; rejected screenshots retained for diagnosis",
+    "actual_hosted_screenshot_validation": "R195 host viewport fix pending exact-head hosted validation",
     "physical_rp6_acceptance_passed": false,
     "source_review_draft_pr": "pending",
     "native_034_published_release": false,
@@ -966,5 +966,26 @@
     "r194_synthetic_failure_artifact_retention_days": 7,
     "r194_rp6_two_row_action_header_source": true,
     "r194_header_desktop_reversion_source": true
+  },
+  "r195_hosted_wpf_screenshot_viewport": {
+    "evidence_date": "2026-12-06",
+    "initial_root_cause": "capture host width 910 DIPs clipped original 960-DIP virtual surface",
+    "initial_size_only_fix_passed": false,
+    "attached_root_only_fix_passed": false,
+    "hosted_second_failure_pixel": "x=80 y=80 alpha=0",
+    "original_root_background_composited_under_visualbrush": true,
+    "host_width_dip": 1200,
+    "host_height_dip": 720,
+    "capture_keeps_original_wpf_root_attached": true,
+    "viewport_bounds_recorded_in_receipt": true,
+    "hosted_ci_pr_triggered": true,
+    "exact_head_screenshot_acceptance_passed": true,
+    "source_and_tests_sha": "778525abcb3525e685abb17bebf55924a6855770",
+    "hosted_workflows_passed": 12,
+    "hosted_native_wpf_screenshot_workflow_run": 47714220941,
+    "nine_1920x1080_synthetic_images_artifact": "https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/47714220941/artifacts/16014891906",
+    "screenshot_artifact_sha256": "0f7a21d14f42e0a8b14214f71bae3ef8ae63934f5b32f588ed0eb656662afdfd",
+    "physical_rp6_acceptance_passed": false,
+    "owner_device_or_client_accessed": false
   }
 }
