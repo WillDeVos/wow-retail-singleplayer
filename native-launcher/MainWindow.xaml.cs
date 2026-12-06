@@ -1058,6 +1058,27 @@ public partial class MainWindow : Window
         }
     }
 
+    // Hosted WPF acceptance only: synthetic release metadata, no HTTP or download.
+    internal void SetSyntheticReleaseForQa(bool validDigest,bool fresh=true)
+    {
+        const string tag="r174-synthetic-ui";
+        const string name="synthetic-windows-server-package.zip";
+        var asset=new ReleaseAsset(name,1024,
+            "https://github.com/WillDeVos/wow-retail-singleplayer/releases/download/"
+                +tag+"/"+name,
+            validDigest?new string('a',64):null,"Server","Windows");
+        var release=new ProjectRelease(tag,"Synthetic source only",false,
+            DateTimeOffset.UtcNow,"",new[]{asset});
+        _releases=new[]{release};
+        _releaseMetadataFresh=fresh;
+        ReleaseSelector.ItemsSource=_releases;
+        ReleaseSelector.SelectedIndex=0;
+        DownloadPlatform.SelectedIndex=0;
+        FilterReleaseAssets();
+        AssetsList.SelectedIndex=0;
+        RefreshReleaseStageReview();
+    }
+
     internal void SetSyntheticConnectedServerForQa(bool withManagedServices)
     {
         _serverSessionVerified=true;
