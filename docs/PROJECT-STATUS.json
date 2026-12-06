@@ -685,6 +685,24 @@
     "dell_modified": false,
     "trinitycore_compatibility_changed": false
   },
+  "r172_all_tasks_hub": {
+    "evidence_date": "2026-12-06",
+    "single_window_searchable_task_hub_source": true,
+    "all_eight_existing_workspaces_reachable": true,
+    "existing_tools_menu_preserved": true,
+    "ctrl_k_search_and_enter_escape_navigation": true,
+    "task_catalogue_has_only_implemented_workspaces": true,
+    "opening_and_searching_do_not_mutate_owner_data": true,
+    "native_catalogue_tests_defined": true,
+    "wpf_simulated_density_levels": [100, 125, 150],
+    "hosted_r172_native_policy_tests_verified": false,
+    "hosted_r172_wpf_layout_verified": false,
+    "real_owner_monitor_dpi_acceptance_verified": false,
+    "launcher_installed_or_released": false,
+    "c_and_f_client_installations_modified": false,
+    "dell_modified": false,
+    "unsupported_client_compatibility_changed": false
+  },
   "scope_policy": {
     "effective_date": "2026-12-06",
     "authority": "TrinityCore upstream",
