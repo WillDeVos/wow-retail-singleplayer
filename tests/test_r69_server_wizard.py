@@ -37,8 +37,8 @@ class R69ServerWizard(unittest.TestCase):
   self.assertEqual(element("Button","WizardSkipInspectionButton").get("Click"),"SkipServerInspection")
   self.assertIn('WizardNextButton.Visibility=Visibility.Collapsed',C)
   self.assertIn('if(!_serverSessionVerified || _serverInspected) return;',C)
-  self.assertIn('_serverScanError=ex.Message',C)
-  self.assertIn('ServerLog.Text="Read-only server inspection: "+ex.Message;',C)
+  self.assertIn('_serverScanError=failure.Code',C)
+  self.assertIn('ServerLog.Text="Read-only server inspection ("+failure.Code+"): "+failure.Guidance;',C)
  def test_error_does_not_claim_scan_or_staging_completed(self):
   self.assertIn('_serverInspected=false;',C)
   self.assertIn('WizardReadyScan.Text=_serverInspected',C)
