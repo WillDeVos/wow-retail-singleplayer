@@ -52,4 +52,19 @@ foreach(var bad in new []{
         throw new Exception("Invalid DPI/size accepted");}
     catch(ArgumentOutOfRangeException){count++;}
 }
+// Preference-write failures remain recoverable and never leak exception details.
+Check(LauncherPreferencePersistence.TrySave(()=>{},out var savedMessage)
+    && savedMessage=="","Successful preference write");
+foreach(var failure in new Exception[]{
+    new IOException("synthetic path secret"),
+    new UnauthorizedAccessException("synthetic denied path"),
+    new System.Security.SecurityException("synthetic security path")
+})
+{
+    var handled=LauncherPreferencePersistence.TrySave(
+        ()=>throw failure,out var failureMessage);
+    Check(!handled,"Expected local write failure is handled");
+    Check(failureMessage==LauncherPreferencePersistence.SaveFailureMessage,
+        "Failure text is fixed and does not expose path/exception details");
+}
 Console.WriteLine("R192_ORIGINAL_PHYSICAL_RP6_200_PERCENT_SOURCE_PASS assertions="+count);

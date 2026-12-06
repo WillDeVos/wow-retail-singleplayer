@@ -49,16 +49,20 @@ public partial class MainWindow
         // Persist ONLY this presentation preference; do not mutate saved
         // remote server config, accounts, provider apps, or game copies.
         _settings.Rp6ReadableMode = _rp6ReadableMode;
-        LocalSettings.Save(_settings);
+        var status = _rp6ReadableMode
+            ? "RP6 readable view enabled. Swipe pages vertically or use D-pad to focus actions."
+            : "Desktop density restored. RP6 mode can be re-enabled at any time.";
+        if (!LauncherPreferencePersistence.TrySave(
+                () => LocalSettings.Save(_settings), out var saveMessage))
+            status += " " + saveMessage;
+
         RefreshRp6Toolbar();
         UpdateRp6ReadabilityViewport(
             ActualWidth > 0 ? ActualWidth : Width,
             ActualHeight > 0 ? ActualHeight : Height);
         Dispatcher.BeginInvoke(new Action(RevealFocusedControlAfterResize),
             DispatcherPriority.Loaded);
-        Status(_rp6ReadableMode
-            ? "RP6 readable view enabled. Swipe pages vertically or use D-pad to focus actions."
-            : "Desktop density restored. RP6 mode can be re-enabled at any time.");
+        Status(status);
     }
 
     private static double CurrentDpiScale(Visual reference)

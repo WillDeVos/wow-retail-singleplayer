@@ -1,3 +1,7 @@
+## December 6, 2026 — R194 draft: recoverable RP6 preference save
+
+The app-only readable-view preference now handles expected local file-write errors without interrupting the toggle or exposing exception paths. It explains that the selected density remains active until the launcher closes and points the user to settings-folder permissions. Three synthetic C# failure cases and the success path are included. At implementation SHA `d58addb1bc682fc42c29d196e569dbcfb72e46dd`, all 11 applicable GitHub-hosted workflows passed, including compiled synthetic failure tests, native WPF Release publish, simulated full-HD readability and regression checks.
+
 ## December 6, 2026 — R193 draft: repair inherited compact WPF and cross-platform QA
 
 The newest RP6 readability source exposed three inherited native layout probes that still assumed every page remained directly attached to a `Grid`. They now recognize the existing hidden, touch-pannable compact page viewport and continue checking that its vertical scrollbar stays hidden and horizontal scrolling remains disabled. The missing-client recovery probe also locates the original recovery panel in the actual left column and scales its saved-copy list to the effective viewport height. Failed synthetic probe setup writes a small diagnostic receipt without including launcher settings.
