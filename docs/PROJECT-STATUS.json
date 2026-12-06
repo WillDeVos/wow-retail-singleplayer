@@ -836,12 +836,21 @@
     "insufficient_space_keeps_partial_receipt_paused": true,
     "synthetic_csharp_capacity_boundary_checks": 11,
     "python_source_integration_checks": 3,
-    "hosted_ci_verified": false,
-    "final_tested_public_head": null,
+    "hosted_ci_verified": true,
     "owner_client_vault_modified": false,
     "full_client_rehashed": false,
     "real_client_or_server_operation": false,
     "compatibility_changed": false,
-    "documentation": "docs/UX-R176-RESUME-SPACE-PREFLIGHT.md"
+    "documentation": "docs/UX-R176-RESUME-SPACE-PREFLIGHT.md",
+    "source_code_tested_sha": "58cbeb8bb4a3e0db74ef68eda25c1aa5f6fcb51f",
+    "hosted_r176_run": 47634248737,
+    "hosted_r170_vault_regression_run": 47634248729,
+    "hosted_cross_platform_docs_run": 47634248726,
+    "hosted_python_regression_tests": 31,
+    "r176_python_integration_checks": 3,
+    "compiled_csharp_synthetic_checks": 11,
+    "full_wpf_release_build_passed": true,
+    "hosted_workflows_use_github_runners_only": true,
+    "owner_client_files_changed": false
   }
 }
