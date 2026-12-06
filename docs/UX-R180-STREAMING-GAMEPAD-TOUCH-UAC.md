@@ -11,6 +11,8 @@
 
 ## Genuine native source
 
+**Controller-friendly provider selection correction:** The first original WPF pass used a provider dropdown. Because D-pad/A navigation cycles actual WPF **buttons** rather than interacting with ComboBox input, the final source replaces it with two touch-sized, focusable **Sunshine / Apollo** buttons and a clearly selected visual state. No hidden dropdown or mouse-only selection is required. The Settings introduction now wraps properly; the focused-button ring has zero extra border thickness when not focused, preserving the compact R171 vault layout.
+
 `StreamingEntryPolicy.cs` constructs only the independent installed `WoW-Retail-Singleplayer.exe` entry (never retail `Wow.exe`, a script, client vault, or a guessed gameplay argument). It uses Sunshine's documented `name`, `cmd`, `index`, `working-dir` and safe default flags; it disables pre/post shell hooks and does **not** elevate the streamed game application.
 
 `StreamingHostElevation.cs` validates the provider, uses Windows UAC `runas`, and starts the same compiled native executable in a restricted `--streaming-host-admin <Sunshine|Apollo>` mode. `App.xaml.cs` refuses this admin route unless the elevated Windows administrator identity is confirmed. No host configuration is changed on ordinary launcher startup or Settings preview.
@@ -35,3 +37,25 @@ Leave original `C:\Games\World of Warcraft` Retail 71319, sealed `F:\WoW-Retail-
 **Official TrinityCore master checked 2026-12-06**: most recent visible upstream commit `f5a3869` (2026-12-05, extend action button slot uint16), published allowed master build still 12.1.5.70961. Do not equate any original 71240/71319 client with supported gameplay. See https://github.com/TrinityCore/TrinityCore/commits/master .
 
 **R181 follow-up:** verify exact final CI and screenshot artifact, run owner-approved real LENOVO gamepad/touch and Apollo/Sunshine integration later, improve Apollo cookie-session API support only from verified upstream contracts, and keep launcher release/deployment separate. No original-client authentication/protocol/DB2 reverse engineering. No owner installation, remote action or merge without separately scoped authorization.
+
+## Verified original hosted Windows R180 acceptance — 6 December 2026
+
+**Exact source and synthetic implementation commit:** `877e8196db986691ed7cc2317387de4c500a169b`. All **12 applicable GitHub-hosted CI workflows passed** at this exact commit after the separate Sunshine/Apollo D-pad controls, focus border and wrapping corrections.
+
+- [R180 native streaming and gamepad Windows QA run 47652121143](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/47652121143) — **success**. **115/115 original Python source regressions**, **41/41 actual compiled C# source-policy checks**, full .NET 10 Win64 WPF Release publish, and real WPF 100/125/150%-simulated viewport pass with Sunshine/Apollo **actual button** activation, touch sizes, gamepad B back, no page scrollbars and both columns fitting.
+- **Authentic original WPF screenshot**, not AI-generated or an owner-device screenshot: [Screenshot artifact `r180-native-wpf-streaming-screenshot` from successful R180 run](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/47652121143/artifacts/15989225031). PNG `r180-streaming-layout.png` and JSON `r180-streaming-layout.json` are downloadable from GitHub Actions (14-day artifact retention). This shows the actual Streaming Settings with Sunshine and Apollo as two separate large focusable buttons.
+- [R179B backup integrity and original native WPF QA run 47652121487](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/47652121487) — success.
+- [R178 status-first service controls run 47652121430](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/47652121430) — success.
+- [R177 protected private staging run 47652121411](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/47652121411) — success.
+- [R175 nonsecret SSH diagnostics run 47652121429](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/47652121429) — success.
+- [R174 package review and rollback readiness run 47652120946](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/47652120946) — success.
+- [R173 original backup guidance run 47652121485](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/47652121485) — success.
+- [R172 in-window task hub run 47652121172](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/47652121172) — success.
+- [R171 original selected-vault recovery run 47652121422](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/47652121422) — success. A prior source pass failed this legacy layout because the new keyboard/gamepad focus-border template initially added a fixed 2-pixel border to every button; setting the normal unfocused border to zero fixed the real geometry without losing the high-contrast focus ring.
+- [R170 sealed client-vault receipt run 47652121383](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/47652121383) — success.
+- [R168 native setup policy run 47652121478](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/47652121478) — success.
+- [Hosted C++ modules and public documentation QA run 47652120978](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/47652120978) — success.
+
+**Exact CI limitations:** Hosted acceptance is synthetic, not actual LENOVO/Apollo/Sunshine connectivity, physical gamepad/touch or UAC acceptance. Apollo direct cookie-auth API remains intentionally unsupported and uses the vendor Web UI. Game-client builds 71240/71319 remain unproven for TrinityCore. A documentation-only follow-up commit must have its **own** exact-head workflows inspected before a final-head green claim.
+
+**Next R181:** Independently review final PR #37 head, CI, vendor API implementation and screenshot source, then improve actual gamepad access to remaining UI controls, robust Sunshine/Apollo version-specific behavior, safe UAC boundary and optional owner physical screenshot acceptance after authorization. Continue only original native launcher/solo/controller features and preserve all installations. Keep all PRs draft and unmerged.
