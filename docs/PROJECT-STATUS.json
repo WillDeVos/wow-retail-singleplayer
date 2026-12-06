@@ -649,7 +649,12 @@
     "window_starts_maximized": true,
     "minimum_height_logical_px": 560,
     "offline_xml_contract_tests_passed": true,
-    "hosted_wpf_compile_verified": false,
+    "hosted_wpf_compile_verified": true,
+    "hosted_wpf_geometry_probe_verified": true,
+    "geometry_work_areas_logical_px": ["1920x1080", "1536x864", "1280x720", "1024x720"],
+    "geometry_views_checked": 32,
+    "hosted_windows_workflow_run": 47625920930,
+    "source_head_tested": "5b7ac2357de7f606f03fde76267bf5ad8eda2db5",
     "actual_visual_acceptance_100_125_150_verified": false
   },
   "scope_policy": {
