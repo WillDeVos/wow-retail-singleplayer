@@ -1,3 +1,32 @@
+# WoW Retail Single-Player — Active development roadmap
+
+## 2026-12-06 — upstream compatibility boundary (supersedes earlier priorities)
+
+**Project decision:** The TrinityCore project owns client-build compatibility. This project will no longer independently recover or test retail authentication build keys, patch protected game executables, reverse-engineer version-specific protocol/opcodes, develop static-seed authentication substitutions, or port private-client DB2 formats to make unsupported builds work. Existing historical R70/R71 and related research below is preserved as an archive, **not an open work queue**. Do not automatically resume it, including through Codex jobs, scheduled GitHub Actions, self-hosted runners or local dispatchers.
+
+**Compatibility contract:** Read the client and server versions through existing non-invasive public/source metadata and report mismatches honestly. Allow safe server preparation when the versions do not match, but do not advertise playable compatibility, configure a live login, bypass authentication/TLS, or launch a mismatched client. Only accept versions officially supported and verifiably tested with upstream TrinityCore. Future compatibility decisions and changes are upstream's responsibility.
+
+### Active independent work, in priority order
+
+1. **Native Windows launcher usability and accessibility.** Continue the self-contained .NET/WPF launcher: one clear next action per stage, step-by-step first run, readably compact UI, no forced scrolling, responsive 1920×1080 layouts and 100/125/150% DPI, explicit recoverable errors, controller-vs-keyboard presentation where appropriate. Preserve all supported server-preparation actions during version mismatch. Do not require WSL, Python, developer consoles, or user-maintained scheduled tasks to play.
+2. **Safe standalone client-copy management and update recovery.** Preserve verified existing-client copies, disk-space checks, SHA-256 integrity, resumable operations and rollback. Treat client bytes as user-owned, never redistribute them; no game-binary patching, injected instrumentation or protected runtime inspection. Test workflows with synthetic fixtures before owner-local acceptance.
+3. **Server administration and owner-controlled topologies.** Improve Windows-only, Windows+Windows and Windows+Ubuntu setup wizard, server inventory, native SSH console, pinned-host-key sign-in, service/backup/restore previews, player administration and explicit next-step guidance. Use disposable fixtures and test doubles by default; live hosts, SQL and service changes need separately scoped authorization.
+4. **Gameplay features independent of protocol/build compatibility.** Maintain first-party, opt-in and disabled-by-default single-player balance calculations and isolated native tests, butler/quest navigation design and testable backend policies, Xbox-style controller and permitted ConsolePort/TomTom configuration guidance. Do not claim original-client functionality before genuine upstream-supported gameplay acceptance.
+5. **Build, licensing, release and quality.** Improve reproducible native Windows and Linux source builds, dependency provenance, test coverage, release checksums, rollback receipts, GPL compliance, accessibility, privacy, concise release notes and CI. Public PRs must not execute on owner-controlled runners.
+
+### Release and acceptance gates
+
+- **Can be developed now:** launcher source/UI, offline setup/recovery tests, server-independent solo policies, controller design, documentation, local-only release validation.
+- **Must remain blocked:** unsupported retail login or world entry, any claim of 71240 playable support, live client/server changes without authorization, proprietary assets in GitHub, client authentication engineering, protocol patching and workarounds for protected executables.
+- **When upstream adds a supported build:** confirm official TrinityCore-supported build metadata, compile from reviewed source, and run separately authorized private end-to-end acceptance (login, character selection, movement, quests, combat and relog) before updating the playable status.
+- **Autonomous work:** future scheduled/Codex tasks may select **only** the active independent categories above. Legacy version-compatibility jobs must stay disabled; keep code review and drafts unmerged until explicitly approved.
+
+The project-status JSON records this owner policy independently of older implementation snapshots.
+
+---
+
+## Historical roadmap (retained for context; compatibility tasks are not active)
+
 ## R72 — read-only retail evidence
 
 The read-only report checks receipt consistency and the R70 preparation policy; it does not re-verify all client contents or establish gameplay compatibility. See [R72 evidence](R72-RETAIL-BUILD-EVIDENCE.md).
