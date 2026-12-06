@@ -36,6 +36,12 @@ class R188(unittest.TestCase):
             self.assertEqual(names[name].get("TextWrapping"),"Wrap")
         self.assertEqual(names["WizardPanelViewport"].get(
             "PanningMode"),"VerticalOnly")
+        for name,cap in (("WorkspaceTitle","45"),("WorkspaceSubtitle","36")):
+            self.assertEqual(names[name].get("TextWrapping"),"Wrap")
+            self.assertEqual(names[name].get("TextTrimming"),"CharacterEllipsis")
+            self.assertEqual(names[name].get("MaxHeight"),cap)
+            self.assertEqual(names[name].get("ToolTip"),
+                             "{Binding Text, RelativeSource={RelativeSource Self}}")
 
     def test_original_wpf_live_transition_acceptance(self):
         self.assertIn("--r188-wizard-transition-layout-report",APP)

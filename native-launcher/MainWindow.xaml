@@ -108,8 +108,8 @@
    <Grid Grid.Row="0">
     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
     <StackPanel>
-     <TextBlock TextWrapping="Wrap" Name="WorkspaceTitle" FontSize="20" FontWeight="SemiBold" Foreground="{StaticResource Gold}" Text="Overview" />
-     <TextBlock TextWrapping="Wrap" Name="WorkspaceSubtitle" FontSize="12" Foreground="{StaticResource Secondary}" Text="Check your setup and choose an action" />
+     <TextBlock TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxHeight="45" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" Name="WorkspaceTitle" FontSize="20" FontWeight="SemiBold" Foreground="{StaticResource Gold}" Text="Overview" />
+     <TextBlock TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxHeight="36" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" Name="WorkspaceSubtitle" FontSize="12" Foreground="{StaticResource Secondary}" Text="Check your setup and choose an action" />
     </StackPanel>
     <TextBlock Grid.Column="1" Text="Private client • Local control" Foreground="{StaticResource Secondary}" FontSize="12" VerticalAlignment="Center" />
    </Grid>

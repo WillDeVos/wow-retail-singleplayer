@@ -124,7 +124,11 @@ public static class LauncherR188WizardProbe
                 root.UpdateLayout();
                 var aHistory=owner.ControllerBackHistoryDepthForQa;
                 owner.OpenTaskHubForQa();
+                root.UpdateLayout();
+                // Real WPF button must be measured before the synthetic
+                // controller A pulse; a fresh overlay can still be unloaded.
                 owner.SetControllerFocusForQa(owner.HubCloseButton);
+                root.UpdateLayout();
                 owner.ControllerActionForQa(LauncherPadAction.Activate);
                 var safeA=owner.AllTasksOverlay.Visibility!=Visibility.Visible
                     &&owner.MainTabs.SelectedItem==owner.AccountsTab
