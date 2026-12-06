@@ -26,6 +26,13 @@ See [the full research and implementation audit](UX-R68-COMPACT-CONTROL-CENTER.m
 
 # Native Windows launcher
 
+## R181 source-only controller/touch and streaming integration
+
+The original native WPF launcher now has a **draft, non-deployed** controller/touch flow in [R181 PR #40](https://github.com/WillDeVos/wow-retail-singleplayer/pull/40). On an active Windows launcher, D-pad spatially selects visible enabled buttons and supported form controls, A invokes existing button actions (including their approvals), and B returns or closes the active task overlay/selector. A first-party confirmation modal defaults to **No**: B/Escape rejects even after focus moves to Yes; A approves only when Yes is deliberately selected. There are no automatic game/server actions.
+
+For touch typing, tap an editable/password field and select the **Touch keyboard** action to open the official Windows On-Screen Keyboard. No password is copied by this feature. In **Settings**, inspect the provider-owned default Apollo/Sunshine application list or explicitly choose an existing `apps.json`; the action is strictly read-only, checks the exact custom launcher executable command, and reports duplicate/stale candidates without editing a game list. Real-world provider paths, physical streaming-controller testing, app registration, and original game-client playability remain separately unverified. The [R181 native hosted test run](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/47658704429) is synthetic only.
+
+
 This application is a graphical Windows 11/x64 desktop program built from open-source C# using .NET 10/WPF. A published self-contained EXE embeds its runtime and SSH.NET. Players do not need Python, a compiler or a separate runtime installation.
 
 ## What you can do
