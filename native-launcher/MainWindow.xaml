@@ -292,12 +292,12 @@
       <TabItem Header="Servers" Name="ServersTab">
         <Grid Margin="14,10" ClipToBounds="True">
           <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
-          <TextBlock Grid.Row="0" Foreground="{StaticResource Gold}" FontSize="20" FontWeight="SemiBold" Name="ServerWizardTitle" Text="Connect your private server" Margin="0,0,0,8" />
+          <TextBlock Grid.Row="0" Foreground="{StaticResource Gold}" FontSize="20" FontWeight="SemiBold" Name="ServerWizardTitle" Text="Connect your private server" TextWrapping="Wrap" Margin="0,0,0,8" />
           <Border Grid.Row="1" Background="{StaticResource Surface}" CornerRadius="7" Padding="10,7" Margin="0,0,0,7">
             <StackPanel>
               <DockPanel>
                 <TextBlock Name="WizardStepLabel" Foreground="{StaticResource Gold}" FontSize="15" FontWeight="SemiBold" Text="Step 1 of 4 — Server details" />
-                <TextBlock Name="WizardStepDescription" Foreground="{StaticResource Secondary}" FontSize="12" HorizontalAlignment="Right" Text="Server configuration" />
+                <TextBlock Name="WizardStepDescription" Foreground="{StaticResource Secondary}" FontSize="12" HorizontalAlignment="Right" MaxWidth="440" TextWrapping="Wrap" TextAlignment="Right" Text="Server configuration" />
               </DockPanel>
               <ProgressBar Name="WizardProgress" Height="5" Margin="0,6,0,0" Maximum="6" Value="1" Foreground="{StaticResource Gold}" />
             </StackPanel>
@@ -578,7 +578,7 @@
               <Button Content="Reset player password" Click="ResetAccount" />
               <Button Content="List accounts" Click="ListAccounts" />
             </WrapPanel>
-            <TextBlock Name="AccountsLog" Foreground="{StaticResource Secondary}" Text="Administrator and player passwords remain in memory only." Margin="0,15" />
+            <TextBlock Name="AccountsLog" Foreground="{StaticResource Secondary}" TextWrapping="Wrap" Text="Administrator and player passwords remain in memory only." Margin="0,15" />
           </StackPanel></Border></Grid></TabItem>
       <TabItem Header="Settings &amp; Source" Name="SettingsTab">
         <Grid Name="SettingsWorkspace" Margin="3,0,3,0"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions><Border Background="{StaticResource Surface}" CornerRadius="10" BorderBrush="#43556C" BorderThickness="1" Padding="15,10" Margin="4,3,7,3" Grid.Column="0"><StackPanel VerticalAlignment="Top"><TextBlock Style="{StaticResource SectionTitle}" Margin="0,0,0,8">Settings and open-source development</TextBlock>
