@@ -1,6 +1,6 @@
 """R42 source-pinned original worldserver database-only acceptance regressions."""
 from importlib.util import module_from_spec, spec_from_file_location
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import tempfile
 import unittest
 
@@ -28,7 +28,7 @@ class OriginalWorldserverOnlyTests(unittest.TestCase):
             template.write_text(value, encoding="utf-8")
             output = root / "worldserver.conf"
             result = probe.config_from_original(template, output, root, root,
-                                                 "46818719025", "A"*40, Path("/var/lib/mysql/wowrs-fourdb-fixture/mysql.sock"))
+                                                 "46818719025", "A"*40, PurePosixPath("/var/lib/mysql/wowrs-fourdb-fixture/mysql.sock"))
             self.assertEqual(result["original_template_keys_verified"], len(keys))
             configured = output.read_text(encoding="utf-8")
             for category in probe.CATEGORIES:
@@ -50,12 +50,12 @@ class OriginalWorldserverOnlyTests(unittest.TestCase):
                 template.write_text(bad, encoding="utf-8")
                 with self.assertRaisesRegex(probe.ProbeRefused, "CONFIG_TEMPLATE_MISMATCH"):
                     probe.config_from_original(template, root / "out.conf",
-                                               root, root, "46818719025", "A"*40, Path("/var/lib/mysql/wowrs-fourdb-fixture/mysql.sock"))
+                                               root, root, "46818719025", "A"*40, PurePosixPath("/var/lib/mysql/wowrs-fourdb-fixture/mysql.sock"))
             template.write_text(value, encoding="utf-8")
             for password in (";", 'some"bad', "short"):
                 with self.assertRaisesRegex(probe.ProbeRefused, "UNSAFE_EPHEMERAL_MYSQL_PASSWORD"):
                     probe.config_from_original(template, root / "out.conf",
-                                               root, root, "46818719025", password, Path("/var/lib/mysql/wowrs-fourdb-fixture/mysql.sock"))
+                                               root, root, "46818719025", password, PurePosixPath("/var/lib/mysql/wowrs-fourdb-fixture/mysql.sock"))
 
     def test_actual_real_binary_database_only_command_and_fail_closed(self):
         s = SCRIPT.read_text(encoding="utf-8")
