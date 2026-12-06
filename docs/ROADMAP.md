@@ -1,6 +1,6 @@
 ## December 6, 2026 — R194 draft: recoverable RP6 preference save
 
-The RP6 readable-view toggle now keeps working for the current session when the local presentation preference cannot be written, then shows fixed, nonsecret guidance to check settings-folder permissions. Synthetic C# cases cover successful writes and expected I/O, access-denied, and security failures. Hosted CI and immutable handover are pending. No user settings, client files, provider, server, or Windows display configuration were accessed.
+The RP6 readable-view toggle now keeps working for the current session when the local presentation preference cannot be written, then shows fixed, nonsecret guidance to check settings-folder permissions. Synthetic C# cases cover successful writes and expected I/O, access-denied, and security failures. At implementation SHA `d58addb1bc682fc42c29d196e569dbcfb72e46dd`, all 11 applicable hosted workflows passed, including original Windows WPF Release and synthetic readability acceptance. Immutable handover: [R194](UX-R194-RP6-PREFERENCE-SAVE-RECOVERY.md). No user settings, client files, provider, server, or Windows display configuration were accessed.
 
 ## December 6, 2026 — R193 draft: inherited CI and compact WPF probe repair
 

@@ -953,7 +953,11 @@
     "current_session_readability_change_remains_active": true,
     "exception_text_and_paths_excluded_from_ui": true,
     "compiled_synthetic_failure_cases": 3,
-    "hosted_ci_verified": false,
+    "hosted_ci_verified": true,
+    "hosted_tested_source_sha": "d58addb1bc682fc42c29d196e569dbcfb72e46dd",
+    "hosted_workflows_passed": 11,
+    "hosted_r192_readability_run": 47705893531,
+    "hosted_cpp_docs_run": 47705893530,
     "real_user_settings_modified": false
   }
 }

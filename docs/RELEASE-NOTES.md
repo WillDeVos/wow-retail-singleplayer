@@ -1,6 +1,6 @@
 ## December 6, 2026 — R194 draft: recoverable RP6 preference save
 
-The app-only readable-view preference now handles expected local file-write errors without interrupting the toggle or exposing exception paths. It explains that the selected density remains active until the launcher closes and points the user to settings-folder permissions. Three synthetic C# failure cases and the success path are included. Exact-head hosted verification is pending.
+The app-only readable-view preference now handles expected local file-write errors without interrupting the toggle or exposing exception paths. It explains that the selected density remains active until the launcher closes and points the user to settings-folder permissions. Three synthetic C# failure cases and the success path are included. At implementation SHA `d58addb1bc682fc42c29d196e569dbcfb72e46dd`, all 11 applicable GitHub-hosted workflows passed, including compiled synthetic failure tests, native WPF Release publish, simulated full-HD readability and regression checks.
 
 ## December 6, 2026 — R193 draft: repair inherited compact WPF and cross-platform QA
 
