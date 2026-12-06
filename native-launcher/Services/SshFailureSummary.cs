@@ -13,8 +13,12 @@ public static class SshFailureSummary
     {
         ArgumentNullException.ThrowIfNull(error);
         var chain=new List<Exception>();
-        for(var current=error;current is not null && chain.Count<8;current=current.InnerException)
+        Exception? current=error;
+        while(current is not null && chain.Count<8)
+        {
             chain.Add(current);
+            current=current.InnerException;
+        }
 
         bool Has(string typeName)=>chain.Any(item=>item.GetType().Name==typeName
             || item.GetType().FullName==typeName);
