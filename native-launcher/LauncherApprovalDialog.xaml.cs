@@ -10,7 +10,7 @@ public partial class LauncherApprovalDialog : Window
     private readonly LauncherPadPolicy _pad=new();
     private DispatcherTimer? _timer;
     private uint? _connected;
-    private bool _modal, _completed;
+    private bool _modal, _completed, _yesSelected;
     public bool Approved {get;private set;}
     internal LauncherApprovalDialog(string question,string heading,bool syntheticOnly=false)
     {
@@ -18,6 +18,8 @@ public partial class LauncherApprovalDialog : Window
         Title=heading;
         ApprovalHeading.Text=heading;
         ApprovalDescription.Text=question;
+        RejectApprovalButton.GotKeyboardFocus+=(_,_)=>_yesSelected=false;
+        AcceptApprovalButton.GotKeyboardFocus+=(_,_)=>_yesSelected=true;
         if(!syntheticOnly)
         {
             _timer=new DispatcherTimer(DispatcherPriority.Background,Dispatcher)
@@ -33,6 +35,7 @@ public partial class LauncherApprovalDialog : Window
     }
     private void ApprovalLoaded(object sender,RoutedEventArgs e)
     {
+        _yesSelected=false;
         RejectApprovalButton.Focus();
         Keyboard.Focus(RejectApprovalButton);
         _pad.Reset();
@@ -57,13 +60,13 @@ public partial class LauncherApprovalDialog : Window
     private void ApplyAction(LauncherPadAction action)
     {
         if(_completed)return;
-        var yesFocused=ReferenceEquals(Keyboard.FocusedElement,AcceptApprovalButton);
-        var step=LauncherApprovalPolicy.Apply(yesFocused,action);
+        var step=LauncherApprovalPolicy.Apply(_yesSelected,action);
         if(step.Outcome==LauncherApprovalOutcome.Refuse){Complete(false);return;}
         if(step.Outcome==LauncherApprovalOutcome.Approve){Complete(true);return;}
         if(action is LauncherPadAction.Left or LauncherPadAction.Right
             or LauncherPadAction.Up or LauncherPadAction.Down)
         {
+            _yesSelected=step.YesSelected;
             var target=step.YesSelected?AcceptApprovalButton:RejectApprovalButton;
             target.Focus();Keyboard.Focus(target);
         }
@@ -82,5 +85,5 @@ public partial class LauncherApprovalDialog : Window
         else Close(); // synthetic WPF layout tests use Show(), no real modal
     }
     internal void ControllerActionForQa(LauncherPadAction action)=>ApplyAction(action);
-    internal void FocusYesForQa(){AcceptApprovalButton.Focus();Keyboard.Focus(AcceptApprovalButton);}
+    internal void FocusYesForQa(){_yesSelected=true;AcceptApprovalButton.Focus();Keyboard.Focus(AcceptApprovalButton);}
 }
