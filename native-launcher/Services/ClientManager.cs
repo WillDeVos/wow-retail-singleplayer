@@ -299,14 +299,43 @@ public sealed class ClientManager
         metadata.FullSha256Verified=false;
         SaveReceipt(receiptPath,metadata);
         var verified=new Dictionary<string,(long Length,string Sha)>(StringComparer.OrdinalIgnoreCase);
+        var expectedEntries=initial.Files.ToDictionary(
+            entry=>entry.RelativePath,StringComparer.OrdinalIgnoreCase);
         if (File.Exists(manifestPath))
         {
             foreach (var line in File.ReadLines(manifestPath))
             {
                 var record=JsonSerializer.Deserialize<ManifestLine>(line)
                     ?? throw new InvalidOperationException("Corrupted client copy manifest.");
+                if (string.IsNullOrWhiteSpace(record.RelativePath)
+                    || !expectedEntries.TryGetValue(record.RelativePath,out var expected)
+                    || record.Length!=expected.Length
+                    || string.IsNullOrWhiteSpace(record.Sha256)
+                    || !Regex.IsMatch(record.Sha256,"^[a-fA-F0-9]{64}$"))
+                    throw new InvalidOperationException(
+                        "Partial client-copy manifest does not match the selected source.");
                 if (!verified.TryAdd(record.RelativePath,(record.Length,record.Sha256)))
                     throw new InvalidOperationException("Duplicate existing client-copy manifest entry.");
+            }
+        }
+        if (resume)
+        {
+            long verifiedBytes=0;
+            foreach (var entry in initial.Files)
+                if (verified.ContainsKey(entry.RelativePath))
+                    verifiedBytes=checked(verifiedBytes+entry.Length);
+            var drive=new DriveInfo(Path.GetPathRoot(root)!);
+            if (!drive.IsReady)
+                throw new InvalidOperationException("The partial-copy destination drive is not ready.");
+            var capacity=ClientCopyResumePolicy.Evaluate(initial.TotalBytes,verifiedBytes,
+                LauncherConstants.CapacityReserve,drive.AvailableFreeSpace);
+            if (!capacity.CanResume)
+            {
+                metadata.Phase="Paused";
+                metadata.FullSha256Verified=false;
+                SaveReceipt(receiptPath,metadata);
+                throw new InvalidOperationException(
+                    $"Not enough free space to resume safely. Need {capacity.RequiredFreeBytes:N0} bytes for the remaining files plus reserve.");
             }
         }
         long doneBytes=0;

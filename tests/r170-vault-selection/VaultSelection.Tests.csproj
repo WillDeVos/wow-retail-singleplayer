@@ -10,5 +10,6 @@
     <Compile Include="../../native-launcher/Models/LauncherModels.cs" Link="LauncherModels.cs" />
     <Compile Include="../../native-launcher/Services/ClientManager.cs" Link="ClientManager.cs" />
     <Compile Include="../../native-launcher/Services/ClientVaultSelectionPolicy.cs" Link="ClientVaultSelectionPolicy.cs" />
+    <Compile Include="../../native-launcher/Services/ClientCopyResumePolicy.cs" Link="ClientCopyResumePolicy.cs" />
   </ItemGroup>
 </Project>
