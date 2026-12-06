@@ -86,8 +86,9 @@ public partial class SshConsolePanel : UserControl
         catch (Exception ex)
         {
             if (_closed) return;
-            ConsoleStatus.Text = "SSH connection failed: " + ex.Message;
-            Append("Connection refused. No shell commands were sent.\n");
+            var failure=SshFailureSummary.Describe(ex);
+            ConsoleStatus.Text="SSH connection failed ("+failure.Code+"). "+failure.Guidance;
+            Append("Connection failed. No shell commands were sent.\n");
         }
     }
 
@@ -110,7 +111,11 @@ public partial class SshConsolePanel : UserControl
         catch (Exception ex)
         {
             if (!_closed)
-                Dispatcher.BeginInvoke(() => ConsoleStatus.Text = "SSH session ended: " + ex.Message);
+            {
+                var failure=SshFailureSummary.Describe(ex);
+                Dispatcher.BeginInvoke(() => ConsoleStatus.Text =
+                    "SSH session ended ("+failure.Code+"). "+failure.Guidance);
+            }
         }
         if (!_closed)
             Dispatcher.BeginInvoke(() =>
@@ -157,7 +162,11 @@ public partial class SshConsolePanel : UserControl
         ConsoleInput.Clear();
         _pageFromEnd = 0;
         try { await Task.Run(() => shell.WriteLine(command)); }
-        catch (Exception ex) { ConsoleStatus.Text = "Command not sent: " + ex.Message; }
+        catch (Exception ex)
+        {
+            var failure=SshFailureSummary.Describe(ex);
+            ConsoleStatus.Text="Command could not be sent ("+failure.Code+"). "+failure.Guidance;
+        }
         // Never save or locally echo command history, which could contain secrets.
     }
 
@@ -182,7 +191,11 @@ public partial class SshConsolePanel : UserControl
     {
         if (_stream is not { } shell || _client?.IsConnected != true) return;
         try { await Task.Run(() => shell.Write("\u0003")); }
-        catch (Exception ex) { ConsoleStatus.Text = "Interrupt failed: " + ex.Message; }
+        catch (Exception ex)
+        {
+            var failure=SshFailureSummary.Describe(ex);
+            ConsoleStatus.Text="Interrupt failed ("+failure.Code+"). "+failure.Guidance;
+        }
     }
     private void DisconnectConsole(object sender, RoutedEventArgs e)
     {
