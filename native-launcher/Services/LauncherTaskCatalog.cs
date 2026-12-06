@@ -2,7 +2,9 @@ namespace WoWRetailLauncher.Services;
 
 /// <summary>
 /// Read-only catalogue of existing launcher workspaces. The hub navigates to
-/// already available owner-controlled UI; selecting a task never executes it.
+/// already available owner-controlled UI, which retains its own approvals.
+/// Searching never executes actions. Deliberate SSH selection can open the
+/// existing pinned-key connector after its normal verification gate.
 /// Do not advertise absent game features or unsupported Retail compatibility.
 /// </summary>
 internal sealed record LauncherTask(
