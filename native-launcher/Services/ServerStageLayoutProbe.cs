@@ -31,6 +31,10 @@ public static class ServerStageLayoutProbe
             try
             {
                 window.Show();
+                // Simulate the ORIGINAL 1920x1080/125/150 desktop DIP surface,
+                // not the hosted Windows desktop clamp (~1044 DIPs).
+                window.ArrangeOriginalLogicalSurfaceForQa(
+                    1920.0*100/scale,1080.0*100/scale);
                 window.MainTabs.SelectedItem=window.ServersTab;
                 window.WizardAdvancedPanel.Visibility=Visibility.Visible;
                 window.ServerAdvancedExpander.IsExpanded=true;

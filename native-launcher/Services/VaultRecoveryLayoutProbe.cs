@@ -34,6 +34,9 @@ public static class VaultRecoveryLayoutProbe
             try
             {
                 window.Show();
+                // Hosted Windows clamps the outer Window. Arrange the original
+                // WPF visual tree at the requested desktop logical viewport.
+                window.ArrangeOriginalLogicalSurfaceForQa(width,height);
                 window.MainTabs.SelectedItem=window.ClientTab;
                 window.CopyRecoveryPanel.Visibility=Visibility.Visible;
                 window.CopyRecoveryText.Text=
