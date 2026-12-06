@@ -24,3 +24,20 @@ A **Ready** preview means only that the supplied local paths are structurally pl
 The original owner C: Retail installation (71319), two F: verified copies (71240, 1780 files; 71319, 1802 files), existing installed launcher, DELL server, MySQL, SSH accounts and network were not accessed. There is no client patching, authentication-key recovery, unsupported opcode/DB2 engineering, new installer, release or PR merge. R172 and R173 remain **draft and unmerged**.
 
 After native CI, prioritize continued single-window player guidance: validated update/rollback state, built-in server/account feedback and controller/solo controls that correspond to implemented first-party features. Do not equate any source/UI check with real gameplay acceptance.
+
+## Verified original hosted Windows acceptance — R173
+
+**Exactly tested implementation commit:** `01ca2a6bf963952ee4577f5020710ecf86b388c8`. All six actual GitHub-hosted CI workflows **completed successfully** for this commit:
+
+- [R173 native original backup/restore review + real WPF geometry, run 47628077352](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/47628077352) — success. **58/58 Python source regression tests**, original pure C# backup-policy **39/39 synthetic checks**, full WPF Release publish, and `R173_REAL_WPF_BACKUP_GUIDE_PASS simulated_dpi=100,125,150 synthetic_only=true`.
+- [R172 in-launcher All Tasks hub, run 47628077309](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/47628077309) — success.
+- [R171 original selected-client recovery, run 47628077328](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/47628077328) — success.
+- [R170 sealed client-copy selection/integrity, run 47628077326](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/47628077326) — success.
+- [R168 independent guided server preparation, run 47628077317](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/47628077317) — success.
+- [Cross-platform C++ and public-docs safeguards, run 47628077370](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/47628077370) — success.
+
+An initial original WPF layout acceptance found a **probe assertion defect**: the existing server directory was rejected as `destination already exists`, but the probe expected the explanation to contain the word `server`. The initial three-density visual-tree report already showed both panels fitting, and the production control was correctly disabled. The corrected probe checks the actual blocked button plus explanatory `Before restoring` state; the rerun above passed at all three scaled viewports. No backup/restore production relaxation was made.
+
+**Boundary:** The preview only confirms locally safe path arrangements and receipt presence; it does not verify a backup's ZIP checksum until the separate confirmed restore action. Actual LENOVO monitor DPI, original C:/F: proprietary client files, installed launcher, DELL, production SQL and live server actions remain untested/untouched by R173. Last documentation/status updates do not alter verified executable code; their latest-head CI runs must be checked separately if present.
+
+**Next R174 handover:** Advance one substantial, safe, original in-window launcher action: verified component update/rollback guidance or guided backup/account feedback, with synthetic native tests, one primary action and no forced scrollbars. Keep all PRs draft/unmerged; never resume version-specific client reverse engineering, crypto keys, protected runtime work or unsupported-build gameplay.
