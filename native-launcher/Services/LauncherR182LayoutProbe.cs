@@ -5,7 +5,8 @@ namespace WoWRetailLauncher.Services;
 /// <summary>Original WPF native-window probe; never starts XInput, OSK, providers or game.</summary>
 public static class LauncherR182LayoutProbe
 {
-    public sealed record Scenario(int Width,int Height,bool NoticeBCloses,bool NoticeACloses,
+    public sealed record Scenario(int Width,int Height,double EffectiveWidth,double SidebarWidth,
+        bool NoticeBCloses,bool NoticeACloses,
         bool TouchTargets,bool NoticeFits,bool ApprovalFits,
         bool ComboSelectsNext,bool ComboSkipsDisabled,bool ComboBackKeepsWorkspace,
         bool CompactNavigation);
@@ -75,11 +76,16 @@ public static class LauncherR182LayoutProbe
                     owner.ControllerActionForQa(LauncherPadAction.Down);
                     var skipped=owner.ServerPlatform.SelectedIndex==0;
                     owner.ControllerActionForQa(LauncherPadAction.Back);
-                    var compact=owner.NavigationColumn.Width.Value==(width<1050?162:190)
+                    var sidebar=owner.NavigationColumn.Width.Value;
+                    var actualWidth=owner.ActualWidth;
+                    // GitHub-hosted desktop sessions may clamp an offscreen
+                    // requested width to a smaller effective desktop viewport.
+                    // Validate layout against the real WPF realized width.
+                    var compact=sidebar==(actualWidth<1050?162:190)
                         && owner.AllTasksButton.MinHeight>=44
                         && owner.TouchKeyboardButton.MinHeight>=44;
-                    scenarios.Add(new Scenario(width,height,b,a,touch,fit,safe,
-                        next,skipped,back,compact));
+                    scenarios.Add(new Scenario(width,height,actualWidth,sidebar,b,a,
+                        touch,fit,safe,next,skipped,back,compact));
                 }
                 finally{disabled.IsEnabled=true;}
             }
