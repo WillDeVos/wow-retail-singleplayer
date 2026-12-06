@@ -7,6 +7,22 @@ Visitors use either a controller or keyboard and mouse, and should not need to r
 3. On gamepad connect/disconnect and config-change events, switch only the presentation; preserve user bindings, accessibility choices and character data. Offer an explicit manual override when multiple input devices are present or automatic detection is ambiguous.
 4. Never perform protected combat actions automatically or change game server, login or account settings from a client UI callback.
 
+## Separate requirement: the launcher itself must work with a gamepad and touchscreen
+
+The requirements above concern the **in-game WoW interface**; the **native .NET/WPF launcher** has its own independent and now explicit navigation contract. This launcher contract can be built and tested before any retail client/server build is playable. See [the active roadmap](ROADMAP.md).
+
+| Input | Custom launcher behavior |
+| --- | --- |
+| D-pad Up / Down / Left / Right | Move visible focus predictably between buttons and interactive controls; skip hidden and disabled items |
+| Xbox A button | Press the focused button once and run the same validation/confirmation as a mouse click |
+| Xbox B button | Back to the previous screen; close a non-destructive overlay; Cancel/No inside an approval dialog; never silently exit or alter a live task at root |
+| Touchscreen tap | Activate large, clearly labelled touch targets with visible focus/pressed state; enable touch keyboard when text entry is required |
+| Mouse and keyboard | Remain fully functional alongside touch/controller, with coherent focus when switching devices |
+
+**Apollo/Sunshine integration requirement:** The installed **custom launcher** must be discoverable and maintain its own application entry in the user's selected **Apollo and/or Sunshine** host (for **Artemis and Moonlight** streaming clients). It should detect existing entries, create or repair the owned entry with user approval, follow the current verified installed launcher path, avoid duplicates, and never modify unrelated apps or provider settings. A read-only readiness check must come first; use safe documented APIs/configuration, backup and rollback, and independent synthetic fixtures before any physical host changes. No game login/playability is implied by listing the launcher in a streaming host.
+
+**Accessibility and test gate:** Touch targets should be at least 44×44 WPF DIPs; focus must remain visible and controller-accessible in tabs, forms, wizard steps, menus, task hub and confirmations. Test repeated D-pad navigation, A single activation, B safe return/cancel, hot-plug/input switching, 1920×1080 at synthetic 100/125/150% DPI, and compact streamed views. Distinguish source-level tests from separately authorized LENOVO + RP6 + Apollo/Sunshine/Artemis/Moonlight end-to-end acceptance. **These features are planned, not yet shipped or device-verified.**
+
 ## Implemented code and what is missing
 
 The original, standalone source-only adapter under client/native-ui/input_mode.lua checks C_GamePad.IsEnabled and C_GamePad.GetAllDeviceIDs and listens to GAME_PAD_CONNECTED, GAME_PAD_DISCONNECTED and GAME_PAD_CONFIGS_CHANGED, exposing a mode-change callback.
