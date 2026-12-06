@@ -79,7 +79,7 @@ class R179BBackupIntegrity(unittest.TestCase):
         for marker in ("SHA256.HashDataAsync(stream,ct)","Digest.IsMatch(value)",
                        "archive.Entries.Count","ZipArchiveMode.Read",
                        "JsonDocument.ParseAsync(", "SHA256.HashDataAsync(file,ct)",
-                       "DatabaseBackupIncluded", "Zip contains a duplicate or unlisted file",
+                       "DatabaseBackupIncluded", "ZIP contains a duplicate or unlisted file",
                        "MaxManifestBytes", "MaxFileBytes", "MaxTotalBytes",
                        "FileAttributes.ReparsePoint","ReceiptFormat.Match",
                        "before!=after","beforeReceipt!=afterReceipt",
