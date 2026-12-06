@@ -1,3 +1,14 @@
+## December 6, 2026 - R193: RP6-independent desktop and handheld CI reconciliation (draft)
+
+Existing original Windows WPF geometry probes for client-copy recovery (R171), private server package staging (R177), and status-first server service controls (R178) now explicitly arrange their original visual tree at synthetic 1920x1080 output-equivalent 100%, 125%, and 150% logical viewports. GitHub-hosted Windows often clamps an offscreen top-level window to approximately 1044 DIPs; that hosting artifact previously triggered the launcher's compact scrolling path, causing legacy wide-desktop no-page-scroll tests to fail. The original security/readiness assertions are unchanged; the wide desktop check remains strict. Physical RP6 testing remains outstanding because the handheld is unavailable.
+
+The previously published SHA-256 verified v0.3.3 preview stays available. It is not being installed or modified by this CI work. This R193 correction is source-only and does not restart Apollo, change host settings, touch WoW clients, contact DELL, or claim a real RP6 visual acceptance. Native CI verification is pending.
+
+## December 6, 2026 - R192: v0.3.3 RP6-readable native launcher published
+
+The original Windows .NET 10/WPF self-updating launcher now has a user-visible RP6 200% ON toggle, default-on app-only readability mode for the 1920x1080 stream on the RP6's 5.5-inch screen, and a switch back to desktop density. At 100%, 125%, and 150% simulated Windows DPI, the app maps the 1920x1080 pixel stream to an effective 960x540 DIP layout with typical 13-DIP text rendered at 26 physical pixels and 44-DIP buttons at 88 physical pixels. All eight original workspaces preserve their original operations, compact single-column touch-pannable content and controller D-pad/A/B navigation; the main Overview action is shown first in RP6 mode.
+
+Exact original WPF native CI run 47699987350 passed at source 6b44fa35c7c07570c1f3f6f7de143b90ff1b5877, including synthetic 1920x1080 layout probes at three DPI settings. The published v0.3.3 executable matches the GitHub release SHA-256 digest. No physical RP6 acceptance has been performed because the handheld is unavailable. The prior v0.3.2 executable remained installed on LENOVO when checked, and Apollo was running with exactly one WoW launcher application entry. The preview does not change Windows DPI, streaming provider settings, existing game clients or server compatibility.
 ## December 6, 2026 — R178 draft: check your server's service status before changing it
 
 The original Windows launcher now guides **Server & SSH → Advanced server tools** through **Check status** first. When your pinned SSH identity is verified, a read-only query checks whether the selected worldserver or bnetserver is installed and running. Only the relevant service change can then be selected, with its own Yes/No approval. An unknown, missing, transitional, stale or mismatched status blocks service changes.
