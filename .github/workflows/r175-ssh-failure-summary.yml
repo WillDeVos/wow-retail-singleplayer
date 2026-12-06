@@ -1,0 +1,50 @@
+name: R175 sanitized SSH failure guidance
+
+on:
+  pull_request:
+    paths:
+      - 'native-launcher/MainWindow.xaml.cs'
+      - 'native-launcher/SshConsolePanel.xaml.cs'
+      - 'native-launcher/Services/SshFailureSummary.cs'
+      - 'tests/r175-ssh-error-summary/**'
+      - 'tests/test_r175_ssh_failure_summary.py'
+      - '.github/workflows/r175-ssh-failure-summary.yml'
+  push:
+    branches:
+      - engineering/r175-safe-ssh-failure-guidance-20261206
+
+permissions:
+  contents: read
+
+jobs:
+  offline-native-ssh-diagnostics:
+    runs-on: windows-2022
+    timeout-minutes: 12
+    steps:
+      - name: Checkout reviewed source without persistent credentials
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+
+      - name: Install .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Run source integration and existing update-readiness regressions
+        shell: pwsh
+        run: |
+          python -m unittest -q tests.test_r175_ssh_failure_summary tests.test_r174_update_readiness
+          if ($LASTEXITCODE -ne 0) { throw 'R175_SOURCE_REGRESSION_FAILED' }
+
+      - name: Test production SSH error classifier with synthetic exception doubles
+        shell: pwsh
+        run: |
+          dotnet run --project tests/r175-ssh-error-summary/SshErrorSummary.Tests.csproj --configuration Release
+          if ($LASTEXITCODE -ne 0) { throw 'R175_SYNTHETIC_ERROR_POLICY_FAILED' }
+
+      - name: Compile the full WPF launcher
+        shell: pwsh
+        run: |
+          dotnet build native-launcher/WoWRetailLauncher.csproj --configuration Release --runtime win-x64
+          if ($LASTEXITCODE -ne 0) { throw 'R175_WPF_BUILD_FAILED' }
