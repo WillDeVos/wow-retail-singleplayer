@@ -709,6 +709,23 @@
     "dell_modified": false,
     "unsupported_client_compatibility_changed": false
   },
+  "r173_backup_restore": {
+    "evidence_date": "2026-12-06",
+    "real_wpf_backup_restore_readiness_source": true,
+    "actual_handler_rechecks_before_confirmation": true,
+    "protected_retail_and_vault_path_rejection_source": true,
+    "new_restore_destination_required": true,
+    "sql_backup_separate_unchanged": true,
+    "synthetic_original_csharp_tests_defined": true,
+    "real_wpf_three_density_synthetic_probe_defined": true,
+    "hosted_r173_native_tests_verified": false,
+    "hosted_r173_wpf_layout_verified": false,
+    "owner_physical_dpi_acceptance_verified": false,
+    "installed_launcher_changed": false,
+    "owner_client_vault_modified": false,
+    "dell_modified": false,
+    "authentication_compatibility_changed": false
+  },
   "scope_policy": {
     "effective_date": "2026-12-06",
     "authority": "TrinityCore upstream",
