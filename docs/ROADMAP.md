@@ -116,7 +116,7 @@
 - [x] Measure and correct the My Client recovery panel's 150%-scale compact viewport without adding page scrollbars.
 - [x] Preserve the version-copy paging controls while reclaiming the measured height difference.
 - [x] Print native WPF viewport geometry before test failure and make synthetic config path and permission assertions platform-aware.
-- [ ] Verify the repaired stack on GitHub-hosted CI; no owner hardware, client, server or provider access is part of this test.
+- [x] Verify five applicable hosted workflows at source/test SHA `27fb2bf971cfff22be81688eec44efeca262080e`; all passed. No owner hardware, client, server or provider access was part of this test.
 
 ### Release and acceptance gates
 

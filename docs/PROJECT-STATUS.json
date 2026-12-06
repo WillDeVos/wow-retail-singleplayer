@@ -942,17 +942,32 @@
     "evidence_date": "2026-12-06",
     "based_on_r182_source_commit": "916b7e891fbd26b44e80d7635cc93ea818cbdf18",
     "r171_compact_viewport_root_cause_measured": true,
-    "r171_150_percent_panel_bottom_dip": 511,
-    "r171_150_percent_available_height_dip": 491,
+    "r171_150_percent_panel_bottom_dip": 485,
+    "r171_150_percent_available_height_dip": 487,
     "compact_preserved_copy_list_height_source": true,
     "r171_layout_report_emitted_before_exit_code_check": true,
     "synthetic_windows_path_assertion_normalized_only_in_test": true,
     "generated_database_config_changed": false,
-    "hosted_validation_pending": true,
-    "full_stacked_ci_verified": false,
+    "hosted_validation_pending": false,
+    "full_stacked_ci_verified": true,
     "client_server_provider_or_owner_device_changed": false,
     "compatibility_or_gameplay_claimed": false,
     "windows_posix_mode_bits_not_misread_as_acl": true,
-    "posix_owner_only_0600_test_preserved": true
+    "posix_owner_only_0600_test_preserved": true,
+    "tested_source_commit": "27fb2bf971cfff22be81688eec44efeca262080e",
+    "hosted_workflows_green": 5,
+    "r171_vault_recovery_run": 47687549945,
+    "cpp_windows_ubuntu_docs_run": 47687549950,
+    "r182_notices_combo_run": 47687549968,
+    "r181_touch_approval_run": 47687549983,
+    "r180_gamepad_streaming_run": 47687549947,
+    "r171_python_regressions_passed": 31,
+    "r171_native_csharp_policy_assertions_passed": 15,
+    "r171_wpf_simulated_density_levels_passed": [
+      100,
+      125,
+      150
+    ],
+    "all_r183_applicable_workflows_success": true
   }
 }
