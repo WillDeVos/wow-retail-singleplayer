@@ -99,6 +99,16 @@ public partial class MainWindow
         catch(BadImageFormatException){_padTimer?.Stop();}
     }
 
+    // Shared read-only XInput sampling used by modal approval's own timer.
+    // The main timer cannot act while this window is inactive.
+    internal static bool TryReadDialogPad(out uint slot,out ushort buttons)
+    {
+        for(uint i=0;i<4;i++)
+            if(XInputGetState(i,out var current)==0)
+            {slot=i;buttons=current.Gamepad.Buttons;return true;}
+        slot=0;buttons=0;return false;
+    }
+
     private bool IsUsableControllerButton(Button button) =>
         button.IsVisible && button.IsEnabled && button.Focusable
         && button.ActualHeight>=1 && button.ActualWidth>=1
