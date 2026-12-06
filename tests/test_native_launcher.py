@@ -12,6 +12,8 @@ ROOT=Path(__file__).resolve().parents[1]
 N=ROOT/"native-launcher"
 UI=(N/"MainWindow.xaml").read_text()
 CODE=(N/"MainWindow.xaml.cs").read_text()
+# All first-party MainWindow partial class implementations can handle original XAML.
+WPF_HANDLERS=CODE+"\n"+(N/"MainWindow.Controller.cs").read_text()+"\n"+(N/"MainWindow.Touch.cs").read_text()
 BUILD=(ROOT/".github/workflows/native-launcher-windows.yml").read_text()
 
 class NativeLauncherSourceSafetyTests(unittest.TestCase):
@@ -25,11 +27,11 @@ class NativeLauncherSourceSafetyTests(unittest.TestCase):
             self.assertNotIn(word,proj)
 
     def test_all_wpf_xaml_controls_handlers_wellformed(self):
-        for f in ('App.xaml','MainWindow.xaml'):
+        for f in ('App.xaml','MainWindow.xaml','LauncherApprovalDialog.xaml'):
             ET.parse(N/f)
         handlers=set(re.findall(r'(?:Click|SelectionChanged)="([A-Za-z][A-Za-z0-9_]*)"',UI))
         for handler in handlers:
-            self.assertRegex(CODE,r'\b'+handler+r'\(object sender,(?:RoutedEventArgs|SelectionChangedEventArgs) e\)')
+            self.assertRegex(WPF_HANDLERS,r'\b'+handler+r'\(object sender,(?:RoutedEventArgs|SelectionChangedEventArgs) e\)')
         for feature in ('Overview','My Client','Releases &amp; Updates','Servers',
                         'Backups &amp; Restore','Players','Settings &amp; Source'):
             self.assertIn(feature,UI)

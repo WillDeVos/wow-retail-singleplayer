@@ -22,7 +22,8 @@ def button(name):
 
 class R181(unittest.TestCase):
     def test_all_13_yes_no_approvals_use_first_party_modal_and_keep_policy(self):
-        self.assertEqual(MAIN.count("MessageBoxButton.YesNo"),13)
+        self.assertEqual(MAIN.count("MessageBoxButton.YesNo"),14)  # 13 routes plus wrapper
+        self.assertEqual(MAIN.count("ConfirmApproval(")-1,13)  # exactly 13 actual callers
         self.assertEqual(MAIN.count("ConfirmApproval("),14)  # 13 routes + method
         self.assertIn("return LauncherApprovalDialog.Ask(this,question,heading);",MAIN)
         self.assertIn("MessageBoxButton.YesNo",MAIN)
