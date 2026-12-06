@@ -1877,31 +1877,59 @@ public partial class MainWindow : Window
 
     private async void UploadServerPackage(object sender,RoutedEventArgs e)
     {
-        if (_stagedFile==null || _stagedAsset?.Sha256==null)
+        if (_stagePackageBusy) return;
+        var decision=CurrentStageDecision();
+        RefreshStagePackageReadiness();
+        if (!decision.CanStage || _stagedFile is null ||
+            _stagedAsset?.Sha256 is null)
         {
-            MessageBox.Show(this,"First download a SHA-256 verified server package in Releases."); return;
+            ServerLog.Text=decision.Heading+". "+decision.NextAction;
+            return;
         }
-        if (_stagedAsset.Component is not ("Server" or "Configuration" or "Database" or "Extractors"))
-        {
-            MessageBox.Show(this,"Only verified server/configuration/database/tool packages can be remotely staged."); return;
-        }
-        var remotePlatform=Platform(ServerPlatform);
-        if (_stagedAsset.Platform is not "Universal" && _stagedAsset.Platform!=remotePlatform)
-        {
-            MessageBox.Show(this,"Package platform differs from the selected remote server. Nothing staged."); return;
-        }
+        // No remote call before explicit, per-package player confirmation.
         if (MessageBox.Show(this,
-            "Stage "+_stagedAsset.Name+" to the private remote SFTP directory?\n"
-            +"No running files, databases or services will be replaced.",
-            "Confirm non-destructive staging",MessageBoxButton.YesNo,
-            MessageBoxImage.Question)!=MessageBoxResult.Yes) return;
+            "Verified downloaded package: "+_stagedAsset.Name+"\n"
+            +"Target platform: "+Platform(ServerPlatform)+"\n"
+            +"Remote staging folder: "+ServerStaging.Text.Trim()+"\n\n"
+            +"Upload this package via pinned-key SFTP into the private staging "
+            +"folder only? The server package will be rehashed after transfer. "
+            +"No running files, services or databases will be replaced.",
+            "Confirm private server package staging",MessageBoxButton.YesNo,
+            MessageBoxImage.Question)!=MessageBoxResult.Yes)
+            return;
+
+        // Recheck identity and package choice after the confirmation.
+        decision=CurrentStageDecision();
+        if (!decision.CanStage || _stagedFile is null ||
+            _stagedAsset?.Sha256 is null)
+        {
+            ServerLog.Text="Staging cancelled safely: "+decision.NextAction;
+            RefreshStagePackageReadiness();
+            return;
+        }
+        _stagePackageBusy=true;
+        RefreshStagePackageReadiness();
         try
         {
+            ServerLog.Text="Uploading approved verified component to private staging only…";
             var result=await _remote.StageVerifiedPackageAsync(ReadRemoteProfile(),
                 _stagedFile,_stagedAsset.Sha256,CancellationToken.None);
-            ServerLog.Text=result;
+            ServerLog.Text="Private server staging completed. No server installation performed. "
+                +result;
         }
-        catch(Exception ex) { Fail("Remote staging refused",ex); }
+        catch(Exception ex)
+        {
+            // No exception text containing host, account, key paths or remote
+            // operation details may be shown in the player-facing UI.
+            var failure=SshFailureSummary.Describe(ex);
+            ServerLog.Text="Private staging refused ("+failure.Code+"). "
+                +failure.Guidance+" No live server files were installed.";
+        }
+        finally
+        {
+            _stagePackageBusy=false;
+            RefreshStagePackageReadiness();
+        }
     }
 
     private string SelectedService() =>
