@@ -57,10 +57,10 @@ jobs:
       - name: Run offscreen WPF geometry probe at scaled 1920x1080 work areas
         shell: pwsh
         run: |
-          $launcher = Join-Path $PWD 'native-launcher/bin/Release/net10.0-windows/win-x64/WoW-Retail-Singleplayer.exe'
-          if (-not (Test-Path -LiteralPath $launcher -PathType Leaf)) { throw 'R169_WPF_APPHOST_MISSING' }
+          $launcher = Join-Path $PWD 'native-launcher/bin/Release/net10.0-windows/win-x64/WoW-Retail-Singleplayer.dll'
+          if (-not (Test-Path -LiteralPath $launcher -PathType Leaf)) { throw 'R169_WPF_ASSEMBLY_MISSING' }
           $report = Join-Path $env:RUNNER_TEMP 'r169-workbench-layout.json'
-          & $launcher --workbench-layout-report $report
+          dotnet $launcher --workbench-layout-report $report
           $probeExit = $LASTEXITCODE
           if (-not (Test-Path -LiteralPath $report -PathType Leaf)) { throw 'R169_WPF_LAYOUT_REPORT_MISSING' }
           $layout = Get-Content -LiteralPath $report -Raw | ConvertFrom-Json
