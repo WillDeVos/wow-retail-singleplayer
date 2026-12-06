@@ -64,9 +64,12 @@ class R68CompactUI(unittest.TestCase):
   tabs=list(TREE.iter(NS+"TabItem"))
   self.assertEqual(len(tabs),8)
   for tab in tabs:
-   self.assertFalse(any(x.tag==NS+"ScrollViewer" for x in tab.iter()),tab.get("Header"))
+   self.assertEqual([x.get("Name") for x in tab.iter()
+     if x.tag==NS+"ScrollViewer"],
+     ["WizardPanelViewport"] if tab.get("Name")=="ServersTab" else [],
+     tab.get("Header"))
   # R181 adds an explicit touch keyboard and selected read-only apps.json
-  # inspection; existing eight-panel compact/no-scroll constraint remains.
+  # inspection; existing eight-panel no-page-scroll constraint remains; one bounded server wizard scroller is permitted.
   self.assertLessEqual(UI.count("<Button"),78)
   self.assertIn('Name="TouchKeyboardButton"',UI)
   self.assertIn('Click="BrowseStreamingAppList"',UI)

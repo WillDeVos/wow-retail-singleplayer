@@ -83,7 +83,9 @@ class RecoveryUiContracts(unittest.TestCase):
         for forbidden in ("WorldSocket", "AuthCheckSeed", "build_auth_key",
                           "ServerSsh", "ClientPatch", "File.Delete(", "Process.Start("):
             self.assertNotIn(forbidden,POLICY)
-        self.assertNotIn("<ScrollViewer",XAML)
+        self.assertEqual(XAML.count("<ScrollViewer"),1)
+        self.assertIn('Name="WizardPanelViewport"',XAML)
+        self.assertIn('VerticalScrollBarVisibility="Hidden"',XAML)
 
 
 if __name__=="__main__":

@@ -106,7 +106,9 @@ class R177Source(unittest.TestCase):
                   "window.UpdateLayout();"):
             self.assertIn(m,PROBE)
         self.assertIn("--server-stage-layout-report",APP)
-        self.assertNotIn("<ScrollViewer",UI)
+        self.assertEqual(UI.count("<ScrollViewer"),1)
+        self.assertIn('Name="WizardPanelViewport"',UI)
+        self.assertIn('VerticalScrollBarVisibility="Hidden"',UI)
 
     def test_trinitycore_compatibility_and_client_writes_absent(self):
         for forbidden in ("WorldSocket","AuthCheckSeed","build_auth_key",

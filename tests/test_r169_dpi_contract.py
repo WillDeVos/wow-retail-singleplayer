@@ -21,7 +21,9 @@ class R169DpiContract(unittest.TestCase):
 
     def test_main_workspace_does_not_force_a_scroll_viewer(self):
         text = XAML_PATH.read_text(encoding="utf-8")
-        self.assertNotIn("<ScrollViewer", text)
+        self.assertEqual(text.count("<ScrollViewer"),1)
+        self.assertIn('Name="WizardPanelViewport"',text)
+        self.assertIn('VerticalScrollBarVisibility="Hidden"',text)
 
 
 if __name__ == "__main__":
