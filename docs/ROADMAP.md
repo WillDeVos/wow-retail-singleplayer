@@ -104,6 +104,20 @@
 - **Native acceptance:** Standalone first-party C# state-policy tests; original WPF source integration and offscreen real UI at simulated 100/125/150%-density hosted Windows, no owner device or live SSH. Check actual CI before calling the latest revision green.
 - **Continue:** one high-value original native update/recovery or server administration feature per pass, then controller/solo UI when real features exist; keep TrinityCore sole version-compatibility owner and all PRs draft.
 
+## R182 — controller-safe notices and compact streaming readiness
+
+- [x] Add an accessible first-party OK/A/B notice and deterministic controller behavior for open selectors.
+- [x] Show read-only Apollo/Sunshine readiness guidance without a provider write path.
+- [x] Verify compact and simulated DPI layouts with synthetic native WPF scenarios; keep client/server compatibility claims upstream-owned.
+- [ ] Repair the currently observed stacked R171 recovery-layout and C++/docs CI failures before claiming the full draft stack green.
+
+## R183 — compact recovery layout and CI regression repair
+
+- [x] Measure and correct the My Client recovery panel's 150%-scale compact viewport without adding page scrollbars.
+- [x] Preserve the version-copy paging controls while reclaiming the measured height difference.
+- [x] Print native WPF viewport geometry before test failure and make the synthetic config assertion platform-independent.
+- [ ] Verify the repaired stack on GitHub-hosted CI; no owner hardware, client, server or provider access is part of this test.
+
 ### Release and acceptance gates
 
 - **Can be developed now:** launcher source/UI, offline setup/recovery tests, server-independent solo policies, controller design, documentation, local-only release validation.

@@ -1,3 +1,11 @@
+## December 6, 2026 — R183 draft: recover compact client layout and cross-platform CI
+
+Hosted R171 WPF evidence exposed a real compact-height regression: at the simulated 150% case, the left client panel needed 511 DIPs while 491 were available. The launcher now shortens the preserved-copy list at compact effective heights, keeping its deliberate paging controls and avoiding a page scrollbar. The R171 probe now prints per-viewport measurements before failing, so later regressions remain diagnosable. A synthetic config test also normalizes path separators for its assertion on Windows; generated configuration is unchanged. The updated hosted results are pending.
+
+## December 6, 2026 — R182 draft: controller-safe notices and compact streaming controls
+
+The single-window WPF launcher now uses a first-party touch-sized **OK/A/B** status notice, deterministic controller handling for open selectors, and read-only Apollo/Sunshine readiness summaries. The R182 native acceptance run passed its compiled source tests, WPF Release publish, and simulated compact/DPI layouts at tested source head `916b7e891fbd26b44e80d7635cc93ea818cbdf18` ([run 47659935926](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/47659935926)). This verifies synthetic UI behavior only: no provider settings, clients, live server, DELL, or installed launcher changed. The wider stacked CI currently has separate R171 layout and documentation/Windows fixture failures under repair; this entry does not claim all workflows are green.
+
 ## December 6, 2026 — R178 draft: check your server's service status before changing it
 
 The original Windows launcher now guides **Server & SSH → Advanced server tools** through **Check status** first. When your pinned SSH identity is verified, a read-only query checks whether the selected worldserver or bnetserver is installed and running. Only the relevant service change can then be selected, with its own Yes/No approval. An unknown, missing, transitional, stale or mismatched status blocks service changes.

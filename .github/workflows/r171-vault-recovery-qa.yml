@@ -60,11 +60,14 @@ jobs:
             $process.Kill()
             throw 'R171_WPF_LAYOUT_TIMED_OUT'
           }
-          if ($process.ExitCode -ne 0) { throw "R171_WPF_LAYOUT_EXIT_$($process.ExitCode)" }
           if (!(Test-Path -LiteralPath $report)) { throw 'R171_WPF_LAYOUT_NO_REPORT' }
-          $result=Get-Content -LiteralPath $report -Raw | ConvertFrom-Json
+          $reportJson=Get-Content -LiteralPath $report -Raw
+          # Print measured geometry before evaluating the exit code so a failure
+          # identifies which synthetic viewport needs a real layout correction.
+          Write-Output $reportJson
+          $result=$reportJson | ConvertFrom-Json
+          if ($process.ExitCode -ne 0) { throw "R171_WPF_LAYOUT_EXIT_$($process.ExitCode)" }
           if ($result.Passed -ne $true -or $result.ViewportsChecked -ne 3 -or $result.SyntheticOnly -ne $true) {
-            Write-Output (Get-Content -LiteralPath $report -Raw)
             throw 'R171_WPF_RECOVERY_LAYOUT_FAILED'
           }
           $scaled=@($result.Scenarios | ForEach-Object {$_.ScalePercent}) -join ','
