@@ -969,9 +969,11 @@
   },
   "r195_hosted_wpf_screenshot_viewport": {
     "evidence_date": "2026-12-06",
-    "root_cause": "capture host width 910 DIPs clipped original 960-DIP virtual surface",
+    "initial_root_cause": "capture host width 910 DIPs clipped original 960-DIP virtual surface",
+    "initial_size_only_fix_passed": false,
     "host_width_dip": 1200,
     "host_height_dip": 720,
+    "capture_keeps_original_wpf_root_attached": true,
     "viewport_bounds_recorded_in_receipt": true,
     "hosted_ci_pr_triggered": true,
     "exact_head_screenshot_acceptance_passed": false,

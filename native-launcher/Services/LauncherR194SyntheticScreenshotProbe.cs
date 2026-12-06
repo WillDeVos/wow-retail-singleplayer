@@ -40,8 +40,8 @@ public static class LauncherR194SyntheticScreenshotProbe
         Directory.CreateDirectory(full);
         var owner=new MainWindow(skipStartup:true)
         {
-            // The original 960x540-DIP surface must fit in the WPF host before
-            // detachment; a 910-DIP host clips the last 10 DIPs in capture.
+            // Keep the full original WPF root inside a larger offscreen host.
+            // A 910-DIP host previously clipped the 960-DIP capture viewport.
             Width=1200,Height=720,ShowInTaskbar=false,ShowActivated=false,
             WindowState=WindowState.Normal,Left=-10000,Top=-10000
         };
@@ -104,7 +104,7 @@ public static class LauncherR194SyntheticScreenshotProbe
             && Math.Abs(results.Last().LayoutZoom-1)<0.001;
         var report=new Report(passed,true,false,WidthPixels,HeightPixels,
             captureWindowWidthDip,captureWindowHeightDip,
-            "original detached .NET 10/WPF direct synthetic 1920x1080 renderer",results);
+            "original attached .NET 10/WPF direct synthetic 1920x1080 renderer",results);
         File.WriteAllText(Path.Combine(full,"R194-SYNTHETIC-EVIDENCE.json"),
             JsonSerializer.Serialize(report,new JsonSerializerOptions{WriteIndented=true}));
         return report;
@@ -130,7 +130,6 @@ public static class LauncherR194SyntheticScreenshotProbe
         var bitmap=new RenderTargetBitmap(
             WidthPixels,HeightPixels,96,96,PixelFormats.Pbgra32);
         var root=owner.WorkbenchRoot;
-        var original=owner.Content;
         var originalTransform=root.LayoutTransform;
         var originalWidth=root.Width;
         var originalHeight=root.Height;
@@ -138,10 +137,10 @@ public static class LauncherR194SyntheticScreenshotProbe
         var logicalHeight=HeightPixels/zoom;
         try
         {
-            // Hosted desktop clamps its WPF Window. Detach ACTUAL original
-            // WPF root and measure at true virtual 960x540 handheld work area.
-            // Render through ONE VisualBrush scale into 1920x1080.
-            owner.Content=null;
+            // Keep the original root attached to its oversized hosted window
+            // so WPF resources and opaque backgrounds are composed normally.
+            // The window is wider/taller than this 960x540-DIP surface, avoiding
+            // the former 910-DIP clamp. Render through ONE VisualBrush scale.
             root.LayoutTransform=Transform.Identity;
             root.Width=logicalWidth;
             root.Height=logicalHeight;
@@ -172,7 +171,6 @@ public static class LauncherR194SyntheticScreenshotProbe
             root.LayoutTransform=originalTransform;
             root.Width=originalWidth;
             root.Height=originalHeight;
-            owner.Content=original;
             owner.UpdateLayout();
         }
         var path=Path.Combine(directory,name+".png");

@@ -2,18 +2,19 @@
 
 ## Root cause
 
-The R194 synthetic screenshot gate rejected the original WPF render because the offscreen host window was 910 DIPs wide while RP6 readability mode renders a 960-DIP surface. The retained failure receipt showed an alpha-zero pixel at physical x=1840 (920 DIPs). The strict gate correctly rejected the output rather than accepting a partially clipped screenshot.
+The R194 synthetic screenshot gate rejected the original WPF render because the offscreen host window was 910 DIPs wide while RP6 readability mode renders a 960-DIP surface. The retained failure receipt showed an alpha-zero pixel at physical x=1840 (920 DIPs). A first fix enlarged the host to 1200×720 DIPs, but its hosted retest still failed at the same pixel. The strict gate correctly rejected both outputs rather than accepting a partially clipped screenshot.
 
 ## Change
 
 - Give the isolated hosted capture window 1200×720 DIPs, enough room for the original 960×540-DIP surface.
 - Record actual host window dimensions in the screenshot receipt and fail before rendering if less than 984×564 DIPs.
 - Run the screenshot acceptance workflow on pull requests that change the renderer, its regression tests, or the workflow itself.
+- Keep the original root attached to the larger host during capture so WPF background and resource composition stays active.
 - Preserve the existing four-pixel alpha-coverage rejection, nine-image requirement, synthetic-data-only guards, and original WPF visual.
 
 ## Hosted validation
 
-Pending exact-head GitHub-hosted CI. No screenshot is accepted until the native WPF capture produces all nine full-viewport images and the alpha checks pass.
+Pending exact-head GitHub-hosted CI for the attached-root capture. No screenshot is accepted until the native WPF capture produces all nine full-viewport images and the alpha checks pass.
 
 ## Boundaries
 
