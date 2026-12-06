@@ -35,20 +35,24 @@ public static class StreamingUiLayoutProbe
             {
                 window.Show();
                 window.MainTabs.SelectedItem=window.SettingsTab;
-                window.StreamingHostPicker.SelectedIndex=0;
+                window.StreamingSelectSunshine.RaiseEvent(new RoutedEventArgs(
+                    System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
                 window.UpdateLayout();
                 var sunshine=window.StreamingEntryStatus.Text.Contains(
                     "Sunshine",StringComparison.Ordinal)
                     && window.StreamingManageButton.IsEnabled;
-                window.StreamingHostPicker.SelectedIndex=1;
+                window.StreamingSelectApollo.RaiseEvent(new RoutedEventArgs(
+                    System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
                 window.UpdateLayout();
                 var apollo=window.StreamingEntryStatus.Text.Contains(
                     "Apollo",StringComparison.Ordinal)
                     && window.StreamingManageButton.IsEnabled;
-                window.StreamingHostPicker.SelectedIndex=0;
+                window.StreamingSelectSunshine.RaiseEvent(new RoutedEventArgs(
+                    System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
                 window.UpdateLayout();
                 var touch=window.StreamingManageButton.MinHeight>=44
-                    && window.StreamingHostPicker.MinHeight>=44;
+                    && window.StreamingSelectSunshine.MinHeight>=44
+                    && window.StreamingSelectApollo.MinHeight>=44;
                 var panel=window.SettingsWorkspace;
                 var columns=panel.Children.OfType<Border>().ToArray();
                 var fit=columns.Length==2 && columns.All(border=>
