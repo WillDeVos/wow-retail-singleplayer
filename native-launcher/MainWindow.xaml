@@ -118,21 +118,21 @@
               <Border Background="{StaticResource Surface}" CornerRadius="12" Padding="18" Margin="0,0,12,0">
                 <StackPanel>
                   <TextBlock Foreground="{StaticResource Gold}" FontWeight="Bold">CLIENT</TextBlock>
-                  <TextBlock Name="OverviewClient" Text="Not configured" FontSize="16" Margin="0,15,0,5" />
+                  <TextBlock TextWrapping="Wrap" Name="OverviewClient" Text="Not configured" FontSize="16" Margin="0,15,0,5" />
                   <TextBlock Text="Independent versioned copies" Foreground="{StaticResource Secondary}" FontSize="11" />
                 </StackPanel>
               </Border>
               <Border Background="{StaticResource Surface}" CornerRadius="12" Padding="18" Margin="0,0,12,0">
                 <StackPanel>
                   <TextBlock Foreground="{StaticResource Gold}" FontWeight="Bold">SERVER</TextBlock>
-                  <TextBlock Name="OverviewServer" Text="Not connected" FontSize="16" Margin="0,15,0,5" />
+                  <TextBlock TextWrapping="Wrap" Name="OverviewServer" Text="Not connected" FontSize="16" Margin="0,15,0,5" />
                   <TextBlock Text="Windows or Linux over pinned SSH" Foreground="{StaticResource Secondary}" FontSize="11" />
                 </StackPanel>
               </Border>
               <Border Background="{StaticResource Surface}" CornerRadius="12" Padding="18">
                 <StackPanel>
                   <TextBlock Foreground="{StaticResource Gold}" FontWeight="Bold">RELEASES</TextBlock>
-                  <TextBlock Name="OverviewRelease" Text="Not checked" FontSize="16" Margin="0,15,0,5" />
+                  <TextBlock TextWrapping="Wrap" Name="OverviewRelease" Text="Not checked" FontSize="16" Margin="0,15,0,5" />
                   <TextBlock Text="Verified open-source GitHub packages" Foreground="{StaticResource Secondary}" FontSize="11" />
                 </StackPanel>
               </Border>
@@ -262,7 +262,12 @@
               <ListView.View><GridView>
                 <GridViewColumn Header="Component" Width="155" DisplayMemberBinding="{Binding Component}" />
                 <GridViewColumn Header="Platform" Width="95" DisplayMemberBinding="{Binding Platform}" />
-                <GridViewColumn Header="Asset" Width="440" DisplayMemberBinding="{Binding Name}" />
+                <GridViewColumn Header="Asset" Width="440">
+                  <GridViewColumn.CellTemplate><DataTemplate>
+                    <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"
+                               ToolTip="{Binding Name}" AutomationProperties.Name="{Binding Name}" />
+                  </DataTemplate></GridViewColumn.CellTemplate>
+                </GridViewColumn>
                 <GridViewColumn Header="Bytes" Width="120" DisplayMemberBinding="{Binding Size}" />
               </GridView></ListView.View>
             </ListView>
@@ -295,14 +300,17 @@
           <TextBlock Grid.Row="0" Foreground="{StaticResource Gold}" FontSize="20" FontWeight="SemiBold" Name="ServerWizardTitle" Text="Connect your private server" TextWrapping="Wrap" Margin="0,0,0,8" />
           <Border Grid.Row="1" Background="{StaticResource Surface}" CornerRadius="7" Padding="10,7" Margin="0,0,0,7">
             <StackPanel>
-              <DockPanel>
-                <TextBlock Name="WizardStepLabel" Foreground="{StaticResource Gold}" FontSize="15" FontWeight="SemiBold" Text="Step 1 of 4 — Server details" />
-                <TextBlock Name="WizardStepDescription" Foreground="{StaticResource Secondary}" FontSize="12" HorizontalAlignment="Right" MaxWidth="440" TextWrapping="Wrap" TextAlignment="Right" Text="Server configuration" />
-              </DockPanel>
+              <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="1.2*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                <TextBlock Name="WizardStepLabel" Grid.Column="0" Foreground="{StaticResource Gold}" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap" Text="Step 1 of 4 — Server details" />
+                <TextBlock Name="WizardStepDescription" Grid.Column="1" Foreground="{StaticResource Secondary}" FontSize="12" HorizontalAlignment="Right" MaxWidth="440" TextWrapping="Wrap" TextAlignment="Right" Text="Server configuration" />
+              </Grid>
               <ProgressBar Name="WizardProgress" Height="5" Margin="0,6,0,0" Maximum="6" Value="1" Foreground="{StaticResource Gold}" />
             </StackPanel>
           </Border>
           <Border Grid.Row="2" BorderBrush="#4B657C" BorderThickness="1" CornerRadius="8" Padding="14,6" ClipToBounds="True">
+            <ScrollViewer Name="WizardPanelViewport" Focusable="False" CanContentScroll="False"
+                          VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled" PanningMode="VerticalOnly">
             <Grid>
               <StackPanel Name="WizardConnectionPanel">
                 <TextBlock Foreground="{StaticResource Gold}" FontSize="16" FontWeight="SemiBold" Text="Your server computer" />
@@ -496,6 +504,7 @@
                 </Expander>
               </StackPanel>
             </Grid>
+            </ScrollViewer>
           </Border>
           <TextBlock Grid.Row="3" Name="WizardFeedback" Foreground="{StaticResource Green}" FontSize="12"
                      Margin="0,7,0,4" TextWrapping="Wrap" Text="Saved settings will be reused." />
@@ -552,7 +561,7 @@
               <Button Content="Back up Linux four databases over SSH" Click="BackupRemoteDatabases" />
             </WrapPanel>
             <TextBlock Name="RestoreReadinessText" Text="Select a signed backup ZIP and a brand-new restore folder." Margin="0,8,0,0" TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource Secondary}" AutomationProperties.LiveSetting="Polite" />
-            <TextBlock Name="BackupLog" Text="No backup or restore in progress." Foreground="{StaticResource Secondary}" Margin="0,15" />
+            <TextBlock TextWrapping="Wrap" Name="BackupLog" Text="No backup or restore in progress." Foreground="{StaticResource Secondary}" Margin="0,15" />
             <TextBlock Foreground="{StaticResource Secondary}">
               Private backups can contain credentials. Store them in a protected folder, not in GitHub or a public release.
             </TextBlock>
@@ -586,9 +595,9 @@
               This launcher is freely rebuildable from the public C# source. Players do not need
               Visual Studio, Python or a separate .NET runtime installation.
             </TextBlock>
-            <TextBlock Name="SettingsVersionLabel" Text="Native launcher version: checking…" Margin="0,10,0,4" />
-            <TextBlock Text="Original TrinityCore source pin: 2ce3ec2216f642850f1aa6c9a7a93c99f07666e9" Foreground="{StaticResource Secondary}" />
-            <TextBlock Text="Last pinned original server client: 12.1.5.70961" Foreground="{StaticResource Secondary}" Margin="0,3,0,15" />
+            <TextBlock TextWrapping="Wrap" Name="SettingsVersionLabel" Text="Native launcher version: checking…" Margin="0,10,0,4" />
+            <TextBlock TextWrapping="Wrap" Text="Original TrinityCore source pin: 2ce3ec2216f642850f1aa6c9a7a93c99f07666e9" Foreground="{StaticResource Secondary}" />
+            <TextBlock TextWrapping="Wrap" Text="Last pinned original server client: 12.1.5.70961" Foreground="{StaticResource Secondary}" Margin="0,3,0,15" />
             <WrapPanel>
               <Button Content="Save settings" Click="SaveServer" />
               <Button Content="Open source repository" Click="OpenRepository" />
