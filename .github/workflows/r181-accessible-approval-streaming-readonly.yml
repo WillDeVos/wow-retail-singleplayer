@@ -63,3 +63,19 @@ jobs:
             throw 'R181_WPF_CONTROLLER_MODAL_OR_TOUCH_REJECTED'
           }
           Write-Output 'R181_ORIGINAL_WPF_MODAL_TOUCH_PASS simulated_dpi=100,125,150 synthetic_only=true'
+
+      - name: Recheck original R180 full WPF task hub with expanded controller focus
+        shell: pwsh
+        run: |
+          $exe=Join-Path $env:RUNNER_TEMP 'r181-native/WoW-Retail-Singleplayer.exe'
+          $report=Join-Path $env:RUNNER_TEMP 'r181-r180-regression.json'
+          $process=Start-Process -FilePath $exe -ArgumentList @('--controller-layout-report',('"'+$report+'"')) -PassThru
+          if (!$process.WaitForExit(90000)) { $process.Kill(); throw 'R181_R180_PROBE_TIMEOUT' }
+          if (Test-Path -LiteralPath $report) { Write-Output (Get-Content -LiteralPath $report -Raw) }
+          if ($process.ExitCode -ne 0) { throw "R181_R180_PROBE_EXIT_$($process.ExitCode)" }
+          if (!(Test-Path -LiteralPath $report)) { throw 'R181_R180_REPORT_MISSING' }
+          $data=Get-Content -LiteralPath $report -Raw | ConvertFrom-Json
+          if (!$data.Passed -or !$data.SyntheticOnly -or $data.ViewportsChecked -ne 3) {
+            throw 'R181_ORIGINAL_R180_WPF_NAVIGATION_REGRESSION'
+          }
+          Write-Output 'R181_R180_TASK_HUB_REGRESSION_PASS simulated_dpi=100,125,150 synthetic_only=true'
