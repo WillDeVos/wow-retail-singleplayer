@@ -4,6 +4,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Threading;
 using Microsoft.Win32;
 using WoWRetailLauncher.Models;
 using WoWRetailLauncher.Services;
@@ -29,6 +30,7 @@ public partial class MainWindow : Window
     private bool _stagePackageBusy;
     private ServiceObservation? _serviceObservation;
     private bool _serviceActionBusy;
+    private readonly DispatcherTimer _serviceStatusExpiryTimer = new() { Interval = TimeSpan.FromSeconds(5) };
     private ClientCopyReceipt? _selectedCopy;
     private bool _serverSessionVerified;
     private bool _serverInspected;
@@ -63,6 +65,14 @@ public partial class MainWindow : Window
     internal MainWindow(bool skipStartup)
     {
         InitializeComponent();
+        _serviceStatusExpiryTimer.Tick += (_,_) =>
+        {
+            RefreshServiceActionReadiness();
+            if (_serviceObservation is null
+                || DateTimeOffset.UtcNow-_serviceObservation.Value.CheckedAtUtc
+                    > ServerServiceActionPolicy.StatusLifetime)
+                _serviceStatusExpiryTimer.Stop();
+        };
         SettingsVersionLabel.Text="Native launcher version: "+LauncherConstants.AppVersion;
         OriginalPath.Text = _settings.OriginalRetailRoot;
         CopyDestination.Text = _settings.CopiesDirectory;
@@ -85,6 +95,7 @@ public partial class MainWindow : Window
         if (!skipStartup) Loaded += async (_,_) => await FirstLaunchAsync();
         Closing += (_,e) =>
         {
+            _serviceStatusExpiryTimer.Stop();
             if(skipStartup) return;
             if (_copyCancellation!=null)
             {
@@ -1153,13 +1164,17 @@ public partial class MainWindow : Window
 
     // Synthetic UI acceptance only. Uses the existing R177 in-memory server
     // fixture; does not initiate a connection or run service commands.
-    internal void SetSyntheticServiceObservationForQa(string? state)
+    internal void SetSyntheticServiceObservationForQa(string? state,
+        DateTimeOffset? checkedAtUtc=null)
     {
-        _serviceObservation=state is "running" or "stopped"
+        SetServiceObservation(state is "running" or "stopped"
             ?new ServiceObservation(SelectedService(),Platform(ServerPlatform),
-                UseSystemSudo.IsChecked==true,state,DateTimeOffset.UtcNow):null;
+                UseSystemSudo.IsChecked==true,state,checkedAtUtc??DateTimeOffset.UtcNow):null);
         RefreshServiceActionReadiness();
     }
+
+    internal void RefreshServiceActionReadinessForQa(DateTimeOffset nowUtc)
+        => RefreshServiceActionReadiness(nowUtc);
 
     // Offline runner QA only: synthetic strings, no package file, credentials,
     // owner copy or remote connection. Closing skipStartup window never saves.
@@ -1993,9 +2008,16 @@ public partial class MainWindow : Window
     private string SelectedService() =>
         (ServerService.SelectedItem as ComboBoxItem)?.Content?.ToString()??"";
 
+    private void SetServiceObservation(ServiceObservation? observation)
+    {
+        _serviceObservation=observation;
+        if(observation is null) _serviceStatusExpiryTimer.Stop();
+        else _serviceStatusExpiryTimer.Start();
+    }
+
     private void InvalidateServiceObservation()
     {
-        _serviceObservation=null;
+        SetServiceObservation(null);
         RefreshServiceActionReadiness();
     }
 
@@ -2005,13 +2027,13 @@ public partial class MainWindow : Window
     private void ServiceScopeChanged(object sender,RoutedEventArgs e)
         => InvalidateServiceObservation();
 
-    private ServiceActionReadiness CurrentServiceActionReadiness() =>
+    private ServiceActionReadiness CurrentServiceActionReadiness(DateTimeOffset? nowUtc=null) =>
         ServerServiceActionPolicy.Review(_serverSessionVerified,
             CurrentServerMatchesVerifiedSession(),_serviceActionBusy,
             SelectedService(),Platform(ServerPlatform),UseSystemSudo.IsChecked==true,
-            _serviceObservation);
+            _serviceObservation,nowUtc);
 
-    private void RefreshServiceActionReadiness()
+    private void RefreshServiceActionReadiness(DateTimeOffset? nowUtc=null)
     {
         // WPF can raise XAML events during InitializeComponent.
         if(ServiceActionReadinessText is null || ServiceStatusButton is null
@@ -2021,7 +2043,7 @@ public partial class MainWindow : Window
             || ServerHost is null || ServerUser is null || ServerPort is null
             || ServerFingerprint is null || ServerKeyPath is null)
             return;
-        var review=CurrentServiceActionReadiness();
+        var review=CurrentServiceActionReadiness(nowUtc);
         ServiceActionReadinessText.Text=review.Heading+". "+review.Guidance;
         ServiceStatusButton.IsEnabled=review.CanCheck;
         ServiceStartButton.IsEnabled=review.CanStart;
@@ -2091,7 +2113,7 @@ public partial class MainWindow : Window
         }
 
         _serviceActionBusy=true;
-        _serviceObservation=null; // Never reuse state after an operation starts.
+        SetServiceObservation(null); // Never reuse state after an operation starts.
         RefreshServiceActionReadiness();
         try
         {
@@ -2121,8 +2143,8 @@ public partial class MainWindow : Window
                 }
                 else
                 {
-                    _serviceObservation=new ServiceObservation(name,platform,systemScope,state,
-                        DateTimeOffset.UtcNow);
+                    SetServiceObservation(new ServiceObservation(name,platform,systemScope,state,
+                        DateTimeOffset.UtcNow));
                     WizardFeedback.Text=name+" reported "+state+
                         ". You can review the enabled next action above.";
                 }
@@ -2135,7 +2157,7 @@ public partial class MainWindow : Window
         }
         catch(Exception ex)
         {
-            _serviceObservation=null;
+            SetServiceObservation(null);
             var failure=SshFailureSummary.Describe(ex);
             WizardFeedback.Text="Service request refused ("+failure.Code+"). "+
                 failure.Guidance+" No resulting service state is assumed.";

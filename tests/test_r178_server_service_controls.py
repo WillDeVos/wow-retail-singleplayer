@@ -69,7 +69,7 @@ class R178OriginalServiceControls(unittest.TestCase):
         self.assertGreaterEqual(body.count("CurrentServiceActionReadiness();"),2)
         self.assertIn("MessageBoxButton.YesNo",body)
         self.assertIn("_serviceActionBusy=true;",body)
-        self.assertIn("_serviceObservation=null;",body)
+        self.assertIn("SetServiceObservation(null); // Never reuse state after an operation starts.",body)
         self.assertLess(body.index("MessageBoxButton.YesNo"),body.index(
             "_remote.ManageSystemServiceAsync("))
         self.assertIn("ServerServiceActionPolicy.ReadServiceState(",body)
@@ -106,6 +106,25 @@ class R178OriginalServiceControls(unittest.TestCase):
                        "x.VisibleAndInsideWindow", "x.NoPageScrollbars"):
             self.assertIn(phrase,PROBE)
         self.assertIn("--service-controls-layout-report",APP)
+
+    def test_r179_expiry_refreshes_visible_controls_without_remote_work(self):
+        for marker in ("using System.Windows.Threading;",
+                       "DispatcherTimer _serviceStatusExpiryTimer",
+                       "_serviceStatusExpiryTimer.Tick",
+                       "_serviceStatusExpiryTimer.Stop();",
+                       "_serviceStatusExpiryTimer.Start();",
+                       "ServerServiceActionPolicy.StatusLifetime"):
+            self.assertIn(marker,MAIN)
+        self.assertIn('"Status expired"',POLICY)
+        self.assertIn("Select Check status again; service actions are disabled.",POLICY)
+        self.assertIn("RefreshServiceActionReadinessForQa(",PROBE)
+        self.assertIn("checkedAt.Add(ServerServiceActionPolicy.StatusLifetime).AddSeconds(1)",PROBE)
+        self.assertIn("bool ExpiredStatusBlocks",PROBE)
+        self.assertIn("x.ExpiredStatusBlocks",PROBE)
+        native=(ROOT/"tests/r178-service-controls/Program.cs").read_text(encoding="utf-8")
+        self.assertIn("expired snapshot keeps read-only refresh",native)
+        self.assertIn("expired snapshot gives an explicit refresh next step",native)
+        self.assertIn("No connections",PROBE)
 
 if __name__=="__main__":
     unittest.main()

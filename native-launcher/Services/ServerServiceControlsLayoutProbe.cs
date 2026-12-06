@@ -11,7 +11,7 @@ public static class ServerServiceControlsLayoutProbe
 {
     public sealed record Scenario(
         int ScalePercent, bool StatusFirst, bool RunningChoices,
-        bool StoppedChoices, bool IdentityEditBlocks,
+        bool StoppedChoices, bool ExpiredStatusBlocks, bool IdentityEditBlocks,
         bool ServiceSelectionInvalidates, bool VisibleAndInsideWindow,
         bool NoPageScrollbars);
     public sealed record Report(bool Passed, bool SyntheticOnly,
@@ -55,6 +55,19 @@ public static class ServerServiceControlsLayoutProbe
                 var stopped=window.ServiceStartButton.IsEnabled
                     && !window.ServiceStopButton.IsEnabled
                     && !window.ServiceRestartButton.IsEnabled;
+                var checkedAt=DateTimeOffset.UtcNow;
+                window.SetSyntheticServiceObservationForQa("running",checkedAt);
+                window.RefreshServiceActionReadinessForQa(
+                    checkedAt.Add(ServerServiceActionPolicy.StatusLifetime).AddSeconds(1));
+                window.UpdateLayout();
+                var expiredStatusBlocks=window.ServiceStatusButton.IsEnabled
+                    && !window.ServiceStartButton.IsEnabled
+                    && !window.ServiceStopButton.IsEnabled
+                    && !window.ServiceRestartButton.IsEnabled
+                    && window.ServiceActionReadinessText.Text.StartsWith(
+                        "Status expired",StringComparison.Ordinal);
+                window.SetSyntheticServiceObservationForQa("stopped");
+                window.UpdateLayout();
                 var guidance=window.ServiceActionReadinessText;
                 var rect=guidance.TransformToAncestor(window)
                     .TransformBounds(new Rect(new Point(0,0),guidance.RenderSize));
@@ -77,7 +90,7 @@ public static class ServerServiceControlsLayoutProbe
                     && !window.ServiceStartButton.IsEnabled
                     && !window.ServiceStopButton.IsEnabled
                     && !window.ServiceRestartButton.IsEnabled;
-                scenarios.Add(new(scale,statusFirst,running,stopped,
+                scenarios.Add(new(scale,statusFirst,running,stopped,expiredStatusBlocks,
                     identityBlocked,serviceChanged,visible,
                     window.ServersTab.Content is Grid root
                         && !root.Children.OfType<ScrollViewer>().Any()));
@@ -86,7 +99,7 @@ public static class ServerServiceControlsLayoutProbe
         }
         return new Report(scenarios.Count==3 && scenarios.All(x=>
             x.StatusFirst && x.RunningChoices && x.StoppedChoices
-            && x.IdentityEditBlocks && x.ServiceSelectionInvalidates
+            && x.ExpiredStatusBlocks && x.IdentityEditBlocks && x.ServiceSelectionInvalidates
             && x.VisibleAndInsideWindow && x.NoPageScrollbars),
             true,scenarios.Count,scenarios);
     }

@@ -74,6 +74,13 @@ Check(!ServerServiceActionPolicy.Review(true,true,false,"worldserver","Linux",fa
 Check(ServerServiceActionPolicy.Review(true,true,false,"worldserver","Linux",false,
     Observation() with { CheckedAtUtc=now.AddMinutes(-2) },now).CanStop,
     "exact two-minute observation remains valid");
+var expired=ServerServiceActionPolicy.Review(true,true,false,"worldserver","Linux",false,
+    Observation() with { CheckedAtUtc=now.AddMinutes(-2).AddSeconds(-1) },now);
+Check(expired.CanCheck && !expired.CanStart && !expired.CanStop && !expired.CanRestart,
+    "expired snapshot keeps read-only refresh and disables service actions");
+Check(expired.Heading=="Status expired"
+    && expired.Guidance.Contains("Select Check status again",StringComparison.Ordinal),
+    "expired snapshot gives an explicit refresh next step");
 
 // The Linux status command reports BOTH LoadState and ActiveState. A unit that
 // isn't loaded cannot be used as evidence for safe start/stop.

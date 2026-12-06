@@ -69,6 +69,13 @@
 - **Native acceptance:** Original policy C# tests, source regressions and offscreen real WPF simulated 100/125/150%-density test. Pending hosted results until inspected; no owner/client/vault/server acceptance implied.
 - **Further roadmap:** after protected successful source tests, improve player control center and controller/solo UI when real features become integrated. Keep all versions/PRs untouched and upstream TrinityCore sole version-compatibility owner.
 
+### R179 — Keep service status controls visibly current
+
+- **Substantive native change:** a five-second WPF dispatcher refresh keeps service-action enablement synchronized with the existing two-minute read-only status lifetime. A just-expired snapshot visibly disables Start, Stop and Restart, keeps the safe Status refresh available, and says the status expired.
+- **Preserve the guard:** the status is still bound to the exact service, platform, sudo scope and verified pinned SSH identity. The mutation handler still rechecks its policy immediately before any separately approved request; the timer is display/readiness refresh only.
+- **Verified exact source head:** `86b6c3f49b83d9945719a6314a7c8af98a612aa1`. All ten applicable hosted workflows passed, including original production C# synthetic policy tests, original WPF Release publish and actual offscreen WPF expiry checks at simulated 100/125/150% display density; see [R179 handover](UX-R179-SERVICE-STATUS-EXPIRY.md).
+- **Limits:** no remote call, live server action, client access or owner device used. Simulated density is not physical-device acceptance. Keep every PR draft and unmerged.
+
 ### R178 — Clear, status-first server service controls in the original launcher
 
 - **Substantive draft source:** The built-in Windows WPF **Server & SSH → Advanced server tools** now requires a recent, read-only status check of the selected service on the exact authenticated, pinned SSH server before enabling Start, Stop or Restart. It explains which action is safe. Running permits Stop/Restart; stopped permits Start; missing, transient, old or uncertain states refuse changes.
