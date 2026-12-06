@@ -52,11 +52,22 @@ public partial class MainWindow
         if(first is not null)FocusAndReveal(first);
     }
 
+    private int _wizardFocusRecoveryGeneration;
+
     private void ScheduleWizardFocusRecovery()
     {
         if(_controllerFocusedControl is null || MainTabs.SelectedItem!=ServersTab)return;
-        Dispatcher.BeginInvoke(new Action(RestoreWizardFocusAfterLayout),
-            DispatcherPriority.Loaded);
+        // A rapid touch/D-pad step switch followed by a resize can enqueue
+        // more than one layout callback. Only the newest request may move
+        // focus; a stale callback cannot restore a previous page's control.
+        var generation=++_wizardFocusRecoveryGeneration;
+        Dispatcher.BeginInvoke(new Action(()=>
+        {
+            if(generation!=_wizardFocusRecoveryGeneration
+                || MainTabs.SelectedItem!=ServersTab
+                || AllTasksOverlay.Visibility==Visibility.Visible)return;
+            RestoreWizardFocusAfterLayout();
+        }),DispatcherPriority.Loaded);
     }
 
     // QA-only, source-backed entry points. Never perform privileged clicks.

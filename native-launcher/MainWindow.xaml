@@ -140,16 +140,16 @@
             <Grid Grid.Row="1"><Grid.ColumnDefinitions><ColumnDefinition Width="1.15*" /><ColumnDefinition Width="0.85*" /></Grid.ColumnDefinitions><Border Background="{StaticResource Surface}" CornerRadius="10" BorderBrush="#43556C" BorderThickness="1" Padding="15,10" Margin="4,3,7,3" Grid.Column="0" VerticalAlignment="Top"><StackPanel VerticalAlignment="Top"><StackPanel VerticalAlignment="Top"><Border Background="{StaticResource Surface}" CornerRadius="10" Padding="16" Margin="0,14,0,6">
               <StackPanel>
                 <TextBlock Name="NextStepTitle" Foreground="{StaticResource Gold}" FontSize="17" FontWeight="SemiBold" Text="Finding your next step…" />
-                <TextBlock Name="NextStepExplanation" Foreground="{StaticResource Secondary}" Margin="0,7,0,12" Text="We will use what is already configured." />
+                <TextBlock TextWrapping="Wrap" Name="NextStepExplanation" Foreground="{StaticResource Secondary}" Margin="0,7,0,12" Text="We will use what is already configured." />
                 <WrapPanel>
                   <Button Name="NextStepButton" Content="Continue setup" Click="ContinueSetup" />
 
                 </WrapPanel>
               </StackPanel>
             </Border>
-            <TextBlock Text="READINESS" FontWeight="Bold" Foreground="{StaticResource Gold}" Margin="4,14,0,7" /><TextBlock Name="SetupClientStatus" Foreground="{StaticResource Secondary}" Margin="0,6" Text="Checking your saved clients…" />
-            <TextBlock Name="SetupServerStatus" Foreground="{StaticResource Secondary}" Margin="0,6" Text="Checking server configuration…" />
-            <TextBlock Name="SetupCompatibilityStatus" Foreground="{StaticResource Secondary}" Margin="0,6" Text="Checking client/server compatibility…" />
+            <TextBlock TextWrapping="Wrap" Text="READINESS" FontWeight="Bold" Foreground="{StaticResource Gold}" Margin="4,14,0,7" /><TextBlock Name="SetupClientStatus" Foreground="{StaticResource Secondary}" Margin="0,6" Text="Checking your saved clients…" />
+            <TextBlock TextWrapping="Wrap" Name="SetupServerStatus" Foreground="{StaticResource Secondary}" Margin="0,6" Text="Checking server configuration…" />
+            <TextBlock TextWrapping="Wrap" Name="SetupCompatibilityStatus" Foreground="{StaticResource Secondary}" Margin="0,6" Text="Checking client/server compatibility…" />
             </StackPanel></StackPanel></Border><Border Background="{StaticResource Surface}" CornerRadius="10" BorderBrush="#43556C" BorderThickness="1" Padding="15,10" Margin="4,3,7,3" Grid.Column="1" VerticalAlignment="Top"><StackPanel VerticalAlignment="Top"><StackPanel VerticalAlignment="Top"><Border BorderBrush="#4B657C" BorderThickness="1" CornerRadius="9" Padding="14" Margin="0,0,0,19">
               <StackPanel>
                 <TextBlock Foreground="{StaticResource Gold}" FontWeight="SemiBold" FontSize="16" Text="Software updates" />

@@ -1404,6 +1404,9 @@ public partial class MainWindow : Window
 
     private void SetWizardStep(int step)
     {
+        var previousStep=_wizardStep;
+        var wasAdvanced=_advancedServerOpen;
+        var wasFingerprint=_fingerprintPanelOpen;
         _wizardStep=Math.Clamp(step,0,5);
         ServerWizardTitle.Text=_wizardStep>=3?"Set up your private server":"Connect your private server";
         WizardStepLabel.Text=WizardTitles[_wizardStep];
@@ -1432,6 +1435,12 @@ public partial class MainWindow : Window
         UpdateWizardOutcome();
         RefreshStagePackageReadiness();
         RefreshServiceActionReadiness();
+        // An old long localized page can leave the next shorter page
+        // scrolled down. Reset only on actual page/mode transitions; a
+        // same-step recheck never disrupts reading position or focus.
+        if(LauncherWizardTransitionPolicy.ResetViewport(
+            previousStep,_wizardStep,wasAdvanced,wasFingerprint))
+            WizardPanelViewport.ScrollToVerticalOffset(0);
         ScheduleWizardFocusRecovery();
     }
 
