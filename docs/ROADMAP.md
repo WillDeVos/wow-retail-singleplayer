@@ -19,7 +19,15 @@
 - **Implemented in draft source:** The native WPF Overview now uses one shared, pure C# next-step policy for its button label and navigation. If a server is configured, the user may continue pinned-key SSH verification, read-only inspection and safe server preparation **without a verified retail client copy**. Initial discovery remains available when neither client nor server exists.
 - **Tested:** A dedicated hosted Windows R168 workflow initially passed the real C# policy's exhaustive 64-state matrix, existing Python source checks and an actual WPF Release compilation. The follow-up source revision additionally corrects the older `tools/check_docs.py` priority gate to strictly enforce R167's upstream-only compatibility boundary; both the hosted R168 Windows QA and separate original C++/documentation QA subsequently passed at source commit `25af62eb835c74ffd8829ed1f4a232b5d6194282` (runs `47620466701` and `47620466699`). This is build/test evidence, not an installed launcher or live-host acceptance.
 - **Still blocked:** Game login and unsupported-build playability, original-client updates, key/protocol research, live server changes and deployment. The owner DELL machine and game vault remain untouched.
-- **Next:** Real owner visual acceptance at 100/125/150% DPI and recoverable error UX, using synthetic state first. Keep stacked R167/R168 PRs draft and unmerged.
+- **Next:** R169 adds the first per-monitor DPI contract and keeps actual 100/125/150% owner visual acceptance pending. Keep stacked launcher PRs draft and unmerged.
+
+### R169 — Compact per-monitor DPI support (draft)
+
+- **Implemented in draft source:** The Windows manifest declares PerMonitorV2 with the legacy `true/pm` fallback. The maximized WPF window's minimum height is reduced from 700 to 560 logical pixels so scaled 1920×1080 displays retain room for the Windows chrome and taskbar.
+- **Tested:** Three offline XML/layout contract checks pass. The R169 hosted Windows/WPF build remains pending; no visual acceptance is claimed until 100%, 125% and 150% display captures are reviewed.
+- **CI correction:** A synthetic POSIX socket fixture now uses `PurePosixPath` instead of host-specific `Path`, so Windows tests preserve Linux remote path separators. No database or server was accessed.
+- **Still blocked:** Real display screenshots and owner acceptance at all three scales.
+- **Review:** Draft PR #25 is stacked on R168 and remains unmerged; no release was created.
 
 ### Release and acceptance gates
 
