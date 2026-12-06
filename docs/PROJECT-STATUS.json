@@ -951,6 +951,8 @@
     "hosted_validation_pending": true,
     "full_stacked_ci_verified": false,
     "client_server_provider_or_owner_device_changed": false,
-    "compatibility_or_gameplay_claimed": false
+    "compatibility_or_gameplay_claimed": false,
+    "windows_posix_mode_bits_not_misread_as_acl": true,
+    "posix_owner_only_0600_test_preserved": true
   }
 }
