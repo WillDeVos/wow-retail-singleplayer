@@ -1,0 +1,40 @@
+name: R176 safe client-copy resume capacity
+on:
+  pull_request:
+    paths:
+      - 'native-launcher/Services/ClientManager.cs'
+      - 'native-launcher/Services/ClientCopyResumePolicy.cs'
+      - 'tests/r176-resume-space/**'
+      - 'tests/test_r176_client_resume_space.py'
+      - '.github/workflows/r176-client-resume-space.yml'
+  push:
+    branches:
+      - engineering/r176-safe-client-resume-space-20261206
+permissions:
+  contents: read
+jobs:
+  synthetic-resume-preflight:
+    runs-on: windows-2022
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Source and vault-selection regressions
+        shell: pwsh
+        run: |
+          python -m unittest -q tests.test_r176_client_resume_space tests.test_r170_vault_contract tests.test_r171_vault_recovery_ui tests.test_r168_clientless_setup tests.test_native_launcher
+          if ($LASTEXITCODE -ne 0) { throw 'R176_SOURCE_REGRESSIONS_FAILED' }
+      - name: Test production resume-capacity policy with synthetic arithmetic only
+        shell: pwsh
+        run: |
+          dotnet run --project tests/r176-resume-space/ResumeSpace.Tests.csproj --configuration Release
+          if ($LASTEXITCODE -ne 0) { throw 'R176_SYNTHETIC_POLICY_FAILED' }
+      - name: Compile the full WPF launcher
+        shell: pwsh
+        run: |
+          dotnet build native-launcher/WoWRetailLauncher.csproj --configuration Release --runtime win-x64
+          if ($LASTEXITCODE -ne 0) { throw 'R176_WPF_BUILD_FAILED' }
