@@ -43,4 +43,19 @@ try { StreamingRegistration.DefaultPath("Other"); throw new Exception("Unsupport
 catch (ArgumentException) { passed++; }
 Check(StreamingRegistration.Inspect("Other", exe).Decision == "Unavailable",
     "unsupported host is refused without configuration writes");
-Console.WriteLine("R189_ORIGINAL_PRODUCTION_STREAMING_POLICY_PASS assertions=" + passed);
+Check(StreamingHostStatusText.Describe(new StreamingHostDiscovery.Snapshot(
+    "Apollo", "Missing", 0, false, "Old misleading no-entry message"))
+    .StartsWith("Apollo detected:"), "missing OWN entry must still say Apollo detected");
+Check(StreamingHostStatusText.Describe(new StreamingHostDiscovery.Snapshot(
+    "Sunshine", "Missing", 0, false, ""))
+    .Contains("NOT REGISTERED"), "sunshine detected but app missing");
+Check(StreamingHostStatusText.Describe(new StreamingHostDiscovery.Snapshot(
+    "Apollo", "Current", 1, true, ""))
+    .Contains("launcher entry points to this executable"), "Apollo entry current");
+Check(StreamingHostStatusText.Describe(new StreamingHostDiscovery.Snapshot(
+    "Apollo", "NotFound", 0, false, ""))
+    .Contains("standard location"), "not found distinct from missing entry");
+Check(StreamingHostStatusText.Describe(new StreamingHostDiscovery.Snapshot(
+    "Apollo", "Duplicates", 2, false, ""))
+    .Contains("multiple launcher entries"), "duplicate stays blocked");
+Console.WriteLine("R190_APOLLO_DETECTED_VS_APP_UNREGISTERED_SOURCE_PASS assertions=" + passed);Console.WriteLine("R189_ORIGINAL_PRODUCTION_STREAMING_POLICY_PASS assertions=" + passed);

@@ -7,6 +7,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../native-launcher/Services/LauncherRuntimeChannel.cs" Link="LauncherRuntimeChannel.cs" />
+    <Compile Include="../../native-launcher/Services/StreamingHostStatusText.cs" Link="StreamingHostStatusText.cs" />
     <Compile Include="../../native-launcher/Services/StreamingRegistration.cs" Link="StreamingRegistration.cs" />
     <Compile Include="../../native-launcher/Services/StreamingHostDiscovery.cs" Link="StreamingHostDiscovery.cs" />
     <Compile Include="../../native-launcher/Services/StreamingProviderIdentity.cs" Link="StreamingProviderIdentity.cs" />
