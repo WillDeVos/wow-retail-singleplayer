@@ -6,6 +6,7 @@ on:
       - 'native-launcher/MainWindow.xaml.cs'
       - 'native-launcher/MainWindow.xaml'
       - 'native-launcher/app.manifest'
+      - 'native-launcher/Services/WorkbenchLayoutProbe.cs'
       - 'native-launcher/Services/SetupNextStepPolicy.cs'
       - 'tests/r168-setup-next-step-policy/**'
       - 'tests/test_r168_clientless_setup.py'
@@ -51,3 +52,17 @@ jobs:
         run: |
           dotnet build native-launcher/WoWRetailLauncher.csproj --configuration Release --runtime win-x64
           if ($LASTEXITCODE -ne 0) { throw 'R168_WPF_COMPILE_FAILED' }
+
+      - name: Run offscreen WPF geometry probe at scaled 1920x1080 work areas
+        shell: pwsh
+        run: |
+          $launcher = Join-Path $PWD 'native-launcher/bin/Release/net10.0-windows/win-x64/WoW-Retail-Singleplayer.exe'
+          if (-not (Test-Path -LiteralPath $launcher -PathType Leaf)) { throw 'R169_WPF_APPHOST_MISSING' }
+          $report = Join-Path $env:RUNNER_TEMP 'r169-workbench-layout.json'
+          & $launcher --workbench-layout-report $report
+          if ($LASTEXITCODE -ne 0) { throw 'R169_WPF_LAYOUT_FAILED' }
+          $layout = Get-Content -LiteralPath $report -Raw | ConvertFrom-Json
+          if (-not $layout.Passed -or $layout.ViewsChecked -ne 32) { throw 'R169_WPF_LAYOUT_CONTRACT_FAILED' }
+          foreach ($profile in @('1920x1080', '1536x864', '1280x720', '1024x720')) {
+            if ($layout.Detail -notmatch [regex]::Escape($profile)) { throw "R169_WPF_PROFILE_MISSING:$profile" }
+          }
