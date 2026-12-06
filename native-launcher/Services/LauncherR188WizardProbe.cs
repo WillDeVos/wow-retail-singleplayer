@@ -21,7 +21,9 @@ public static class LauncherR188WizardProbe
         bool WizardBackContinueReachable,bool BoundedInnerWizard,
         bool LongClientWrapped,bool LongReleaseWrapped,
         bool LongBackupsWrapped,bool LongAccountsWrapped,
-        bool LongSettingsWrapped,bool NoPrivilegedActivation);
+        bool LongSettingsWrapped,bool NoPrivilegedActivation,
+        int FirstUnreachableStep,double FirstUnreachableActionBottomDip,
+        double FirstUnreachableHeaderHeightDip);
     public sealed record Report(bool Passed,bool SyntheticOnly,
         int PrimaryProfiles,int SecondaryCompactProfiles,
         int DynamicTransitions,int OriginalWorkspaces,
@@ -168,6 +170,9 @@ public static class LauncherR188WizardProbe
                 var safePanelFocus=0;
                 var exclusive=true;
                 var actionsReachable=true;
+                var firstUnreachableStep=-1;
+                var firstActionBottom=0d;
+                var firstHeaderHeight=0d;
                 var stepOrder=new[]{0,1,2,3,4,5,4,2,1,0};
                 foreach(var step in stepOrder)
                 {
@@ -185,7 +190,16 @@ public static class LauncherR188WizardProbe
                         safePanelFocus++;
                     owner.RevealFocusForQa(owner.WizardNextButton);
                     root.UpdateLayout();
-                    actionsReachable &=Inside(owner.WizardNextButton,root);
+                    var buttonInside=Inside(owner.WizardNextButton,root);
+                    if(!buttonInside && firstUnreachableStep<0)
+                    {
+                        firstUnreachableStep=step;
+                        firstActionBottom=owner.WizardNextButton.TranslatePoint(
+                            new Point(0,owner.WizardNextButton.ActualHeight),root).Y;
+                        firstHeaderHeight=owner.WorkspaceTitle.ActualHeight+
+                            owner.WorkspaceSubtitle.ActualHeight;
+                    }
+                    actionsReachable &=buttonInside;
                     // Restore a safe original field before changing page;
                     // a previously hidden panel must never retain D-pad focus.
                     if(FirstControl(panels[step]) is { } field)
@@ -236,7 +250,8 @@ public static class LauncherR188WizardProbe
                     selected,wrapped,safeB,safeA,visited.Count,safePanelFocus,
                     exclusive,sameStepPreserved,changedStepReset,bReturns,
                     actionsReachable,bounded,client,releases,backups,accounts,
-                    settings,privileged));
+                    settings,privileged,firstUnreachableStep,
+                    firstActionBottom,firstHeaderHeight));
             }
         }
         finally{owner.Close();}
