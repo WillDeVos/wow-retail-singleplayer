@@ -42,6 +42,10 @@
      <TextBlock FontSize="12" Foreground="{StaticResource Secondary}" Text="Your game • Your server • Your control center" />
     </StackPanel>
     <WrapPanel Grid.Column="1" VerticalAlignment="Center">
+     <Button Name="AllTasksButton" Content="All tasks   Ctrl+K" Click="OpenTaskHub"
+             Style="{StaticResource QuietAction}"
+             ToolTip="Find client, server, updates, backups, accounts, tools and settings in one place."
+             AutomationProperties.Name="Open searchable launcher task hub" />
      <Button Name="FullScreenButton" Content="Full screen  F11" Click="ToggleFullScreen"
              Style="{StaticResource QuietAction}"
              ToolTip="Enter full screen. Press F11 to toggle or Escape to exit."
@@ -55,7 +59,7 @@
      <Border Height="1" Background="#3A4B61" Margin="4,12,4,12" />
      <Button Name="NavSettings" Style="{StaticResource SidebarAction}"
              Content="Settings &amp; source" Tag="7" Click="NavigateWorkbench" Visibility="Collapsed" />
-     <TextBlock Text="F11  Full screen | Ctrl+K  Tools"
+     <TextBlock Text="F11  Full screen | Ctrl+K  All tasks"
                 Foreground="{StaticResource Secondary}" FontSize="11"
                 Margin="8,6,0,0" TextWrapping="Wrap" />
     </StackPanel>
@@ -577,5 +581,76 @@
     <TextBlock Name="FooterStatus" Text="Checking your saved setup." Foreground="{StaticResource Secondary}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
    </DockPanel>
   </Border>
+  <!-- Everything in the existing launcher window; opening this hub does no I/O. -->
+  <Grid Name="AllTasksOverlay" Grid.RowSpan="3" Grid.ColumnSpan="2"
+        Panel.ZIndex="80" Background="#E6162334" Visibility="Collapsed"
+        Focusable="True" KeyboardNavigation.TabNavigation="Cycle"
+        AutomationProperties.Name="All launcher tasks">
+    <Border Name="HubCard" Width="830" MaxHeight="610" Margin="12"
+            Padding="18" HorizontalAlignment="Center" VerticalAlignment="Center"
+            Background="#1B2A3D" BorderBrush="#7590AA" BorderThickness="1"
+            CornerRadius="12">
+      <Grid>
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto" />
+          <RowDefinition Height="Auto" />
+          <RowDefinition Height="Auto" />
+          <RowDefinition Height="Auto" />
+          <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <Grid Grid.Row="0" Margin="0,0,0,11">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" />
+          </Grid.ColumnDefinitions>
+          <StackPanel>
+            <TextBlock Text="Everything in one place" FontSize="21" FontWeight="SemiBold"
+                       Foreground="{StaticResource Gold}" />
+            <TextBlock Text="Find a task. Open its existing workspace. Nothing runs until you choose."
+                       Foreground="{StaticResource Secondary}" FontSize="12"
+                       TextWrapping="Wrap" />
+          </StackPanel>
+          <Button Name="HubCloseButton" Grid.Column="1" Content="Close  Esc"
+                  Click="CloseTaskHub" Style="{StaticResource QuietAction}"
+                  AutomationProperties.Name="Close launcher task hub" />
+        </Grid>
+        <TextBox Name="HubSearchBox" Grid.Row="1" FontSize="15" MinHeight="38"
+                 VerticalContentAlignment="Center" Padding="12,4" Margin="0,0,0,8"
+                 ToolTip="Search all launcher work areas. Press Enter to open the first result."
+                 AutomationProperties.Name="Search launcher tasks"
+                 TextChanged="HubSearchChanged" KeyDown="HubSearchKeyDown" />
+        <TextBlock Name="HubResultCount" Grid.Row="2" FontSize="11" Margin="2,0,0,7"
+                   Foreground="{StaticResource Secondary}"
+                   Text="Available launcher tasks" />
+        <ItemsControl Name="HubTaskItems" Grid.Row="3"
+                      AutomationProperties.Name="Available launcher tasks">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate><UniformGrid Columns="2" /></ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <Button Tag="{Binding Id}" Click="ChooseHubTask" MinHeight="55"
+                      Padding="10,5" Margin="2,2" Style="{StaticResource QuietAction}"
+                      HorizontalContentAlignment="Left"
+                      AutomationProperties.Name="{Binding Title}">
+                <StackPanel>
+                  <TextBlock Text="{Binding Title}" FontSize="13" FontWeight="SemiBold"
+                             Foreground="{StaticResource Foreground}" />
+                  <TextBlock Text="{Binding Description}" FontSize="11"
+                             Foreground="{StaticResource Secondary}" TextWrapping="Wrap" />
+                </StackPanel>
+              </Button>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <TextBlock Name="HubEmptyMessage" Grid.Row="3" TextAlignment="Center"
+                   Visibility="Collapsed" Foreground="{StaticResource Secondary}"
+                   FontSize="13" VerticalAlignment="Center"
+                   Text="No matching task. Try client, server, backup or player." />
+        <TextBlock Grid.Row="4" Margin="2,11,0,0" FontSize="11" TextWrapping="Wrap"
+                   Foreground="{StaticResource Secondary}"
+                   Text="This hub navigates only. Protected connections, backups, updates and account changes still require their existing approvals. Unsupported game versions remain blocked." />
+      </Grid>
+    </Border>
+  </Grid>
  </Grid>
 </Window>
