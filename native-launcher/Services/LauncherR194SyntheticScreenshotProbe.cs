@@ -93,7 +93,7 @@ public static class LauncherR194SyntheticScreenshotProbe
             && results.Take(8).All(r=>Math.Abs(r.LayoutZoom-2)<0.001)
             && Math.Abs(results.Last().LayoutZoom-1)<0.001;
         var report=new Report(passed,true,false,WidthPixels,HeightPixels,
-            "original .NET 10/WPF VisualBrush synthetic-only hosted renderer",results);
+            "original detached .NET 10/WPF direct synthetic 1920x1080 renderer",results);
         File.WriteAllText(Path.Combine(full,"R194-SYNTHETIC-EVIDENCE.json"),
             JsonSerializer.Serialize(report,new JsonSerializerOptions{WriteIndented=true}));
         return report;
@@ -118,7 +118,26 @@ public static class LauncherR194SyntheticScreenshotProbe
         // a second time and falsely clip the toolbar and headings.
         var bitmap=new RenderTargetBitmap(
             WidthPixels,HeightPixels,96,96,PixelFormats.Pbgra32);
-        bitmap.Render(owner.WorkbenchRoot);
+        // Hosted offscreen Window clamps to the desktop size. Temporarily
+        // detach the REAL original WPF root from that Window to remove the
+        // inherited parent clip, arrange its logical 960x540 handheld surface
+        // at 200% zoom, and reattach before another UI action or closing.
+        var root=owner.WorkbenchRoot;
+        var original=owner.Content;
+        try
+        {
+            owner.Content=null;
+            root.InvalidateMeasure();
+            root.Measure(new Size(WidthPixels,HeightPixels));
+            root.Arrange(new Rect(0,0,WidthPixels,HeightPixels));
+            root.UpdateLayout();
+            bitmap.Render(root);
+        }
+        finally
+        {
+            owner.Content=original;
+            owner.UpdateLayout();
+        }
         var path=Path.Combine(directory,name+".png");
         var encoder=new PngBitmapEncoder();
         encoder.Frames.Add(BitmapFrame.Create(bitmap));
@@ -137,6 +156,15 @@ public static class LauncherR194SyntheticScreenshotProbe
                 var j=y*stride+x*4;
                 palette.Add(BitConverter.ToUInt32(buffer,j));
             }
+        // Detect false-green captures that contain black padding to the
+        // right/bottom because the original WPF root was window-clipped.
+        foreach(var (x,y) in new[]{(80,80),(1840,80),(80,1000),(1840,1000)})
+        {
+            var alpha=buffer[y*stride+x*4+3];
+            if(alpha<200)
+                throw new InvalidOperationException(
+                    "The rendered original WPF content did not fill 1920x1080.");
+        }
         var info=new FileInfo(path);
         var hash=Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(path)))
             .ToLowerInvariant();

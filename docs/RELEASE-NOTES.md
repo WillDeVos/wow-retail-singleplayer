@@ -1,3 +1,6 @@
+## December 6, 2026 - R194 screenshot accuracy follow-up (candidate)
+
+The first nine hosted native PNG screenshots exposed a test-harness issue: the original WPF visual was clipped by the small GitHub runner desktop and an initial VisualBrush screenshot had also enlarged the clipped surface twice. The screenshot pipeline is being hardened to detach the ORIGINAL WPF visual temporarily from its constrained Window, arrange it at the explicit synthetic screen size, render it directly without a second zoom, and reject transparent image edges. This change affects QA screenshots only; it does not change Windows DPI, RP6 client resolution, installed launcher layouts, account data, streaming settings or server services. The newly corrected capture remains pending native CI and visual acceptance; the earlier clipped screenshots are not accepted as physical or synthetic full-screen UI evidence.
 ## December 6, 2026 - R194 native launcher: reachable server/player management and safe account readiness (draft)
 
 The existing original .NET 10/WPF launcher now has two navigation-only Overview actions: **Set up server** and **Manage players**. They open their existing workspaces and focus the first useful editable field; neither shortcut connects to a server, creates an account or changes a setting.
