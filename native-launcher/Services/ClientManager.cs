@@ -202,23 +202,42 @@ public sealed class ClientManager
     {
         try
         {
-            var root=Path.GetFullPath(folder);
-            if (!CopyFolder.IsMatch(Path.GetFileName(root))) return null;
+            var root=Path.GetFullPath(folder).TrimEnd(Path.DirectorySeparatorChar);
+            if (!CopyFolder.IsMatch(Path.GetFileName(root))
+                || !Directory.Exists(root) || !SafeAncestors(root))
+                return null;
             var path=Path.Combine(root,LauncherConstants.CopyReceipt);
             var info = new FileInfo(path);
             if (!info.Exists || info.Length>65536 || (info.Attributes&FileAttributes.ReparsePoint)!=0)
                 return null;
             var receipt=JsonSerializer.Deserialize<ClientCopyReceipt>(File.ReadAllText(path));
             if (receipt==null || receipt.Schema!=1 ||
-                !string.Equals(receipt.CopyRoot,root,StringComparison.OrdinalIgnoreCase))
+                !string.Equals(receipt.CopyRoot,root,StringComparison.OrdinalIgnoreCase) ||
+                receipt.FullSha256Verified != string.Equals(
+                    receipt.Phase,"Verified",StringComparison.Ordinal))
                 return null;
-            if (receipt.FullSha256Verified && receipt.Phase=="Verified")
+            if (receipt.FullSha256Verified)
             {
                 var exe=Path.Combine(root,"_retail_","Wow.exe");
                 var manifest=Path.Combine(root,LauncherConstants.Manifest);
-                if (!File.Exists(exe) || !File.Exists(manifest)
-                    || HashFile(manifest)!=receipt.ManifestHash
-                    || _getVersion(exe)!=receipt.Version)
+                var data=Path.Combine(root,"Data");
+                // The receipt records the original executable hash at the
+                // moment the independent copy passed all file SHA-256 checks.
+                // Recheck the executable on discovery so altered/replaced
+                // binaries cannot be silently reselected using an old receipt.
+                // This is a quick check, NOT a new 130 GiB full-file audit.
+                if (receipt.TotalFiles<=0 || receipt.TotalBytes<=0 ||
+                    receipt.VerifiedFiles!=receipt.TotalFiles ||
+                    receipt.VerifiedBytes!=receipt.TotalBytes ||
+                    receipt.OriginalExeHash?.Length!=64 ||
+                    !Directory.Exists(data) || !SafeAncestors(data) ||
+                    !File.Exists(exe) || !SafeAncestors(exe) ||
+                    !File.Exists(manifest) || !SafeAncestors(manifest) ||
+                    !string.Equals(HashFile(manifest),receipt.ManifestHash,
+                        StringComparison.OrdinalIgnoreCase) ||
+                    !string.Equals(HashFile(exe),receipt.OriginalExeHash,
+                        StringComparison.OrdinalIgnoreCase) ||
+                    _getVersion(exe)!=receipt.Version)
                     return null;
             }
             return receipt;

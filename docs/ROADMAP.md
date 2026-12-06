@@ -21,6 +21,13 @@
 - **Still blocked:** Game login and unsupported-build playability, original-client updates, key/protocol research, live server changes and deployment. The owner DELL machine and game vault remain untouched.
 - **Next:** Real owner visual acceptance at 100/125/150% DPI and recoverable error UX, using synthetic state first. Keep stacked R167/R168 PRs draft and unmerged.
 
+### R170 — Keep verified multi-version vault selections fail-closed
+
+- **Implemented in draft:** Factor copy selection into pure C# policy and retain the user's chosen verified version, even when a different version is newer. If the selected version is missing or its receipt fails verification, show an unavailable warning and require explicit re-selection; do not silently select the older copy or delete files.
+- **Integrity:** Before treating a completed historical receipt as valid, compare the copied executable's SHA-256 with its original receipt hash, recheck manifest/byte and file counts, and refuse linked files. This is intentionally a bounded executable preflight, not a full client rehash or upstream-version compatibility claim.
+- **Verification:** Synthetic native .NET receipt/policy tests and a GitHub-hosted Windows WPF build gate are defined in the R170 branch. CI status remains pending until actual workflow evidence exists; owner installed EXE and two historical copies are unchanged.
+- **Next:** Verify native CI and synthetic UI state before any reviewed installer update; keep source PRs draft and unmerged, and continue treating original client-version compatibility as TrinityCore's responsibility.
+
 ### Release and acceptance gates
 
 - **Can be developed now:** launcher source/UI, offline setup/recovery tests, server-independent solo policies, controller design, documentation, local-only release validation.

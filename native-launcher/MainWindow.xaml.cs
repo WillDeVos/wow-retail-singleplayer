@@ -272,13 +272,17 @@ public partial class MainWindow : Window
         var configured=HasConfiguredSshServer();
         var hasKey=configured && File.Exists(ServerKeyPath.Text.Trim());
         var compatible=hasCopy && _selectedCopy!.Version==LauncherConstants.PinnedServerClientBuild;
-        OverviewClient.Text=hasCopy ? _selectedCopy!.Version+" (verified)" : "Not yet preserved";
+        var savedCopyUnavailable=!hasCopy && !string.IsNullOrWhiteSpace(_settings.SelectedClientCopy);
+        OverviewClient.Text=hasCopy ? _selectedCopy!.Version+" (verified)" :
+            savedCopyUnavailable ? "Selected copy unavailable — choose a verified version" : "Not yet preserved";
         OverviewServer.Text=!configured ? "Not configured" :
             !hasKey ? "Sign-in setup needed" :
             _serverSessionVerified ? "SSH connection checked" : "Configured; not tested";
         SetupClientStatus.Text=hasCopy
             ? "✓ Client: verified retail "+_selectedCopy!.Version+" — no new copy needed"
-            : "○ Client: find a retail installation or select an existing verified copy";
+            : savedCopyUnavailable
+                ? "⚠ Client: selected copy unavailable; reconnect the drive or select a verified copy"
+                : "○ Client: find a retail installation or select an existing verified copy";
         SetupServerStatus.Text=_serverSessionVerified
             ? "✓ Server: SSH sign-in was verified in this session"
             : hasKey ? "○ Server: saved details found; test SSH sign-in"
@@ -487,12 +491,12 @@ public partial class MainWindow : Window
         DisplayCopyPage();
         ResumeCopyButton.Visibility=entries.Any(x=>!x.FullSha256Verified)
             ? Visibility.Visible:Visibility.Collapsed;
-        var last=entries.FirstOrDefault(x=>x.FullSha256Verified
-            && string.Equals(x.CopyRoot,_settings.SelectedClientCopy,StringComparison.OrdinalIgnoreCase))
-            ?? entries.FirstOrDefault(x=>x.FullSha256Verified);
+        // Do not silently downgrade/switch when an explicitly selected
+        // game copy is missing or its verification receipt is no longer valid.
+        var last=ClientVaultSelectionPolicy.Choose(entries,_settings.SelectedClientCopy);
+        _selectedCopy=last;
         if (last!=null)
         {
-            _selectedCopy=last;
             if (string.IsNullOrWhiteSpace(CopyDestination.Text))
                 CopyDestination.Text=Path.GetDirectoryName(last.CopyRoot)!;
             if (!string.Equals(_settings.SelectedClientCopy,last.CopyRoot,StringComparison.OrdinalIgnoreCase))
@@ -500,6 +504,12 @@ public partial class MainWindow : Window
                 _settings.SelectedClientCopy=last.CopyRoot;
                 SaveSettings();
             }
+        }
+        else if (!string.IsNullOrWhiteSpace(_settings.SelectedClientCopy))
+        {
+            ClientStatus.Text="Your previously selected copy is unavailable or no longer verified. "
+                +"Reconnect its drive or explicitly choose another verified version. "
+                +"No game files were changed.";
         }
         RefreshSetupGuide();
     }

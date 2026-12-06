@@ -1,0 +1,57 @@
+name: R170 version vault recovery and receipt integrity
+
+on:
+  pull_request:
+    paths:
+      - 'native-launcher/MainWindow.xaml.cs'
+      - 'native-launcher/Services/ClientManager.cs'
+      - 'native-launcher/Services/ClientVaultSelectionPolicy.cs'
+      - 'tests/r170-vault-selection/**'
+      - 'tests/test_r170_vault_contract.py'
+      - '.github/workflows/r170-vault-integrity.yml'
+  push:
+    branches:
+      - engineering/r170-vault-selection-integrity-20261206
+    paths:
+      - 'native-launcher/MainWindow.xaml.cs'
+      - 'native-launcher/Services/ClientManager.cs'
+      - 'native-launcher/Services/ClientVaultSelectionPolicy.cs'
+      - 'tests/r170-vault-selection/**'
+      - 'tests/test_r170_vault_contract.py'
+      - '.github/workflows/r170-vault-integrity.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  synthetic-vault-and-native-launcher:
+    runs-on: windows-2022
+    timeout-minutes: 18
+    steps:
+      - name: Checkout reviewed source (no persistent credentials)
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+
+      - name: .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Source and existing launcher regressions (no retail files)
+        shell: pwsh
+        run: |
+          python -m unittest -q tests.test_r170_vault_contract tests.test_native_launcher tests.test_smart_setup tests.test_r67_server_setup tests.test_r168_clientless_setup
+          if ($LASTEXITCODE -ne 0) { throw 'R170_SOURCE_CONTRACT_FAILED' }
+
+      - name: Run actual C# ClientManager and selection policy on synthetic files only
+        shell: pwsh
+        run: |
+          dotnet run --project tests/r170-vault-selection/VaultSelection.Tests.csproj --configuration Release
+          if ($LASTEXITCODE -ne 0) { throw 'R170_NATIVE_VAULT_SYNTHETIC_FAILED' }
+
+      - name: Build full WPF launcher from original source, no game launch
+        shell: pwsh
+        run: |
+          dotnet build native-launcher/WoWRetailLauncher.csproj --configuration Release --runtime win-x64
+          if ($LASTEXITCODE -ne 0) { throw 'R170_WPF_COMPILE_FAILED' }
