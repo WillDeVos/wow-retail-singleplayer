@@ -1,6 +1,6 @@
 ## December 6, 2026 — R169 draft: DPI-aware compact launcher window
 
-The native WPF launcher now declares PerMonitorV2 DPI awareness with a legacy Windows fallback and keeps a maximized start while reducing its minimum height from 700 to 560 logical pixels. This is a source improvement for scaled 1920×1080 displays; actual screenshots and owner visual acceptance at 100%, 125% and 150% are still pending. No new launcher release is claimed.
+The native WPF launcher now declares PerMonitorV2 DPI awareness with a legacy Windows fallback and keeps a maximized start while reducing its minimum height from 700 to 560 logical pixels. Hosted Windows QA compiled the launcher and ran the offscreen WPF geometry probe across 32 pages at 1920×1080, 1536×864, 1280×720 and 1024×720 logical work areas; all reported visible navigation, fitting controls and no page scrollbars (run [47625920930](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/47625920930)). This is geometry evidence, not physical DPI screenshots or owner acceptance at 100%, 125% and 150%. No new launcher release is claimed.
 
 The hosted workflow also exposed a Windows-only test-fixture error: a Linux remote socket path was constructed with host-specific `Path`. The synthetic fixture now uses `PurePosixPath`, preserving POSIX separators on Windows and Linux. It does not open a database or connect to a server.
 
