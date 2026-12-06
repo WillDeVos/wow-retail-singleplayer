@@ -55,6 +55,13 @@
 - **Testing:** Native production C# metadata and backup-file-presence fixtures, source regression guards and actual WPF view at simulated 100/125/150% density. GitHub-hosted CI is pending; do not claim installed launcher or owner screenshot acceptance.
 - **Next:** reliable, visible update/rollback guidance and single-workspace recovery with tested source, then controller and solo options only where genuinely integrated and compatible.
 
+### R175 — Nonsecret SSH failure guidance in the native launcher
+
+- **Substantive draft:** Existing first-party SSH wizard and embedded-console failures now use fixed error codes and safe next steps instead of printing raw exception strings that may contain connection or local key details. The messages cover rejected credentials, identity verification, timeouts, unreachable endpoints, missing or unreadable key files, local safety checks, transport failure, cancellation and unknown errors.
+- **Tests:** Synthetic C# exception doubles exercise 48 classifier assertions; 11 Python source-integration regressions check the real WPF error handlers do not echo `Exception.Message`. The R175 hosted source workflow passed at `a182b9c1ab55d3d704d513094f387c10d6cee048`; the full stacked CI is being rerun after updating an older wizard regression assertion to expect the sanitized category.
+- **Scope:** No SSH session, server, client, database, account, endpoint, or owner-controlled runner was accessed. The helper only formats exceptions from existing code.
+- **Still pending:** Final stacked Windows and C++/documentation workflow results at the updated draft head. No installed launcher or live-host acceptance is claimed.
+
 ### Release and acceptance gates
 
 - **Can be developed now:** launcher source/UI, offline setup/recovery tests, server-independent solo policies, controller design, documentation, local-only release validation.
