@@ -159,7 +159,11 @@ public static class LauncherR194SyntheticScreenshotProbe
             var drawing=new DrawingVisual();
             using(var dc=drawing.RenderOpen())
             {
-                dc.DrawRectangle(Brushes.Transparent,null,
+                // VisualBrush renders the root's children but does not carry its
+                // own Background into this separate DrawingVisual. Paint the
+                // same original WPF root background underneath to keep every
+                // pixel opaque without fabricating screenshot content.
+                dc.DrawRectangle(root.Background??owner.Background??Brushes.Transparent,null,
                     new Rect(0,0,WidthPixels,HeightPixels));
                 dc.DrawRectangle(view,null,
                     new Rect(0,0,WidthPixels,HeightPixels));

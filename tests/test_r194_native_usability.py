@@ -81,6 +81,7 @@ class R194NativeUsability(unittest.TestCase):
         self.assertIn("RenderTargetBitmap",src)
         self.assertNotIn("owner.Content=null;",src)
         self.assertIn("Keep the original root attached",src)
+        self.assertIn("root.Background??owner.Background??Brushes.Transparent",src)
         self.assertIn("bitmap.Render(drawing);",src)
         self.assertIn("root.LayoutTransform=Transform.Identity;",src)
         self.assertIn("Viewbox=new Rect(0,0,logicalWidth,logicalHeight)",src)

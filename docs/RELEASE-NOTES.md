@@ -1,6 +1,6 @@
 ## December 6, 2026 — R195 draft: hosted screenshot viewport repair
 
-The original-WPF screenshot gate identified that its 910-DIP offscreen host could clip the 960-DIP handheld surface even though the PNG canvas was 1920×1080. The retained failure receipt showed an alpha-zero pixel at physical x=1840 (920 DIPs). The isolated renderer allocates a larger host and records actual window dimensions. The first size-only hosted attempt still failed an alpha check, so the current capture keeps the original WPF root attached to preserve its WPF background/resource composition. The workflow is enabled for matching pull requests. Exact-head screenshot validation is pending. No device or client was accessed.
+The original-WPF screenshot gate identified that its 910-DIP offscreen host could clip the 960-DIP handheld surface even though the PNG canvas was 1920×1080. The retained failure receipt showed an alpha-zero pixel at physical x=1840 (920 DIPs). The isolated renderer allocates a larger host and records actual window dimensions. The first size-only hosted attempt still failed an alpha check, so the attached-root retest moved the alpha failure to x=80, so the renderer now paints the same original root Background brush beneath the captured WPF visual. The workflow is enabled for matching pull requests. Exact-head screenshot validation is pending. No device or client was accessed.
 
 ## December 6, 2026 - R194 handheld header: visible touch and controller actions (draft)
 
