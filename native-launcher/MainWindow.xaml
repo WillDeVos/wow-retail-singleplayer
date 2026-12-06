@@ -304,15 +304,15 @@
                 <TextBlock Foreground="{StaticResource Gold}" FontSize="16" FontWeight="SemiBold" Text="Your server computer" />
                 <TextBlock Style="{StaticResource Hint}" Text="Use your Linux or Windows server account, not Battle.net." />
                 <TextBlock Style="{StaticResource FormLabel}" Text="Operating system" />
-                <ComboBox Name="ServerPlatform" Width="340" HorizontalAlignment="Left" AutomationProperties.Name="Server operating system">
+                <ComboBox Name="ServerPlatform" Width="340" HorizontalAlignment="Left" SelectionChanged="StageServerPlatformChanged" AutomationProperties.Name="Server operating system">
                   <ComboBoxItem Content="Linux" IsSelected="True" /><ComboBoxItem Content="Windows" />
                 </ComboBox>
                 <TextBlock Style="{StaticResource FormLabel}" Text="Server IP or hostname" />
-                <TextBox Name="ServerHost" Width="510" HorizontalAlignment="Left" AutomationProperties.Name="Server address" />
+                <TextBox Name="ServerHost" Width="510" HorizontalAlignment="Left" TextChanged="StageServerIdentityChanged" AutomationProperties.Name="Server address" />
                 <TextBlock Style="{StaticResource FormLabel}" Text="Username on the server" />
-                <TextBox Name="ServerUser" Width="380" HorizontalAlignment="Left" AutomationProperties.Name="Server account username" />
+                <TextBox Name="ServerUser" Width="380" HorizontalAlignment="Left" TextChanged="StageServerIdentityChanged" AutomationProperties.Name="Server account username" />
                 <TextBlock Style="{StaticResource FormLabel}" Text="SSH port (normally 22)" />
-                <TextBox Name="ServerPort" Text="22" Width="140" HorizontalAlignment="Left" AutomationProperties.Name="SSH port" />
+                <TextBox Name="ServerPort" Text="22" Width="140" HorizontalAlignment="Left" TextChanged="StageServerIdentityChanged" AutomationProperties.Name="SSH port" />
               </StackPanel>
               <StackPanel Name="WizardIdentityPanel" Visibility="Collapsed">
                 <TextBlock Foreground="{StaticResource Gold}" FontSize="16" FontWeight="SemiBold" Text="Recognize your server" />
@@ -331,7 +331,7 @@
                 <TextBlock Style="{StaticResource FormLabel}" Text="Observed fingerprint" />
                 <TextBlock Name="WizardTrustedObserved" Foreground="{StaticResource Foreground}" TextWrapping="NoWrap" />
                 <TextBlock Style="{StaticResource FormLabel}" Text="Independently confirmed fingerprint" />
-                <TextBox Name="ServerFingerprint" AutomationProperties.Name="Independently verified host fingerprint" />
+                <TextBox Name="ServerFingerprint" TextChanged="StageServerIdentityChanged" AutomationProperties.Name="Independently verified host fingerprint" />
                 <CheckBox Name="WizardFingerprintConfirmed" Foreground="{StaticResource Foreground}" Content="I confirmed this key on the server console." />
                 <Button Content="Back to quick setup" Click="CloseFingerprintVerification" HorizontalAlignment="Left" Margin="0,10,0,0" />
               </StackPanel>
@@ -343,7 +343,7 @@
                 <TextBlock Style="{StaticResource FormLabel}" Margin="0,15,0,0" Text="Already have a private SSH key? (optional)" />
                 <DockPanel Width="620" LastChildFill="True" HorizontalAlignment="Left">
                   <Button Content="Browse..." DockPanel.Dock="Right" Click="BrowseSshKey" />
-                  <TextBox Name="ServerKeyPath" AutomationProperties.Name="Existing private SSH key path" />
+                  <TextBox Name="ServerKeyPath" TextChanged="StageServerIdentityChanged" AutomationProperties.Name="Existing private SSH key path" />
                 </DockPanel>
                 <TextBlock Style="{StaticResource Hint}" Text="Choose Continue to create and check your key, or use the existing key. Game files stay untouched." />
               </StackPanel>
@@ -460,7 +460,16 @@
                       Text="Edit the staging folder in the guided Prepare workspace step." />
                     <TextBlock Style="{StaticResource FormLabel}" Text="Linux sudo password (privileged actions only)" />
                     <PasswordBox Name="ServerSudoPassword" Background="{StaticResource Raised}" Foreground="White" Padding="6" />
-                    <Button Content="Stage selected verified package" Click="UploadServerPackage" HorizontalAlignment="Left" />
+                    <TextBlock Name="StagePackageReadinessText" Text="Download and verify a server package first."
+                               Foreground="{StaticResource Secondary}" TextWrapping="Wrap" FontSize="12"
+                               AutomationProperties.LiveSetting="Polite" Margin="0,6,0,6" />
+                    <WrapPanel>
+                      <Button Name="StagePackageButton" Content="Stage selected verified package"
+                              Click="UploadServerPackage" HorizontalAlignment="Left" IsEnabled="False"
+                              AutomationProperties.Name="Stage verified server package to private SSH folder with approval" />
+                      <Button Content="Find server packages" Click="OpenReleases" Margin="6,0,0,0"
+                              Style="{StaticResource QuietAction}" />
+                    </WrapPanel>
                     <TextBlock Style="{StaticResource FormLabel}" Text="Installed service" />
                     <ComboBox Name="ServerService" Width="210" HorizontalAlignment="Left">
                       <ComboBoxItem Content="worldserver" IsSelected="True" /><ComboBoxItem Content="bnetserver" />
