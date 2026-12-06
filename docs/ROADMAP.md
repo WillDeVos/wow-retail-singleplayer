@@ -58,7 +58,7 @@
 ### R175 — Nonsecret SSH failure guidance in the native launcher
 
 - **Substantive draft:** Existing first-party SSH wizard and embedded-console failures now use fixed error codes and safe next steps instead of printing raw exception strings that may contain connection or local key details. The messages cover rejected credentials, identity verification, timeouts, unreachable endpoints, missing or unreadable key files, local safety checks, transport failure, cancellation and unknown errors.
-- **Tests:** Synthetic C# exception doubles exercise 48 classifier assertions; 11 Python source-integration regressions check the real WPF error handlers do not echo `Exception.Message`. The R175 hosted source workflow passed at `a182b9c1ab55d3d704d513094f387c10d6cee048`; the full stacked CI is being rerun after updating an older wizard regression assertion to expect the sanitized category.
+- **Tested:** Synthetic C# exception doubles passed 48 classifier assertions; 11 Python source-integration regressions passed, and the full WPF Release build succeeded. All eight hosted workflows passed on final draft head `0b6325498ee7b0eeedf0563d1d056f7742e6cd86`: R175 `47630107317`, R168 `47630107283`, C++/docs `47630107265`, plus R170 `47630107228`, R171 `47630107408`, R172 `47630107323`, R173 `47630107242`, and R174 `47630107232`. The older wizard regression now asserts the safe category/guidance rather than raw exception text.
 - **Scope:** No SSH session, server, client, database, account, endpoint, or owner-controlled runner was accessed. The helper only formats exceptions from existing code.
 - **Still pending:** Final stacked Windows and C++/documentation workflow results at the updated draft head. No installed launcher or live-host acceptance is claimed.
 
