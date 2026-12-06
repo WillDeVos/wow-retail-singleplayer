@@ -36,8 +36,11 @@ class RecoveryUiContracts(unittest.TestCase):
                  CS.index("    private void CheckCompatibility(")]
         self.assertNotIn("ListCopies(dialog.FolderName).FirstOrDefault",block)
         self.assertIn("ApplyExplicitVerifiedCopy(_client.ReadReceipt(dialog.FolderName))",block)
-        self.assertIn("Confirm explicit client version change",block)
-        self.assertIn("MessageBoxButton.YesNo",block)
+        approval=CS[CS.index("    private bool ApplyExplicitVerifiedCopy("):
+                    CS.index("    private void FindExistingCopy(")]
+        self.assertIn("Confirm explicit client version change",approval)
+        self.assertIn("MessageBoxButton.YesNo",approval)
+        self.assertIn("VaultRecoveryPolicy.Decide(",approval)
 
     def test_both_user_selection_flows_share_policy(self):
         block=CS[CS.index("    private bool ApplyExplicitVerifiedCopy("):
