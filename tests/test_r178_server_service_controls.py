@@ -121,7 +121,9 @@ class R178OriginalServiceControls(unittest.TestCase):
         self.assertIn("checkedAt.Add(ServerServiceActionPolicy.StatusLifetime).AddSeconds(1)",PROBE)
         self.assertIn("bool ExpiredStatusBlocks",PROBE)
         self.assertIn("x.ExpiredStatusBlocks",PROBE)
-        self.assertIn("expired snapshot keeps read-only refresh",tests if False else (ROOT/"tests/r178-service-controls/Program.cs").read_text(encoding="utf-8"))
+        native=(ROOT/"tests/r178-service-controls/Program.cs").read_text(encoding="utf-8")
+        self.assertIn("expired snapshot keeps read-only refresh",native)
+        self.assertIn("expired snapshot gives an explicit refresh next step",native)
         self.assertIn("No connections",PROBE)
 
 if __name__=="__main__":
