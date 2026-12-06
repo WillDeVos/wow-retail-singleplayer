@@ -65,6 +65,12 @@ public static class BackupIntegrityLayoutProbe
                     window.RestoreDestination.Text=restore;
                     window.BackupArchive.Text=zip;
                     window.UpdateLayout();
+                    // The preceding density pass may have rewritten the
+                    // disposable receipt: build a fresh synthetic UI snapshot.
+                    info.Refresh();
+                    proof.Refresh();
+                    synthetic=new VerifiedBackupSnapshot(zip,hash,info.Length,
+                        info.LastWriteTimeUtc,proof.Length,proof.LastWriteTimeUtc,1,24);
                     var initial=window.VerifyBackupArchiveButton.IsEnabled
                         && !window.RestoreServerBackupButton.IsEnabled
                         && window.RestoreReadinessText.Text.Contains(
