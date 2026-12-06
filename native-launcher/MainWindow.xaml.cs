@@ -16,6 +16,9 @@ public partial class MainWindow : Window
     private readonly ReleaseClient _releasesClient = new();
     private readonly RemoteServer _remote = new();
     private readonly ServerBackups _backups = new();
+    private VerifiedBackupSnapshot? _verifiedBackup;
+    private CancellationTokenSource? _backupVerificationCancellation;
+    private bool _backupVerificationBusy;
     private readonly PlayerAccounts _accounts = new();
     private readonly LauncherSettings _settings = LocalSettings.Load();
     private ClientInspection? _inspection;
@@ -85,6 +88,7 @@ public partial class MainWindow : Window
         if (!skipStartup) Loaded += async (_,_) => await FirstLaunchAsync();
         Closing += (_,e) =>
         {
+            _backupVerificationCancellation?.Cancel();
             if(skipStartup) return;
             if (_copyCancellation!=null)
             {
@@ -2193,13 +2197,17 @@ public partial class MainWindow : Window
     private void BackupPathsChanged(object sender,TextChangedEventArgs e)
     {
         // WPF can fire TextChanged during InitializeComponent.
+        _verifiedBackup=null;
+        _backupVerificationCancellation?.Cancel();
         if (BackupReadinessText is not null && RestoreReadinessText is not null)
             RefreshBackupGuidance();
     }
 
     private void RefreshBackupGuidance()
     {
-        if (BackupReadinessText is null || RestoreReadinessText is null)
+        if (BackupReadinessText is null || RestoreReadinessText is null
+            || BackupVerificationText is null || VerifyBackupArchiveButton is null
+            || RestoreServerBackupButton is null)
             return;
         var protectedRoots=ProtectedClientBackupPaths();
         var backup=ServerBackupPreflight.Backup(
@@ -2208,9 +2216,23 @@ public partial class MainWindow : Window
             BackupArchive.Text,RestoreDestination.Text,
             LocalServerPath.Text,BackupFolder.Text,protectedRoots);
         BackupReadinessText.Text=(backup.Ready?"Ready: ":"Before backing up: ")+backup.Explanation;
-        RestoreReadinessText.Text=(restore.Ready?"Ready: ":"Before restoring: ")+restore.Explanation;
+        var verified=restore.Ready && ServerBackupArchiveVerifier.StillCurrent(
+            _verifiedBackup,BackupArchive.Text);
+        RestoreReadinessText.Text=verified
+            ? "Ready for confirmed restore: all ZIP files and original SHA-256 digests verified. The restore will recheck integrity and use a NEW folder."
+            : "Before restoring: "+(restore.Ready
+                ? "Choose Verify backup ZIP first. A matching .sha256 receipt alone is not proof of valid archive contents."
+                : restore.Explanation);
+        BackupVerificationText.Text=_backupVerificationBusy
+            ? "Verifying the complete backup; no files are being restored. Press Cancel verification to stop."
+            : verified && _verifiedBackup is not null
+                ? $"Verified {_verifiedBackup.FileCount} archive files ({_verifiedBackup.UncompressedBytes:N0} uncompressed bytes). No restore performed."
+                : "This backup has not been fully verified in this session.";
+        VerifyBackupArchiveButton.Content=_backupVerificationBusy
+            ? "Cancel verification" : "Verify backup ZIP";
+        VerifyBackupArchiveButton.IsEnabled=restore.Ready || _backupVerificationBusy;
         CreateServerBackupButton.IsEnabled=backup.Ready;
-        RestoreServerBackupButton.IsEnabled=restore.Ready;
+        RestoreServerBackupButton.IsEnabled=verified && !_backupVerificationBusy;
     }
 
     private async void CreateServerBackup(object sender,RoutedEventArgs e)
