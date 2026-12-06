@@ -20,16 +20,11 @@ public partial class MainWindow
         {
             var position=target.TranslatePoint(new Point(0,0),viewport);
             if(!double.IsFinite(position.Y))return;
-            const double breathingRoom=12;
-            var bottom=position.Y+target.ActualHeight;
-            var offset=viewport.VerticalOffset;
-            if(position.Y<breathingRoom)
-                viewport.ScrollToVerticalOffset(
-                    Math.Clamp(offset+position.Y-breathingRoom,0,viewport.ScrollableHeight));
-            else if(bottom>viewport.ViewportHeight-breathingRoom)
-                viewport.ScrollToVerticalOffset(
-                    Math.Clamp(offset+bottom-viewport.ViewportHeight+breathingRoom,
-                               0,viewport.ScrollableHeight));
+            var next=WoWRetailLauncher.Services.LauncherScrollPolicy.RevealOffset(
+                viewport.VerticalOffset,viewport.ViewportHeight,viewport.ScrollableHeight,
+                position.Y,target.ActualHeight);
+            if(Math.Abs(next-viewport.VerticalOffset)>=0.5)
+                viewport.ScrollToVerticalOffset(next);
         }
         catch(InvalidOperationException)
         {
