@@ -2263,6 +2263,82 @@ public partial class MainWindow : Window
         catch(Exception ex) { Fail("Server backup refused",ex); }
     }
 
+    // Explicit, cancellable, read-only full-archive preview. The actual
+    // restore repeats the checksum and archive checks after confirmation.
+    private async void VerifyBackupArchive(object sender,RoutedEventArgs e)
+    {
+        if (_backupVerificationBusy)
+        {
+            _backupVerificationCancellation?.Cancel();
+            return;
+        }
+        var initial=ServerBackupPreflight.Restore(BackupArchive.Text,
+            RestoreDestination.Text,LocalServerPath.Text,BackupFolder.Text,
+            ProtectedClientBackupPaths());
+        if (!initial.Ready)
+        {
+            BackupLog.Text="Verification refused: "+initial.Explanation;
+            RefreshBackupGuidance();
+            return;
+        }
+        var selectedZip=BackupArchive.Text;
+        using var cancellation=new CancellationTokenSource();
+        _backupVerificationCancellation=cancellation;
+        _backupVerificationBusy=true;
+        _verifiedBackup=null;
+        RefreshBackupGuidance();
+        try
+        {
+            var result=await ServerBackupArchiveVerifier.VerifyAsync(selectedZip,
+                cancellation.Token);
+            cancellation.Token.ThrowIfCancellationRequested();
+            var fresh=ServerBackupPreflight.Restore(BackupArchive.Text,
+                RestoreDestination.Text,LocalServerPath.Text,BackupFolder.Text,
+                ProtectedClientBackupPaths());
+            if (!fresh.Ready || !string.Equals(selectedZip,BackupArchive.Text,
+                    StringComparison.OrdinalIgnoreCase)
+                || !ServerBackupArchiveVerifier.StillCurrent(result,BackupArchive.Text))
+            {
+                BackupLog.Text="Backup selection or file changed during verification. "+
+                    "Choose Verify backup ZIP again.";
+                return;
+            }
+            _verifiedBackup=result;
+            BackupLog.Text=$"Verified {result.FileCount} backup files and every SHA-256 digest. "+
+                "No files were extracted, installed or activated.";
+        }
+        catch(OperationCanceledException)
+        {
+            BackupLog.Text="Backup verification cancelled. No restore was started.";
+        }
+        catch(InvalidDataException ex)
+        {
+            BackupLog.Text="Backup verification refused: "+ex.Message+
+                " No files were restored.";
+        }
+        catch(Exception ex) when (ex is IOException or UnauthorizedAccessException
+            or System.Security.SecurityException or JsonException)
+        {
+            BackupLog.Text="Cannot read or verify this private backup. "+
+                "Check the ZIP and matching receipt; no restore was started.";
+        }
+        finally
+        {
+            _backupVerificationBusy=false;
+            if(ReferenceEquals(_backupVerificationCancellation,cancellation))
+                _backupVerificationCancellation=null;
+            RefreshBackupGuidance();
+        }
+    }
+
+    // Only the hosted synthetic WPF probe supplies a fake verification
+    // receipt. Production verification is never bypassed by UI interaction.
+    internal void SetSyntheticVerifiedBackupForQa(VerifiedBackupSnapshot? snapshot)
+    {
+        _verifiedBackup=snapshot;
+        RefreshBackupGuidance();
+    }
+
     private async void RestoreServerBackup(object sender,RoutedEventArgs e)
     {
         var preflight=ServerBackupPreflight.Restore(BackupArchive.Text,
@@ -2274,11 +2350,31 @@ public partial class MainWindow : Window
             BackupLog.Text=preflight.Explanation;
             return;
         }
+        if (!ServerBackupArchiveVerifier.StillCurrent(_verifiedBackup,BackupArchive.Text))
+        {
+            _verifiedBackup=null;
+            BackupLog.Text="Verify this backup ZIP and all file digests before restoring.";
+            RefreshBackupGuidance();
+            return;
+        }
         if (MessageBox.Show(this,
             "Verify backup checksum, every ZIP entry and restore into a NEW EMPTY folder?\n"
             +"No running files, original data or existing database will be overwritten.",
             "Confirm isolated server restore",MessageBoxButton.YesNo,
             MessageBoxImage.Warning)!=MessageBoxResult.Yes) return;
+        // A dialog can change focus or paths. Recheck both the protected
+        // destination and the selected local archive before any disk write.
+        preflight=ServerBackupPreflight.Restore(BackupArchive.Text,
+            RestoreDestination.Text,LocalServerPath.Text,BackupFolder.Text,
+            ProtectedClientBackupPaths());
+        if (!preflight.Ready ||
+            !ServerBackupArchiveVerifier.StillCurrent(_verifiedBackup,BackupArchive.Text))
+        {
+            _verifiedBackup=null;
+            BackupLog.Text="Backup or destination changed. Verification must be repeated.";
+            RefreshBackupGuidance();
+            return;
+        }
         try
         {
             var progress=new Progress<string>(message=>BackupLog.Text=message);
