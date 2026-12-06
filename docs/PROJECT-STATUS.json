@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "as_of_date": "2026-12-02",
+  "as_of_date": "2026-12-06",
   "priority_order": [
     "native-launcher-usability",
     "client-copy-and-update-recovery",
@@ -810,14 +810,22 @@
     "confirm_and_recheck_before_remote_sftp_source": true,
     "remote_sftp_local_and_remote_sha256_checks_preserved": true,
     "native_original_csharp_synthetic_tests_defined": true,
-    "simulated_density_levels_defined": [100, 125, 150],
+    "simulated_density_levels_defined": [
+      100,
+      125,
+      150
+    ],
     "hosted_r177_native_tests_verified": true,
     "hosted_r177_wpf_layout_verified": true,
     "hosted_tested_original_source_sha": "2148df6c536fe81e6897bf7f307d80433daf67a7",
     "hosted_native_windows_qa_run": "https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/47642416677",
     "hosted_original_csharp_synthetic_checks_passed": 39,
     "hosted_python_regression_tests_passed": 81,
-    "hosted_wpf_simulated_density_levels_passed": [100, 125, 150],
+    "hosted_wpf_simulated_density_levels_passed": [
+      100,
+      125,
+      150
+    ],
     "all_nine_applicable_hosted_workflows_green_tested_sha": true,
     "installed_launcher_modified": false,
     "owner_client_vault_modified": false,
@@ -836,14 +844,22 @@
     "unknown_and_transitional_states_block_mutations": true,
     "mutation_result_not_assumed_without_fresh_status": true,
     "native_original_csharp_synthetic_tests_defined": true,
-    "real_wpf_synthetic_density_levels_defined": [100, 125, 150],
+    "real_wpf_synthetic_density_levels_defined": [
+      100,
+      125,
+      150
+    ],
     "hosted_r178_native_policy_verified": true,
     "hosted_r178_wpf_layout_verified": true,
     "hosted_tested_original_source_sha": "54dddc474440d02356330b38c63573636de0f718",
     "hosted_native_windows_qa_run": "https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/47644491097",
     "hosted_original_csharp_synthetic_checks_passed": 51,
     "hosted_python_regression_tests_passed": 99,
-    "hosted_real_wpf_simulated_density_levels_passed": [100, 125, 150],
+    "hosted_real_wpf_simulated_density_levels_passed": [
+      100,
+      125,
+      150
+    ],
     "all_ten_applicable_hosted_workflows_green_tested_sha": true,
     "installed_launcher_modified": false,
     "owner_client_vault_modified": false,
@@ -903,5 +919,55 @@
     "full_wpf_release_build_passed": true,
     "hosted_workflows_use_github_runners_only": true,
     "owner_client_files_changed": false
+  },
+  "r182_native_launcher": {
+    "evidence_date": "2026-12-06",
+    "source_commit": "916b7e891fbd26b44e80d7635cc93ea818cbdf18",
+    "first_party_touch_safe_notices": true,
+    "deterministic_controller_combo_selection": true,
+    "read_only_streaming_host_readiness": true,
+    "dedicated_r182_hosted_workflow_passed": true,
+    "dedicated_r182_hosted_workflow_run": 47659935926,
+    "dedicated_r182_python_source_tests_passed": 113,
+    "dedicated_r181_and_r182_compiled_policy_checks_passed": 72,
+    "native_wpf_release_publish_passed": true,
+    "simulated_native_wpf_scenarios_passed": 10,
+    "broader_stacked_ci_failures_detected": true,
+    "broader_stacked_ci_all_green": false,
+    "client_or_server_or_provider_changed": false,
+    "installed_launcher_updated": false,
+    "gameplay_or_client_compatibility_verified": false
+  },
+  "r183_ci_recovery": {
+    "evidence_date": "2026-12-06",
+    "based_on_r182_source_commit": "916b7e891fbd26b44e80d7635cc93ea818cbdf18",
+    "r171_compact_viewport_root_cause_measured": true,
+    "r171_150_percent_panel_bottom_dip": 485,
+    "r171_150_percent_available_height_dip": 487,
+    "compact_preserved_copy_list_height_source": true,
+    "r171_layout_report_emitted_before_exit_code_check": true,
+    "synthetic_windows_path_assertion_normalized_only_in_test": true,
+    "generated_database_config_changed": false,
+    "hosted_validation_pending": false,
+    "full_stacked_ci_verified": true,
+    "client_server_provider_or_owner_device_changed": false,
+    "compatibility_or_gameplay_claimed": false,
+    "windows_posix_mode_bits_not_misread_as_acl": true,
+    "posix_owner_only_0600_test_preserved": true,
+    "tested_source_commit": "27fb2bf971cfff22be81688eec44efeca262080e",
+    "hosted_workflows_green": 5,
+    "r171_vault_recovery_run": 47687549945,
+    "cpp_windows_ubuntu_docs_run": 47687549950,
+    "r182_notices_combo_run": 47687549968,
+    "r181_touch_approval_run": 47687549983,
+    "r180_gamepad_streaming_run": 47687549947,
+    "r171_python_regressions_passed": 31,
+    "r171_native_csharp_policy_assertions_passed": 15,
+    "r171_wpf_simulated_density_levels_passed": [
+      100,
+      125,
+      150
+    ],
+    "all_r183_applicable_workflows_success": true
   }
 }

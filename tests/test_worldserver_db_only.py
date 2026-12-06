@@ -1,6 +1,7 @@
 """R42 source-pinned original worldserver database-only acceptance regressions."""
 from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
+import os
 import tempfile
 import unittest
 
@@ -37,8 +38,15 @@ class OriginalWorldserverOnlyTests(unittest.TestCase):
             self.assertIn("wowrs_world_46818719025", configured)
             self.assertIn('BindIP = "127.0.0.1"', configured)
             self.assertIn("Console.Enable = 0", configured)
-            self.assertIn(".;/var/lib/mysql/wowrs-fourdb-fixture/mysql.sock;root;", configured)
-            self.assertEqual(output.stat().st_mode & 0o777, 0o600)
+            # Path rendering is platform-specific; the fixture models a Unix socket,
+            # while Windows pathlib correctly serializes backslashes in this config.
+            normalized_configured = configured.replace("\\", "/")
+            self.assertIn(".;/var/lib/mysql/wowrs-fourdb-fixture/mysql.sock;root;", normalized_configured)
+            if os.name == "nt":
+                # Windows st_mode doesn't expose POSIX ACL permissions.
+                self.assertTrue(output.is_file())
+            else:
+                self.assertEqual(output.stat().st_mode & 0o777, 0o600)
 
     def test_missing_duplicate_or_malicious_template_fails_closed(self):
         keys, value = self.config_fixture()
