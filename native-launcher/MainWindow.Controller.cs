@@ -51,7 +51,7 @@ public partial class MainWindow
             _padTimer.Start();
         };
         Closed+=(_,_)=>_padTimer?.Stop();
-        Deactivated+=(_,_)=>{ _padPolicy.Reset(); _controllerFocusedButton=null; };
+        Deactivated+=(_,_)=>{ _padPolicy.Reset(); _controllerFocusedButton=null; _controllerFocusedControl=null; _controllerOpenedCombo=null; };
     }
 
     private void RememberWorkspaceChange(object sender,SelectionChangedEventArgs e)
@@ -62,6 +62,8 @@ public partial class MainWindow
         if(!_navigatingBack) _workspaceBackStack.Push(_trackedWorkspace);
         _trackedWorkspace=current;
         _controllerFocusedButton=null;
+        _controllerFocusedControl=null;
+        _controllerOpenedCombo=null;
     }
 
     private void PollController(object? sender,EventArgs e)
@@ -99,11 +101,31 @@ public partial class MainWindow
         catch(BadImageFormatException){_padTimer?.Stop();}
     }
 
+    // Shared read-only XInput sampling used by modal approval's own timer.
+    // The main timer cannot act while this window is inactive.
+    internal static bool TryReadDialogPad(out uint slot,out ushort buttons)
+    {
+        for(uint i=0;i<4;i++)
+            if(XInputGetState(i,out var current)==0)
+            {slot=i;buttons=current.Gamepad.Buttons;return true;}
+        slot=0;buttons=0;return false;
+    }
+
+    private ContextMenu? _controllerMenu;
+    private Control? _controllerFocusedControl;
+    private ComboBox? _controllerOpenedCombo;
+
     private bool IsUsableControllerButton(Button button) =>
         button.IsVisible && button.IsEnabled && button.Focusable
         && button.ActualHeight>=1 && button.ActualWidth>=1
         && (AllTasksOverlay.Visibility!=Visibility.Visible
             || IsWithin(button,AllTasksOverlay));
+
+    private bool IsUsableControllerControl(Control c) =>
+        c.IsVisible && c.IsEnabled && c.Focusable && c.ActualHeight>=1
+        && c.ActualWidth>=1 && c is not TextBox {IsReadOnly:true}
+        && (AllTasksOverlay.Visibility!=Visibility.Visible
+            || IsWithin(c,AllTasksOverlay));
 
     private static bool IsWithin(DependencyObject child,DependencyObject ancestor)
     {
@@ -112,53 +134,130 @@ public partial class MainWindow
         return false;
     }
 
-    private static IEnumerable<Button> WalkButtons(DependencyObject root)
+    private static IEnumerable<Control> WalkInteractiveControls(DependencyObject root)
     {
-        if(root is Button button) yield return button;
+        if(root is Button or TextBox or PasswordBox or ComboBox or CheckBox
+            or ListBox or ListView)
+        {
+            yield return (Control)root;
+            yield break; // Do not navigate through template toggle buttons or list items.
+        }
         for(var i=0;i<VisualTreeHelper.GetChildrenCount(root);i++)
-            foreach(var b in WalkButtons(VisualTreeHelper.GetChild(root,i)))
-                yield return b;
+            foreach(var child in WalkInteractiveControls(VisualTreeHelper.GetChild(root,i)))
+                yield return child;
+    }
+
+    private bool ApplyControllerMenu(LauncherPadAction action)
+    {
+        if(_controllerMenu is not {IsOpen:true} menu)return false;
+        var entries=menu.Items.OfType<MenuItem>().Where(i=>i.IsEnabled
+            && i.Visibility==Visibility.Visible).ToArray();
+        if(action==LauncherPadAction.Back)
+        {
+            menu.IsOpen=false;NavTools.Focus();return true;
+        }
+        if(entries.Length==0)return true;
+        var index=Array.FindIndex(entries,i=>ReferenceEquals(Keyboard.FocusedElement,i));
+        if(action is LauncherPadAction.Down or LauncherPadAction.Right)
+            index=(index+1)%entries.Length;
+        else if(action is LauncherPadAction.Up or LauncherPadAction.Left)
+            index=index<0?entries.Length-1:(index-1+entries.Length)%entries.Length;
+        else if(action==LauncherPadAction.Activate)
+        {
+            if(index>=0)
+            {
+                menu.IsOpen=false;
+                entries[index].RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent,entries[index]));
+            }
+            return true;
+        }
+        if(index>=0){entries[index].Focus();Keyboard.Focus(entries[index]);}
+        return true;
     }
 
     private void ApplyControllerAction(LauncherPadAction action)
     {
+        if(ApplyControllerMenu(action))return;
         if(action==LauncherPadAction.Back)
         {
-            HandleControllerBack();
-            return;
+            // In an offscreen/remote WPF session the ComboBox popup may close
+            // asynchronously on focus loss. Consume this B press anyway, so
+            // it can never accidentally navigate out of a server form.
+            if(_controllerOpenedCombo is { } dropdown)
+            {
+                dropdown.IsDropDownOpen=false;
+                _controllerOpenedCombo=null;
+                dropdown.Focus();
+                return;
+            }
+            if(_controllerFocusedControl is ComboBox {IsDropDownOpen:true} opened)
+            {opened.IsDropDownOpen=false;return;}
+            HandleControllerBack();return;
         }
         var root=AllTasksOverlay.Visibility==Visibility.Visible
             ?(DependencyObject)AllTasksOverlay:WorkbenchRoot;
-        var buttons=WalkButtons(root).Where(IsUsableControllerButton).ToArray();
-        var chosen=(_controllerFocusedButton is not null
-            && buttons.Contains(_controllerFocusedButton))
-            ?_controllerFocusedButton:Keyboard.FocusedElement as Button;
-        if(chosen is null || !buttons.Contains(chosen)) chosen=null;
+        var controls=WalkInteractiveControls(root).Where(IsUsableControllerControl).ToArray();
+        Control? selected=(_controllerFocusedControl is not null
+            && controls.Contains(_controllerFocusedControl))
+            ?_controllerFocusedControl:Keyboard.FocusedElement as Control;
+        if(selected is null || !controls.Contains(selected))selected=null;
         if(action==LauncherPadAction.Activate)
         {
+            var chosen=selected as Button;
             if(chosen is not null && IsUsableControllerButton(chosen))
-            {
-                // Use the original WPF Click route, including existing validation,
-                // confirmation and fail-closed service/backup policy.
                 chosen.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent,chosen));
+            else if(selected is CheckBox checkbox)
+                checkbox.IsChecked=checkbox.IsChecked!=true;
+            else if(selected is ComboBox combo)
+            {
+                var opening=!combo.IsDropDownOpen;
+                _controllerOpenedCombo=opening?combo:null;
+                combo.IsDropDownOpen=opening;
             }
+            else if(selected is TextBox or PasswordBox)
+                OpenTouchKeyboard(this,new RoutedEventArgs());
             return;
         }
         if(action is not (LauncherPadAction.Up or LauncherPadAction.Down
-            or LauncherPadAction.Left or LauncherPadAction.Right))
-            return;
-        var points=buttons.Select(b =>
+            or LauncherPadAction.Left or LauncherPadAction.Right))return;
+        if(selected is ComboBox {IsDropDownOpen:true} expanded
+            && action is LauncherPadAction.Up or LauncherPadAction.Down)
         {
-            var middle=b.TranslatePoint(new Point(b.ActualWidth/2,b.ActualHeight/2),WorkbenchRoot);
-            return new LauncherFocusTarget(middle.X,middle.Y,true);
+            if(expanded.Items.Count>0)
+                expanded.SelectedIndex=Math.Clamp(expanded.SelectedIndex+
+                    (action==LauncherPadAction.Down?1:-1),0,expanded.Items.Count-1);
+            return;
+        }
+        if(selected is ListBox list
+            && action is LauncherPadAction.Up or LauncherPadAction.Down)
+        {
+            if(list.Items.Count>0)
+                list.SelectedIndex=Math.Clamp(list.SelectedIndex+
+                    (action==LauncherPadAction.Down?1:-1),0,list.Items.Count-1);
+            return;
+        }
+        if(selected is ListView view
+            && action is LauncherPadAction.Up or LauncherPadAction.Down)
+        {
+            if(view.Items.Count>0)
+                view.SelectedIndex=Math.Clamp(view.SelectedIndex+
+                    (action==LauncherPadAction.Down?1:-1),0,view.Items.Count-1);
+            return;
+        }
+        var points=controls.Select(c=>
+        {
+            var p=c.TranslatePoint(new Point(c.ActualWidth/2,c.ActualHeight/2),WorkbenchRoot);
+            return new LauncherFocusTarget(p.X,p.Y,true);
         }).ToArray();
-        var current=chosen is null?-1:Array.IndexOf(buttons,chosen);
-        var next=LauncherPadPolicy.ChooseNext(points,current,action);
+        var next=LauncherPadPolicy.ChooseNext(points,
+            selected is null?-1:Array.IndexOf(controls,selected),action);
         if(next>=0)
         {
-            _controllerFocusedButton=buttons[next];
-            buttons[next].Focus();
-            Keyboard.Focus(buttons[next]);
+            if(!ReferenceEquals(controls[next],_controllerOpenedCombo))
+                _controllerOpenedCombo=null;
+            _controllerFocusedControl=controls[next];
+            _controllerFocusedButton=controls[next] as Button;
+            controls[next].Focus();Keyboard.Focus(controls[next]);
         }
     }
 
@@ -168,6 +267,7 @@ public partial class MainWindow
         {
             CloseTaskHub(this,new RoutedEventArgs());
             _controllerFocusedButton=AllTasksButton;
+            _controllerFocusedControl=AllTasksButton;
             return;
         }
         if(MainTabs.SelectedItem==ServersTab)
@@ -192,6 +292,14 @@ public partial class MainWindow
     // a game installation, SSH, network, streaming providers or profile writes.
     internal void ControllerActionForQa(LauncherPadAction action)=>ApplyControllerAction(action);
     internal string? ControllerFocusedNameForQa=>_controllerFocusedButton?.Name;
+    internal string? ControllerFocusedControlNameForQa=>_controllerFocusedControl?.Name;
+    internal bool ControllerComboPendingForQa=>_controllerOpenedCombo is not null;
+    internal void SetControllerFocusForQa(Control control)
+    {
+        _controllerOpenedCombo=null;
+        _controllerFocusedControl=control;_controllerFocusedButton=control as Button;
+        control.Focus();Keyboard.Focus(control);
+    }
     internal void ResetControllerHistoryForQa()
     {
         _workspaceBackStack.Clear();

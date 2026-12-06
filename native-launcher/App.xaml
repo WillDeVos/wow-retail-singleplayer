@@ -66,6 +66,31 @@
       <Setter Property="CaretBrush" Value="White"/>
       <Setter Property="BorderThickness" Value="1"/>
       <Setter Property="BorderBrush" Value="#50647B"/>
+      <Style.Triggers>
+        <Trigger Property="IsKeyboardFocused" Value="True">
+          <Setter Property="BorderBrush" Value="{StaticResource Gold}"/>
+          <Setter Property="BorderThickness" Value="3"/>
+        </Trigger>
+      </Style.Triggers>
+    </Style>
+    <Style TargetType="PasswordBox">
+      <Setter Property="MinHeight" Value="44"/>
+      <Setter Property="Padding" Value="11,8"/>
+      <Setter Property="Margin" Value="0,5,0,9"/>
+      <Setter Property="Background" Value="{StaticResource Raised}"/>
+      <Setter Property="Foreground" Value="{StaticResource Foreground}"/>
+      <Setter Property="BorderBrush" Value="#50647B"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Style.Triggers>
+        <Trigger Property="IsKeyboardFocused" Value="True">
+          <Setter Property="BorderBrush" Value="{StaticResource Gold}"/>
+          <Setter Property="BorderThickness" Value="3"/>
+        </Trigger>
+      </Style.Triggers>
+    </Style>
+    <Style TargetType="CheckBox">
+      <Setter Property="MinHeight" Value="44"/>
+      <Setter Property="Padding" Value="8,6"/>
     </Style>
     <!-- Explicit dark popup and selection rendering. WPF default theme brushes
          plus the app's implicit white TextBlock style previously caused white-on-white. -->
@@ -231,6 +256,7 @@
       </Setter>
     </Style>
     <Style TargetType="ListBoxItem">
+      <Setter Property="MinHeight" Value="44"/>
       <Setter Property="Foreground" Value="{StaticResource Foreground}"/>
       <Setter Property="Padding" Value="5"/>
       <Setter Property="Background" Value="Transparent"/>
@@ -253,6 +279,7 @@
       </Setter>
     </Style>
     <Style TargetType="ListViewItem">
+      <Setter Property="MinHeight" Value="44"/>
       <Setter Property="Foreground" Value="{StaticResource Foreground}"/>
       <Setter Property="Background" Value="Transparent"/>
       <Setter Property="Padding" Value="5"/>

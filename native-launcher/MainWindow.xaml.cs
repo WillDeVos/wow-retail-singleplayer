@@ -64,6 +64,7 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         InitializeControllerNavigation(skipStartup);
+        InitializeTouchEntry();
         SettingsVersionLabel.Text="Native launcher version: "+LauncherConstants.AppVersion;
         OriginalPath.Text = _settings.OriginalRetailRoot;
         CopyDestination.Text = _settings.CopiesDirectory;
@@ -89,7 +90,7 @@ public partial class MainWindow : Window
             if(skipStartup) return;
             if (_copyCancellation!=null)
             {
-                if (MessageBox.Show(this,
+                if (ConfirmApproval(
                     "A client copy is in progress. Stop and keep its resumable files?",
                     "Preserve your progress", MessageBoxButton.YesNo, MessageBoxImage.Question)
                     != MessageBoxResult.Yes)
@@ -148,11 +149,12 @@ public partial class MainWindow : Window
                 (Brush)Application.Current.Resources["Foreground"];
         }
     }
-    private static void ShowMenu(Button button)
+    private void ShowMenu(Button button)
     {
         if(button.ContextMenu is not { } menu) return;
         menu.PlacementTarget=button;
         menu.Placement=System.Windows.Controls.Primitives.PlacementMode.Bottom;
+        _controllerMenu=menu;
         menu.IsOpen=true;
     }
     private void OpenToolsMenu(object sender,RoutedEventArgs e)=>ShowMenu(NavTools);
@@ -316,6 +318,32 @@ public partial class MainWindow : Window
     {
         Status(title+": "+ex.Message);
         MessageBox.Show(this,ex.Message,title,MessageBoxButton.OK,MessageBoxImage.Warning);
+    }
+
+    private MessageBoxResult ConfirmApproval(string question,string heading,
+        MessageBoxButton buttons,MessageBoxImage image)
+    {
+        if(buttons!=MessageBoxButton.YesNo)
+            throw new InvalidOperationException("Unsupported native approval type.");
+        return LauncherApprovalDialog.Ask(this,question,heading);
+    }
+
+    private void BrowseStreamingAppList(object sender,RoutedEventArgs e)
+    {
+        var provider=(StreamingProvider.SelectedItem as ComboBoxItem)?.Content?.ToString()
+            ??"Sunshine";
+        var dialog=new OpenFileDialog
+        {
+            Title="Read existing "+provider+" apps.json (no changes)",
+            Filter="Streaming app list (apps.json)|apps.json",FileName="apps.json",
+            CheckFileExists=true,CheckPathExists=true,Multiselect=false,
+            RestoreDirectory=true
+        };
+        if(dialog.ShowDialog(this)!=true)return;
+        var result=StreamingHostDiscovery.ScanSelected(provider,dialog.FileName,
+            Environment.ProcessPath??string.Empty);
+        StreamingDiscoveryStatus.Text=provider+": "+result.State+" — "+result.Guidance;
+        Status("Selected streaming app list inspected read-only; no provider changes.");
     }
 
     private void CheckStreamingEntries(object sender,RoutedEventArgs e)
@@ -695,7 +723,7 @@ public partial class MainWindow : Window
             var previous=Path.GetFileName(_settings.SelectedClientCopy.TrimEnd(
                 Path.DirectorySeparatorChar,Path.AltDirectorySeparatorChar));
             var selected=Path.GetFileName(receipt!.CopyRoot);
-            if (MessageBox.Show(this,
+            if (ConfirmApproval(
                 "Saved selection: "+previous+"\n"
                 +"New selection: "+selected+"\n\n"
                 +"Switch to this verified copy? Your other preserved versions will not "
@@ -785,7 +813,7 @@ public partial class MainWindow : Window
                 if (!space.EnoughSpace)
                     throw new InvalidOperationException("Not enough disk space for the whole game and a safe reserve.");
                 target=ClientManager.NewCopyPath(plan,folder);
-                if (MessageBox.Show(this,
+                if (ConfirmApproval(
                     $"Original (never modified):\n{plan.OriginalRoot}\n\n"+
                     $"Your independent playable copy:\n{target}\n\n"+
                     $"Game: {GiB(plan.TotalBytes)}  Free: {GiB(space.FreeBytes)}  "+
@@ -1106,7 +1134,7 @@ public partial class MainWindow : Window
                     MessageBoxButton.OK,MessageBoxImage.Information);
                 return;
             }
-            var answer=MessageBox.Show(this,
+            var answer=ConfirmApproval(
                 $"Installed launcher: {LauncherConstants.AppVersion}\n"
                 +$"Available verified update: {update.Release.Tag}\n\n"
                 +"Download and SHA-256 verify the new Windows launcher, then install it?\n"
@@ -1770,7 +1798,7 @@ public partial class MainWindow : Window
                 SetWizardStep(5);
                 return;
             }
-            if(MessageBox.Show(this,
+            if(ConfirmApproval(
                 "Prepare only the private staging folder '"+profile.RemoteDirectory+
                 "' on "+profile.Host+"?\n\n"+
                 "Running server files and databases stay untouched. "+
@@ -1830,7 +1858,7 @@ public partial class MainWindow : Window
                 throw new InvalidOperationException("A private key is already configured. Test it first, "
                     +"or clear the key path to create a fresh dedicated launcher key.");
             var firstUse=_settings.ServerHostTrustMethod=="explicit-trust-on-first-use";
-            if (MessageBox.Show(this,
+            if (ConfirmApproval(
                 firstUse
                 ? "You chose trust on first use for this private server. A network impersonator present now could capture your SSH password. The launcher will pin the observed SHA256 host key for all future connections.\n\nContinue with one-time password sign-in to "+target.Host+"?"
                 : "This host key was independently verified. Connect to "+target.Host+" with its pinned SHA256 fingerprint?",
@@ -1957,7 +1985,7 @@ public partial class MainWindow : Window
             return;
         }
         // No remote call before explicit, per-package player confirmation.
-        if (MessageBox.Show(this,
+        if (ConfirmApproval(
             "Verified downloaded package: "+_stagedAsset.Name+"\n"
             +"Target platform: "+Platform(ServerPlatform)+"\n"
             +"Remote staging folder: "+ServerStaging.Text.Trim()+"\n\n"
@@ -2072,7 +2100,7 @@ public partial class MainWindow : Window
         var name=SelectedService();
         var platform=Platform(ServerPlatform);
         var systemScope=UseSystemSudo.IsChecked==true;
-        if(action!="status" && MessageBox.Show(this,
+        if(action!="status" && ConfirmApproval(
             "Request "+action.ToUpperInvariant()+" for "+name+
             " on the currently verified "+platform+" SSH server?\n"+
             "Your previous read-only status check indicated "+
@@ -2235,7 +2263,7 @@ public partial class MainWindow : Window
             BackupLog.Text=preflight.Explanation;
             return;
         }
-        if (MessageBox.Show(this,
+        if (ConfirmApproval(
             "Create a private backup of the selected server FILES and configurations?\n"
             +"SQL databases are NOT included; use a separate database backup. "
             +"Configuration files may contain secrets; keep the backup private.",
@@ -2264,7 +2292,7 @@ public partial class MainWindow : Window
             BackupLog.Text=preflight.Explanation;
             return;
         }
-        if (MessageBox.Show(this,
+        if (ConfirmApproval(
             "Verify backup checksum, every ZIP entry and restore into a NEW EMPTY folder?\n"
             +"No running files, original data or existing database will be overwritten.",
             "Confirm isolated server restore",MessageBoxButton.YesNo,
@@ -2281,7 +2309,7 @@ public partial class MainWindow : Window
 
     private async void BackupRemoteDatabases(object sender,RoutedEventArgs e)
     {
-        if (MessageBox.Show(this,
+        if (ConfirmApproval(
             "Back up the four TrinityCore MySQL schemas (auth, characters, world, hotfixes) "
             +"on the configured Linux server?\n\n"
             +"The host must have mysqldump and an owner-created, restricted "
@@ -2304,7 +2332,7 @@ public partial class MainWindow : Window
 
     private async void CreateAccount(object sender,RoutedEventArgs e)
     {
-        if (MessageBox.Show(this,
+        if (ConfirmApproval(
             "Create player "+PlayerUsername.Text+" using your restricted SOAP administrator?\n"
             +"The player password is sent only to server loopback (or inside verified SSH), "
             +"and is never written to disk.",
@@ -2322,7 +2350,7 @@ public partial class MainWindow : Window
 
     private async void ResetAccount(object sender,RoutedEventArgs e)
     {
-        if (MessageBox.Show(this,
+        if (ConfirmApproval(
             "Reset password for player "+PlayerUsername.Text+"?\n"
             +"This action changes that player's server account and cannot be undone without another reset.",
             "Confirm player password reset",MessageBoxButton.YesNo,

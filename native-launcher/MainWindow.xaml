@@ -42,6 +42,10 @@
      <TextBlock FontSize="12" Foreground="{StaticResource Secondary}" Text="Your game • Your server • Your control center" />
     </StackPanel>
     <WrapPanel Grid.Column="1" VerticalAlignment="Center">
+     <Button Name="TouchKeyboardButton" Content="Touch keyboard" Click="OpenTouchKeyboard"
+             Style="{StaticResource QuietAction}"
+             ToolTip="Open Windows On-Screen Keyboard for the selected text field"
+             AutomationProperties.Name="Open touch keyboard for selected text or password field" />
      <Button Name="AllTasksButton" Content="All tasks   Ctrl+K" Click="OpenTaskHub"
              Style="{StaticResource QuietAction}"
              ToolTip="Find client, server, updates, backups, accounts, tools and settings in one place."
@@ -598,9 +602,18 @@
               a production server/database without a separately verified recovery route.
             </TextBlock>
             <TextBlock Margin="0,15,0,7" FontWeight="SemiBold">Streaming application entries</TextBlock>
-            <Button Content="Check Apollo / Sunshine entries (read-only)"
-                    HorizontalAlignment="Left" Click="CheckStreamingEntries"
-                    AutomationProperties.Name="Inspect local streaming launcher entries without changing them" />
+            <TextBlock Text="Custom Apollo / Sunshine application list" Margin="0,4,0,2"/>
+            <ComboBox Name="StreamingProvider" Width="175" HorizontalAlignment="Left">
+              <ComboBoxItem Content="Apollo"/><ComboBoxItem Content="Sunshine" IsSelected="True"/>
+            </ComboBox>
+            <WrapPanel>
+              <Button Content="Check default entries (read-only)"
+                      HorizontalAlignment="Left" Click="CheckStreamingEntries"
+                      AutomationProperties.Name="Inspect default Apollo and Sunshine entries without changes"/>
+              <Button Content="Choose apps.json (read-only)" Click="BrowseStreamingAppList"
+                      HorizontalAlignment="Left"
+                      AutomationProperties.Name="Choose a streaming app list for read-only inspection"/>
+            </WrapPanel>
             <TextBlock Name="StreamingDiscoveryStatus" Foreground="{StaticResource Secondary}"
                        TextWrapping="Wrap" FontSize="12"
                        Text="No streaming providers inspected yet. This does not start or configure them." />

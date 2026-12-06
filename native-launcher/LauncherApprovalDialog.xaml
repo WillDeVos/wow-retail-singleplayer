@@ -1,0 +1,33 @@
+<Window x:Class="WoWRetailLauncher.LauncherApprovalDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Width="760" MinWidth="520" MaxWidth="900" MaxHeight="620"
+        SizeToContent="Height" ResizeMode="NoResize" ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner" WindowStyle="SingleBorderWindow"
+        KeyDown="ApprovalKeyDown" Loaded="ApprovalLoaded" Closed="ApprovalClosed"
+        Background="{StaticResource WindowBackground}" Foreground="{StaticResource Foreground}">
+  <Border Background="{StaticResource Surface}" BorderBrush="{StaticResource Gold}"
+          BorderThickness="2" CornerRadius="10" Padding="22" Margin="8">
+    <Grid>
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+      </Grid.RowDefinitions>
+      <TextBlock Name="ApprovalHeading" Grid.Row="0" FontSize="21" FontWeight="SemiBold"
+                 Foreground="{StaticResource Gold}" TextWrapping="Wrap"/>
+      <ScrollViewer Grid.Row="1" MaxHeight="330" Margin="0,14,0,20"
+                    HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+        <TextBlock Name="ApprovalDescription" FontSize="15" TextWrapping="Wrap"/>
+      </ScrollViewer>
+      <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right">
+        <Button Name="RejectApprovalButton" Content="No / B / Esc — Cancel"
+                IsDefault="True" IsCancel="True" MinWidth="190" MinHeight="52"
+                AutomationProperties.Name="No, cancel this operation"
+                Click="RejectClick" Background="#405670" Foreground="White"/>
+        <Button Name="AcceptApprovalButton" Content="Yes / A — Confirm"
+                MinWidth="170" MinHeight="52"
+                AutomationProperties.Name="Yes, confirm after reviewing"
+                Click="AcceptClick"/>
+      </StackPanel>
+    </Grid>
+  </Border>
+</Window>

@@ -32,7 +32,7 @@ public static class LauncherControllerLayoutProbe
                 window.OpenTaskHubForQa();
                 window.UpdateLayout();
                 window.ControllerActionForQa(LauncherPadAction.Down);
-                var focused=window.ControllerFocusedNameForQa;
+                var focused=window.ControllerFocusedControlNameForQa;
                 var visual=focused is not null &&
                     window.AllTasksOverlay.IsVisible;
                 window.ControllerActionForQa(LauncherPadAction.Back);
@@ -40,6 +40,9 @@ public static class LauncherControllerLayoutProbe
                 window.OpenTaskHubForQa();
                 window.UpdateLayout();
                 window.ControllerActionForQa(LauncherPadAction.Down);
+                // The expanded controller traversal includes the task-hub
+                // TextBox; explicitly choose Close to verify original WPF Click.
+                window.SetControllerFocusForQa(window.HubCloseButton);
                 var onClose=window.ControllerFocusedNameForQa=="HubCloseButton";
                 window.ControllerActionForQa(LauncherPadAction.Activate);
                 var activated=onClose && !window.AllTasksOverlay.IsVisible;

@@ -37,7 +37,9 @@ class R173BackupGuidance(unittest.TestCase):
         self.assertIn("ServerBackupPreflight.Backup(",source)
         self.assertIn("ServerBackupPreflight.Restore(",source)
         self.assertIn("if (!preflight.Ready)",source)
-        self.assertLess(source.index("if (!preflight.Ready)"),source.index("MessageBox.Show(this,"))
+        self.assertLess(source.index("if (!preflight.Ready)"),source.index("ConfirmApproval("))
+        self.assertIn("MessageBoxButton.YesNo",source)
+        self.assertNotIn("MessageBox.Show(this,",source)
         self.assertIn("_backups.BackupAsync(",source)
         self.assertIn("_backups.RestoreToNewFolderAsync(",source)
 

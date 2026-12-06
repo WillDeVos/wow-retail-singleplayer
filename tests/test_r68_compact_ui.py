@@ -65,9 +65,11 @@ class R68CompactUI(unittest.TestCase):
   self.assertEqual(len(tabs),8)
   for tab in tabs:
    self.assertFalse(any(x.tag==NS+"ScrollViewer" for x in tab.iter()),tab.get("Header"))
-  # R172 adds exactly three bounded controls: open hub, close hub and one
-  # reusable task-card template, without adding a ninth page or sidebar item.
-  self.assertLessEqual(UI.count("<Button"),75)
+  # R181 adds an explicit touch keyboard and selected read-only apps.json
+  # inspection; existing eight-panel compact/no-scroll constraint remains.
+  self.assertLessEqual(UI.count("<Button"),78)
+  self.assertIn('Name="TouchKeyboardButton"',UI)
+  self.assertIn('Click="BrowseStreamingAppList"',UI)
   self.assertIn('Name="OverviewWorkspace"',UI)
   self.assertIn('borderBottom<=grid.ActualHeight+1',LAYOUT)
  def test_menus_use_actual_dark_popup_theme(self):
