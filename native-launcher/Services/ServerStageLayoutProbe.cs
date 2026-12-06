@@ -62,8 +62,8 @@ public static class ServerStageLayoutProbe
                     && window.StagePackageReadinessText.Text.Contains(
                         "server",StringComparison.OrdinalIgnoreCase);
                 scenarios.Add(new(scale,visible,ready,missing,unauthenticated,
-                    mismatch,!window.ServersTab.Content
-                        .GetType().IsSubclassOf(typeof(ScrollViewer))));
+                    mismatch,window.ServersTab.Content is Grid root
+                        && !root.Children.OfType<ScrollViewer>().Any()));
             }
             finally {window.Close();}
         }
