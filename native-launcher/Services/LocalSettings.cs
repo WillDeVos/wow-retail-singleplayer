@@ -7,7 +7,7 @@ public static class LocalSettings
 {
     public static string Home => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "WoW-Retail-Singleplayer");
+        LauncherRuntimeChannel.DataDirectoryName);
     public static string FilePath => Path.Combine(Home, "native-launcher-settings.json");
     private static readonly JsonSerializerOptions Json = new() { WriteIndented = true };
 

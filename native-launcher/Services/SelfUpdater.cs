@@ -41,6 +41,9 @@ public static class SelfUpdater
     }
     public static void Begin(string downloaded,string expectedHash)
     {
+        if(!LauncherRuntimeChannel.AllowInPlaceUpdate)
+            throw new InvalidOperationException(
+                "RP6 portable QA cannot update or replace any installed launcher.");
         var current=Environment.ProcessPath;
         if (current==null || !File.Exists(current) || !current.EndsWith(".exe",StringComparison.OrdinalIgnoreCase)
             || !Hash.IsMatch(expectedHash) || !Inside(downloaded,Path.Combine(LocalSettings.Home,"packages"))
@@ -80,6 +83,7 @@ public static class SelfUpdater
 
     public static int Apply(string[] arguments)
     {
+        if(!LauncherRuntimeChannel.AllowInPlaceUpdate)return 8;
         if (arguments.Length!=5 || !int.TryParse(arguments[1],out var pid) ||
             pid<=0 || !Hash.IsMatch(arguments[4]))
             return 3;

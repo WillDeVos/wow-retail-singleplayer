@@ -1,0 +1,174 @@
+name: R188 RP6 private portable Windows WPF QA bundle
+
+on:
+  push:
+    branches:
+      - engineering/r188-rp6-portable-qa-20261206
+
+permissions:
+  contents: read
+
+concurrency:
+  group: r188-rp6-qa-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  rp6-private-portable:
+    name: Compile isolated R188 RP6 launcher and publish private short-lived QA artifact
+    runs-on: windows-2022
+    timeout-minutes: 25
+    steps:
+      - name: Checkout exact review source without persistent credentials
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+
+      - name: Set up original .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Recheck original native launcher and RP6 channel source guardrails
+        shell: pwsh
+        run: |
+          python -m unittest -q tests.test_r188_rp6_portable_qa tests.test_r188_wizard_transitions tests.test_r187_dynamic_resize tests.test_r186_all_workspaces tests.test_r185_fullhd_wpf tests.test_r184_native_scroll tests.test_r183_wpf_workspaces tests.test_r182_native_streaming tests.test_r181_approval_touch tests.test_r180_launcher_controller tests.test_r178_server_service_controls tests.test_r177_staging_guidance tests.test_r176_client_resume_space tests.test_r175_ssh_failure_summary tests.test_r174_update_readiness tests.test_r173_backup_guidance tests.test_r172_all_tasks_hub tests.test_r171_vault_recovery_ui tests.test_r170_vault_contract tests.test_r169_dpi_contract tests.test_r168_clientless_setup tests.test_r69_server_wizard tests.test_r68_compact_ui tests.test_r66_unified_workbench tests.test_native_launcher
+          if ($LASTEXITCODE -ne 0) { throw 'RP6_QA_NATIVE_SOURCE_GUARD_FAILED' }
+
+      - name: Independently compile both installed and isolated QA runtime policies
+        shell: pwsh
+        run: |
+          dotnet run --project tests/r188-rp6-qa/R188Rp6Qa.Tests.csproj --configuration Release -p:RP6PortableQa=true
+          if ($LASTEXITCODE -ne 0) { throw 'RP6_QA_BUILD_CHANNEL_POLICY_FAILED' }
+          dotnet run --project tests/r188-rp6-qa/R188Rp6Qa.Tests.csproj --configuration Release -p:RP6PortableQa=false
+          if ($LASTEXITCODE -ne 0) { throw 'ORIGINAL_LAUNCHER_CHANNEL_REGRESSION' }
+          dotnet run --project tests/r188-wizard/R188.Tests.csproj --configuration Release
+          if ($LASTEXITCODE -ne 0) { throw 'R188_ORIGINAL_WIZARD_OR_GAMEPAD_REGRESSION' }
+
+      - name: Build genuine standalone QA WPF exe without modifying installed preview
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $output=Join-Path $env:RUNNER_TEMP 'rp6-qa-publish'
+          dotnet publish native-launcher/WoWRetailLauncher.csproj --configuration Release --runtime win-x64 -p:RP6PortableQa=true --output $output
+          if ($LASTEXITCODE -ne 0) { throw 'RP6_QA_NATIVE_WPF_PUBLISH_FAILED' }
+          $exe=Join-Path $output 'WoW-Retail-Singleplayer.exe'
+          if (!(Test-Path -LiteralPath $exe -PathType Leaf)) { throw 'RP6_QA_BINARY_MISSING' }
+          $stream=[IO.File]::OpenRead($exe)
+          try {
+            $header=New-Object byte[] 512
+            if ($stream.Read($header,0,512) -ne 512) { throw 'RP6_QA_BINARY_SHORT' }
+            if ([BitConverter]::ToUInt16($header,0) -ne 0x5a4d) { throw 'RP6_QA_NOT_PE_MZ' }
+            $offset=[BitConverter]::ToInt32($header,0x3c)
+            if ($offset -lt 64 -or $offset -gt 500 -or
+                [BitConverter]::ToUInt32($header,$offset) -ne 0x4550 -or
+                [BitConverter]::ToUInt16($header,$offset+4) -ne 0x8664) {
+              throw 'RP6_QA_NOT_WINDOWS_AMD64'
+            }
+          } finally { $stream.Dispose() }
+          Write-Output 'RP6_QA_WIN64_REAL_PE_PASS'
+
+      - name: Verify the exact compiled QA binary uses its own settings and refuses in-place updates
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $exe=Join-Path $env:RUNNER_TEMP 'rp6-qa-publish/WoW-Retail-Singleplayer.exe'
+          $report=Join-Path $env:RUNNER_TEMP 'r188-rp6-isolation.json'
+          $p=Start-Process -FilePath $exe -ArgumentList @('--rp6-portable-channel-report',('"'+$report+'"')) -PassThru
+          if (!$p.WaitForExit(30000)) { $p.Kill(); throw 'RP6_QA_CHANNEL_TIMEOUT' }
+          if ($p.ExitCode -ne 0 -or !(Test-Path -LiteralPath $report)) {
+            throw 'RP6_QA_CHANNEL_RUNTIME_FAILED'
+          }
+          $attestation=Get-Content -LiteralPath $report -Raw | ConvertFrom-Json
+          if (!$attestation.rp6PortableQa -or $attestation.inPlaceSelfUpdateAllowed -or
+              $attestation.settingsDirectory -cne 'WoW-Retail-Singleplayer-RP6-QA' -or
+              $attestation.physicalRp6StreamPixels -cne '1920x1080') {
+            throw 'RP6_QA_CHANNEL_ISOLATION_REJECTED'
+          }
+          Write-Output (Get-Content -LiteralPath $report -Raw)
+          Write-Output 'RP6_QA_ACTUAL_EXE_CHANNEL_ATTESTATION_PASS'
+
+      - name: Real original QA-mode WPF wizard and controller A B focus acceptance
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $exe=Join-Path $env:RUNNER_TEMP 'rp6-qa-publish/WoW-Retail-Singleplayer.exe'
+          foreach($mode in @('r188-wizard-transition','r187-dynamic-resize')) {
+            $report=Join-Path $env:RUNNER_TEMP ($mode+'-rp6-qa.json')
+            $arg=if($mode -eq 'r188-wizard-transition') {'--r188-wizard-transition-layout-report'} else {'--r187-dynamic-resize-layout-report'}
+            $p=Start-Process -FilePath $exe -ArgumentList @($arg,('"'+$report+'"')) -PassThru
+            if (!$p.WaitForExit(90000)) { $p.Kill(); throw "RP6_QA_WPF_${mode}_TIMEOUT" }
+            if (!(Test-Path -LiteralPath $report)) { throw "RP6_QA_WPF_${mode}_REPORT_MISSING" }
+            Write-Output (Get-Content -LiteralPath $report -Raw)
+            $data=Get-Content -LiteralPath $report -Raw | ConvertFrom-Json
+            if ($p.ExitCode -ne 0 -or !$data.Passed -or !$data.SyntheticOnly -or
+                $data.OriginalWorkspaces -ne 8 -and $mode -eq 'r188-wizard-transition' -or
+                $data.ExpectedOriginalWorkspaces -ne 8 -and $mode -eq 'r187-dynamic-resize') {
+              throw "RP6_QA_WPF_${mode}_ORIGINAL_LAYOUT_FAILED"
+            }
+          }
+          Write-Output 'RP6_QA_ACTUAL_EXE_ORIGINAL_R187_R188_WPF_PASS'
+
+      - name: Package signed-off-source portable QA with reproducible SHA256 and provenance
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $bundle=Join-Path $PWD 'rp6-portable-qa-bundle'
+          New-Item -ItemType Directory -Path $bundle -ErrorAction Stop | Out-Null
+          $src=Join-Path $env:RUNNER_TEMP 'rp6-qa-publish/WoW-Retail-Singleplayer.exe'
+          $name='WoW-Retail-Singleplayer-R188-RP6-QA.exe'
+          Copy-Item -LiteralPath $src -Destination (Join-Path $bundle $name)
+          Copy-Item -LiteralPath 'COPYING' -Destination (Join-Path $bundle 'COPYING')
+          $sha=(Get-FileHash -LiteralPath (Join-Path $bundle $name) -Algorithm SHA256).Hash.ToLowerInvariant()
+          [IO.File]::WriteAllText((Join-Path $bundle 'SHA256SUMS'),($sha+'  '+$name+"`n"))
+          $readme=@(
+            'WoW RETAIL SINGLEPLAYER R188 — RP6 1920x1080 PORTABLE QA'
+            'This is a native Windows 11 x64 launcher for your LENOVO host, NOT an Android APK.'
+            'Open GitHub Actions build artifact. Extract the entire ZIP into a NEW folder (for example Downloads/R188-RP6-QA).'
+            'Verify the EXE SHA256 against SHA256SUMS before running. The QA EXE is unsigned.'
+            'Double-click WoW-Retail-Singleplayer-R188-RP6-QA.exe. No installation, admin rights, or .NET install required.'
+            'Existing launcher v0.2.9 is untouched. QA has SEPARATE LocalAppData/WoW-Retail-Singleplayer-RP6-QA settings.'
+            'Automatic/in-place self-updates are disabled for this QA executable.'
+            'Stream the LENOVO desktop at 1920x1080 using your existing RP6 Artemis/Moonlight connection.'
+            'In the new QA app, open Server for guided SSH setup, then Tools and settings -> Advanced server controls.'
+            'For read-only status, inspect before using start/stop/restart; do not make DELL changes unintentionally.'
+            'Tools and settings -> Player accounts supports local SOAP or loopback-only remote SSH tunnel.'
+            'Player account operations require a RUNNING compatible TrinityCore worldserver SOAP service and valid restricted admin.'
+            'Start with List accounts. Create/reset only on a test realm and after deliberate user approval.'
+            'No WoW retail files, compatible TrinityCore server package, server binaries or addon files included.'
+            'Real physical RP6 touch/controller acceptance is still a USER test, not proved by GitHub WPF synthetic CI.'
+            'To roll back: close this QA app and run existing v0.2.9 shortcut; optionally delete the QA folder.'
+            'No Apollo/Sunshine apps.json registration or existing game stream settings are changed.'
+          )
+          [IO.File]::WriteAllLines((Join-Path $bundle 'README-RP6-FIRST.txt'),[string[]]$readme)
+          $meta=[ordered]@{
+            component='WoW-Retail-Singleplayer-Native-R188-RP6-Portable-QA'
+            source_repo=$env:GITHUB_REPOSITORY
+            exact_source_sha=$env:GITHUB_SHA
+            output_stream_physical_pixels='1920x1080'
+            platform='windows11-x64-host-via-RP6-stream'
+            artifact_type='private-short-lived-github-actions-qa'
+            self_contained_native_wpf=$true
+            isolated_settings_directory='WoW-Retail-Singleplayer-RP6-QA'
+            in_place_self_update=$false
+            installed_launcher_modified=$false
+            remote_service_write_performed=$false
+            rp6_physical_acceptance_passed=$false
+            client_71240_playability_proven=$false
+            executable_sha256=$sha
+          }
+          [IO.File]::WriteAllText((Join-Path $bundle 'PROVENANCE.json'),
+              ($meta|ConvertTo-Json -Depth 4))
+          if (@(Get-ChildItem -LiteralPath $bundle -File).Count -ne 5) { throw 'RP6_QA_UNEXPECTED_BUNDLE_CONTENT' }
+          if ((Get-FileHash -LiteralPath (Join-Path $bundle $name) -Algorithm SHA256).Hash.ToLowerInvariant() -cne $sha) {
+            throw 'RP6_QA_BUNDLE_SHA256_MISMATCH'
+          }
+          Write-Output ("RP6_QA_FINAL_EXE_SHA256="+$sha)
+          Write-Output 'RP6_QA_PORTABLE_BUNDLE_FIVE_FILES_VERIFIED'
+
+      - name: Upload private RP6-friendly R188 executable as short-lived Actions artifact (NOT a release)
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: wowrs-r188-rp6-private-portable-win-x64-qa
+          path: rp6-portable-qa-bundle/
+          if-no-files-found: error
+          retention-days: 14
