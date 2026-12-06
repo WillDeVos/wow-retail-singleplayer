@@ -68,9 +68,9 @@ internal static class ServerBackupArchiveVerifier
                 && receipt.Length==verified.ReceiptBytes
                 && receipt.ModifiedUtc==verified.ReceiptModifiedUtc;
         }
-        catch(Exception ex) when (ex is IOException or UnauthorizedAccessException
-            or System.Security.SecurityException or ArgumentException
-            or NotSupportedException)
+        catch(Exception ex) when (ex is InvalidDataException or IOException
+            or UnauthorizedAccessException or System.Security.SecurityException
+            or ArgumentException or NotSupportedException)
         {
             return false;
         }
