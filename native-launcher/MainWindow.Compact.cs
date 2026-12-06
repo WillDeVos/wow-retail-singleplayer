@@ -54,12 +54,14 @@ public partial class MainWindow
     private void WorkbenchSizeChanged(object sender,SizeChangedEventArgs e)
     {
         if(NavigationColumn is null)return;
-        var width=e.NewSize.Width;
+        // Turn 1920x1080 physical streaming pixels into a genuinely readable handheld work area.
+        var readable=UpdateRp6ReadabilityViewport(e.NewSize.Width,e.NewSize.Height);
+        var width=readable.EffectiveWidthDip;
         var layout=LauncherWorkspaceLayoutPolicy.ForWidth(Math.Max(1,width));
         NavigationColumn.Width=new GridLength(layout.SidebarDip,GridUnitType.Pixel);
         if(WizardPanelViewport is not null && e.NewSize.Height>0)
             WizardPanelViewport.MaxHeight=LauncherWizardViewportPolicy.MaximumContentHeightDip(
-                width,e.NewSize.Height);
+                width,readable.EffectiveHeightDip);
         if(_compactReady)
         {
             ApplyCompactWorkspaces(width);

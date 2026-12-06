@@ -67,6 +67,7 @@ public partial class MainWindow : Window
         InitializeControllerNavigation(skipStartup);
         InitializeTouchEntry();
         InitializeCompactWorkspaces();
+        InitializeRp6Readability(skipStartup);
         SettingsVersionLabel.Text=LauncherRuntimeChannel.IsRp6PortableQa
             ?LauncherRuntimeChannel.ChannelLabel+" — side-by-side, isolated settings, no self-updates"
             :"Native launcher version: "+LauncherConstants.AppVersion;
@@ -295,7 +296,7 @@ public partial class MainWindow : Window
             WindowState=_windowBeforeFullscreen;
             _workbenchFullscreen=false;
         }
-        FullScreenButton.Content=_workbenchFullscreen?"Exit full screen  Esc":"Full screen  F11";
+        RefreshRp6Toolbar();
     }
     private void MainWindowKeyDown(object sender,KeyEventArgs e)
     {
@@ -545,6 +546,7 @@ public partial class MainWindow : Window
         _settings.ServerSshPort=int.TryParse(ServerPort.Text,out var port)?port:22;
         _settings.LocalServerDirectory=LocalServerPath.Text.Trim();
         _settings.BackupDirectory=BackupFolder.Text.Trim();
+        _settings.Rp6ReadableMode=_rp6ReadableMode;
         LocalSettings.Save(_settings);
     }
 

@@ -1,0 +1,126 @@
+name: R192 v0.3.3 original RP6 5.5 inch physically readable WPF launcher candidate
+on:
+  push:
+    branches:
+      - engineering/r192-rp6-200-percent-readable-20261206
+permissions:
+  contents: read
+jobs:
+  native-candidate:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - name: Checkout exact review source with no persistent credentials
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Install .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Source and controller regression
+        shell: pwsh
+        run: |
+          python -m unittest -q tests.test_r192_rp6_readability tests.test_r191_host_restart tests.test_r190_host_discovery_clarity tests.test_r189_streaming_registration tests.test_r188_rp6_portable_qa tests.test_r188_wizard_transitions tests.test_r187_dynamic_resize tests.test_r186_all_workspaces tests.test_r185_fullhd_wpf tests.test_r184_native_scroll tests.test_r183_wpf_workspaces tests.test_r182_native_streaming tests.test_r181_approval_touch tests.test_r180_launcher_controller tests.test_native_launcher
+          if ($LASTEXITCODE -ne 0) { throw 'R192_PYTHON_FAILED' }
+      - name: Independently compiled production C# registration and channel tests
+        shell: pwsh
+        run: |
+          dotnet run --project tests/r192-rp6-readable/R192.Tests.csproj --configuration Release
+          if ($LASTEXITCODE -ne 0) { throw 'R192_PHYSICAL_READABILITY_POLICY_FAILED' }
+          dotnet run --project tests/r189-streaming/R189.Tests.csproj --configuration Release
+          if ($LASTEXITCODE -ne 0) { throw 'R192_REGISTRATION_TESTS_FAILED' }
+          dotnet run --project tests/r188-rp6-qa/R188Rp6Qa.Tests.csproj --configuration Release -p:RP6PortableQa=false
+          if ($LASTEXITCODE -ne 0) { throw 'R192_STANDARD_CHANNEL_FAILED' }
+          dotnet run --project tests/r188-rp6-qa/R188Rp6Qa.Tests.csproj --configuration Release -p:RP6PortableQa=true
+          if ($LASTEXITCODE -ne 0) { throw 'R192_QA_CHANNEL_FAILED' }
+      - name: Build original native WPF Windows 11 release
+        shell: pwsh
+        run: |
+          $dest=Join-Path $env:RUNNER_TEMP 'native-release'
+          dotnet publish native-launcher/WoWRetailLauncher.csproj --configuration Release --runtime win-x64 -p:RP6PortableQa=false --output $dest
+          if ($LASTEXITCODE -ne 0) { throw 'R192_WPF_PUBLISH_FAILED' }
+          $exe=Join-Path $dest 'WoW-Retail-Singleplayer.exe'
+          if (!(Test-Path $exe) -or !(Get-Item $exe).VersionInfo.ProductVersion.StartsWith('0.3.3')) { throw 'R192_WRONG_EXE' }
+      - name: Native WPF same original UI R188 and R187 tests against actual release binary
+        shell: pwsh
+        run: |
+          $exe=Join-Path $env:RUNNER_TEMP 'native-release/WoW-Retail-Singleplayer.exe'
+          foreach($mode in @('r188-wizard-transition','r187-dynamic-resize')) {
+            $report=Join-Path $env:RUNNER_TEMP ($mode+'-r189.json')
+            $arg=if($mode -eq 'r188-wizard-transition') {'--r188-wizard-transition-layout-report'} else {'--r187-dynamic-resize-layout-report'}
+            $process=Start-Process -FilePath $exe -ArgumentList @($arg,('"'+$report+'"')) -PassThru
+            if (!$process.WaitForExit(90000)) { $process.Kill(); throw 'R192_WPF_PROBE_TIMEOUT' }
+            if ($process.ExitCode -ne 0 -or !(Test-Path $report)) { throw 'R192_WPF_PROBE_FAILED' }
+            $data=Get-Content $report -Raw | ConvertFrom-Json
+            if (!$data.Passed -or !$data.SyntheticOnly) { throw 'R192_WPF_PROBE_REPORT_FAILED' }
+          }
+      - name: Actually execute ORIGINAL WPF all-eight-workspace RP6 200 percent readability probe
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $exe=Join-Path $env:RUNNER_TEMP 'native-release/WoW-Retail-Singleplayer.exe'
+          $report=Join-Path $env:RUNNER_TEMP 'r192-original-rp6-legibility.json'
+          $process=Start-Process -FilePath $exe -ArgumentList @('--r192-rp6-legibility-report',('"'+$report+'"')) -PassThru
+          if (!$process.WaitForExit(90000)) { $process.Kill(); throw 'R192_ORIGINAL_WPF_RP6_PROBE_TIMEOUT' }
+          if (!(Test-Path $report)) { throw 'R192_WPF_RP6_REPORT_MISSING' }
+          $result=Get-Content $report -Raw | ConvertFrom-Json
+          Write-Output (Get-Content $report -Raw)
+          if ($process.ExitCode -ne 0 -or !$result.Passed -or !$result.SyntheticOnly -or
+              $result.PhysicalStreamWidth -ne 1920 -or $result.PhysicalStreamHeight -ne 1080 -or
+              $result.OriginalWorkspaces -ne 8 -or !$result.DesktopSwitchRestoresOriginal -or
+              @($result.Steps).Count -ne 3) {
+            throw 'R192_ORIGINAL_WPF_RP6_READABILITY_ACCEPTANCE_FAILED'
+          }
+          Write-Output 'R192_ACTUAL_COMPILED_ORIGINAL_WPF_RP6_GEOMETRY_GREEN synthetic_only=true'
+      - name: Package exact existing-updater asset, hashes and source provenance
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          New-Item -ItemType Directory -Path 'r192-release-candidate' -ErrorAction Stop | Out-Null
+          $name='WoW-Retail-Singleplayer-Native-win-x64.exe'
+          Copy-Item (Join-Path $env:RUNNER_TEMP 'native-release/WoW-Retail-Singleplayer.exe') (Join-Path 'r192-release-candidate' $name)
+          Copy-Item COPYING 'r192-release-candidate/COPYING'
+          $sha=(Get-FileHash (Join-Path 'r192-release-candidate' $name) -Algorithm SHA256).Hash.ToLowerInvariant()
+          [IO.File]::WriteAllText('r192-release-candidate/SHA256SUMS',($sha+'  '+$name+[Environment]::NewLine))
+          $meta=[ordered]@{
+            component='WoW-Retail-Singleplayer-Native'
+            version='v0.3.3-native-preview'
+            exact_source_sha=$env:GITHUB_SHA
+            native='windows-wpf-net10-self-contained-win-x64'
+            rp6_physical_pixels='1920x1080'
+            uac_registration='explicit-consent-only'
+            service_restart='explicit-confirmation-plus-uac-only'
+            rp6_readability_default_on=$true
+            rp6_target_physical_zoom=2.0
+            rp6_readability_restores_original_desktop=$true
+            auto_streaming_registration=$false
+            modifies_host_settings_in_ci=$false
+            physical_rp6_acceptance_passed=$false
+            sha256=$sha
+          }
+          $meta | ConvertTo-Json -Depth 4 | Set-Content 'r192-release-candidate/PROVENANCE.json' -Encoding utf8
+          @(
+            'Windows 11 x64 launcher v0.3.3 for LENOVO, streamed by Apollo or Sunshine to RP6.'
+            'Open installed v0.2.9, select Check for updates, confirm verified update.'
+            'In v0.3.3 open Tools and Settings, choose Apollo, then Add launcher to selected host (UAC).'
+            'Approve first-party dialog and Windows UAC locally on LENOVO if needed.'
+            'Existing app entries are not overwritten. Original provider apps.json gets a dated backup.'
+            'Apply and restart is a SEPARATE action, only after the selected service and launcher registration are verified.'
+            'Restart disconnects RP6 Artemis/Moonlight temporarily; reconnect once Apollo or Sunshine restarts.'
+            'RP6 readable UI defaults ON: app-only 200 percent physical zoom, 88px touch targets and 26px typical body text at 1920x1080.'
+            'Tap RP6 200% ON in launcher header to restore original desktop density, and tap again to enlarge.'
+            'All eight original WPF workspaces use the compact single-column scroll surface with gamepad focus preservation.'
+            'Windows UAC secure desktop may require approval directly at LENOVO.'
+            'Refresh/restart Apollo from its UI when convenient; launch from RP6 Artemis.'
+            'No WoW retail client is included. Original-client 71240 remains TrinityCore-owned.'
+          ) | Set-Content 'r192-release-candidate/README-RP6-UPDATE.txt' -Encoding utf8
+          if ((Get-FileHash (Join-Path 'r192-release-candidate' $name) -Algorithm SHA256).Hash.ToLowerInvariant() -cne $sha) { throw 'R192_HASH_MISMATCH' }
+          Write-Output ("R192_RELEASE_CANDIDATE_SHA256="+$sha)
+      - name: Upload source-pinned release CANDIDATE only
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: wowrs-r192-native-v0.3.3-release-candidate
+          path: r192-release-candidate/
+          if-no-files-found: error
+          retention-days: 14
