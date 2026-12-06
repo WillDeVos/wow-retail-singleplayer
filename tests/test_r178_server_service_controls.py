@@ -69,7 +69,7 @@ class R178OriginalServiceControls(unittest.TestCase):
         self.assertGreaterEqual(body.count("CurrentServiceActionReadiness();"),2)
         self.assertIn("MessageBoxButton.YesNo",body)
         self.assertIn("_serviceActionBusy=true;",body)
-        self.assertIn("_serviceObservation=null;",body)
+        self.assertIn("SetServiceObservation(null); // Never reuse state after an operation starts.",body)
         self.assertLess(body.index("MessageBoxButton.YesNo"),body.index(
             "_remote.ManageSystemServiceAsync("))
         self.assertIn("ServerServiceActionPolicy.ReadServiceState(",body)
