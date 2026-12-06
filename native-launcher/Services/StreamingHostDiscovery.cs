@@ -9,7 +9,7 @@ public static class StreamingHostDiscovery
     public const string OwnedAppName="WoW Retail Single-Player Launcher";
     private const int MaxJsonBytes=1024*1024;
     public sealed record Snapshot(string Provider,string State,int OwnedEntries,bool ExactLauncherPath,
-        string Guidance);
+        string Guidance,string IdentityStatus="OwnerNotEstablished");
 
     public static IReadOnlyList<Snapshot> ScanDefaults(string programFiles,string launcherExe)
     {
@@ -114,6 +114,7 @@ public static class StreamingHostDiscovery
                 || apps.ValueKind!=JsonValueKind.Array)
                 return new Snapshot(provider,"Unavailable",0,false,"Unexpected application-list format.");
             var count=0;var exact=false;
+            var matchingUuids=new List<string?>();
             foreach(var entry in apps.EnumerateArray())
             {
                 if(entry.ValueKind!=JsonValueKind.Object
@@ -122,17 +123,20 @@ public static class StreamingHostDiscovery
                     || !string.Equals(name.GetString(),OwnedAppName,StringComparison.OrdinalIgnoreCase))
                     continue;
                 count++;
+                matchingUuids.Add(entry.TryGetProperty("uuid",out var uuid)
+                    && uuid.ValueKind==JsonValueKind.String ? uuid.GetString():null);
                 exact|=HasExactLauncherCommand(entry,launcherExe);
             }
+            var identity=StreamingProviderIdentity.Classify(provider,matchingUuids);
             if(count>1) return new Snapshot(provider,"Duplicates",count,false,
-                "Multiple same-named entries: no changes made. Review each entry in the provider UI.");
+                "Multiple same-named entries: no changes made. Review each entry in the provider UI.",identity);
             if(count==0) return new Snapshot(provider,"Missing",0,false,
-                "No same-named launcher entry found. Read-only inspection only.");
+                "No same-named launcher entry found. Read-only inspection only.",identity);
             return exact
                 ?new Snapshot(provider,"Current",1,true,
-                    "Matching name and exact executable command. Ownership is not independently proven.")
+                    "Matching name and exact executable command. Ownership is not independently proven.",identity)
                 :new Snapshot(provider,"Stale",1,false,
-                    "Same-named entry exists but no unambiguous exact executable command.");
+                    "Same-named entry exists but no unambiguous exact executable command.",identity);
         }
         catch(Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException
             or ArgumentException or NotSupportedException)

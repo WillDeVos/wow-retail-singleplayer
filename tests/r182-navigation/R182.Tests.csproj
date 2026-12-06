@@ -10,5 +10,6 @@
     <Compile Include="../../native-launcher/Services/LauncherSelectionPolicy.cs" Link="LauncherSelectionPolicy.cs"/>
     <Compile Include="../../native-launcher/Services/StreamingEntryReadiness.cs" Link="StreamingEntryReadiness.cs"/>
     <Compile Include="../../native-launcher/Services/StreamingHostDiscovery.cs" Link="StreamingHostDiscovery.cs"/>
+    <Compile Include="../../native-launcher/Services/StreamingProviderIdentity.cs" Link="StreamingProviderIdentity.cs"/>
   </ItemGroup>
 </Project>

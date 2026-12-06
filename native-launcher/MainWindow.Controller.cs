@@ -64,6 +64,10 @@ public partial class MainWindow
         _controllerFocusedButton=null;
         _controllerFocusedControl=null;
         _controllerOpenedCombo=null;
+        // The selected TabItem is realized after SelectionChanged. Never
+        // activate any action while restoring focus.
+        Dispatcher.BeginInvoke(new Action(()=>RestoreWorkspaceFocus(current)),
+            DispatcherPriority.Loaded);
     }
 
     private void PollController(object? sender,EventArgs e)
@@ -114,6 +118,37 @@ public partial class MainWindow
     private ContextMenu? _controllerMenu;
     private Control? _controllerFocusedControl;
     private ComboBox? _controllerOpenedCombo;
+    // Focus references, not entered text or passwords. No persistent storage.
+    private readonly Dictionary<int,WeakReference<Control>> _workspaceFocus=new();
+
+    private void RememberFocus(Control control)
+    {
+        if(_trackedWorkspace>=0 && IsWithin(control,MainTabs))
+            _workspaceFocus[_trackedWorkspace]=new WeakReference<Control>(control);
+    }
+
+    private void FocusAndReveal(Control control)
+    {
+        _controllerFocusedControl=control;
+        _controllerFocusedButton=control as Button;
+        control.Focus();
+        Keyboard.Focus(control);
+        RememberFocus(control);
+        // Crucial when the original panel is stacked into a touch-pannable
+        // 910×512 ScrollViewer: D-pad targets must not remain offscreen.
+        control.BringIntoView();
+    }
+
+    private void RestoreWorkspaceFocus(int workspaceIndex)
+    {
+        if(MainTabs.SelectedIndex!=workspaceIndex
+            || AllTasksOverlay.Visibility==Visibility.Visible)return;
+        if(!_workspaceFocus.TryGetValue(workspaceIndex,out var weak)
+            || !weak.TryGetTarget(out var control)
+            || !IsUsableControllerControl(control)
+            || !IsWithin(control,MainTabs))return;
+        FocusAndReveal(control);
+    }
 
     private bool IsUsableControllerButton(Button button) =>
         button.IsVisible && button.IsEnabled && button.Focusable
@@ -261,9 +296,7 @@ public partial class MainWindow
         {
             if(!ReferenceEquals(controls[next],_controllerOpenedCombo))
                 _controllerOpenedCombo=null;
-            _controllerFocusedControl=controls[next];
-            _controllerFocusedButton=controls[next] as Button;
-            controls[next].Focus();Keyboard.Focus(controls[next]);
+            FocusAndReveal(controls[next]);
         }
     }
 
@@ -308,9 +341,11 @@ public partial class MainWindow
     internal void SetControllerFocusForQa(Control control)
     {
         _controllerOpenedCombo=null;
-        _controllerFocusedControl=control;_controllerFocusedButton=control as Button;
-        control.Focus();Keyboard.Focus(control);
+        FocusAndReveal(control);
     }
+    internal void RestoreWorkspaceFocusForQa()=>RestoreWorkspaceFocus(MainTabs.SelectedIndex);
+    internal bool HasSavedWorkspaceFocusForQa(int index)=>_workspaceFocus.TryGetValue(index,out var weak)
+        && weak.TryGetTarget(out _);
     internal void ResetControllerHistoryForQa()
     {
         _workspaceBackStack.Clear();
