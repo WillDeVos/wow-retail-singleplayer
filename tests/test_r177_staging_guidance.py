@@ -106,6 +106,8 @@ class R177Source(unittest.TestCase):
                   "window.UpdateLayout();"):
             self.assertIn(m,PROBE)
         self.assertIn("--server-stage-layout-report",APP)
+        self.assertIn("VerticalScrollBarVisibility==ScrollBarVisibility.Hidden",PROBE)
+        self.assertIn("PanningMode==PanningMode.VerticalOnly",PROBE)
         self.assertEqual(UI.count("<ScrollViewer"),1)
         self.assertIn('Name="WizardPanelViewport"',UI)
         self.assertIn('VerticalScrollBarVisibility="Hidden"',UI)

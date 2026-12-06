@@ -60,6 +60,11 @@ public partial class MainWindow
         if(WizardPanelViewport is not null && e.NewSize.Height>0)
             WizardPanelViewport.MaxHeight=LauncherWizardViewportPolicy.MaximumContentHeightDip(
                 width,e.NewSize.Height);
+        // Keep saved-copy choices compact at reduced effective DPI heights.
+        // This leaves recovery text and both explicit actions visible without
+        // adding a page scrollbar at 150% scaling on a 1080p display.
+        if(SavedCopiesList is not null)
+            SavedCopiesList.Height=e.NewSize.Height<800?56:82;
         if(_compactReady)
         {
             ApplyCompactWorkspaces(width);

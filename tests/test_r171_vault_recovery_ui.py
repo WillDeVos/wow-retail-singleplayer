@@ -77,6 +77,8 @@ class RecoveryUiContracts(unittest.TestCase):
         self.assertIn("clientBorder.ActualHeight",PROBE)
         self.assertIn("stack.DesiredSize.Height<=available+1",PROBE)
         self.assertIn("x.PanelFits && x.NoPageScrollbars",PROBE)
+        compact_layout=(ROOT/"native-launcher/MainWindow.Compact.cs").read_text(encoding="utf-8")
+        self.assertIn("SavedCopiesList.Height=e.NewSize.Height<800?56:82",compact_layout)
         self.assertIn("--vault-recovery-layout-report",APP)
 
     def test_no_version_compatibility_or_credential_work(self):
