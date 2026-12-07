@@ -93,6 +93,8 @@ public partial class MainWindow
         AdjustRp6Header();
         ApplyCompactWorkspaces(profile.EffectiveWidthDip);
         AdjustServerWizardViewport(profile);
+        AdjustPlayerFirstViewportHint();
+        ScheduleInitialServerAddressReveal();
         PrioritizeRp6Overview();
         RefreshRp6Toolbar();
         return profile;
@@ -105,11 +107,60 @@ public partial class MainWindow
     // sizing on desktop without changing any wizard/security operations.
     private void AdjustServerWizardViewport(LauncherRp6ReadabilityPolicy.Result profile)
     {
-        if(ServerWizardLayout is null)return;
+        if(ServerWizardLayout is null || WizardComputerHeading is null)return;
+        // The wizard step banner already says Server details. On a
+        // small readable viewport, omit only the redundant second title,
+        // retaining the explicit Linux/Windows account security hint.
+        WizardComputerHeading.Visibility=_rp6ReadableMode
+            ?Visibility.Collapsed:Visibility.Visible;
+        ServerWizardLayout.Margin=_rp6ReadableMode
+            ?new Thickness(10,4,10,4):new Thickness(14,10,14,10);
         ServerWizardLayout.Height=_rp6ReadableMode
-            ?Math.Max(240,profile.EffectiveHeightDip-270)
+            ?Math.Max(240,profile.EffectiveHeightDip-255)
             :double.NaN;
     }
+    // Keep full safety detail in desktop mode; on a 5.5-inch RP6 surface
+    // show concise, correct SOAP loopback, SSH and password guidance before
+    // the original, unchanged credential fields.
+    private void AdjustPlayerFirstViewportHint()
+    {
+        if(PlayerCompactSafetyHint is null || PlayerAccountHint is null)return;
+        PlayerCompactSafetyHint.Visibility=_rp6ReadableMode
+            ?Visibility.Visible:Visibility.Collapsed;
+        PlayerAccountHint.Visibility=_rp6ReadableMode
+            ?Visibility.Collapsed:Visibility.Visible;
+    }
+    // Keep the fixed wizard footer painted. Navigate only the nested form
+    // ScrollViewer so the WHOLE first editable server-address TextBox is
+    // visible without scrolling the surrounding compact workspace.
+    private void RevealInitialServerAddress()
+    {
+        if(!_rp6ReadableMode || _wizardStep!=0 ||
+            MainTabs.SelectedItem!=ServersTab ||
+            !WizardPanelViewport.IsVisible || !ServerHost.IsVisible)
+            return;
+        WizardPanelViewport.UpdateLayout();
+        if(WizardPanelViewport.VerticalOffset>0.1 ||
+            WizardPanelViewport.ViewportHeight<=1)return;
+        var rect=ServerHost.TransformToAncestor(WizardPanelViewport)
+            .TransformBounds(new Rect(new Size(
+                ServerHost.ActualWidth,ServerHost.ActualHeight)));
+        var delta=rect.Bottom-WizardPanelViewport.ViewportHeight+4;
+        if(delta>0.1)
+            WizardPanelViewport.ScrollToVerticalOffset(
+                WizardPanelViewport.VerticalOffset+delta);
+        WizardPanelViewport.UpdateLayout();
+    }
+
+    private void ScheduleInitialServerAddressReveal()
+    {
+        if(!_rp6ReadableMode || _wizardStep!=0)return;
+        Dispatcher.BeginInvoke(new Action(RevealInitialServerAddress),
+            DispatcherPriority.ContextIdle);
+    }
+
+    internal void RevealInitialServerAddressForQa()=>
+        RevealInitialServerAddress();
     // The title and four header actions must not compete for one fixed
     // horizontal row on a 5.5-inch RP6 display. Move REAL buttons onto an
     // independent touch/controller row; desktop retains the original header.

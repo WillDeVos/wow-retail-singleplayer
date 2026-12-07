@@ -1610,6 +1610,7 @@ public partial class MainWindow : Window
             previousStep,_wizardStep,wasAdvanced,wasFingerprint))
             WizardPanelViewport.ScrollToVerticalOffset(0);
         ScheduleWizardFocusRecovery();
+        ScheduleInitialServerAddressReveal();
     }
 
     private void OpenFingerprintVerification(object sender,RoutedEventArgs e)

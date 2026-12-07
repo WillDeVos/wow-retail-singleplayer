@@ -54,6 +54,51 @@ public partial class App : Application
             }
             return;
         }
+        if(e.Args.Length==2 && e.Args[0]=="--r197-first-viewport-report")
+        {
+            ShutdownMode=ShutdownMode.OnExplicitShutdown;
+            try
+            {
+                var temp=Environment.GetEnvironmentVariable("RUNNER_TEMP");
+                var output=System.IO.Path.GetFullPath(e.Args[1]);
+                if(Environment.GetEnvironmentVariable("GITHUB_ACTIONS")!="true"
+                    || string.IsNullOrWhiteSpace(temp)
+                    || !output.StartsWith(System.IO.Path.GetFullPath(temp)
+                        +System.IO.Path.DirectorySeparatorChar,StringComparison.OrdinalIgnoreCase)
+                    || System.IO.File.Exists(output))
+                    throw new InvalidOperationException("Refuse non-hosted WPF QA output.");
+                var result=LauncherR197FirstViewportProbe.Run();
+                System.IO.File.WriteAllText(output,
+                    System.Text.Json.JsonSerializer.Serialize(result));
+                Shutdown(result.Passed?0:1);
+            }
+            catch(Exception){Shutdown(2);}
+            return;
+        }
+        if(e.Args.Length==2 && e.Args[0]=="--r197-disposable-selfupdate-report")
+        {
+            ShutdownMode=ShutdownMode.OnExplicitShutdown;
+            try
+            {
+                var temp=Environment.GetEnvironmentVariable("RUNNER_TEMP");
+                var output=System.IO.Path.GetFullPath(e.Args[1]);
+                if(Environment.GetEnvironmentVariable("GITHUB_ACTIONS")!="true"
+                    || string.IsNullOrWhiteSpace(temp)
+                    || !output.StartsWith(System.IO.Path.GetFullPath(temp)
+                        +System.IO.Path.DirectorySeparatorChar,StringComparison.OrdinalIgnoreCase)
+                    || System.IO.File.Exists(output))
+                    throw new InvalidOperationException("Refuse non-hosted or overwritten update QA output.");
+                var result=LauncherR197DisposableSelfUpdateProbe.Run();
+                System.IO.File.WriteAllText(output,
+                    System.Text.Json.JsonSerializer.Serialize(result));
+                Shutdown(result.Passed?0:1);
+            }
+            catch(Exception)
+            {
+                Shutdown(2);
+            }
+            return;
+        }
         if(e.Args.Length==2 && e.Args[0]=="--r196-server-guided-focus-report")
         {
             ShutdownMode=ShutdownMode.OnExplicitShutdown;

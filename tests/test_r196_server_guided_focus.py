@@ -9,8 +9,8 @@ def read(path):
 
 class R196NativeSource(unittest.TestCase):
     def test_exact_native_version_is_next_unpublished_candidate(self):
-        self.assertIn("<Version>0.3.5</Version>",read("native-launcher/WoWRetailLauncher.csproj"))
-        self.assertIn("0.3.5-native-preview",read("native-launcher/Models/LauncherModels.cs"))
+        self.assertIn("<Version>0.3.6</Version>",read("native-launcher/WoWRetailLauncher.csproj"))
+        self.assertIn("0.3.6-native-preview",read("native-launcher/Models/LauncherModels.cs"))
 
     def test_exact_server_stage_wpf_targets_and_accessible_button(self):
         tree=ET.fromstring(read("native-launcher/MainWindow.xaml"))
@@ -59,7 +59,7 @@ class R196NativeSource(unittest.TestCase):
         self.assertIn("private void ToggleServerAdvanced(",main)
         viewport=read("native-launcher/MainWindow.Rp6Readability.cs")
         self.assertIn("AdjustServerWizardViewport(profile);",viewport)
-        self.assertIn("profile.EffectiveHeightDip-270",viewport)
+        self.assertIn("profile.EffectiveHeightDip-255",viewport)
         self.assertIn(":double.NaN",viewport)
 
     def test_real_native_wpf_probes_24_states_three_dpi(self):
