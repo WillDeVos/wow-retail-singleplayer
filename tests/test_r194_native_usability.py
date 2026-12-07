@@ -114,6 +114,9 @@ class R194NativeUsability(unittest.TestCase):
         self.assertNotIn("StackTrace",failure)
         self.assertIn("Sensitive technical details were withheld",failure)
         self.assertIn("SetPlayerAccountFailureForQa",source)
+        self.assertLess(failure.index("is TimeoutException"),
+                        failure.index("is OperationCanceledException"))
+        self.assertIn("ACCOUNT_REQUEST_TIMEOUT",failure)
         probe=read("native-launcher/Services/LauncherR194PlayerUxProbe.cs")
         self.assertIn("AccountErrorsStayNonsecret",probe)
         self.assertIn("synthetic-admin-password-and-key-path-7841",probe)

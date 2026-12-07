@@ -13,6 +13,7 @@ public static class LauncherR194PlayerUxProbe
         bool InvalidPlayerStillBlocksMutations,bool ValidPlayerEnablesMutations,
         bool BusyBlocksAll,bool RemoteModeDescribesPinnedSsh,
         bool AccountErrorsStayNonsecret,
+        bool AccountTimeoutStaysNonsecret,
         bool MutationRequiresCurrentReadOnlyList,bool ReadOnlyReviewCountdownVisible,
         bool ExpiredListBlocksMutations,
         bool ChangedServerBlocksMutations,
@@ -89,6 +90,11 @@ public static class LauncherR194PlayerUxProbe
                 var safeAccountError=owner.AccountsLog.Text.Contains("ACCOUNT_ADMIN_REJECTED")
                     && owner.AccountsLog.Text.Contains("restricted SOAP administrator")
                     && !owner.AccountsLog.Text.Contains(syntheticSecret);
+                owner.SetPlayerAccountFailureForQa(new System.Threading.Tasks.TaskCanceledException(
+                    syntheticSecret,new TimeoutException(syntheticSecret)));
+                var safeTimeout=owner.AccountsLog.Text.Contains("ACCOUNT_REQUEST_TIMEOUT")
+                    && owner.AccountsLog.Text.Contains("did not respond in time")
+                    && !owner.AccountsLog.Text.Contains(syntheticSecret);
                 var handheldHeader=Grid.GetRow(owner.HeaderActionsPanel)==1
                     && Grid.GetColumn(owner.HeaderActionsPanel)==0
                     && Grid.GetColumnSpan(owner.HeaderActionsPanel)==2
@@ -110,7 +116,7 @@ public static class LauncherR194PlayerUxProbe
                 owner.SoapPassword.Clear();
                 owner.PlayerPassword.Clear();
                 scenarios.Add(new(dpi,server,players,back,missing,listing,
-                    missingPlayer,mutation,busy,remote,safeAccountError,
+                    missingPlayer,mutation,busy,remote,safeAccountError,safeTimeout,
                     mutationBlockedBeforeList,countdown,expiredBlocked,changedServerBlocked,
                     controls,handheldHeader));
             }
@@ -123,7 +129,8 @@ public static class LauncherR194PlayerUxProbe
                 && x.ReadOnlyListingAfterAdmin
                 && x.InvalidPlayerStillBlocksMutations
                 && x.ValidPlayerEnablesMutations && x.BusyBlocksAll
-                && x.AccountErrorsStayNonsecret && x.MutationRequiresCurrentReadOnlyList && x.ReadOnlyReviewCountdownVisible
+                && x.AccountErrorsStayNonsecret && x.AccountTimeoutStaysNonsecret
+                && x.MutationRequiresCurrentReadOnlyList && x.ReadOnlyReviewCountdownVisible
                 && x.ExpiredListBlocksMutations
                 && x.ChangedServerBlocksMutations
                 && x.RemoteModeDescribesPinnedSsh

@@ -1081,5 +1081,21 @@
     "synthetic_csharp_assertions": 49,
     "python_regression_tests": 93,
     "original_wpf_probe": "passed; account error text remained nonsecret at simulated 100%, 125%, and 150% display density; no service contact"
+  },
+  "r199_player_account_timeout_guidance": {
+    "evidence_date": "2026-12-07",
+    "behavior": "Account service timeouts wrapped in TaskCanceledException are classified before generic cancellations so the UI gives accurate timeout guidance",
+    "source_implemented": true,
+    "synthetic_csharp_timeout_case_added": true,
+    "original_wpf_visible_timeout_message_probe_defined": true,
+    "hosted_ci_status": "passed at source head feb05002e6a93a1f88a820bab15cf76d2879a45b",
+    "live_soap_ssh_account_operation_performed": false,
+    "owner_clients_or_vault_modified": false,
+    "installed_launcher_modified": false,
+    "dell_or_production_server_modified": false,
+    "client_version_compatibility_changed": false,
+    "synthetic_csharp_assertions": 51,
+    "python_regression_tests": 93,
+    "original_wpf_probe": "passed at simulated 100%, 125%, and 150% display density; fixed timeout guidance stayed nonsecret"
   }
 }

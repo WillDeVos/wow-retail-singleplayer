@@ -83,6 +83,8 @@ CheckFailure(new HttpRequestException(secretText,null,HttpStatusCode.InternalSer
     "ACCOUNT_SERVICE_ERROR","service returned an HTTP error response");
 CheckFailure(new HttpRequestException(secretText),
     "ACCOUNT_SERVICE_UNREACHABLE","transport failure");
+CheckFailure(new TaskCanceledException(secretText,new TimeoutException(secretText)),
+    "ACCOUNT_REQUEST_TIMEOUT","HTTP request timed out");
 CheckFailure(new TaskCanceledException(secretText),
     "ACCOUNT_CANCELLED","cancelled request");
 CheckFailure(new XmlException(secretText),
