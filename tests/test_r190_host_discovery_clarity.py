@@ -36,8 +36,8 @@ class R190ApolloDetectionClarity(unittest.TestCase):
         self.assertNotIn("StreamingRegistration.ApplyForCurrentProcess",startup)
 
     def test_version_newer_than_previous_release(self):
-        self.assertIn("<Version>0.3.13</Version>",read("native-launcher/WoWRetailLauncher.csproj"))
-        self.assertIn("0.3.13-native-preview",read("native-launcher/Models/LauncherModels.cs"))
+        self.assertIn("<Version>0.3.14</Version>",read("native-launcher/WoWRetailLauncher.csproj"))
+        self.assertIn("0.3.14-native-preview",read("native-launcher/Models/LauncherModels.cs"))
 
 if __name__=="__main__":
     unittest.main()

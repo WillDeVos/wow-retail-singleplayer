@@ -1419,6 +1419,9 @@
     "prior_standard_source": "29279c7e2704757e46c4b90e8a778eff4737b2c0",
     "github_metadata_preview_only": true,
     "physical_rp6_accepted": false,
-    "original_71240_login_verified": false
+    "original_71240_login_verified": false,
+    "migrated_legacy_source_guards": 14,
+    "source_regressions_green": 203,
+    "historical_r204_013_verifier_preserved": true
   }
 }

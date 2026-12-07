@@ -7,8 +7,8 @@ def read(p):return (ROOT/p).read_text(encoding="utf-8-sig")
 
 class R199NativeSafety(unittest.TestCase):
  def test_candidate_current_version_not_release(self):
-  self.assertIn("<Version>0.3.13</Version>",read("native-launcher/WoWRetailLauncher.csproj"))
-  self.assertIn("0.3.13-native-preview",read("native-launcher/Models/LauncherModels.cs"))
+  self.assertIn("<Version>0.3.14</Version>",read("native-launcher/WoWRetailLauncher.csproj"))
+  self.assertIn("0.3.14-native-preview",read("native-launcher/Models/LauncherModels.cs"))
   self.assertIn('v0.3.7-native-preview',read("tools/r198_verify_candidate.py"))
   self.assertIn('v0.3.8-native-preview',read("tools/r199_verify_candidate.py"))
  def test_source_durable_record_written_before_old_exe_move(self):

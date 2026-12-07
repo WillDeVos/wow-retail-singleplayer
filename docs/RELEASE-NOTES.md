@@ -1,3 +1,5 @@
+**R209 historic test migration:** Fourteen legacy source guards now assert the actual 0.3.14 active standard WPF version while still testing original R204 0.3.13 archived source receipts unchanged. R196 now inspects the stronger exact native-asset helper, SHA and GitHub URL instead of obsolete inline source.
+
 **R209 protected Windows CI dispatch support:** Draft-branch-only manual workflow dispatch is added to the source-pinned Windows native acceptance paths because ref-API and Git-protocol push did not schedule CI; it cannot publish or install a release.
 
 **R209 built-in updater writeability refusal:** If the installed EXE directory is not writable, report that the existing installation is unchanged and advise checking Windows permissions, never extracting or manually installing another launcher.
