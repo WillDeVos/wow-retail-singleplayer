@@ -61,6 +61,25 @@ class R195SourceSafety(unittest.TestCase):
         self.assertIn("R195-SYNTHETIC-FAILURE.txt",src)
         self.assertIn('if(Environment.GetEnvironmentVariable("GITHUB_ACTIONS")=="true")',src)
 
+    def test_real_wpf_hint_wrap_and_player_two_way_focus(self):
+        app=read("native-launcher/App.xaml")
+        xaml=read("native-launcher/MainWindow.xaml")
+        source=read("native-launcher/MainWindow.PlayerUsability.cs")
+        native=read("native-launcher/Services/LauncherR195PlayerFieldJumpProbe.cs")
+        self.assertIn('<Setter Property="TextWrapping" Value="Wrap"/>',app)
+        self.assertIn('Name="PlayerAccountHint" Style="{StaticResource Hint}"',xaml)
+        for name,handler in (("PlayerJumpToActions","JumpToPlayerDetails"),
+                             ("PlayerReturnToAdmin","JumpToSoapCredentials")):
+            self.assertIn('Name="'+name+'"',xaml)
+            self.assertIn('Click="'+handler+'"',xaml)
+            self.assertIn("private void "+handler+"(object sender,RoutedEventArgs e)",source)
+        self.assertIn("FocusAndReveal(PlayerUsername);",source)
+        self.assertIn("FocusAndReveal(SoapUsername);",source)
+        self.assertIn("ControllerActionForQa(LauncherPadAction.Activate)",native)
+        self.assertIn("DispatcherPriority.ApplicationIdle",native)
+        self.assertIn("owner.PlayerAccountHint.TextWrapping==TextWrapping.Wrap",native)
+        self.assertIn("NoSoapOrAccountCommand",native)
+        self.assertIn("--r195-player-field-jump-report",read("native-launcher/App.xaml.cs"))
     def test_receipt_script_rejects_nonexistent_invalid_and_unpinned(self):
         script=ROOT/"tools/r195_verify_screenshots.py"
         spec=importlib.util.spec_from_file_location("r195_screenshot_guard",script)
@@ -84,6 +103,7 @@ class R195SourceSafety(unittest.TestCase):
         self.assertIn("dotnet publish native-launcher/WoWRetailLauncher.csproj",yml)
         self.assertIn("--r195-offscreen-original-wpf-screenshots",yml)
         self.assertIn("tools/r195_verify_screenshots.py",yml)
+        self.assertIn("--r195-player-field-jump-report",yml)
         self.assertIn("tests.test_r194_native_usability",yml)
         self.assertIn("tests.test_r195_native_offscreen",yml)
         self.assertIn("actions/upload-artifact",yml)

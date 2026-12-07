@@ -73,6 +73,24 @@ jobs:
             Write-Output (Get-Content $report -Raw)
             throw 'R194_RP6_ORIGINAL_LAYOUT_REGRESSION'
           }
+      - name: Original WPF handheld player-field two-way jump and nontruncating text
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $exe=Join-Path $env:RUNNER_TEMP 'r195-native-release/WoW-Retail-Singleplayer.exe'
+          $report=Join-Path $env:RUNNER_TEMP 'r195-player-field-jump.json'
+          $process=Start-Process -FilePath $exe -ArgumentList @('--r195-player-field-jump-report',('"'+$report+'"')) -PassThru
+          if (!$process.WaitForExit(90000)) { $process.Kill(); throw 'R195_PLAYER_JUMP_TEST_TIMEOUT' }
+          if (!(Test-Path $report)) { throw 'R195_PLAYER_JUMP_REPORT_MISSING' }
+          $result=Get-Content $report -Raw | ConvertFrom-Json
+          Write-Output (Get-Content $report -Raw)
+          if ($process.ExitCode -ne 0 -or !$result.Passed -or !$result.SyntheticOnly -or
+              $result.RealServerContacted -or @($result.Scenarios).Count -ne 3 -or
+              @($result.Scenarios | Where-Object { !$_.AdminHintWraps -or
+                !$_.PlayerFieldsJumpedIntoView -or !$_.AdministratorFieldsReturnedIntoView -or
+                !$_.NoSoapOrAccountCommand }).Count -ne 0) {
+            throw 'R195_ORIGINAL_PLAYER_TOUCH_CONTROLLER_WRAP_OR_FOCUS_REGRESSION'
+          }
       - name: Render nine TRUE original WPF synthetic 1920x1080 PNG screenshots
         shell: pwsh
         run: |
