@@ -44,13 +44,21 @@ public static class LauncherR197FirstViewportProbe
                 root.UpdateLayout();
                 var serverHint=owner.WizardConnectionPanel.Children.IndexOf(owner.ServerHost)
                     <owner.WizardConnectionPanel.Children.IndexOf(owner.ServerPlatform);
-                var serverLoc=owner.ServerHost.TransformToAncestor(owner.ServerWizardLayout)
+                var serverLoc=owner.ServerHost.TransformToAncestor(owner.WizardPanelViewport)
                     .Transform(new Point(0,0));
+                // The R196 outer-grid test was green even when the real
+                // address TextBox was clipped by the INNER ScrollViewer.
+                // Require the entire first editable TextBox to fit its
+                // actual visible client viewport at zero scroll offset.
                 var serverInside=owner.ServerHost.IsVisible
                     && owner.ServerHost.ActualWidth>=200
+                    && owner.ServerHost.ActualHeight>=25
+                    && owner.WizardPanelViewport.ViewportHeight>0
+                    && Math.Abs(owner.WizardPanelViewport.VerticalOffset)<0.1
                     && serverLoc.X>=0 && serverLoc.Y>=0
                     && serverLoc.Y+owner.ServerHost.ActualHeight<=
-                        owner.ServerWizardLayout.RenderSize.Height+2;
+                        owner.WizardPanelViewport.ViewportHeight+2
+                    && owner.WizardComputerHeading.Visibility==Visibility.Collapsed;
                 owner.MainTabs.SelectedItem=owner.AccountsTab;
                 root.UpdateLayout();
                 var originalAccountLog=owner.AccountsLog.Text;

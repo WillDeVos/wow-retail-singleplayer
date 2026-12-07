@@ -59,7 +59,7 @@ class R196NativeSource(unittest.TestCase):
         self.assertIn("private void ToggleServerAdvanced(",main)
         viewport=read("native-launcher/MainWindow.Rp6Readability.cs")
         self.assertIn("AdjustServerWizardViewport(profile);",viewport)
-        self.assertIn("profile.EffectiveHeightDip-270",viewport)
+        self.assertIn("profile.EffectiveHeightDip-255",viewport)
         self.assertIn(":double.NaN",viewport)
 
     def test_real_native_wpf_probes_24_states_three_dpi(self):

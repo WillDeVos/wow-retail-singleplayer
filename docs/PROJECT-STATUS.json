@@ -1033,9 +1033,9 @@
     "native_original_wpf_server_host_is_first_form_field": true,
     "original_player_compact_safety_hint": true,
     "desktop_complete_security_hint_preserved": true,
-    "native_first_viewport_3dpi_acceptance": "pending Windows CI",
-    "native_disposable_actual_update_apply_core_qa": "pending Windows CI",
-    "original_wpf_fullhd_9_screenshots": "pending Windows CI",
+    "native_first_viewport_3dpi_acceptance": "initial 3 DPI passed but inner server address input clipped in screenshot; stricter inner viewport test pending",
+    "native_disposable_actual_update_apply_core_qa": "initial PASS on Windows run 47765867462",
+    "original_wpf_fullhd_9_screenshots": "initial 9 images checksum valid but server address TextBox visually clipped; corrected source pending native",
     "new_version": "v0.3.6-native-preview",
     "candidate_only_unreleased_uninstalled": true,
     "original_live_update_relaunch_preserved": true,
@@ -1049,6 +1049,9 @@
     "all_prs_draft_unmerged": true,
     "initial_native_run": 47765541653,
     "initial_source_sha": "74894d09f29f8d6b9c233dd9663e3775539e2df5",
-    "original_player_hint_qa_updated": true
+    "original_player_hint_qa_updated": true,
+    "initial_windows_run": 47765867462,
+    "initial_windows_sha": "3eec2759992c44249e710d5fef147e3ecd840cde",
+    "inner_scrollviewer_client_bounds_required": true
   }
 }

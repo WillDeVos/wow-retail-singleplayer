@@ -106,9 +106,16 @@ public partial class MainWindow
     // sizing on desktop without changing any wizard/security operations.
     private void AdjustServerWizardViewport(LauncherRp6ReadabilityPolicy.Result profile)
     {
-        if(ServerWizardLayout is null)return;
+        if(ServerWizardLayout is null || WizardComputerHeading is null)return;
+        // The wizard step banner already says Server details. On a
+        // small readable viewport, omit only the redundant second title,
+        // retaining the explicit Linux/Windows account security hint.
+        WizardComputerHeading.Visibility=_rp6ReadableMode
+            ?Visibility.Collapsed:Visibility.Visible;
+        ServerWizardLayout.Margin=_rp6ReadableMode
+            ?new Thickness(10,4,10,4):new Thickness(14,10,14,10);
         ServerWizardLayout.Height=_rp6ReadableMode
-            ?Math.Max(240,profile.EffectiveHeightDip-270)
+            ?Math.Max(240,profile.EffectiveHeightDip-255)
             :double.NaN;
     }
     // Keep full safety detail in desktop mode; on a 5.5-inch RP6 surface

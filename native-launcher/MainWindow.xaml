@@ -322,7 +322,7 @@
                           VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled" PanningMode="VerticalOnly">
             <Grid>
               <StackPanel Name="WizardConnectionPanel">
-                <TextBlock Foreground="{StaticResource Gold}" FontSize="16" FontWeight="SemiBold" Text="Your server computer" />
+                <TextBlock Name="WizardComputerHeading" Foreground="{StaticResource Gold}" FontSize="16" FontWeight="SemiBold" Text="Your server computer" />
                 <TextBlock Style="{StaticResource Hint}" Text="Use your Linux or Windows server account, not Battle.net." />
                 <TextBlock Style="{StaticResource FormLabel}" Text="Server IP or hostname" />
                 <TextBox Name="ServerHost" Width="510" HorizontalAlignment="Left" TextChanged="StageServerIdentityChanged" AutomationProperties.Name="Server address" />
