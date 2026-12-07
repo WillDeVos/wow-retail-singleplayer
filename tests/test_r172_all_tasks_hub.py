@@ -78,6 +78,11 @@ class R172AllTasks(unittest.TestCase):
         self.assertIn("NavigateToHubTaskForQa",PROBE)
         self.assertIn("SameWorkspaceFocusRestored",PROBE)
         self.assertIn("CrossWorkspaceFocusRestored",PROBE)
+        self.assertIn("MissingFocusFallbackRestored",PROBE)
+        controller=read("native-launcher/MainWindow.Controller.cs")
+        self.assertIn("WalkInteractiveControls(root)",controller)
+        self.assertIn("FirstOrDefault(IsUsableControllerControl)",controller)
+        self.assertIn("ForgetWorkspaceFocusForQa",PROBE)
 
     def test_preserve_old_tools_menu_and_no_scroll_needs(self):
         self.assertIn("private void OpenToolsMenu(",CODE)
