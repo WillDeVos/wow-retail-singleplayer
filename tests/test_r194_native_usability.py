@@ -9,8 +9,8 @@ def read(path):
 
 class R194NativeUsability(unittest.TestCase):
     def test_exact_native_version(self):
-        self.assertIn("<Version>0.3.9</Version>",read("native-launcher/WoWRetailLauncher.csproj"))
-        self.assertIn("0.3.9-native-preview",read("native-launcher/Models/LauncherModels.cs"))
+        self.assertIn("<Version>0.3.10</Version>",read("native-launcher/WoWRetailLauncher.csproj"))
+        self.assertIn("0.3.10-native-preview",read("native-launcher/Models/LauncherModels.cs"))
 
     def test_workspaces_preserved_and_quick_actions_safe(self):
         root=ET.fromstring(read("native-launcher/MainWindow.xaml"))

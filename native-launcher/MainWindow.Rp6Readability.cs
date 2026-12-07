@@ -177,6 +177,12 @@ public partial class MainWindow
     private void PrioritizeRp6Overview()
     {
         if(OverviewWorkspace is null)return;
+        // The large RP6 first-run guide already provides Server/Player and
+        // client next steps. Don't leave a half-visible, duplicate READINESS
+        // heading clipped below the screen; desktop preserves all details.
+        if(OverviewReadinessDetails is not null)
+            OverviewReadinessDetails.Visibility=_rp6ReadableMode
+                ?Visibility.Collapsed:Visibility.Visible;
         var cards=OverviewWorkspace.Children.OfType<UniformGrid>().FirstOrDefault();
         var summary=OverviewWorkspace.Children.OfType<Grid>()
             .FirstOrDefault(g=>g.ColumnDefinitions.Count==2);

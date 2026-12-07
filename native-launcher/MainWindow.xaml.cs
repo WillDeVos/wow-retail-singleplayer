@@ -614,7 +614,30 @@ public partial class MainWindow : Window
         NextStepExplanation.Text=guidance.Explanation;
         NextStepButton.Content=guidance.ButtonText;
         RailNextAction.Text=guidance.Title;
+        RefreshFirstRunTaskGuidance();
     }
+
+    private void RefreshFirstRunTaskGuidance()
+    {
+        if(FirstRunTaskSummary is null || OverviewServerShortcut is null
+            || OverviewPlayersShortcut is null)return;
+        var review=LauncherR201FirstRunTaskGuidance.Evaluate(
+            ServerHost.Text,ServerUser.Text,_serverSessionVerified,
+            UseRemoteAccounts.IsChecked==true,
+            !string.IsNullOrWhiteSpace(SoapUsername.Text),
+            !string.IsNullOrWhiteSpace(SoapPassword.Password),
+            !string.IsNullOrWhiteSpace(PlayerUsername.Text),
+            System.Text.RegularExpressions.Regex.IsMatch(PlayerPassword.Password,
+                @"^[a-zA-Z0-9!@#$%^&*_+=-]{8,64}$"),_playerActionBusy);
+        FirstRunTaskSummary.Text=review.Summary;
+        FirstRunServerStep.Text=review.ServerNextStep;
+        FirstRunPlayerStep.Text=review.PlayerNextStep;
+        OverviewServerShortcut.Content=review.ServerButton;
+        OverviewPlayersShortcut.Content=review.PlayerButton;
+        OverviewPlayersShortcut.IsEnabled=review.SafeToReviewPlayers;
+    }
+
+    internal void RefreshFirstRunTasksForQa()=>RefreshFirstRunTaskGuidance();
 
     private void ContinueSetup(object sender,RoutedEventArgs e)
     {
