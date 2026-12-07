@@ -18,7 +18,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Install original WPF .NET 10 SDK
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
         with:
           dotnet-version: '10.0.x'
       - name: Run existing task-hub and compact-ui source contracts
