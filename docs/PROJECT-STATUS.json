@@ -65,9 +65,12 @@
       "helper_rechecked_after_confirmation": true,
       "helper_waits_for_launcher_exit": true,
       "synthetic_policy_tests_added": true,
-      "hosted_windows_validation": "pending",
+      "hosted_windows_validation": "PASS dedicated run 47780884678 and 20/20 pull-request workflows at 8d630d86a99fea35d365db9e7be75c05b254d7fe",
       "owner_installation_modified": false,
-      "real_client_server_or_account_touched": false
+      "real_client_server_or_account_touched": false,
+      "exact_source_sha": "8d630d86a99fea35d365db9e7be75c05b254d7fe",
+      "exact_source_workflow_run": 47780884678,
+      "final_documentation_head_validation": "pending"
     }
   },
   "updates": {
