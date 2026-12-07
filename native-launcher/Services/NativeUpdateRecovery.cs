@@ -27,6 +27,16 @@ public static class NativeUpdateRecovery
         return Convert.ToHexString(SHA256.HashData(stream)).ToLowerInvariant();
     }
 
+    public static string? ReceiptSha256(string journal)
+    {
+        try
+        {
+            if(!File.Exists(journal) || new FileInfo(journal).Length>8192)return null;
+            return Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(journal))).ToLowerInvariant();
+        }
+        catch(Exception){return null;}
+    }
+
     private static bool Valid(Receipt r,string journal)
     {
         if(r.Schema!=1 || !ValidSha(r.PreviousSha256)
@@ -123,12 +133,16 @@ public static class NativeUpdateRecovery
     /// receipt and only when its path and bytes match the recorded prior EXE.
     /// This is a read-only UI gate; Recover rechecks the same trust conditions.
     /// </summary>
+    public static bool HasActionableRecovery(Review review) =>
+        review.CanRecover || review.State=="prepared"
+            || review.State=="complete" || review.State=="restored";
+
     public static string? VerifiedRecoveryHelperPath(string journal)
     {
         try
         {
             var receipt=Read(journal);
-            if(!Inspect(journal).CanRecover)return null;
+            if(!HasActionableRecovery(Inspect(journal)))return null;
             var helper=Path.GetFullPath(receipt.HelperPath);
             var allowed=Path.GetFullPath(Path.Combine(LocalSettings.Home,"updater"))
                 +Path.DirectorySeparatorChar;
@@ -145,12 +159,26 @@ public static class NativeUpdateRecovery
     }
 
     public static string Recover(string journal,string expectedHelper,
-        bool isolatedQa=false)
+        bool isolatedQa=false,string? expectedReceiptSha256=null)
     {
         // A normal recovery must execute through the original staged
         // WoWRS-update-helper.exe; a hosted test additionally requires a
         // dedicated private runner sandbox, never an owner path.
-        var receipt=Read(journal);
+        Receipt receipt;
+        try
+        {
+            var bytes=File.ReadAllBytes(journal);
+            if(bytes.Length>8192
+                || (expectedReceiptSha256 is not null
+                    && (expectedReceiptSha256.Length!=64
+                        || !Convert.ToHexString(SHA256.HashData(bytes)).Equals(
+                            expectedReceiptSha256,StringComparison.OrdinalIgnoreCase))))
+                return "refused";
+            receipt=JsonSerializer.Deserialize<Receipt>(bytes)
+                ??throw new InvalidDataException("Invalid update receipt.");
+            if(!Valid(receipt,journal))return "refused";
+        }
+        catch(Exception){return "refused";}
         var helper=Path.GetFullPath(expectedHelper);
         if(!helper.Equals(Path.GetFullPath(receipt.HelperPath),
                 StringComparison.OrdinalIgnoreCase))
