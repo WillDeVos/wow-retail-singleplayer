@@ -177,15 +177,28 @@ public partial class MainWindow : Window
         Keyboard.Focus(HubSearchBox);
     }
 
-    private void CloseTaskHub(object sender,RoutedEventArgs e)
+    private void CloseTaskHub(object sender,RoutedEventArgs e) =>
+        CloseTaskHubCore(deferWorkspaceFocus:false);
+
+    private void CloseTaskHubCore(bool deferWorkspaceFocus)
     {
         AllTasksOverlay.Visibility=Visibility.Collapsed;
         AllTasksButton.Focus();
         _controllerFocusedButton=AllTasksButton;
         _controllerFocusedControl=AllTasksButton;
-        // A task hub is an overlay, not a new navigation-history entry.
-        // Restore the last safe workspace control if still available.
-        RestoreWorkspaceFocus(MainTabs.SelectedIndex);
+        var workspace=MainTabs.SelectedIndex;
+        if(deferWorkspaceFocus)
+        {
+            // Let WPF lay out the selected view first. This also handles a task
+            // selection for the workspace that was already open.
+            Dispatcher.BeginInvoke(new Action(()=>RestoreWorkspaceFocus(workspace)),
+                System.Windows.Threading.DispatcherPriority.Loaded);
+        }
+        else
+        {
+            // Escape and gamepad B dismiss an overlay and return focus immediately.
+            RestoreWorkspaceFocus(MainTabs.SelectedIndex);
+        }
     }
 
     private void HubSearchChanged(object sender,TextChangedEventArgs e)
@@ -229,7 +242,6 @@ public partial class MainWindow : Window
     {
         var task=LauncherTaskCatalog.Find(id);
         if(task is null) return;
-        AllTasksOverlay.Visibility=Visibility.Collapsed;
 
         // Only navigate to existing UI; each workspace retains its secure
         // checks, confirmation dialogs, and explicit player action.
@@ -237,14 +249,18 @@ public partial class MainWindow : Window
         {
             // Console opening may fail its pinned-SSH prerequisites. Preserve
             // that real diagnostic instead of falsely reporting success.
+            CloseTaskHub(this,new RoutedEventArgs());
             OpenSshConsole(this,new RoutedEventArgs());
             return;
         }
         MainTabs.SelectedIndex=task.PageIndex;
+        CloseTaskHubCore(deferWorkspaceFocus:true);
         Status("Opened "+task.Title+". Choose the next action in this workspace.");
     }
 
     internal void OpenTaskHubForQa() => OpenTaskHub(this,new RoutedEventArgs());
+    internal void NavigateToHubTaskForQa(string id) => NavigateToHubTask(id);
+    internal Control? ControllerFocusedControlForQa => _controllerFocusedControl;
     internal void SearchTaskHubForQa(string term) => HubSearchBox.Text=term;
     internal void CloseTaskHubForQa() => CloseTaskHub(this,new RoutedEventArgs());
 
