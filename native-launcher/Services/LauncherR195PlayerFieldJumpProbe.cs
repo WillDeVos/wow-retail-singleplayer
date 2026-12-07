@@ -40,10 +40,25 @@ public static class LauncherR195PlayerFieldJumpProbe
                 root.Arrange(new Rect(0,0,1920,1080));
                 root.UpdateLayout();
                 var original=owner.AccountsLog.Text;
-                var wrapped=owner.PlayerAccountHint.TextWrapping==TextWrapping.Wrap
+                // R195 initially tested a long desktop paragraph. R197's
+                // original RP6 presentation deliberately shows concise
+                // safety guidance so the credential fields are visible.
+                // Verify whichever actual safety hint is on screen, not an
+                // offscreen/collapsed paragraph. The real safety rules stay.
+                var compact=owner.PlayerCompactSafetyHint.IsVisible
+                    && owner.PlayerAccountHint.Visibility==Visibility.Collapsed
+                    && owner.PlayerCompactSafetyHint.TextWrapping==TextWrapping.Wrap
+                    && owner.PlayerCompactSafetyHint.ActualHeight>=
+                        owner.PlayerCompactSafetyHint.FontSize
+                    && owner.PlayerCompactSafetyHint.Text.Contains("127.0.0.1:7878")
+                    && owner.PlayerCompactSafetyHint.Text.Contains("verified SSH")
+                    && owner.PlayerCompactSafetyHint.Text.Contains("never saved");
+                var desktop=owner.PlayerAccountHint.IsVisible
+                    && owner.PlayerCompactSafetyHint.Visibility==Visibility.Collapsed
+                    && owner.PlayerAccountHint.TextWrapping==TextWrapping.Wrap
                     && owner.PlayerAccountHint.ActualHeight>=
                         owner.PlayerAccountHint.FontSize*2;
-                var buttons=owner.PlayerJumpToActions.MinHeight>=44
+                var wrapped=compact||desktop;                var buttons=owner.PlayerJumpToActions.MinHeight>=44
                     && owner.PlayerReturnToAdmin.MinHeight>=44;
                 owner.SetControllerFocusForQa(owner.PlayerJumpToActions);
                 owner.ControllerActionForQa(LauncherPadAction.Activate);

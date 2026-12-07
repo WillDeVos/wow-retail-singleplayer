@@ -39,6 +39,15 @@ class R197OriginalNativeUsability(unittest.TestCase):
             self.assertIn(token,note.attrib["Text"])
         self.assertIn("temporary authenticated SSH tunnel",xaml)
 
+    def test_original_player_wpf_acceptance_checks_visible_security_hint_not_collapsed_text(self):
+        source=read("native-launcher/Services/LauncherR195PlayerFieldJumpProbe.cs")
+        self.assertIn("owner.PlayerCompactSafetyHint.IsVisible",source)
+        self.assertIn("owner.PlayerAccountHint.Visibility==Visibility.Collapsed",source)
+        self.assertIn("owner.PlayerCompactSafetyHint.TextWrapping==TextWrapping.Wrap",source)
+        for word in ("127.0.0.1:7878","verified SSH","never saved"):
+            self.assertIn(word,source)
+        self.assertIn("var wrapped=compact||desktop;",source)
+        self.assertIn("x.AdminHintWraps",source)
     def test_actual_rp6_view_switch_is_presentation_only_and_reversible(self):
         src=read("native-launcher/MainWindow.Rp6Readability.cs")
         self.assertIn("AdjustPlayerFirstViewportHint();",src)

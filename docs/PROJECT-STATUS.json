@@ -1046,6 +1046,9 @@
     "apollo_sunshine_changed": false,
     "live_soap_ssh_account_operations": false,
     "installed_launcher_changed": false,
-    "all_prs_draft_unmerged": true
+    "all_prs_draft_unmerged": true,
+    "initial_native_run": 47765541653,
+    "initial_source_sha": "74894d09f29f8d6b9c233dd9663e3775539e2df5",
+    "original_player_hint_qa_updated": true
   }
 }
