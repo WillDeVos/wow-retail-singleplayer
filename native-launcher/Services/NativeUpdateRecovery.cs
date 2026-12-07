@@ -224,6 +224,9 @@ public static class NativeUpdateRecovery
         var review=Inspect(journal);
         if(review.State=="none")
             return new("none",false,"No pending native update recovery.","");
+        if(review.State=="orphaned")
+            return new("orphaned",false,
+                "An unfinished temporary update fragment exists; the authoritative recovery receipt was never committed. Preserve your existing launcher and the temporary fragment. Do not retry the update, delete files or run a replacement helper. Copy the read-only diagnostic for manual review. No recovery command is available.","");
         // Even a safe fully committed/prepared transaction retains its
         // receipt after a killed helper: allow a verified manual FINALIZE
         // command, which only clears the receipt and never replaces an EXE.

@@ -28,6 +28,17 @@ try
     var snapshot=new NativeUpdateRecovery.Receipt(1,
         Path.GetFullPath(installed),Path.GetFullPath(backup),
         oldSha,incomingSha,Path.GetFullPath(helper));
+    // Distinguish an UNCOMMITTED temporary fragment from an authoritative
+    // pending receipt; never tell the owner that a committed receipt exists.
+    var orphanJournal=Path.Combine(root,"standalone-orphan.exe.native-update-pending.json");
+    File.WriteAllText(orphanJournal+".writing-r203","{synthetic untrusted fragment}",Encoding.UTF8);
+    var orphanReview=NativeUpdateRecovery.DescribeOwnerAction(orphanJournal);
+    Check(orphanReview.State=="orphaned"&&!orphanReview.CanCopy
+        &&orphanReview.Command.Length==0,"orphan cannot offer executable recovery");
+    Check(orphanReview.Guidance.Contains("receipt was never committed")
+        &&orphanReview.Guidance.Contains("temporary fragment")
+        &&orphanReview.Guidance.Contains("manual review"),
+        "owner guidance distinguishes uncommitted fragment from recovery receipt");
     var unchangedReceipt=File.ReadAllBytes(journal);
     Check(NativeUpdateRecovery.IsManualRecoveryAuthorizationCurrent(journal,snapshot),
         "original receipt and helper approved when unchanged");

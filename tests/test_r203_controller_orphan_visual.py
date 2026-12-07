@@ -50,6 +50,14 @@ class OriginalR203(unittest.TestCase):
    self.assertIn(term,src)
   self.assertLess(src.index('if(!ReceiptUnchanged(journal,receipt)'),
                   src.index('File.Delete(journal);',src.index('var state=Inspect(journal);')))
+ def test_orphan_owner_message_does_not_invent_committed_receipt(self):
+  src=read("native-launcher/Services/NativeUpdateRecovery.cs")
+  self.assertIn('if(review.State=="orphaned")',src)
+  self.assertIn('authoritative recovery receipt was never committed',src)
+  self.assertIn('temporary fragment',src)
+  tests=read("tests/r203-recheck-policy/Program.cs")
+  self.assertIn('orphan cannot offer executable recovery',tests)
+  self.assertIn('uncommitted fragment from recovery receipt',tests)
  def test_nonmutating_toctou_policy_compiles_original_source(self):
   project=read("tests/r203-recheck-policy/R203.Tests.csproj")
   self.assertIn("NativeUpdateRecovery.cs",project)
