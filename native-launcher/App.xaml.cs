@@ -86,14 +86,19 @@ public partial class App : Application
                         && output.StartsWith(System.IO.Path.TrimEndingDirectorySeparator(
                             System.IO.Path.GetFullPath(temp))
                             +System.IO.Path.DirectorySeparatorChar,
-                            StringComparison.OrdinalIgnoreCase)
-                        && !System.IO.File.Exists(output))
-                        System.IO.File.WriteAllText(output,
-                            System.Text.Json.JsonSerializer.Serialize(new
-                            {
-                                Passed=false,SyntheticOnly=true,ErrorType=ex.GetType().Name,
-                                Error=ex.Message,Stack=ex.StackTrace
-                            }));
+                            StringComparison.OrdinalIgnoreCase))
+                    {
+                        var started=System.IO.File.Exists(output)
+                            &&System.IO.File.ReadAllText(output).Contains("\"Stage\":\"started\"",
+                                StringComparison.Ordinal);
+                        if(started)
+                            System.IO.File.WriteAllText(output,
+                                System.Text.Json.JsonSerializer.Serialize(new
+                                {
+                                    Passed=false,SyntheticOnly=true,Stage="failed",
+                                    ErrorType=ex.GetType().Name,Error=ex.Message
+                                }));
+                    }
                 }
                 catch(Exception){}
                 Console.Error.WriteLine("R201_WPF_QA_FAILURE "+ex.GetType().Name+": "+ex.Message);
