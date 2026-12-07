@@ -37,6 +37,8 @@ class R194NativeUsability(unittest.TestCase):
             items=[x for x in root.iter() if x.attrib.get("Name")==name]
             self.assertEqual(len(items),1)
             self.assertEqual(items[0].attrib[evt],
+                "AdminUsernameChanged" if name=="SoapUsername" else
+                "AdminPasswordChanged" if name=="SoapPassword" else
                 "PlayerCredentialsChanged" if evt=="TextChanged" else "PlayerPasswordChanged")
         for name in ("PlayerAdminReadiness","PlayerActionReadiness",
                      "PlayerTransportReadiness"):
@@ -47,6 +49,12 @@ class R194NativeUsability(unittest.TestCase):
             self.assertEqual(len(items),1)
             self.assertEqual(items[0].attrib["IsEnabled"],"False")
         source=read("native-launcher/MainWindow.PlayerUsability.cs")
+        self.assertIn("AdminUsernameChanged",source)
+        self.assertIn("AdminPasswordChanged",source)
+        self.assertIn("InvalidatePlayerListVerification();",source)
+        self.assertIn("ReadOnlyListLifetime=TimeSpan.FromMinutes(2)",read("native-launcher/Services/LauncherPlayerReadinessPolicy.cs"))
+        self.assertIn("RecordPlayerListVerification(reviewedBinding)",read("native-launcher/MainWindow.xaml.cs"))
+        self.assertIn("Use List accounts (read-only) first",read("native-launcher/MainWindow.xaml.cs"))
         self.assertIn("PlayerAccounts.ValidatePlayer(",source)
         self.assertIn("CurrentPlayerFormReview()",source)
         self.assertIn("!string.IsNullOrEmpty(SoapPassword.Password)",source)
@@ -66,6 +74,26 @@ class R194NativeUsability(unittest.TestCase):
         self.assertIn("AccountConnection()",src)
         self.assertIn("PlayerPassword.Clear();",src)
         self.assertNotIn("SoapPassword.Clear()",src)
+
+    def test_mutations_require_fresh_readonly_account_list(self):
+        policy=read("native-launcher/Services/LauncherPlayerReadinessPolicy.cs")
+        self.assertIn("readOnlyListCurrent && !busy",policy)
+        self.assertIn("ReadOnlyListLifetime=TimeSpan.FromMinutes(2)",policy)
+        self.assertIn("No connection has been made.",policy)
+        self.assertIn("IsReadOnlyListFresh",policy)
+        xaml=read("native-launcher/MainWindow.xaml")
+        self.assertLess(xaml.index('Name="ListPlayerAccountsButton"'),
+                        xaml.index('Name="CreatePlayerAccountButton"'))
+        self.assertLess(xaml.index('Name="ListPlayerAccountsButton"'),
+                        xaml.index('Name="ResetPlayerPasswordButton"'))
+        main=read("native-launcher/MainWindow.xaml.cs")
+        self.assertIn("CurrentPlayerListBinding()",main)
+        self.assertIn("Use List accounts (read-only) first",main)
+        self.assertIn("credentialRevision!=_playerCredentialRevision",main)
+        source=read("native-launcher/MainWindow.PlayerUsability.cs")
+        self.assertIn("HostKeyFingerprint",source)
+        self.assertIn("AdminUsernameChanged",source)
+        self.assertIn("AdminPasswordChanged",source)
 
     def test_synthetic_screenshot_gate_never_reads_owner_device(self):
         src=read("native-launcher/Services/LauncherR194SyntheticScreenshotProbe.cs")

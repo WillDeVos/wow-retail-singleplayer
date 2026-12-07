@@ -8,6 +8,87 @@ namespace WoWRetailLauncher;
 public partial class MainWindow
 {
     private bool _playerActionBusy;
+    private long _playerCredentialRevision;
+    private PlayerListBinding? _playerListBinding;
+    private DateTimeOffset? _playerListVerifiedAt;
+    private DispatcherTimer? _playerListExpiryTimer;
+
+    private sealed record PlayerListBinding(string AdminUsername,bool Remote,
+        string Host,int Port,string User,string Platform,string HostKeyFingerprint);
+
+    // This identity excludes all passwords and key-file paths. It binds a
+    // successful read-only review to the same selected transport and server.
+    private PlayerListBinding CurrentPlayerListBinding()
+    {
+        var remote=UseRemoteAccounts?.IsChecked==true;
+        var parsed=int.TryParse(ServerPort?.Text,out var port);
+        var platform=ServerPlatform?.SelectedItem is ComboBoxItem item
+            ? item.Content?.ToString()??""
+            : ServerPlatform?.Text??"";
+        return new PlayerListBinding(SoapUsername?.Text??"",remote,
+            remote?(ServerHost?.Text??"").Trim().ToLowerInvariant():"",
+            remote&&parsed?port:0,
+            remote?(ServerUser?.Text??"").Trim():"",
+            remote?platform:"",
+            remote?(ServerFingerprint?.Text??"").Trim():"");
+    }
+
+    private bool HasCurrentPlayerListVerification()
+    {
+        if(_playerListBinding is null || _playerListVerifiedAt is not {} verifiedAt)
+            return false;
+        return _playerListBinding==CurrentPlayerListBinding()
+            && LauncherPlayerReadinessPolicy.IsReadOnlyListFresh(
+                true,verifiedAt,DateTimeOffset.UtcNow);
+    }
+
+    private void StartPlayerListExpiryTimer()
+    {
+        if(_playerListExpiryTimer is null)
+        {
+            _playerListExpiryTimer=new DispatcherTimer
+            {
+                Interval=TimeSpan.FromSeconds(5)
+            };
+            _playerListExpiryTimer.Tick+=(_,_) =>
+            {
+                var current=HasCurrentPlayerListVerification();
+                RefreshPlayerFormReadiness();
+                if(!current)_playerListExpiryTimer.Stop();
+            };
+            Closed+=(_,_)=>_playerListExpiryTimer?.Stop();
+        }
+        _playerListExpiryTimer.Start();
+    }
+
+    private void InvalidatePlayerListVerification()
+    {
+        _playerListBinding=null;
+        _playerListVerifiedAt=null;
+        _playerListExpiryTimer?.Stop();
+    }
+
+    private void RecordPlayerListVerification(PlayerListBinding binding,
+        DateTimeOffset? observedAt=null)
+    {
+        _playerListBinding=binding;
+        _playerListVerifiedAt=observedAt??DateTimeOffset.UtcNow;
+        StartPlayerListExpiryTimer();
+    }
+
+    private void AdminUsernameChanged(object sender,TextChangedEventArgs e)
+    {
+        _playerCredentialRevision++;
+        InvalidatePlayerListVerification();
+        RefreshPlayerFormReadiness();
+    }
+
+    private void AdminPasswordChanged(object sender,RoutedEventArgs e)
+    {
+        _playerCredentialRevision++;
+        InvalidatePlayerListVerification();
+        RefreshPlayerFormReadiness();
+    }
 
     // These are strictly navigation actions. No local or remote server command.
     private void OpenQuickServer(object sender, RoutedEventArgs e)
@@ -37,8 +118,11 @@ public partial class MainWindow
     private void PlayerPasswordChanged(object sender, RoutedEventArgs e)=>
         RefreshPlayerFormReadiness();
 
-    private void PlayerTransportChanged(object sender, RoutedEventArgs e)=>
+    private void PlayerTransportChanged(object sender, RoutedEventArgs e)
+    {
+        InvalidatePlayerListVerification();
         RefreshPlayerFormReadiness();
+    }
 
     private LauncherPlayerReadinessPolicy.Review CurrentPlayerFormReview()
     {
@@ -54,7 +138,8 @@ public partial class MainWindow
 
         return LauncherPlayerReadinessPolicy.Evaluate(
             SoapUsername.Text, !string.IsNullOrEmpty(SoapPassword.Password),
-            validPlayer, UseRemoteAccounts.IsChecked==true, _playerActionBusy);
+            validPlayer, UseRemoteAccounts.IsChecked==true, _playerActionBusy,
+            HasCurrentPlayerListVerification());
     }
 
     private void RefreshPlayerFormReadiness()
@@ -75,7 +160,8 @@ public partial class MainWindow
         ResetPlayerPasswordButton.IsEnabled=result.CanMutate;
     }
 
-    // Test-only: inspect live WPF button policy without any SOAP/SSH request.
+    // Test-only hooks update policy state with synthetic timestamps. They never
+    // contact SOAP, SSH, a local service, or a production account.
     internal bool PlayerListEnabledForQa=>ListPlayerAccountsButton.IsEnabled;
     internal bool PlayerMutationsEnabledForQa=>
         CreatePlayerAccountButton.IsEnabled && ResetPlayerPasswordButton.IsEnabled;
@@ -83,6 +169,19 @@ public partial class MainWindow
     internal void SetPlayerBusyForQa(bool busy)
     {
         _playerActionBusy=busy;
+        RefreshPlayerFormReadiness();
+    }
+    internal void RecordPlayerListForQa(DateTimeOffset verifiedAt,
+        bool sameServerIdentity=true)
+    {
+        var binding=CurrentPlayerListBinding();
+        if(!sameServerIdentity)binding=binding with { HostKeyFingerprint="synthetic-mismatch" };
+        RecordPlayerListVerification(binding,verifiedAt);
+        RefreshPlayerFormReadiness();
+    }
+    internal void ClearPlayerListForQa()
+    {
+        InvalidatePlayerListVerification();
         RefreshPlayerFormReadiness();
     }
 }

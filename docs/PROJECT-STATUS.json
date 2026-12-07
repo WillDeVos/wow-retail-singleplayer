@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "as_of_date": "2026-12-06",
+  "as_of_date": "2026-12-07",
   "priority_order": [
     "native-launcher-usability",
     "client-copy-and-update-recovery",
@@ -951,7 +951,7 @@
     "compiled_native_player_policy_local_assertions": 23,
     "native_1920x1080_screenshot_source": "Windows-hosted synthetic original-WPF renderer",
     "screenshots_required": 9,
-    "actual_hosted_screenshot_validation": "R195 host viewport fix pending exact-head hosted validation",
+    "actual_hosted_screenshot_validation": "passed on R195 source-and-test SHA 778525abcb3525e685abb17bebf55924a6855770; nine original-WPF synthetic 1920x1080 screenshots passed all alpha and nonblank checks",
     "physical_rp6_acceptance_passed": false,
     "source_review_draft_pr": "pending",
     "native_034_published_release": false,
@@ -965,7 +965,9 @@
     "r194_one_scale_original_wpf_renderer_source": true,
     "r194_synthetic_failure_artifact_retention_days": 7,
     "r194_rp6_two_row_action_header_source": true,
-    "r194_header_desktop_reversion_source": true
+    "r194_header_desktop_reversion_source": true,
+    "hosted_screenshot_run": 47714220941,
+    "hosted_screenshot_artifact": "https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/47714220941/artifacts/16014891906"
   },
   "r195_hosted_wpf_screenshot_viewport": {
     "evidence_date": "2026-12-06",
@@ -987,5 +989,41 @@
     "screenshot_artifact_sha256": "0f7a21d14f42e0a8b14214f71bae3ef8ae63934f5b32f588ed0eb656662afdfd",
     "physical_rp6_acceptance_passed": false,
     "owner_device_or_client_accessed": false
+  },
+  "r196_player_readonly_precheck": {
+    "evidence_date": "2026-12-07",
+    "behavior": "mutating player actions require a recent successful read-only account list for the same selected transport/server and administrator username",
+    "read_only_list_lifetime_minutes": 2,
+    "admin_password_or_key_path_retained_for_gate": false,
+    "server_identity_fields_bound": [
+      "transport",
+      "host",
+      "port",
+      "user",
+      "platform",
+      "pinned-host-fingerprint"
+    ],
+    "list_or_mutation_requires_explicit_player_action": true,
+    "mutation_yes_no_confirmation_preserved": true,
+    "failed_list_enables_mutations": false,
+    "busy_blocks_duplicate_operations": true,
+    "synthetic_csharp_assertions": 29,
+    "original_wpf_interaction_probe": "passed at simulated 100%, 125%, 150% effective density; no SOAP/SSH request",
+    "Python_source_regression_tests": "pending hosted validation",
+    "physical_rp6_acceptance_passed": false,
+    "live_soap_ssh_account_operation_performed": false,
+    "owner_clients_or_vault_modified": false,
+    "installed_launcher_modified": false,
+    "dell_or_production_server_modified": false,
+    "client_version_compatibility_changed": false,
+    "initial_hosted_failure": "run 47721129784: compiled C# readiness test expected capitalized No connection guidance; policy was corrected to preserve explicit wording",
+    "python_source_regression_tests": "passed",
+    "wpf_probe_case_insensitive_guidance_assertion": true,
+    "latest_tested_source_sha": "173920497cb81757ba75933d43218e17eb7b54f1",
+    "hosted_checks_total": 21,
+    "hosted_checks_passed": 21,
+    "hosted_native_player_workflow_run": 47721902401,
+    "hosted_synthetic_launcher_workflow_run": 47721902288,
+    "second_hosted_failure": "run 47721395755: WPF QA matched List accounts case-sensitively while existing player guidance correctly used lowercase; QA assertion corrected to case-insensitive at the latest tested source SHA"
   }
 }

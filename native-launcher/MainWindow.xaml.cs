@@ -2538,12 +2538,15 @@ public partial class MainWindow : Window
         if(!(requiresPlayer?state.CanMutate:state.CanList))
         {
             AccountsLog.Text=requiresPlayer
-                ? "Complete the administrator and player fields before this action."
+                ? !state.AdminReady || !state.PlayerReady
+                    ? "Complete the administrator and player fields before this action."
+                    : "Use List accounts (read-only) first; changes stay disabled until a recent list from this server succeeds."
                 : "Enter restricted SOAP administrator credentials before listing accounts.";
             RefreshPlayerFormReadiness();
             return false;
         }
         _playerActionBusy=true;
+        InvalidatePlayerListVerification();
         RefreshPlayerFormReadiness();
         return true;
     }
@@ -2608,14 +2611,30 @@ public partial class MainWindow : Window
     private async void ListAccounts(object sender,RoutedEventArgs e)
     {
         if(!BeginPlayerAction(requiresPlayer:false))return;
+        var reviewedBinding=CurrentPlayerListBinding();
+        var credentialRevision=_playerCredentialRevision;
         try
         {
-            AccountsLog.Text="Querying restricted owner SOAP account service.";
+            AccountsLog.Text="Querying the selected server for a read-only account list.";
             var result=await _accounts.ListAsync(SoapUsername.Text,SoapPassword.Password,
                 AccountConnection(),CancellationToken.None);
-            AccountsLog.Text=result;
+            if(credentialRevision!=_playerCredentialRevision
+                || reviewedBinding!=CurrentPlayerListBinding())
+            {
+                AccountsLog.Text="The administrator credentials or selected server changed during the request. List accounts again before making changes.";
+                InvalidatePlayerListVerification();
+            }
+            else
+            {
+                RecordPlayerListVerification(reviewedBinding);
+                AccountsLog.Text=result+"\nRead-only list confirmed for two minutes. Changes still need separate approval.";
+            }
         }
-        catch(Exception ex) { Fail("Account listing refused",ex); }
+        catch(Exception ex)
+        {
+            InvalidatePlayerListVerification();
+            Fail("Account listing refused",ex);
+        }
         finally { FinishPlayerAction(); }
     }
     private void OpenRepository(object sender,RoutedEventArgs e) =>
