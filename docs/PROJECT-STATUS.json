@@ -1174,7 +1174,10 @@
     "workspace_focus_is_memory_only": true,
     "controller_task_navigation_retains_existing_workspace_gates": true,
     "hosted_wpf_density": [100, 125, 150],
-    "hosted_windows_validation": "pending",
+    "hosted_windows_validation": "success",
+    "hosted_windows_source_commit": "3d39eef992cd8b0366257323347dfeb3ddd9f44d",
+    "hosted_windows_pr_workflows_success": 20,
+    "hosted_windows_push_run_id": 47820616920,
     "owner_installation_modified": false,
     "client_server_account_or_credentials_touched": false
   }
