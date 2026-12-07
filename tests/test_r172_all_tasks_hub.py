@@ -62,6 +62,22 @@ class R172AllTasks(unittest.TestCase):
         self.assertIn("OpenSshConsole(this,new RoutedEventArgs())",CODE)
         self.assertIn("Only navigate to existing UI",CODE)
 
+    def test_task_selection_restores_focus_for_same_and_new_workspace(self):
+        route=CODE[CODE.index("    private void NavigateToHubTask("):
+                   CODE.index("    private void OpenContextActionMenu(")]
+        self.assertIn("MainTabs.SelectedIndex=task.PageIndex;",route)
+        self.assertIn("CloseTaskHub(this,new RoutedEventArgs())",route)
+        close=CODE[CODE.index("    private void CloseTaskHub("):
+                   CODE.index("    private void HubSearchChanged(")]
+        self.assertIn("Dispatcher.BeginInvoke",close)
+        self.assertIn("DispatcherPriority.Loaded",close)
+        self.assertIn("RestoreWorkspaceFocus(workspace)",close)
+        self.assertIn("internal Control? ControllerFocusedControlForQa",CODE)
+        self.assertIn("window.NavigateToHubTaskForQa(\\\"overview\\\")",PROBE)
+        self.assertIn("window.NavigateToHubTaskForQa(\\\"accounts\\\")",PROBE)
+        self.assertIn("SameWorkspaceFocusRestored",PROBE)
+        self.assertIn("CrossWorkspaceFocusRestored",PROBE)
+
     def test_preserve_old_tools_menu_and_no_scroll_needs(self):
         self.assertIn("private void OpenToolsMenu(",CODE)
         menu=named("Button","NavTools")
