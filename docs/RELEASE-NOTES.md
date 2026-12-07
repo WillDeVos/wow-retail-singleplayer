@@ -1,6 +1,6 @@
 ## December 7, 2026 — R200 draft: account rate-limit guidance
 
-The Players workspace now recognizes HTTP 429 responses and recommends waiting briefly before retrying. It asks players to review the account list first if a change may have started, and hides exception text. At implementation head `16d79046df565eabd3f48a3eaffd5b909a55e934`, hosted validation passed with 54 compiled C# assertions, 93 Python regressions, and the original WPF probe at simulated 100%, 125%, and 150% display density. The final evidence-commit run is pending.
+The Players workspace now recognizes HTTP 429 responses and recommends waiting briefly before retrying. It asks players to review the account list first if a change may have started, and hides exception text. At implementation head `16d79046df565eabd3f48a3eaffd5b909a55e934`, hosted validation passed with 54 compiled C# assertions, 93 Python regressions, and the original WPF probe at simulated 100%, 125%, and 150% display density.
 
 ## December 7, 2026 — R199 draft: accurate account timeout guidance
 
