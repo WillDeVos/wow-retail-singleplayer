@@ -1172,8 +1172,8 @@
     "immutable_parent": "ff3c5a7ed1c7347d3c5aa0afa04047d3e2ed2050",
     "original_wpf_first_run_server_player_stateful_guidance": true,
     "original_wpf_server_player_shortcuts_min_44dip_touch": true,
-    "original_wpf_controller_a_first_run_three_dpi": "pending hosted Windows",
-    "real_native_wpf_orphaned_temp_journal_process_kill": "pending hosted Windows",
+    "original_wpf_controller_a_first_run_three_dpi": "PASS initial source actual 3 DPI native WPF, screenshot-driven duplicate readiness visual fix pending stricter rerun",
+    "real_native_wpf_orphaned_temp_journal_process_kill": "PASS first native Windows source 9590d52d, original EXE untouched, orphan receipt refused",
     "original_installed_exe_unchanged_on_orphan": true,
     "orphaned_receipt_read_only_no_execution": true,
     "original_native_wpf_9_fullhd_screenshots": "pending hosted Windows",
@@ -1188,6 +1188,9 @@
     "no_dell_contact": true,
     "no_real_soap_ssh_account_commands": true,
     "rp6_unavailable": true,
-    "all_prs_draft_unmerged": true
+    "all_prs_draft_unmerged": true,
+    "initial_native_windows_run_id": 47824955686,
+    "initial_source_sha": "9590d52d203410f855c1343e744ba0a1ff8b9af4",
+    "rp6_clipped_legacy_readiness_visual_fix_pending_native": true
   }
 }

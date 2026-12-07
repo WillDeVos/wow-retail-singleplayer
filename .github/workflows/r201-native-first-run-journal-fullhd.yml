@@ -283,7 +283,9 @@ jobs:
                  !$_.PlayerShortcutTouchSized -or
                  !$_.ControllerAOpensServerWithoutNetwork -or
                  !$_.ControllerAOpensPlayersWithoutNetwork -or
-                 !$_.NoAccountAction }).Count -ne 0) {
+                 !$_.NoAccountAction -or
+                 !$_.NoClippedDuplicateReadinessSection -or
+                 !$_.DesktopReadinessPreserved }).Count -ne 0) {
             throw 'R201_GENUINE_WPF_FIRST_RUN_SERVER_PLAYER_GUIDE_FAIL_CLOSED'
           }
 

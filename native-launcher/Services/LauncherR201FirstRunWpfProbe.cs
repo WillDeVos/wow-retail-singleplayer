@@ -12,7 +12,9 @@ public static class LauncherR201FirstRunWpfProbe
         bool PlayerStepVisible,bool ServerShortcutTouchSized,
         bool PlayerShortcutTouchSized,
         bool ControllerAOpensServerWithoutNetwork,
-        bool ControllerAOpensPlayersWithoutNetwork,bool NoAccountAction);
+        bool ControllerAOpensPlayersWithoutNetwork,bool NoAccountAction,
+        bool NoClippedDuplicateReadinessSection,
+        bool DesktopReadinessPreserved);
     public sealed record Report(bool Passed,bool SyntheticOnly,
         bool PhysicalRp6Accepted,bool LiveServerOrPlayerModified,
         IReadOnlyList<Case> Cases);
@@ -74,9 +76,13 @@ public static class LauncherR201FirstRunWpfProbe
                 owner.Dispatcher.Invoke(new Action(()=>{}),DispatcherPriority.ApplicationIdle);
                 var playerNav=owner.MainTabs.SelectedItem==owner.AccountsTab
                     &&owner.SoapUsername.IsVisible;
+                var noClipped=owner.OverviewReadinessDetails.Visibility==Visibility.Collapsed;
+                owner.MainTabs.SelectedItem=owner.OverviewTab;
+                owner.SetRp6ReadableForQa(1920,1080,dpi/100.0,false);
+                var desktopRestored=owner.OverviewReadinessDetails.Visibility==Visibility.Visible;
                 outcomes.Add(new(dpi,owner.MainTabs.Items.Count==8,summary,
                     server,player,serverTouch,playerTouch,serverNav,playerNav,
-                    owner.AccountsLog.Text==log));
+                    owner.AccountsLog.Text==log,noClipped,desktopRestored));
             }
             finally{owner.Close();}
         }
@@ -85,7 +91,9 @@ public static class LauncherR201FirstRunWpfProbe
             &&c.ServerStepVisible&&c.PlayerStepVisible
             &&c.ServerShortcutTouchSized&&c.PlayerShortcutTouchSized
             &&c.ControllerAOpensServerWithoutNetwork
-            &&c.ControllerAOpensPlayersWithoutNetwork&&c.NoAccountAction),
+            &&c.ControllerAOpensPlayersWithoutNetwork&&c.NoAccountAction
+            &&c.NoClippedDuplicateReadinessSection
+            &&c.DesktopReadinessPreserved),
             true,false,false,outcomes);
     }
 }

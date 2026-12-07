@@ -62,6 +62,10 @@ class R201OriginalNative(unittest.TestCase):
    'NoRecoveryCommandAvailable','Directory.Delete(root,recursive:true)'):
    self.assertIn(term,src)
   self.assertIn('r201-disposable-updater',src)
+  self.assertIn("OverviewReadinessDetails.Visibility==Visibility.Collapsed",
+    read("native-launcher/Services/LauncherR201FirstRunWpfProbe.cs"))
+  self.assertIn("OverviewReadinessDetails.Visibility=_rp6ReadableMode",
+    read("native-launcher/MainWindow.Rp6Readability.cs"))
   self.assertNotIn('HttpClient',src)
  def test_native_first_run_real_wpf_controller_a_3dpi(self):
   src=read("native-launcher/Services/LauncherR201FirstRunWpfProbe.cs")
