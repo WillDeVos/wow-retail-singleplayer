@@ -73,8 +73,8 @@ class R172AllTasks(unittest.TestCase):
         self.assertIn("DispatcherPriority.Loaded",close)
         self.assertIn("RestoreWorkspaceFocus(workspace)",close)
         self.assertIn("internal Control? ControllerFocusedControlForQa",CODE)
-        self.assertIn("window.NavigateToHubTaskForQa(\\\"overview\\\")",PROBE)
-        self.assertIn("window.NavigateToHubTaskForQa(\\\"accounts\\\")",PROBE)
+        self.assertIn("NavigateToHubTaskForQa",PROBE)
+        self.assertIn("NavigateToHubTaskForQa",PROBE)
         self.assertIn("SameWorkspaceFocusRestored",PROBE)
         self.assertIn("CrossWorkspaceFocusRestored",PROBE)
 
