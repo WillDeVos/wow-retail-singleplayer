@@ -1,5 +1,21 @@
 {
   "schema": 1,
+  "r210_native_download_safety": {
+    "source_only": true,
+    "engineering_source_sha": "346ab6644c9cd9f3ade6f3f3cc8ea76bc1bfb88e",
+    "draft_pr": 88,
+    "native_release_maximum_bytes": 536870912,
+    "release_size_preoffer_refusal_source": true,
+    "http_content_length_preflight_source": true,
+    "bounded_stream_before_disk_write_source": true,
+    "compiled_windows_qa_passed": false,
+    "public_release_published": false,
+    "owner_launcher_updated": false,
+    "physical_rp6_verified": false,
+    "apollo_sunshine_changed": false,
+    "original_client_or_dell_changed": false,
+    "pr_draft_unmerged": true
+  },
   "as_of_date": "2026-12-07",
   "r207_linux_setup": {
     "source_only": true,
