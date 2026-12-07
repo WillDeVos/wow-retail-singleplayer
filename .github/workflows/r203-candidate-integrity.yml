@@ -1,0 +1,39 @@
+name: R203 synthetic native release-candidate path integrity
+on:
+  push:
+    branches:
+      - engineering/r203-candidate-symlink-guard-20261207
+    paths:
+      - '.github/workflows/r203-candidate-integrity.yml'
+      - 'tools/r196_verify_candidate.py'
+      - 'tests/test_r196_server_guided_focus.py'
+      - 'tools/check_docs.py'
+      - 'docs/PROJECT-STATUS.json'
+      - 'docs/ROADMAP.md'
+      - 'docs/RELEASE-NOTES.md'
+  pull_request:
+    branches:
+      - engineering/r203-candidate-symlink-guard-20261207
+    paths:
+      - '.github/workflows/r203-candidate-integrity.yml'
+      - 'tools/r196_verify_candidate.py'
+      - 'tests/test_r196_server_guided_focus.py'
+      - 'tools/check_docs.py'
+      - 'docs/PROJECT-STATUS.json'
+      - 'docs/ROADMAP.md'
+      - 'docs/RELEASE-NOTES.md'
+permissions:
+  contents: read
+jobs:
+  synthetic-release-integrity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout without persistent credentials
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Test release candidate verifier using disposable synthetic files
+        run: python -m unittest -q tests.test_r196_server_guided_focus
+      - name: Check documentation and owner scope
+        run: python tools/check_docs.py
