@@ -1103,23 +1103,29 @@ public partial class MainWindow : Window
         }
         var journal=NativeUpdateRecovery.JournalFor(installed);
         var review=NativeUpdateRecovery.Inspect(journal);
-        var helper=review.CanRecover
-            ?NativeUpdateRecovery.VerifiedRecoveryHelperPath(journal):null;
+        var helper=NativeUpdateRecovery.VerifiedRecoveryHelperPath(journal);
         SetNativeRecoveryGuidanceForQa(review,helper is not null);
     }
 
     internal void SetNativeRecoveryGuidanceForQa(
         NativeUpdateRecovery.Review review,bool helperVerified)
     {
+        var actionable=NativeUpdateRecovery.HasActionableRecovery(review)
+            &&helperVerified;
         NativeRecoveryGuidance.Visibility=review.State=="none"
             ?Visibility.Collapsed:Visibility.Visible;
+        var action=review.CanRecover
+            ?"Choose Recover previous launcher to start the preserved helper."
+            :"Choose Clear verified update receipt; the helper will recheck the launcher state.";
         NativeRecoveryGuidance.Text=review.State=="none"?""
             :"Native update recovery ("+review.State+"): "+review.Guidance+
-             (helperVerified?" Choose Recover previous launcher to start the preserved helper."
-                :" Recovery helper is unavailable or failed verification; no recovery action is offered.");
-        RecoverNativeUpdateButton.Visibility=review.CanRecover&&helperVerified
+             (helperVerified?" "+action
+                :" Recovery helper is unavailable or failed verification; no action is offered.");
+        RecoverNativeUpdateButton.Content=review.CanRecover
+            ?"Recover previous launcher":"Clear verified update receipt";
+        RecoverNativeUpdateButton.Visibility=actionable
             ?Visibility.Visible:Visibility.Collapsed;
-        RecoverNativeUpdateButton.IsEnabled=review.CanRecover&&helperVerified;
+        RecoverNativeUpdateButton.IsEnabled=actionable;
     }
 
     private void RecoverNativeUpdateClick(object sender,RoutedEventArgs e)
@@ -1131,21 +1137,32 @@ public partial class MainWindow : Window
             var journal=NativeUpdateRecovery.JournalFor(installed);
             var review=NativeUpdateRecovery.Inspect(journal);
             var helper=NativeUpdateRecovery.VerifiedRecoveryHelperPath(journal);
-            if(!review.CanRecover||helper is null)
+            if(!NativeUpdateRecovery.HasActionableRecovery(review)||helper is null)
             {
                 RefreshNativeRecoveryGuidance();
                 return;
             }
-            if(ConfirmApproval(
-                "Restore the checksum-verified previous launcher? The current launcher will close while the preserved helper verifies and restores files.",
-                "Recover previous launcher",MessageBoxButton.YesNo,MessageBoxImage.Warning)
-                !=MessageBoxResult.Yes)return;
+            var approvedState=review.State;
+            var approvedReceiptSha256=NativeUpdateRecovery.ReceiptSha256(journal);
+            if(approvedReceiptSha256 is null)return;
+            var restorePrevious=review.CanRecover;
+            var question=restorePrevious
+                ?"Restore the checksum-verified previous launcher? The current launcher will close while the preserved helper verifies and restores files."
+                :"Clear this verified update receipt? The preserved helper will recheck the launcher state and remove only the receipt; it will not replace an executable.";
+            var heading=restorePrevious
+                ?"Recover previous launcher":"Clear verified update receipt";
+            if(ConfirmApproval(question,heading,MessageBoxButton.YesNo,
+                    MessageBoxImage.Warning)!=MessageBoxResult.Yes)return;
 
-            // Revalidate after the confirmation; files or receipt may have
-            // changed while the dialog was open.
+            // Revalidate after confirmation and bind approval to the same state.
             review=NativeUpdateRecovery.Inspect(journal);
             helper=NativeUpdateRecovery.VerifiedRecoveryHelperPath(journal);
-            if(!review.CanRecover||helper is null)
+            var currentReceiptSha256=NativeUpdateRecovery.ReceiptSha256(journal);
+            if(review.State!=approvedState
+                || !string.Equals(currentReceiptSha256,approvedReceiptSha256,
+                    StringComparison.OrdinalIgnoreCase)
+                || !NativeUpdateRecovery.HasActionableRecovery(review)
+                || helper is null)
             {
                 RefreshNativeRecoveryGuidance();
                 return;
@@ -1154,6 +1171,7 @@ public partial class MainWindow : Window
             start.ArgumentList.Add("--recover-native-update");
             start.ArgumentList.Add(journal);
             start.ArgumentList.Add(Environment.ProcessId.ToString());
+            start.ArgumentList.Add(approvedReceiptSha256);
             using var recovery=Process.Start(start)
                 ??throw new IOException("Preserved recovery helper did not start.");
             Application.Current.Shutdown();
@@ -1161,7 +1179,7 @@ public partial class MainWindow : Window
         catch(Exception)
         {
             RecoverNativeUpdateButton.IsEnabled=false;
-            NativeRecoveryGuidance.Text="Recovery helper could not be started. No files were changed; refresh the page and review the recovery state again.";
+            NativeRecoveryGuidance.Text="Recovery handoff could not be confirmed. Reopen the launcher and review the current recovery status before retrying.";
         }
     }
 
