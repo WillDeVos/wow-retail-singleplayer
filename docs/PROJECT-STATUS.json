@@ -1064,7 +1064,8 @@
       "cancelled",
       "invalid-response",
       "local-safety-blocked",
-      "unknown"
+      "unknown",
+      "service-error-response"
     ],
     "original_wpf_synthetic_error_display_probe_defined": true,
     "hosted_ci_status": "pending",
