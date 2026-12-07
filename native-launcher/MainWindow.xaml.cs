@@ -620,7 +620,10 @@ public partial class MainWindow : Window
     private void RefreshFirstRunTaskGuidance()
     {
         if(FirstRunTaskSummary is null || OverviewServerShortcut is null
-            || OverviewPlayersShortcut is null)return;
+            || OverviewPlayersShortcut is null || ServerHost is null
+            || ServerUser is null || SoapUsername is null
+            || SoapPassword is null || PlayerUsername is null
+            || PlayerPassword is null || UseRemoteAccounts is null)return;
         var review=LauncherR201FirstRunTaskGuidance.Evaluate(
             ServerHost.Text,ServerUser.Text,_serverSessionVerified,
             UseRemoteAccounts.IsChecked==true,
@@ -629,7 +632,14 @@ public partial class MainWindow : Window
             !string.IsNullOrWhiteSpace(PlayerUsername.Text),
             System.Text.RegularExpressions.Regex.IsMatch(PlayerPassword.Password,
                 @"^[a-zA-Z0-9!@#$%^&*_+=-]{8,64}$"),_playerActionBusy);
-        FirstRunTaskSummary.Text=review.Summary;
+        var readiness=CurrentPlayerFormReview();
+        var status=LauncherR204TaskDiagnosticPolicy.Evaluate(
+            !string.IsNullOrWhiteSpace(ServerHost.Text),
+            !string.IsNullOrWhiteSpace(ServerUser.Text),
+            _serverSessionVerified,UseRemoteAccounts.IsChecked==true,
+            readiness.AdminReady,readiness.PlayerReady,_playerActionBusy);
+        FirstRunTaskSummary.Text=status.Summary;
+        FirstRunTaskSummary.ToolTip=review.Summary;
         FirstRunServerStep.Text=review.ServerNextStep;
         FirstRunPlayerStep.Text=review.PlayerNextStep;
         OverviewServerShortcut.Content=review.ServerButton;
@@ -1084,6 +1094,9 @@ public partial class MainWindow : Window
         if (e.Source!=MainTabs) return;
         if (MainTabs.SelectedItem==ClientTab) RefreshCopiesInternal();
         if (MainTabs.SelectedItem==BackupsTab) RefreshBackupGuidance();
+        // Re-evaluate the session-only SSH prerequisite after returning
+        // from Server review/sign-in. Never reuse stale account-button state.
+        if (MainTabs.SelectedItem==AccountsTab) RefreshPlayerFormReadiness();
         if (MainTabs.SelectedItem==ServersTab)
         {
             RefreshStagePackageReadiness();
@@ -1237,6 +1250,8 @@ public partial class MainWindow : Window
     {
         InvalidateServiceObservation();
         RefreshStagePackageReadiness();
+        RefreshServerStepFocusCue();
+        RefreshFirstRunTaskGuidance();
     }
 
     private void FilterReleaseAssets()
@@ -2603,7 +2618,11 @@ public partial class MainWindow : Window
     // No action is started by merely opening the Players workspace.
     private bool BeginPlayerAction(bool requiresPlayer)
     {
-        if(_playerActionBusy)return false;
+        if(_playerActionBusy || !PlayerTransportVerifiedForAction())
+        {
+            RefreshPlayerFormReadiness();
+            return false;
+        }
         var state=CurrentPlayerFormReview();
         if(!(requiresPlayer?state.CanMutate:state.CanList))
         {
@@ -2626,7 +2645,8 @@ public partial class MainWindow : Window
 
     private async void CreateAccount(object sender,RoutedEventArgs e)
     {
-        if(_playerActionBusy || !CurrentPlayerFormReview().CanMutate)
+        if(_playerActionBusy || !PlayerTransportVerifiedForAction()
+            || !CurrentPlayerFormReview().CanMutate)
         {
             RefreshPlayerFormReadiness();
             return;
@@ -2652,7 +2672,8 @@ public partial class MainWindow : Window
 
     private async void ResetAccount(object sender,RoutedEventArgs e)
     {
-        if(_playerActionBusy || !CurrentPlayerFormReview().CanMutate)
+        if(_playerActionBusy || !PlayerTransportVerifiedForAction()
+            || !CurrentPlayerFormReview().CanMutate)
         {
             RefreshPlayerFormReadiness();
             return;

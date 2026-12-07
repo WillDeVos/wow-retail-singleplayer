@@ -7,8 +7,21 @@ namespace WoWRetailLauncher;
 
 public partial class MainWindow
 {
-    private LauncherServerStepFocusPolicy.Cue CurrentServerStepCue()=>
-        LauncherServerStepFocusPolicy.Evaluate(_wizardStep,_fingerprintPanelOpen,_advancedServerOpen);
+    private LauncherServerStepFocusPolicy.Cue CurrentServerStepCue()
+    {
+        var cue=LauncherServerStepFocusPolicy.Evaluate(
+            _wizardStep,_fingerprintPanelOpen,_advancedServerOpen);
+        if(_wizardStep!=0||_fingerprintPanelOpen||_advancedServerOpen
+            ||ServerHost is null||ServerUser is null)return cue;
+        // Step 0 already asks for BOTH hostname and server username.
+        // Focus the missing one, never initiate a network identity request.
+        var next=LauncherR202QuickFocusPolicy.Server(
+            ServerHost.Text,ServerUser.Text);
+        return next.TargetName==nameof(ServerUser)
+            ?new(nameof(ServerUser),"Focus server username",
+                "The server address was entered locally. Enter the server SSH username; no sign-in has occurred.")
+            :cue;
+    }
 
     private Control ServerStepFocusControl()
     {
@@ -16,6 +29,7 @@ public partial class MainWindow
         return cue.TargetName switch
         {
             nameof(ServerHost)=>ServerHost,
+            nameof(ServerUser)=>ServerUser,
             nameof(WizardReadIdentityButton)=>WizardReadIdentityButton,
             nameof(ServerFingerprint)=>ServerFingerprint,
             nameof(ServerLoginPassword)=>ServerLoginPassword,

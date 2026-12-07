@@ -9,8 +9,8 @@ def read(path):
 
 class R196NativeSource(unittest.TestCase):
     def test_exact_native_version_is_next_unpublished_candidate(self):
-        self.assertIn("<Version>0.3.12</Version>",read("native-launcher/WoWRetailLauncher.csproj"))
-        self.assertIn("0.3.12-native-preview",read("native-launcher/Models/LauncherModels.cs"))
+        self.assertIn("<Version>0.3.13</Version>",read("native-launcher/WoWRetailLauncher.csproj"))
+        self.assertIn("0.3.13-native-preview",read("native-launcher/Models/LauncherModels.cs"))
 
     def test_exact_server_stage_wpf_targets_and_accessible_button(self):
         tree=ET.fromstring(read("native-launcher/MainWindow.xaml"))
