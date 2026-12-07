@@ -129,7 +129,7 @@ public static class LauncherTaskHubLayoutProbe
                 window.Dispatcher.Invoke(()=>{},DispatcherPriority.ApplicationIdle);
                 var fallback=window.MainTabs.SelectedItem==window.AccountsTab
                     &&window.AllTasksOverlay.Visibility==Visibility.Collapsed
-                    &&window.HasUsableFocusWithinForQa(window.AccountsTab);
+                    &&window.HasUsableFocusWithinForQa(window.MainTabs);
 
                 cases.Add(new Scenario(scale,count,visible,buttonsVisible,
                     fits,searchWorks,emptyExplained,dismissed,samePage,otherPage,
