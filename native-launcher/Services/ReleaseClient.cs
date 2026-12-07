@@ -21,6 +21,20 @@ public sealed class ReleaseClient
     private static readonly Regex ShaPattern=new("^[a-fA-F0-9]{64}$",RegexOptions.Compiled);
     private static readonly Regex SafeFileName = new("^[a-zA-Z0-9._-]{1,160}$",RegexOptions.Compiled);
 
+    // The native WPF single-file launcher is currently ~147 MB. Refuse an
+    // implausibly large GitHub asset before displaying an update or fetching it.
+    public const long MaxNativeLauncherAssetBytes = 512L * 1024 * 1024;
+    public const long MinNativeLauncherAssetBytes = 1_000_000;
+
+    public static bool IsReasonableNativeLauncherSize(long bytes) =>
+        bytes >= MinNativeLauncherAssetBytes && bytes <= MaxNativeLauncherAssetBytes;
+
+    // Pure and overflow-safe stream guard. The original size is supplied by
+    // the same GitHub release metadata selected by the native update button.
+    public static bool FitsDeclaredDownloadSize(long alreadyWritten,int nextBytes,long expectedBytes) =>
+        expectedBytes > 0 && alreadyWritten >= 0 && nextBytes > 0 &&
+        alreadyWritten <= expectedBytes && nextBytes <= expectedBytes-alreadyWritten;
+
     public static string ComponentOf(string name)
     {
         var lower = name.ToLowerInvariant();
@@ -59,7 +73,7 @@ public sealed class ReleaseClient
         const string filename="WoW-Retail-Singleplayer-Native-win-x64.exe";
         if(!string.Equals(asset.Name,filename,StringComparison.OrdinalIgnoreCase)
            ||asset.Platform!="Windows" || asset.Component!="Launcher"
-           ||asset.Size<1_000_000 ||asset.Sha256 is null
+           ||!IsReasonableNativeLauncherSize(asset.Size) ||asset.Sha256 is null
            ||!ShaPattern.IsMatch(asset.Sha256)
            ||!Uri.TryCreate(asset.Url,UriKind.Absolute,out var url)
            ||url.Scheme!="https" ||url.Host!="github.com"
@@ -153,6 +167,12 @@ public sealed class ReleaseClient
                 StringComparison.OrdinalIgnoreCase)
             || asset.Sha256 is null || !ShaPattern.IsMatch(asset.Sha256))
             throw new InvalidOperationException("The selected release asset lacks trusted GitHub SHA-256 provenance.");
+        // Even a direct call bypassing FindLatestNativeUpdate may not stage a
+        // malformed or oversized native launcher. No installation occurs here.
+        if(asset.Name.Equals("WoW-Retail-Singleplayer-Native-win-x64.exe",
+               StringComparison.OrdinalIgnoreCase) &&
+           !IsReasonableNativeLauncherSize(asset.Size))
+            throw new InvalidOperationException("Native launcher release size is outside the safe update bounds.");
         var stage=Path.Combine(LocalSettings.Home,"packages",releaseTag);
         Directory.CreateDirectory(stage);
         var final=Path.Combine(stage,asset.Name);
@@ -171,6 +191,11 @@ public sealed class ReleaseClient
         {
             using var response=await Http.GetAsync(uri,HttpCompletionOption.ResponseHeadersRead,ct);
             response.EnsureSuccessStatusCode();
+            // Reject a contradicted Content-Length before any bytes are staged;
+            // chunked/missing headers are still protected in the copy loop.
+            if(asset.Size>0 && response.Content.Headers.ContentLength is long declared &&
+               declared!=asset.Size)
+                throw new InvalidOperationException("GitHub release Content-Length disagrees with its verified metadata.");
             await using var remote=await response.Content.ReadAsStreamAsync(ct);
             await using(var local=new FileStream(temp,FileMode.CreateNew,FileAccess.Write,
                 FileShare.None,1024*1024,true))
@@ -181,6 +206,10 @@ public sealed class ReleaseClient
                 using var sha=IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
                 while ((count=await remote.ReadAsync(buffer,ct))!=0)
                 {
+                    // Crucially refuse excess bytes BEFORE writing to disk,
+                    // instead of discovering a wrong size only after EOF.
+                    if(asset.Size>0 && !FitsDeclaredDownloadSize(total,count,asset.Size))
+                        throw new InvalidOperationException("GitHub release exceeded its declared byte length.");
                     await local.WriteAsync(buffer.AsMemory(0,count),ct);
                     sha.AppendData(buffer,0,count);
                     total+=count;
