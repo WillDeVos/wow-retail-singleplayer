@@ -1282,7 +1282,7 @@
     "native_controller_a_b_three_dpi": "pending hosted Windows",
     "protected_nine_original_wpf_1920x1080": "pending hosted source SHA and independent checksum verification",
     "tenth_orphan_original_wpf_1920x1080": "pending hosted source SHA and independent checksum verification",
-    "local_python_tests_pass": 181,
+    "local_python_tests_pass": 182,
     "local_compiled_csharp_assertions_pass": 342,
     "lenovo_dotnet_sdk": "9.0.321 (net10 WPF compiled on isolated hosted Windows only)",
     "version": "v0.3.13-native-preview",

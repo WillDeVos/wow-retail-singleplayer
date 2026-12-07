@@ -114,6 +114,13 @@ class OriginalR204(unittest.TestCase):
    self.assertIn(term,yml)
   self.assertNotIn('gh release create',yml)
   self.assertNotIn('Start-Service',yml)
+ def test_historical_native_r194_now_requires_real_remote_ssh_gate(self):
+  src=read("native-launcher/Services/LauncherR194PlayerUxProbe.cs")
+  self.assertIn('SSH has not been verified this session',src)
+  self.assertIn('!owner.PlayerListEnabledForQa',src)
+  self.assertIn('!owner.PlayerMutationsEnabledForQa',src)
+  self.assertIn('!owner.CreatePlayerAccountButton.IsEnabled',src)
+  self.assertIn('!owner.ResetPlayerPasswordButton.IsEnabled',src)
  def test_hosted_wpf_entrypoint_is_not_an_owner_install_action(self):
   src=read("native-launcher/App.xaml.cs")
   self.assertIn('--r204-live-task-report',src)

@@ -66,8 +66,17 @@ public static class LauncherR194PlayerUxProbe
                     && owner.PlayerAdminReadiness.Text.Contains("Repeated taps");
                 owner.SetPlayerBusyForQa(false);
                 owner.UseRemoteAccounts.IsChecked=true;
-                var remote=owner.PlayerTransportReadiness.Text.Contains("SSH identity")
-                    && owner.PlayerTransportReadiness.Text.Contains("No connection");
+                // R204 security hardening: remote transport must not merely
+                // mention SSH. The user must see the UNVERIFIED session
+                // prerequisite, and all original SOAP actions are disabled.
+                var remote=owner.PlayerTransportReadiness.Text.Contains(
+                        "SSH has not been verified this session")
+                    &&owner.PlayerTransportReadiness.Text.Contains("No connection")
+                    &&!owner.PlayerListEnabledForQa
+                    &&!owner.PlayerMutationsEnabledForQa
+                    &&!owner.ListPlayerAccountsButton.IsEnabled
+                    &&!owner.CreatePlayerAccountButton.IsEnabled
+                    &&!owner.ResetPlayerPasswordButton.IsEnabled;
                 var handheldHeader=Grid.GetRow(owner.HeaderActionsPanel)==1
                     && Grid.GetColumn(owner.HeaderActionsPanel)==0
                     && Grid.GetColumnSpan(owner.HeaderActionsPanel)==2
