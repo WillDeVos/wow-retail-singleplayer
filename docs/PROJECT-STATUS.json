@@ -1104,7 +1104,7 @@
     "source_implemented": true,
     "synthetic_csharp_rate_limit_case_added": true,
     "original_wpf_visible_rate_limit_probe_defined": true,
-    "hosted_ci_status": "passed at implementation head 16d79046df565eabd3f48a3eaffd5b909a55e934; final evidence commit pending",
+    "hosted_ci_status": "passed at implementation head 16d79046df565eabd3f48a3eaffd5b909a55e934",
     "live_soap_ssh_account_operation_performed": false,
     "owner_clients_or_vault_modified": false,
     "installed_launcher_modified": false,
@@ -1112,6 +1112,7 @@
     "client_version_compatibility_changed": false,
     "synthetic_csharp_assertions": 54,
     "python_regression_tests": 93,
-    "original_wpf_probe": "passed at simulated 100%, 125%, and 150% display density; fixed rate-limit guidance stayed nonsecret"
+    "original_wpf_probe": "passed at simulated 100%, 125%, and 150% display density; fixed rate-limit guidance stayed nonsecret",
+    "final_evidence_head_ci": "all 11 applicable workflows passed at 600b07c537fd4d2b17808bd0c8814f16ea92832b"
   }
 }
