@@ -1,6 +1,6 @@
 ## R202 — account gateway failure guidance (2026-12-07)
 
-The Players workspace now distinguishes HTTP 502 Bad Gateway and 504 Gateway Timeout from generic service errors. Fixed guidance advises waiting and reviewing the account list before a possible retry; exception details remain hidden. Native hosted validation is pending on draft PR #67. This is synthetic-only work and does not contact an account service.
+The Players workspace now distinguishes HTTP 502 Bad Gateway and 504 Gateway Timeout from generic service errors. Fixed guidance advises waiting and reviewing the account list before a possible retry; exception details remain hidden. At source-and-test commit `8f669db7ba441e2d2475c45d8ae64730a6393665`, all 11 applicable hosted workflows passed, including Windows run [47757687384](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/47757687384): 63 compiled C# assertions, 93 Python regressions, WPF Release publish, and the original WPF message probe at simulated 100%, 125%, and 150% display density. The exact final documentation head is being checked separately. Synthetic-only; no account service contacted.
 
 ## R201 — account service unavailable guidance (2026-12-07)
 
