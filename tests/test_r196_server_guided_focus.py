@@ -57,6 +57,10 @@ class R196NativeSource(unittest.TestCase):
         self.assertIn("private void SetWizardStep(int step)",main)
         self.assertIn("private void OpenFingerprintVerification(",main)
         self.assertIn("private void ToggleServerAdvanced(",main)
+        viewport=read("native-launcher/MainWindow.Rp6Readability.cs")
+        self.assertIn("AdjustServerWizardViewport(profile);",viewport)
+        self.assertIn("profile.EffectiveHeightDip-270",viewport)
+        self.assertIn(":double.NaN",viewport)
 
     def test_real_native_wpf_probes_24_states_three_dpi(self):
         source=read("native-launcher/Services/LauncherR196ServerGuidedFocusProbe.cs")
@@ -74,6 +78,9 @@ class R196NativeSource(unittest.TestCase):
         self.assertIn("cases.Count==24",source)
         self.assertIn("FooterRemainsInsideOriginalFullHdViewport",source)
         self.assertIn("footer.TransformToAncestor(owner.WorkbenchRoot)",source)
+        self.assertIn("footer.TransformToAncestor(owner.ServerWizardLayout)",source)
+        self.assertIn("insideWizardClip",source)
+        self.assertIn("ServerWizardLayout.RenderSize.Height+2",source)
         self.assertIn("footer.ActualHeight>=44",source)
         self.assertIn("--r196-server-guided-focus-report",app)
 

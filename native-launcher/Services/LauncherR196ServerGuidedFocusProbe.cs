@@ -86,8 +86,17 @@ public static class LauncherR196ServerGuidedFocusProbe
         var footer=owner.WizardFocusCurrentButton;
         var pos=footer.TransformToAncestor(owner.WorkbenchRoot)
             .Transform(new Point(0,0));
-        var footerInViewport=owner.ServerWizardLayout.RowDefinitions[2].Height.IsStar
+        var wizardPos=footer.TransformToAncestor(owner.ServerWizardLayout)
+            .Transform(new Point(0,0));
+        var insideWizardClip=owner.ServerWizardLayout.ClipToBounds
+            && owner.ServerWizardLayout.RenderSize.Height>220
+            && wizardPos.X>=0 && wizardPos.Y>=0
+            && wizardPos.X+footer.ActualWidth<=
+                owner.ServerWizardLayout.RenderSize.Width+2
+            && wizardPos.Y+footer.ActualHeight<=
+                owner.ServerWizardLayout.RenderSize.Height+2;        var footerInViewport=owner.ServerWizardLayout.RowDefinitions[2].Height.IsStar
             && owner.ServerWizardLayout.RowDefinitions[5].Height.Value==0
+            && insideWizardClip
             && footer.IsVisible && footer.ActualWidth>=100
             && footer.ActualHeight>=44
             && pos.X>=0 && pos.Y>=0
