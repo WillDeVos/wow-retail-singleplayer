@@ -153,7 +153,7 @@ public partial class MainWindow
         // the button; a separate A/tap is needed to open the server page.
         // Never skip the authoritative SOAP and SSH execution gates.
         if(!cue.Enabled || UseRemoteAccounts.IsChecked!=true
-            || _serverSessionVerified)
+            || _serverSessionVerified && CurrentServerMatchesVerifiedSession())
             return cue;
         return new(nameof(PlayerReviewServer),"Next: review server SSH",
             "Remote player access needs session-verified SSH. Focus server review without connecting.",true);
@@ -208,7 +208,7 @@ public partial class MainWindow
     // credential-format check. Never claim remote admin action readiness
     // from entered SOAP fields alone while SSH is unverified this session.
     private bool PlayerTransportVerifiedForAction()=>
-        UseRemoteAccounts.IsChecked!=true || _serverSessionVerified;
+        UseRemoteAccounts.IsChecked!=true || CurrentServerMatchesVerifiedSession();
 
     private LauncherPlayerReadinessPolicy.Review CurrentPlayerFormReview()
     {
@@ -240,7 +240,7 @@ public partial class MainWindow
         PlayerAdminReadiness.Text=result.AdminGuidance;
         PlayerActionReadiness.Text=result.PlayerGuidance;
         PlayerTransportReadiness.Text=UseRemoteAccounts.IsChecked==true
-            && !_serverSessionVerified
+            && !CurrentServerMatchesVerifiedSession()
             ? "Remote mode: SSH has not been verified this session. Review server setup before a separately approved remote account request. No connection has been made."
             : result.TransportGuidance;
         var transportReady=PlayerTransportVerifiedForAction();
