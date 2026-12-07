@@ -37,6 +37,9 @@ public static class PlayerAccountFailureSummary
             || item.StatusCode==HttpStatusCode.Forbidden))
             return new("ACCOUNT_ADMIN_REJECTED",
                 "The service rejected the restricted SOAP administrator. Check its username, password, and account permissions.");
+        if(chain.OfType<HttpRequestException>().Any(item=>item.StatusCode==HttpStatusCode.TooManyRequests))
+            return new("ACCOUNT_RATE_LIMITED",
+                "The account service is limiting requests. Wait briefly before retrying; review the account list first if a change may have started.");
         if(chain.OfType<HttpRequestException>().Any(item=>item.StatusCode is not null))
             return new("ACCOUNT_SERVICE_ERROR",
                 "The account service returned an error response. Check the service status and review its local logs.");
