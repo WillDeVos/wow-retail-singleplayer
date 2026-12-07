@@ -1033,9 +1033,9 @@
     "native_original_wpf_server_host_is_first_form_field": true,
     "original_player_compact_safety_hint": true,
     "desktop_complete_security_hint_preserved": true,
-    "native_first_viewport_3dpi_acceptance": "second native run 47766369222 fail all 3 DPIs: exact nested WPF viewport rejected address textbox; production inner-only auto reveal pending CI",
-    "native_disposable_actual_update_apply_core_qa": "initial PASS on Windows run 47765867462",
-    "original_wpf_fullhd_9_screenshots": "initial 9 images checksum valid but server address TextBox visually clipped; corrected source pending native",
+    "native_first_viewport_3dpi_acceptance": "PASS 3 original WPF first-viewport cases with complete editable inner-scroll ServerHost and visible SOAP credentials",
+    "native_disposable_actual_update_apply_core_qa": "PASS actual shared core copy, backup, digest, corrupt refusal and sandbox escape refusal; no relaunch",
+    "original_wpf_fullhd_9_screenshots": "PASS 9/9 real original HwndSource 1920x1080 synthetic visual screenshots, independent SHA-256; Server and Players visually accepted",
     "new_version": "v0.3.6-native-preview",
     "candidate_only_unreleased_uninstalled": true,
     "original_live_update_relaunch_preserved": true,
@@ -1054,6 +1054,15 @@
     "initial_windows_sha": "3eec2759992c44249e710d5fef147e3ecd840cde",
     "inner_scrollviewer_client_bounds_required": true,
     "strict_second_native_run": 47766369222,
-    "inner_only_server_input_auto_reveal_source": true
+    "inner_only_server_input_auto_reveal_source": true,
+    "verified_native_engineering_sha": "71e0468657c8206ced7717a55bbfef2f91203819",
+    "verified_native_windows_run_id": 47766825683,
+    "verified_native_ci_workflows_green": 20,
+    "verified_original_wpf_screens_artifact_id": 16036247940,
+    "verified_win_x64_candidate_artifact_id": 16036073315,
+    "verified_candidate_sha256": "4165c44518c1be7e3429fc0dd0f394cd8c19f03040c19611d2e4f05d42c2ad39",
+    "verified_candidate_bytes": 146564622,
+    "verified_host_img_sha256": "e9234a7fc8545d05726cef3f6e71d6961cfb6840934b88c41b386b91bf9bd655",
+    "immutable_handover_path": "docs/UX-R197-FIRST-SERVER-PLAYER-UPDATE-SANDBOX-FULLHD-VERIFIED-HANDOVER.md"
   }
 }
