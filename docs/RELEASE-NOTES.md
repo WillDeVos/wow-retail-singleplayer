@@ -1,3 +1,7 @@
+## December 7, 2026 — R200 draft: account rate-limit guidance
+
+The Players workspace now recognizes HTTP 429 responses and recommends waiting briefly before retrying. It asks players to review the account list first if a change may have started, and hides exception text. Synthetic C# and original WPF message coverage are defined; hosted validation is pending.
+
 ## December 7, 2026 — R199 draft: accurate account timeout guidance
 
 The Players workspace now distinguishes a timed-out account request from a cancellation when the timeout is wrapped by the HTTP client. Fixed guidance tells the player to check service availability; exception text remains hidden. At source head `feb05002e6a93a1f88a820bab15cf76d2879a45b`, hosted validation passed with 51 compiled C# assertions, 93 Python regressions, and the original WPF timeout-message probe at simulated 100%, 125%, and 150% display density. No account service was contacted.
