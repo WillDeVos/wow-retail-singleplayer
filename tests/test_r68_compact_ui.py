@@ -23,7 +23,13 @@ class R68CompactUI(unittest.TestCase):
   self.assertGreaterEqual(len(actions),6)
   self.assertTrue({"SSH terminal","Backups and restore","Player accounts",
                    "Settings and source","Rescan saved game and setup"}.issubset(actions))
-  self.assertIn("Key.K && Keyboard.Modifiers.HasFlag(ModifierKeys.Control)",CODE)
+  # R206 retains Ctrl+K through the same actual WPF key handler, using
+  # exact modifiers to avoid treating Shift+Ctrl+K as an unsafe shortcut.
+  self.assertIn('KeyDown="MainWindowKeyDown"',UI)
+  self.assertIn("private bool ProcessWorkbenchShortcut(Key key, ModifierKeys modifiers,bool editingText)",CODE)
+  self.assertIn("if(key==Key.K && modifiers==ModifierKeys.Control)",CODE)
+  self.assertIn("OpenTaskHub(this,new RoutedEventArgs())",CODE)
+  self.assertIn("CloseTaskHub(this,new RoutedEventArgs())",CODE)
  def test_overview_has_one_clear_next_action(self):
   overview=named("TabItem","OverviewTab")
   self.assertIn("NextStepButton",{x.get("Name") for x in overview.iter(NS+"Button")})
