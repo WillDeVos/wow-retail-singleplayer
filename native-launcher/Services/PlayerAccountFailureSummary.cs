@@ -40,6 +40,9 @@ public static class PlayerAccountFailureSummary
         if(chain.OfType<HttpRequestException>().Any(item=>item.StatusCode==HttpStatusCode.TooManyRequests))
             return new("ACCOUNT_RATE_LIMITED",
                 "The account service is limiting requests. Wait briefly before retrying; review the account list first if a change may have started.");
+        if(chain.OfType<HttpRequestException>().Any(item=>item.StatusCode==HttpStatusCode.ServiceUnavailable))
+            return new("ACCOUNT_SERVICE_UNAVAILABLE",
+                "The account service is temporarily unavailable. Wait briefly, then check the account list before retrying if a change may have started.");
         if(chain.OfType<HttpRequestException>().Any(item=>item.StatusCode is not null))
             return new("ACCOUNT_SERVICE_ERROR",
                 "The account service returned an error response. Check the service status and review its local logs.");

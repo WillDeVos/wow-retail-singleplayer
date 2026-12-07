@@ -1114,5 +1114,21 @@
     "python_regression_tests": 93,
     "original_wpf_probe": "passed at simulated 100%, 125%, and 150% display density; fixed rate-limit guidance stayed nonsecret",
     "final_evidence_head_ci": "all 11 applicable workflows passed at 600b07c537fd4d2b17808bd0c8814f16ea92832b"
+  },
+  "r201_account_service_unavailable_guidance": {
+    "evidence_date": "2026-12-07",
+    "behavior": "HTTP 503 account responses receive fixed temporary-unavailability guidance before generic HTTP-error handling",
+    "source_implemented": true,
+    "synthetic_csharp_503_case_added": true,
+    "original_wpf_visible_service_unavailable_probe_defined": true,
+    "hosted_ci_status": "passed at implementation head 92e746faf17ab9b9adc4d1e20affbf1521377aea",
+    "live_soap_ssh_account_operation_performed": false,
+    "owner_clients_or_vault_modified": false,
+    "installed_launcher_modified": false,
+    "dell_or_production_server_modified": false,
+    "client_version_compatibility_changed": false,
+    "synthetic_csharp_assertions": 57,
+    "python_regression_tests": 93,
+    "original_wpf_probe": "passed at simulated 100%, 125%, and 150% display density; fixed service-unavailable guidance stayed nonsecret"
   }
 }

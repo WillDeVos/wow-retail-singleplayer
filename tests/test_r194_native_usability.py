@@ -121,6 +121,10 @@ class R194NativeUsability(unittest.TestCase):
         self.assertLess(failure.index("StatusCode==HttpStatusCode.TooManyRequests"),
                         failure.index("StatusCode is not null"))
         self.assertIn("ACCOUNT_RATE_LIMITED",failure)
+        self.assertIn("StatusCode==HttpStatusCode.ServiceUnavailable",failure)
+        self.assertLess(failure.index("StatusCode==HttpStatusCode.ServiceUnavailable"),
+                        failure.index("StatusCode is not null"))
+        self.assertIn("ACCOUNT_SERVICE_UNAVAILABLE",failure)
         probe=read("native-launcher/Services/LauncherR194PlayerUxProbe.cs")
         self.assertIn("AccountErrorsStayNonsecret",probe)
         self.assertIn("synthetic-admin-password-and-key-path-7841",probe)
