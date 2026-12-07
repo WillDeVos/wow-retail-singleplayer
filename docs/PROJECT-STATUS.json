@@ -1097,5 +1097,18 @@
     "synthetic_csharp_assertions": 51,
     "python_regression_tests": 93,
     "original_wpf_probe": "passed at simulated 100%, 125%, and 150% display density; fixed timeout guidance stayed nonsecret"
+  },
+  "r200_account_rate_limit_guidance": {
+    "evidence_date": "2026-12-07",
+    "behavior": "HTTP 429 account responses receive fixed rate-limit retry guidance before generic HTTP-error handling",
+    "source_implemented": true,
+    "synthetic_csharp_rate_limit_case_added": true,
+    "original_wpf_visible_rate_limit_probe_defined": true,
+    "hosted_ci_status": "pending",
+    "live_soap_ssh_account_operation_performed": false,
+    "owner_clients_or_vault_modified": false,
+    "installed_launcher_modified": false,
+    "dell_or_production_server_modified": false,
+    "client_version_compatibility_changed": false
   }
 }
