@@ -25,7 +25,26 @@
     "build-release-quality"
   ],
   "latest_handover": null,
-  "r208_owner_candidate": {"source_only": true, "portable_settings_isolated": true, "self_update_allowed": false, "automatic_streaming_host_mutation": false, "physical_rp6_verified": false, "owner_launcher_installed": false, "source_verified_release": false, "client_71240_compatible": false},
+  "r208_owner_candidate": {
+    "source_only": true,
+    "portable_settings_isolated": true,
+    "self_update_allowed": false,
+    "automatic_streaming_host_mutation": false,
+    "physical_rp6_verified": false,
+    "owner_launcher_installed": false,
+    "source_verified_release": false,
+    "client_71240_compatible": false,
+    "source_sha": "940f376c5190a4d33b9e17219dd950c2f1c8f7ab",
+    "source_workflows_green": 20,
+    "python_tests": 199,
+    "portable_wpf_original_dpi_scenarios_green": 3,
+    "original_fullhd_screenshots_source_verified": 10,
+    "private_artifact_id": 16095320516,
+    "portable_exe_sha256": "e69edb7aeb4ee2440403c25f954114752e9bbd993b690eedc593a1f65d4350ce",
+    "pr_number": 86,
+    "pr_draft_unmerged": true,
+    "live_owner_server_contact": false
+  },
   "topology_wizard": {
     "plan_generator_implemented": true,
     "supported_layouts": [
