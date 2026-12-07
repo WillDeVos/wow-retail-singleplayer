@@ -1,6 +1,6 @@
 ## December 7, 2026 — R202 draft: account gateway recovery guidance
 
-The Players workspace now distinguishes temporary HTTP 502/504 gateway failures and recommends waiting, then reviewing the account list before retrying if a change may have started. Exception text remains hidden. Hosted synthetic validation is pending on draft PR #67.
+The Players workspace now distinguishes temporary HTTP 502/504 gateway failures and recommends waiting, then reviewing the account list before retrying if a change may have started. Exception text remains hidden. At implementation head `8f669db7ba441e2d2475c45d8ae64730a6393665`, all 11 applicable hosted checks passed, including the native Windows WPF probe at simulated 100%, 125%, and 150% density. Final documentation-head CI is tracked on draft PR #67.
 
 ## December 7, 2026 — R201 draft: temporary account-service outage guidance
 
