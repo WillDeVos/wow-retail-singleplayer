@@ -44,6 +44,10 @@ class R200Native(unittest.TestCase):
                "return new(review.State,true,review.Guidance", "Read(journal)"):
    self.assertIn(term,source)
   self.assertIn("NativeRecoveryCopyInstructions.Visibility=guide.CanCopy",read("native-launcher/MainWindow.xaml.cs"))
+  native=read("native-launcher/Services/LauncherR198PlayerTaskFlowProbe.cs")
+  self.assertIn("WizardStepDescription.Visibility==Visibility.Visible",native)
+  self.assertIn("ServerReturnToPlayers.Visibility==Visibility.Collapsed",native)
+  self.assertNotIn("WizardStepDescription.IsVisible;",native)
  def test_native_four_crash_boundaries(self):
   updater=read("native-launcher/Services/SelfUpdater.cs")
   source=read("native-launcher/Services/LauncherR200BoundaryProbe.cs")

@@ -94,7 +94,11 @@ public static class LauncherR198PlayerTaskFlowProbe
                 var backByB=owner.MainTabs.SelectedItem==owner.AccountsTab
                     && !owner.IsServerReviewFromPlayersForQa
                     && owner.PlayerNextRequiredField.IsVisible
-                    && owner.WizardStepDescription.IsVisible;
+                    // The server tab is now INACTIVE. IsVisible is therefore
+                    // false by WPF design; assert the preserved intended
+                    // Visibility state, not the inactive tab's rendered state.
+                    && owner.WizardStepDescription.Visibility==Visibility.Visible
+                    && owner.ServerReturnToPlayers.Visibility==Visibility.Collapsed;
                 owner.PlayerReviewServer.RaiseEvent(new RoutedEventArgs(
                     System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
                 owner.Dispatcher.Invoke(new Action(()=>{}),DispatcherPriority.ApplicationIdle);
