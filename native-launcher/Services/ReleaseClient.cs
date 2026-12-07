@@ -29,6 +29,12 @@ public sealed class ReleaseClient
     public static bool IsReasonableNativeLauncherSize(long bytes) =>
         bytes >= MinNativeLauncherAssetBytes && bytes <= MaxNativeLauncherAssetBytes;
 
+    // A previous SHA-verified private download is reused only when its byte
+    // length ALSO agrees with the current published asset metadata. A stale
+    // cached file must not bypass the same size contract as a fresh stream.
+    public static bool CachedAssetMatchesMetadata(long savedBytes,long declaredBytes) =>
+        savedBytes >= 0 && (declaredBytes<=0 || savedBytes==declaredBytes);
+
     // Pure and overflow-safe stream guard. The original size is supplied by
     // the same GitHub release metadata selected by the native update button.
     public static bool FitsDeclaredDownloadSize(long alreadyWritten,int nextBytes,long expectedBytes) =>
@@ -182,9 +188,10 @@ public sealed class ReleaseClient
             await using var saved=new FileStream(final,FileMode.Open,FileAccess.Read,
                 FileShare.Read,1024*1024,FileOptions.Asynchronous|FileOptions.SequentialScan);
             var existing=Convert.ToHexString(await SHA256.HashDataAsync(saved,ct));
-            if (existing.Equals(asset.Sha256,StringComparison.OrdinalIgnoreCase))
+            if (existing.Equals(asset.Sha256,StringComparison.OrdinalIgnoreCase)
+                &&CachedAssetMatchesMetadata(saved.Length,asset.Size))
                 return final;
-            throw new InvalidOperationException("An existing file has a different SHA-256; will not overwrite.");
+            throw new InvalidOperationException("A cached asset has different size or SHA-256 metadata; will not overwrite.");
         }
         if (File.Exists(temp)) File.Delete(temp); // Only previous private incomplete download.
         try

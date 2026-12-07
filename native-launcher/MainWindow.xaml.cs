@@ -54,6 +54,11 @@ public partial class MainWindow : Window
     private bool _hostKeyChanged;
     private bool _launcherUpdateBusy;
     private bool _streamingRestartBusy;
+    private bool _streamingRegistrationBusy;
+    private readonly Dictionary<string,StreamingHostDiscovery.Snapshot> _streamingSnapshots=
+        new(StringComparer.OrdinalIgnoreCase);
+    private readonly HashSet<string> _streamingCustomReviewOnly=
+        new(StringComparer.OrdinalIgnoreCase);
     private bool _workbenchFullscreen;
     private WindowState _windowBeforeFullscreen = WindowState.Maximized;
     private int _assetPage;
@@ -411,7 +416,13 @@ public partial class MainWindow : Window
         var result=StreamingHostDiscovery.ScanSelected(provider,dialog.FileName,
             Environment.ProcessPath??string.Empty);
         var plan=StreamingEntryReadiness.Review(result);
-        StreamingDiscoveryStatus.Text=StreamingHostStatusText.Describe(result)+"\nReview: "+plan.NextStep;
+        // Selecting a non-default apps.json is a read-only inspection, never
+        // implicit permission to write an unrelated default provider config.
+        _streamingSnapshots[provider]=result;
+        _streamingCustomReviewOnly.Add(provider);
+        StreamingDiscoveryStatus.Text=StreamingHostStatusText.Describe(result)+"\nReview: "+plan.NextStep
+            +"\nCustom provider file: read-only. Registration is disabled until a default recheck.";
+        RefreshStreamingRegistrationAvailability();
         RefreshPortableOwnerHandoff(result);
         Status("Selected streaming app list inspected read-only; no provider changes.");
     }
@@ -423,10 +434,22 @@ public partial class MainWindow : Window
         RegisterStreamingButton.Content=LauncherRuntimeChannel.IsRp6PortableQa
             ?"Portable QA: register only manually after owner approval"
             :"Register WoW launcher in "+provider+" (Windows UAC)";
-        RegisterStreamingButton.IsEnabled=!LauncherRuntimeChannel.IsRp6PortableQa
-            && !_streamingRestartBusy;
+        RefreshStreamingRegistrationAvailability();
         RefreshPortableOwnerHandoff(null);
         RefreshStreamingRestartAvailability();
+    }
+
+    private void RefreshStreamingRegistrationAvailability()
+    {
+        if(RegisterStreamingButton is null || StreamingProvider is null)return;
+        var provider=(StreamingProvider.SelectedItem as ComboBoxItem)?.Content?.ToString()??"Apollo";
+        _streamingSnapshots.TryGetValue(provider,out var state);
+        var alreadyRegisteredOrAmbiguous=state?.State is
+            "PathConflict" or "Duplicates" or "Current" or "Stale";
+        RegisterStreamingButton.IsEnabled=!LauncherRuntimeChannel.IsRp6PortableQa
+            && !_streamingRestartBusy && !_streamingRegistrationBusy
+            && !_streamingCustomReviewOnly.Contains(provider)
+            && !alreadyRegisteredOrAmbiguous;
     }
 
     private void InitializeRp6OwnerHandoff()
@@ -460,13 +483,40 @@ public partial class MainWindow : Window
         StreamingDiscoveryStatus.Text=LauncherR208Rp6OwnerPlan.Review(
             snapshot.Provider,snapshot).Decision;
     }
+    // Hosted, synthetic-only original WPF acceptance. Production uses
+    // ScanDefaults/ScanSelected; never write, restart, or change live apps.
+    internal void PresentSyntheticStreamingReviewForQa(
+        StreamingHostDiscovery.Snapshot snapshot,bool custom=false)
+    {
+        if(Environment.GetEnvironmentVariable("GITHUB_ACTIONS")!="true")
+            throw new InvalidOperationException("Synthetic streaming fixture is hosted-only.");
+        _streamingSnapshots[snapshot.Provider]=snapshot;
+        if(custom)_streamingCustomReviewOnly.Add(snapshot.Provider);
+        else _streamingCustomReviewOnly.Remove(snapshot.Provider);
+        StreamingProvider.SelectedIndex=snapshot.Provider=="Sunshine"?1:0;
+        StreamingDiscoveryStatus.Text=StreamingHostStatusText.Describe(snapshot)
+            +"\nReview: "+StreamingEntryReadiness.Review(snapshot).NextStep;
+        RefreshStreamingRegistrationAvailability();
+    }
+
+    internal void SetSyntheticStreamingRegistrationBusyForQa(bool busy)
+    {
+        if(Environment.GetEnvironmentVariable("GITHUB_ACTIONS")!="true")
+            throw new InvalidOperationException("Synthetic streaming busy fixture is hosted-only.");
+        _streamingRegistrationBusy=busy;
+        RefreshStreamingRegistrationAvailability();
+    }
+
     private void CheckStreamingEntries(object sender,RoutedEventArgs e)
     {
         // Detect at launch and refresh; never register without explicit approval.
         var executable=Environment.ProcessPath??string.Empty;
         var programFiles=Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
         var results=StreamingHostDiscovery.ScanDefaults(programFiles,executable);
+        _streamingCustomReviewOnly.Clear();
+        foreach(var result in results)_streamingSnapshots[result.Provider]=result;
         StreamingDiscoveryStatus.Text=string.Join("\n\n",results.Select(StreamingHostStatusText.Describe));
+        RefreshStreamingRegistrationAvailability();
         RefreshPortableOwnerHandoff(results.FirstOrDefault(x=>x.Provider==
             ((StreamingProvider.SelectedItem as ComboBoxItem)?.Content?.ToString()??"Apollo")));
         RefreshStreamingRestartAvailability();
@@ -483,7 +533,13 @@ public partial class MainWindow : Window
                 "Portable QA is isolated",MessageBoxButton.OK,MessageBoxImage.Information);
             return;
         }
+        if(_streamingRegistrationBusy)return;
         var provider=(StreamingProvider.SelectedItem as ComboBoxItem)?.Content?.ToString()??"Apollo";
+        if(_streamingCustomReviewOnly.Contains(provider))
+        {
+            StreamingDiscoveryStatus.Text=provider+": custom apps.json was inspected read-only. Recheck the default host entry before any registration; no UAC request.";
+            return;
+        }
         var executable=Environment.ProcessPath??string.Empty;
         var check=StreamingRegistration.Inspect(provider,executable);
         if(check.Decision=="AlreadyCurrent")
@@ -506,6 +562,7 @@ public partial class MainWindow : Window
             +"The host may need a manual restart to refresh its app list.",
             "Approve streaming registration",MessageBoxButton.YesNo,MessageBoxImage.Question)
             !=MessageBoxResult.Yes) return;
+        _streamingRegistrationBusy=true;
         RegisterStreamingButton.IsEnabled=false;
         try
         {
@@ -537,7 +594,13 @@ public partial class MainWindow : Window
         {
             StreamingDiscoveryStatus.Text=provider+": "+ex.Message;
         }
-        finally { RegisterStreamingButton.IsEnabled=!LauncherRuntimeChannel.IsRp6PortableQa; }
+        finally
+        {
+            _streamingRegistrationBusy=false;
+            // A provider switch while the elevated helper was running may
+            // never turn a conflicting target back into an active button.
+            CheckStreamingEntries(this,new RoutedEventArgs());
+        }
     }
 
     private void RefreshStreamingRestartAvailability()
@@ -611,7 +674,7 @@ public partial class MainWindow : Window
         finally
         {
             _streamingRestartBusy=false;
-            RegisterStreamingButton.IsEnabled=!LauncherRuntimeChannel.IsRp6PortableQa;
+            RefreshStreamingRegistrationAvailability();
             // Keep the result visible and update only button readiness.
             var result=StreamingHostRestart.Inspect(provider,Environment.ProcessPath??string.Empty);
             RestartStreamingHostButton.IsEnabled=result.CanRestart;

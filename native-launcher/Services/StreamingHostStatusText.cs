@@ -9,6 +9,8 @@ public static class StreamingHostStatusText
             " and use 'Register WoW launcher (Windows UAC)' below.",
         "Current" => state.Provider + " detected: launcher entry points to this executable. " +
             "Check the app in Artemis/Moonlight after refreshing the host.",
+        "PathConflict" => state.Provider + " detected: this exact launcher EXE is ALREADY LISTED under another app title. " +
+            "Do not create a duplicate or change the existing Apollo/Sunshine entry. Review it in the provider UI.",
         "Stale" => state.Provider + " detected: a same-named launcher entry points elsewhere. " +
             "Automatic replacement is blocked. Review in the provider UI.",
         "Duplicates" => state.Provider + " detected: multiple launcher entries exist. " +

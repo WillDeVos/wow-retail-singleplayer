@@ -26,6 +26,9 @@ public static class StreamingEntryReadiness
             "Missing" or "NotFound" =>
                 new(snapshot.Provider,"NeedsRegistrationReview",
                     "Host detected. One-time launcher registration can be initiated by the UAC button.",false,true),
+            "PathConflict" =>
+                new(snapshot.Provider,"Ambiguous",
+                    "This launcher EXE already has another app title. No duplicate registration or automatic rename. Review the existing tile in the provider UI.",false,true),
             "Stale" =>
                 new(snapshot.Provider,"NeedsManualReconciliation",
                     "A same-named entry points elsewhere. Verify ownership before any reversible repair.",false,true),

@@ -38,18 +38,9 @@ public static class StreamingRegistration
                 return new("Invalid", "Provider contains an invalid entry.");
             var name = item.TryGetProperty("name", out var n) && n.ValueKind == JsonValueKind.String
                 ? n.GetString() : null;
-            var hasCmd = item.TryGetProperty("cmd", out var cmd)
-                && cmd.ValueKind == JsonValueKind.String
-                && !string.IsNullOrWhiteSpace(cmd.GetString());
-            var hasDetached = item.TryGetProperty("detached", out var detached)
-                && detached.ValueKind == JsonValueKind.Array
-                && detached.GetArrayLength() > 0;
-            // Do not identify a row as current when another launch action is present.
-            var exact = !(hasCmd && hasDetached)
-                && ((hasCmd && ExactText(cmd.GetString(), executable))
-                    || (hasDetached && detached.GetArrayLength() == 1
-                        && detached[0].ValueKind == JsonValueKind.String
-                        && ExactText(detached[0].GetString(), executable)));
+            // Exactly the SAME no-flags, no-double-command policy as the
+            // Apollo/Sunshine read-only screen. Never infer ownership from a name.
+            var exact = StreamingHostDiscovery.HasExactLauncherCommand(item, executable);
             if (string.Equals(name, AppName, StringComparison.OrdinalIgnoreCase))
             {
                 named++;
@@ -58,20 +49,13 @@ public static class StreamingRegistration
             else pathElsewhere |= exact;
         }
         if (named > 1) return new("Ambiguous", "Multiple same-named entries: manual review required.");
+        // A named entry PLUS an exact EXE elsewhere is still a duplicate risk.
+        if (pathElsewhere) return new("Ambiguous",
+            "Executable already registered under another title. Do not create or alter an entry.");
         if (named == 1) return matching
             ? new("AlreadyCurrent", "Matching launcher entry already exists.")
             : new("Stale", "Same-named entry has a different launch command. No overwrite permitted.");
-        if (pathElsewhere) return new("Ambiguous",
-            "Executable already registered under another name. No duplicate created.");
         return new("Missing", "Ready for one new launcher application entry.");
-    }
-
-    private static bool ExactText(string? text, string executable)
-    {
-        if (string.IsNullOrWhiteSpace(text)) return false;
-        var s = text.Trim();
-        if (s.Length >= 2 && s[0] == '"' && s[^1] == '"') s = s[1..^1];
-        return string.Equals(s, executable, StringComparison.OrdinalIgnoreCase);
     }
 
     public static Review Inspect(string provider, string executable)
