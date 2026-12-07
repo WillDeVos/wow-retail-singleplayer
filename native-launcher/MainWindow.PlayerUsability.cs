@@ -48,7 +48,7 @@ public partial class MainWindow
         {
             _playerListExpiryTimer=new DispatcherTimer
             {
-                Interval=TimeSpan.FromSeconds(5)
+                Interval=TimeSpan.FromSeconds(1)
             };
             _playerListExpiryTimer.Tick+=(_,_) =>
             {
@@ -152,8 +152,12 @@ public partial class MainWindow
             return;
 
         var result=CurrentPlayerFormReview();
+        var expiryGuidance=LauncherPlayerReadinessPolicy.ReadOnlyListExpiryGuidance(
+            HasCurrentPlayerListVerification()?_playerListVerifiedAt:null,
+            DateTimeOffset.UtcNow);
         PlayerAdminReadiness.Text=result.AdminGuidance;
-        PlayerActionReadiness.Text=result.PlayerGuidance;
+        PlayerActionReadiness.Text=result.PlayerGuidance
+            +(expiryGuidance is null?"":Environment.NewLine+expiryGuidance);
         PlayerTransportReadiness.Text=result.TransportGuidance;
         ListPlayerAccountsButton.IsEnabled=result.CanList;
         CreatePlayerAccountButton.IsEnabled=result.CanMutate;

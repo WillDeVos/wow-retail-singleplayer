@@ -25,6 +25,16 @@ public static class LauncherPlayerReadinessPolicy
         return now-listedAt<=ReadOnlyListLifetime;
     }
 
+    public static string? ReadOnlyListExpiryGuidance(DateTimeOffset? listedAt,
+        DateTimeOffset now)
+    {
+        if(listedAt is not {} stamp || !IsReadOnlyListFresh(true,stamp,now))
+            return null;
+        var secondsRemaining=Math.Max(0,(int)Math.Ceiling(
+            (ReadOnlyListLifetime-(now-stamp)).TotalSeconds));
+        return $"Read-only review expires in {secondsRemaining/60}:{secondsRemaining%60:D2}.";
+    }
+
     public static Review Evaluate(string? adminUsername, bool hasAdminPassword,
         bool playerCredentialsValid, bool remoteSelected, bool busy,
         bool readOnlyListCurrent=false)

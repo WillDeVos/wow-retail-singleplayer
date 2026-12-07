@@ -42,6 +42,18 @@ Check(!LauncherPlayerReadinessPolicy.IsReadOnlyListFresh(true,now.AddSeconds(1),
     "future read-only observation is blocked");
 Check(!LauncherPlayerReadinessPolicy.IsReadOnlyListFresh(false,now,now),
     "failed list cannot authorize a mutation");
+Check(LauncherPlayerReadinessPolicy.ReadOnlyListExpiryGuidance(now,now)
+    =="Read-only review expires in 2:00.","fresh review shows full remaining time");
+Check(LauncherPlayerReadinessPolicy.ReadOnlyListExpiryGuidance(
+    now.AddSeconds(-1),now)=="Read-only review expires in 1:59.",
+    "visible countdown updates to the next second");
+Check(LauncherPlayerReadinessPolicy.ReadOnlyListExpiryGuidance(
+    now.AddSeconds(-120),now)=="Read-only review expires in 0:00.",
+    "boundary remains accurate at expiry");
+Check(LauncherPlayerReadinessPolicy.ReadOnlyListExpiryGuidance(
+    now.AddSeconds(-121),now) is null,"expired review has no active countdown");
+Check(LauncherPlayerReadinessPolicy.ReadOnlyListExpiryGuidance(
+    now.AddSeconds(1),now) is null,"future-dated review has no countdown");
 Check(Review("admin",true,false).PlayerGuidance.Contains("Step 2"),
     "player format guidance persists");
 Check(Review("admin",true,true).AdminGuidance.Contains("not yet authenticated"),
