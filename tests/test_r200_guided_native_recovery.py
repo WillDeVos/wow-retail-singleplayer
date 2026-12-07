@@ -63,7 +63,7 @@ class R200GuidedNativeRecovery(unittest.TestCase):
   self.assertIn("parent.WaitForExit(60000)",app)
   self.assertIn("NativeUpdateRecovery.Recover(e.Args[1],helper)",app)
  def test_wpf_probe_is_original_and_synthetic(self):
-  probe=read("native-launcher/Services/LauncherR200RecoveryGuidanceProbe.cs")
+  probe=read("native-launcher/Services/LauncherR201VerifiedReceiptCleanupProbe.cs")
   for token in ("new[]{100,125,150}","new MainWindow(skipStartup:true)",
       "SetNativeRecoveryGuidanceForQa","RecoverNativeUpdateButton.MinHeight>=44",
       "RecoveryButtonVisibleAndEnabled","PreparedCleanupVisibleAndEnabled",
