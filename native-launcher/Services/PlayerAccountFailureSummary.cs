@@ -25,6 +25,10 @@ public static class PlayerAccountFailureSummary
         bool Has(string typeName)=>chain.Any(item=>item.GetType().Name==typeName
             || item.GetType().FullName==typeName);
 
+        if(chain.Any(item=>item is TimeoutException)
+            || Has("SshOperationTimeoutException"))
+            return new("ACCOUNT_REQUEST_TIMEOUT",
+                "The account service did not respond in time. Check that the selected server and service are available, then retry.");
         if(chain.Any(item=>item is OperationCanceledException))
             return new("ACCOUNT_CANCELLED",
                 "The account request was cancelled. No success is confirmed; review the account list before retrying.");
@@ -43,10 +47,6 @@ public static class PlayerAccountFailureSummary
         if(Has("SshAuthenticationException"))
             return new("ACCOUNT_SSH_LOGIN_REJECTED",
                 "The server rejected the selected SSH login. Check the saved SSH user, key, and server access policy.");
-        if(chain.Any(item=>item is TimeoutException)
-            || Has("SshOperationTimeoutException"))
-            return new("ACCOUNT_REQUEST_TIMEOUT",
-                "The account service did not respond in time. Check that the selected server and service are available, then retry.");
         if(chain.Any(item=>item is SocketException)
             || chain.Any(item=>item is HttpRequestException)
             || Has("SshConnectionException"))
