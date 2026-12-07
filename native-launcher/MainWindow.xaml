@@ -577,11 +577,16 @@
           </StackPanel></Border></Grid></TabItem>
       <TabItem Header="Players" Name="AccountsTab">
         <Grid Name="PlayersWorkspace" Margin="3,0,3,0"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions><Border Background="{StaticResource Surface}" CornerRadius="10" BorderBrush="#43556C" BorderThickness="1" Padding="15,10" Margin="4,3,7,3" Grid.Column="0"><StackPanel VerticalAlignment="Top"><TextBlock Style="{StaticResource SectionTitle}" Margin="0,0,0,8">Player account management</TextBlock>
-            <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,8">
+            <TextBlock Name="PlayerAccountHint" Style="{StaticResource Hint}" Margin="0,0,0,8">
               Use a restricted TrinityCore SOAP administrator on 127.0.0.1:7878.
               For a remote server, the launcher creates a temporary authenticated SSH tunnel.
               Passwords are never saved in launcher settings.
             </TextBlock>
+            <Button Name="PlayerJumpToActions" Content="Go to player fields"
+                    Click="JumpToPlayerDetails" Style="{StaticResource QuietAction}"
+                    HorizontalAlignment="Left"
+                    ToolTip="Move to player username, password and account actions; no server request."
+                    AutomationProperties.Name="Jump to player account fields without running a command"/>
             <TextBlock Text="SOAP administrator username" />
             <TextBox Name="SoapUsername" HorizontalAlignment="Stretch" TextChanged="PlayerCredentialsChanged" AutomationProperties.Name="Restricted SOAP administrator username" />
             <TextBlock Text="SOAP administrator password" />
@@ -594,7 +599,13 @@
                        TextWrapping="Wrap" Margin="0,3,0,7"
                        Text="Local mode uses loopback only. No connection has been made."/>
             <CheckBox Name="UseRemoteAccounts" Content="My SOAP server is remote; use verified SSH tunnel" Checked="PlayerTransportChanged" Unchecked="PlayerTransportChanged" Margin="0,10,0,10" Foreground="{StaticResource Foreground}" />
-            </StackPanel></Border><Border Background="{StaticResource Surface}" CornerRadius="10" BorderBrush="#43556C" BorderThickness="1" Padding="15,10" Margin="4,3,7,3" Grid.Column="1"><StackPanel VerticalAlignment="Top"><TextBlock Text="Player account username" />
+            </StackPanel></Border><Border Background="{StaticResource Surface}" CornerRadius="10" BorderBrush="#43556C" BorderThickness="1" Padding="15,10" Margin="4,3,7,3" Grid.Column="1"><StackPanel VerticalAlignment="Top">
+            <Button Name="PlayerReturnToAdmin" Content="Back to administrator"
+                    Click="JumpToSoapCredentials" Style="{StaticResource QuietAction}"
+                    HorizontalAlignment="Left"
+                    ToolTip="Return to restricted SOAP administrator credentials; no server request."
+                    AutomationProperties.Name="Jump to SOAP administrator fields without running a command"/>
+            <TextBlock Text="Player account username" />
             <TextBox Name="PlayerUsername" HorizontalAlignment="Stretch" TextChanged="PlayerCredentialsChanged" AutomationProperties.Name="Player account username" />
             <TextBlock Text="Player account password" />
             <PasswordBox Name="PlayerPassword" HorizontalAlignment="Stretch" PasswordChanged="PlayerPasswordChanged" AutomationProperties.Name="Player account password" Background="{StaticResource Raised}" Foreground="White" Padding="8" Margin="0,5,0,10" />

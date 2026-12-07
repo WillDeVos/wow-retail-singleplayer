@@ -1,0 +1,172 @@
+name: R195 dedicated offscreen original WPF full HD acceptance
+on:
+  push:
+    branches:
+      - engineering/r195-offscreen-original-wpf-fullhd-20261207
+permissions:
+  contents: read
+jobs:
+  native-r195:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - name: Checkout exact branch without persistent credentials
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Install original native WPF .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Original Python WPF controller regressions and truthful docs
+        shell: pwsh
+        run: |
+          python -m unittest -q tests.test_r195_native_offscreen tests.test_r194_native_usability tests.test_r193_native_rp6_independent tests.test_r192_rp6_readability tests.test_r191_host_restart tests.test_r190_host_discovery_clarity tests.test_r189_streaming_registration tests.test_r188_rp6_portable_qa tests.test_r188_wizard_transitions tests.test_r187_dynamic_resize tests.test_r186_all_workspaces tests.test_r185_fullhd_wpf tests.test_r184_native_scroll tests.test_r183_wpf_workspaces tests.test_r182_native_streaming tests.test_r181_approval_touch tests.test_r180_launcher_controller tests.test_native_launcher tests.test_r68_compact_ui
+          if ($LASTEXITCODE -ne 0) { throw 'R194_ORIGINAL_SOURCE_REGRESSION_FAILED' }
+          python tools/check_docs.py
+          if ($LASTEXITCODE -ne 0) { throw 'R194_DOCS_CONTRACT_FAILED' }
+      - name: Compiled pure original C# player-readiness and DPI tests
+        shell: pwsh
+        run: |
+          dotnet run --project tests/r194-player-readiness/R194.Tests.csproj --configuration Release
+          if ($LASTEXITCODE -ne 0) { throw 'R194_CSHARP_PLAYER_READINESS_FAILED' }
+          dotnet run --project tests/r192-rp6-readable/R192.Tests.csproj --configuration Release
+          if ($LASTEXITCODE -ne 0) { throw 'R194_CSHARP_DPI_REGRESSION_FAILED' }
+      - name: Publish original .NET 10 Windows WPF self-contained EXE
+        shell: pwsh
+        run: |
+          $dest=Join-Path $env:RUNNER_TEMP 'r195-native-release'
+          dotnet publish native-launcher/WoWRetailLauncher.csproj --configuration Release --runtime win-x64 -p:RP6PortableQa=false --output $dest
+          if ($LASTEXITCODE -ne 0) { throw 'R194_NATIVE_WPF_COMPILE_FAILED' }
+          $exe=Join-Path $dest 'WoW-Retail-Singleplayer.exe'
+          if (!(Test-Path $exe) -or !(Get-Item $exe).VersionInfo.ProductVersion.StartsWith('0.3.4')) {
+            throw 'R194_NATIVE_EXE_VERSION_MISMATCH'
+          }
+      - name: Original WPF server-player focus navigation SOAP form and controller B
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $exe=Join-Path $env:RUNNER_TEMP 'r195-native-release/WoW-Retail-Singleplayer.exe'
+          $report=Join-Path $env:RUNNER_TEMP 'r195-player-ux-report.json'
+          $process=Start-Process -FilePath $exe -ArgumentList @('--r194-player-ux-report',('"'+$report+'"')) -PassThru
+          if (!$process.WaitForExit(90000)) { $process.Kill(); throw 'R194_WPF_PLAYER_TEST_TIMEOUT' }
+          if (!(Test-Path $report)) { throw 'R194_WPF_PLAYER_TEST_REPORT_MISSING' }
+          $result=Get-Content $report -Raw | ConvertFrom-Json
+          Write-Output (Get-Content $report -Raw)
+          if ($process.ExitCode -ne 0 -or !$result.Passed -or !$result.SyntheticOnly -or
+              $result.ServerContacted -or $result.OutputWidth -ne 1920 -or
+              $result.OutputHeight -ne 1080 -or @($result.Scenarios).Count -ne 3) {
+            throw 'R194_ORIGINAL_WPF_PLAYER_UI_POLICY_FAILED'
+          }
+      - name: Original 8-workspace RP6 and desktop synthetic acceptance preserved
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $exe=Join-Path $env:RUNNER_TEMP 'r195-native-release/WoW-Retail-Singleplayer.exe'
+          $report=Join-Path $env:RUNNER_TEMP 'r195-rp6-layout.json'
+          $process=Start-Process -FilePath $exe -ArgumentList @('--r192-rp6-legibility-report',('"'+$report+'"')) -PassThru
+          if (!$process.WaitForExit(90000)) { $process.Kill(); throw 'R194_RP6_LAYOUT_TIMEOUT' }
+          if (!(Test-Path $report)) { throw 'R194_RP6_LAYOUT_REPORT_MISSING' }
+          $result=Get-Content $report -Raw | ConvertFrom-Json
+          if ($process.ExitCode -ne 0 -or !$result.Passed -or !$result.SyntheticOnly -or
+              !$result.DesktopSwitchRestoresOriginal -or @($result.Steps).Count -ne 3) {
+            Write-Output (Get-Content $report -Raw)
+            throw 'R194_RP6_ORIGINAL_LAYOUT_REGRESSION'
+          }
+      - name: Original WPF handheld player-field two-way jump and nontruncating text
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $exe=Join-Path $env:RUNNER_TEMP 'r195-native-release/WoW-Retail-Singleplayer.exe'
+          $report=Join-Path $env:RUNNER_TEMP 'r195-player-field-jump.json'
+          $process=Start-Process -FilePath $exe -ArgumentList @('--r195-player-field-jump-report',('"'+$report+'"')) -PassThru
+          if (!$process.WaitForExit(90000)) { $process.Kill(); throw 'R195_PLAYER_JUMP_TEST_TIMEOUT' }
+          if (!(Test-Path $report)) { throw 'R195_PLAYER_JUMP_REPORT_MISSING' }
+          $result=Get-Content $report -Raw | ConvertFrom-Json
+          Write-Output (Get-Content $report -Raw)
+          if ($process.ExitCode -ne 0 -or !$result.Passed -or !$result.SyntheticOnly -or
+              $result.RealServerContacted -or @($result.Scenarios).Count -ne 3 -or
+              @($result.Scenarios | Where-Object { !$_.AdminHintWraps -or
+                !$_.PlayerFieldsJumpedIntoView -or !$_.AdministratorFieldsReturnedIntoView -or
+                !$_.NoSoapOrAccountCommand }).Count -ne 0) {
+            throw 'R195_ORIGINAL_PLAYER_TOUCH_CONTROLLER_WRAP_OR_FOCUS_REGRESSION'
+          }
+      - name: Render nine TRUE original WPF synthetic 1920x1080 PNG screenshots
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $exe=Join-Path $env:RUNNER_TEMP 'r195-native-release/WoW-Retail-Singleplayer.exe'
+          $target=Join-Path $env:RUNNER_TEMP 'r195-synthetic-screens'
+          $process=Start-Process -FilePath $exe -ArgumentList @('--r195-offscreen-original-wpf-screenshots',('"'+$target+'"')) -PassThru
+          if (!$process.WaitForExit(90000)) { $process.Kill(); throw 'R194_WPF_RENDER_TIMED_OUT' }
+          $json=Join-Path $target 'R195-ORIGINAL-WPF-EVIDENCE.json'
+          if (!(Test-Path $json)) {
+            $failure=Join-Path $target 'R195-SYNTHETIC-FAILURE.txt'
+            if (Test-Path $failure) { Write-Output (Get-Content $failure -Raw) }
+            throw "R194_RENDER_REPORT_MISSING_EXIT_$($process.ExitCode)"
+          }
+          $result=Get-Content $json -Raw | ConvertFrom-Json
+          Write-Output (Get-Content $json -Raw)
+          if ($process.ExitCode -ne 0 -or !$result.Passed -or !$result.SyntheticOnly -or
+              !$result.RealOriginalWpf -or !$result.DedicatedHwndSource -or
+              $result.SourceCommit -ne $env:GITHUB_SHA -or
+              $result.PhysicalRp6Accepted -or @($result.Images).Count -ne 9 -or
+              @($result.Images | Where-Object { $_.Bytes -le 10000 -or $_.DistinctSampledColors -lt 15 }).Count -ne 0) {
+            throw 'R195_WPF_FULLHD_SCREENSHOTS_INVALID_OR_BLANK'
+          }
+          python tools/r195_verify_screenshots.py $target $env:GITHUB_SHA
+          if ($LASTEXITCODE -ne 0) { throw 'R195_ORIGINAL_SCREENSHOT_SHA_AND_GEOMETRY_REFUSED' }
+          if (!(Test-Path (Join-Path $target 'R195-SHA256SUMS'))) { throw 'R195_SCREENSHOT_SHA_MANIFEST_MISSING' }
+          Copy-Item $target 'r195-synthetic-screens' -Recurse
+      - name: Preserve synthetic-only rejected images for diagnosis when coverage gate fails
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: wowrs-r195-rejected-original-wpf-pixel-coverage
+          path: ${{ runner.temp }}/r195-synthetic-screens/
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Package exact existing-updater EXE with SHA-256 and source receipt
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          New-Item -ItemType Directory -Force 'r195-release-candidate' | Out-Null
+          $name='WoW-Retail-Singleplayer-Native-win-x64.exe'
+          Copy-Item (Join-Path $env:RUNNER_TEMP 'r195-native-release/WoW-Retail-Singleplayer.exe') (Join-Path 'r195-release-candidate' $name)
+          Copy-Item COPYING 'r195-release-candidate/COPYING'
+          $sha=(Get-FileHash (Join-Path 'r195-release-candidate' $name) -Algorithm SHA256).Hash.ToLowerInvariant()
+          [IO.File]::WriteAllText('r195-release-candidate/SHA256SUMS',($sha+'  '+$name+[Environment]::NewLine))
+          [ordered]@{
+            component='WoW-Retail-Singleplayer-Native'
+            version='v0.3.4-native-preview'
+            exact_source_sha=$env:GITHUB_SHA
+            native='windows-wpf-net10-self-contained-win-x64'
+            rp6_screenshots='synthetic-only-original-wpf-1920x1080'
+            source_player_readiness='explicit-single-flight-and-form-validation'
+            physical_rp6_acceptance_passed=$false
+            server_commands_executed=$false
+            real_accounts_modified=$false
+            apollo_or_sunshine_changed=$false
+            sha256=$sha
+          } | ConvertTo-Json | Set-Content 'r195-release-candidate/PROVENANCE.json' -Encoding utf8
+          @(
+            'Native Windows 11 launcher v0.3.4 candidate. Source pinned and SHA-256 verified.'
+            'New navigation-only Overview shortcuts to Server setup and Players.'
+            'Players has nonsecret credential readiness, disabled unsafe actions and a single-flight request guard.'
+            'Nine original-WPF synthetic 1920x1080 images are separate CI artifacts, not physical RP6 screenshots.'
+            'Upstream TrinityCore alone owns original-client version interoperability.'
+          ) | Set-Content 'r195-release-candidate/README-R195.txt' -Encoding utf8
+      - name: Upload nine original WPF full HD screenshots and receipt
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: wowrs-r195-original-wpf-synthetic-1920x1080
+          path: r195-synthetic-screens/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Upload source-pinned release candidate only; no installation
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: wowrs-r195-native-v0.3.4-release-candidate
+          path: r195-release-candidate/
+          if-no-files-found: error
+          retention-days: 30

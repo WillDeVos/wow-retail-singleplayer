@@ -54,6 +54,61 @@ public partial class App : Application
             }
             return;
         }
+        if (e.Args.Length==2 && e.Args[0]=="--r195-player-field-jump-report")
+        {
+            ShutdownMode=ShutdownMode.OnExplicitShutdown;
+            try
+            {
+                var report=LauncherR195PlayerFieldJumpProbe.Run();
+                var file=System.IO.Path.GetFullPath(e.Args[1]);
+                if(System.IO.File.Exists(file))
+                    throw new IOException("Refuse to overwrite existing QA report.");
+                System.IO.File.WriteAllText(file,
+                    System.Text.Json.JsonSerializer.Serialize(report));
+                Shutdown(report.Passed?0:1);
+            }
+            catch(Exception ex)
+            {
+                var file=System.IO.Path.GetFullPath(e.Args[1]);
+                if(!System.IO.File.Exists(file))
+                    System.IO.File.WriteAllText(file,
+                        System.Text.Json.JsonSerializer.Serialize(new
+                        {Passed=false,SyntheticOnly=true,ErrorType=ex.GetType().Name}));
+                Shutdown(2);
+            }
+            return;
+        }
+        if (e.Args.Length==2 && e.Args[0]=="--r195-offscreen-original-wpf-screenshots")
+        {
+            ShutdownMode=ShutdownMode.OnExplicitShutdown;
+            try
+            {
+                var report=LauncherR195OffscreenWpfProbe.Run(e.Args[1]);
+                Shutdown(report.Passed?0:1);
+            }
+            catch(Exception ex)
+            {
+                if(Environment.GetEnvironmentVariable("GITHUB_ACTIONS")=="true")
+                {
+                    try
+                    {
+                        var temp=Environment.GetEnvironmentVariable("RUNNER_TEMP");
+                        var path=System.IO.Path.GetFullPath(e.Args[1]);
+                        if(!string.IsNullOrWhiteSpace(temp)
+                            && path.StartsWith(System.IO.Path.GetFullPath(temp)
+                                +System.IO.Path.DirectorySeparatorChar,
+                                StringComparison.OrdinalIgnoreCase)
+                            && System.IO.Directory.Exists(path))
+                            System.IO.File.WriteAllText(
+                                System.IO.Path.Combine(path,"R195-SYNTHETIC-FAILURE.txt"),
+                                ex.GetType().Name+": "+ex.Message);
+                    }
+                    catch(System.IO.IOException){}
+                }
+                Shutdown(2);
+            }
+            return;
+        }
         if (e.Args.Length==2 && e.Args[0]=="--r194-player-ux-report")
         {
             ShutdownMode=ShutdownMode.OnExplicitShutdown;

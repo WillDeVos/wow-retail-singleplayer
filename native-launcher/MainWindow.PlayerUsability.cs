@@ -31,6 +31,28 @@ public partial class MainWindow
         }), DispatcherPriority.Loaded);
     }
 
+    // Pure WPF navigation. Touch and gamepad A both use the same path.
+    // BringIntoView + the existing compact ScrollViewer reveal logic ensure
+    // the second original WPF player panel is reachable on a 5.5-inch screen.
+    private void JumpToPlayerDetails(object sender,RoutedEventArgs e)
+    {
+        if(MainTabs.SelectedItem!=AccountsTab) MainTabs.SelectedItem=AccountsTab;
+        Dispatcher.BeginInvoke(new Action(() =>
+        {
+            if(MainTabs.SelectedItem==AccountsTab && PlayerUsername.IsVisible)
+                FocusAndReveal(PlayerUsername);
+        }), DispatcherPriority.Loaded);
+    }
+
+    private void JumpToSoapCredentials(object sender,RoutedEventArgs e)
+    {
+        if(MainTabs.SelectedItem!=AccountsTab) MainTabs.SelectedItem=AccountsTab;
+        Dispatcher.BeginInvoke(new Action(() =>
+        {
+            if(MainTabs.SelectedItem==AccountsTab && SoapUsername.IsVisible)
+                FocusAndReveal(SoapUsername);
+        }), DispatcherPriority.Loaded);
+    }
     private void PlayerCredentialsChanged(object sender, TextChangedEventArgs e)=>
         RefreshPlayerFormReadiness();
 
