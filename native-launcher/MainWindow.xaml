@@ -324,12 +324,12 @@
               <StackPanel Name="WizardConnectionPanel">
                 <TextBlock Foreground="{StaticResource Gold}" FontSize="16" FontWeight="SemiBold" Text="Your server computer" />
                 <TextBlock Style="{StaticResource Hint}" Text="Use your Linux or Windows server account, not Battle.net." />
+                <TextBlock Style="{StaticResource FormLabel}" Text="Server IP or hostname" />
+                <TextBox Name="ServerHost" Width="510" HorizontalAlignment="Left" TextChanged="StageServerIdentityChanged" AutomationProperties.Name="Server address" />
                 <TextBlock Style="{StaticResource FormLabel}" Text="Operating system" />
                 <ComboBox Name="ServerPlatform" Width="340" HorizontalAlignment="Left" SelectionChanged="StageServerPlatformChanged" AutomationProperties.Name="Server operating system">
                   <ComboBoxItem Content="Linux" IsSelected="True" /><ComboBoxItem Content="Windows" />
                 </ComboBox>
-                <TextBlock Style="{StaticResource FormLabel}" Text="Server IP or hostname" />
-                <TextBox Name="ServerHost" Width="510" HorizontalAlignment="Left" TextChanged="StageServerIdentityChanged" AutomationProperties.Name="Server address" />
                 <TextBlock Style="{StaticResource FormLabel}" Text="Username on the server" />
                 <TextBox Name="ServerUser" Width="380" HorizontalAlignment="Left" TextChanged="StageServerIdentityChanged" AutomationProperties.Name="Server account username" />
                 <TextBlock Style="{StaticResource FormLabel}" Text="SSH port (normally 22)" />
@@ -581,6 +581,9 @@
           </StackPanel></Border></Grid></TabItem>
       <TabItem Header="Players" Name="AccountsTab">
         <Grid Name="PlayersWorkspace" Margin="3,0,3,0"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions><Border Background="{StaticResource Surface}" CornerRadius="10" BorderBrush="#43556C" BorderThickness="1" Padding="15,10" Margin="4,3,7,3" Grid.Column="0"><StackPanel VerticalAlignment="Top"><TextBlock Style="{StaticResource SectionTitle}" Margin="0,0,0,8">Player account management</TextBlock>
+            <TextBlock Name="PlayerCompactSafetyHint" Style="{StaticResource Hint}"
+                       Visibility="Collapsed" TextWrapping="Wrap" Margin="0,0,0,6"
+                       Text="Restricted SOAP administrator on 127.0.0.1:7878; remote access requires verified SSH. Passwords are never saved."/>
             <TextBlock Name="PlayerAccountHint" Style="{StaticResource Hint}" Margin="0,0,0,8">
               Use a restricted TrinityCore SOAP administrator on 127.0.0.1:7878.
               For a remote server, the launcher creates a temporary authenticated SSH tunnel.

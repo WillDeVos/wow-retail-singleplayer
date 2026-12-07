@@ -1026,5 +1026,26 @@
     "verified_native_exe_sha256": "1164e6e422b08e45944598451ca4f1b33781496edefffa6f2619644083072dbb",
     "verified_native_exe_bytes": 146544142,
     "immutable_handover_path": "docs/UX-R196-GUIDED-SERVER-VISIBLE-FOOTER-FULLHD-VERIFIED-HANDOVER.md"
+  },
+  "r197_native_first_viewport_disposable_updater": {
+    "date": "2026-12-07",
+    "immutable_parent": "08622ecfd92f5258ed1d48fcee8f0f55c6175fdf",
+    "native_original_wpf_server_host_is_first_form_field": true,
+    "original_player_compact_safety_hint": true,
+    "desktop_complete_security_hint_preserved": true,
+    "native_first_viewport_3dpi_acceptance": "pending Windows CI",
+    "native_disposable_actual_update_apply_core_qa": "pending Windows CI",
+    "original_wpf_fullhd_9_screenshots": "pending Windows CI",
+    "new_version": "v0.3.6-native-preview",
+    "candidate_only_unreleased_uninstalled": true,
+    "original_live_update_relaunch_preserved": true,
+    "exact_sha256_candidate_verifier": true,
+    "physical_rp6_acceptance": false,
+    "original_client_or_vault_changed": false,
+    "dell_contacted": false,
+    "apollo_sunshine_changed": false,
+    "live_soap_ssh_account_operations": false,
+    "installed_launcher_changed": false,
+    "all_prs_draft_unmerged": true
   }
 }

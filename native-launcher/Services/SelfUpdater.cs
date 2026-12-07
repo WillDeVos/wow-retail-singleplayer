@@ -81,7 +81,30 @@ public static class SelfUpdater
         System.Windows.Application.Current.Shutdown();
     }
 
-    public static int Apply(string[] arguments)
+    // Hosted Windows disposable acceptance executes the SAME replacement
+    // and rollback logic against synthetic EXEs under RUNNER_TEMP. The
+    // production call below always relaunches; only isolated CI skips it.
+    internal static int ApplyDisposableForQa(string[] arguments,
+        string packageRoot,string sandboxRoot)
+    {
+        if(Environment.GetEnvironmentVariable("GITHUB_ACTIONS")!="true")
+            return 9;
+        var runnerTemp=Environment.GetEnvironmentVariable("RUNNER_TEMP");
+        if(string.IsNullOrWhiteSpace(runnerTemp)||arguments.Length!=5)
+            return 9;
+        var allowed=Path.GetFullPath(Path.Combine(runnerTemp,"r197-disposable-updater"));
+        if(!Path.GetFullPath(sandboxRoot).Equals(allowed,StringComparison.OrdinalIgnoreCase)
+            || !Inside(packageRoot,allowed)
+            || !Inside(arguments[2],allowed)
+            || !Inside(arguments[3],allowed))
+            return 9;
+        return ApplyCore(arguments,packageRoot,relaunch:false);
+    }
+
+    public static int Apply(string[] arguments)=>
+        ApplyCore(arguments,Path.Combine(LocalSettings.Home,"packages"),relaunch:true);
+
+    private static int ApplyCore(string[] arguments,string packageRoot,bool relaunch)
     {
         if(!LauncherRuntimeChannel.AllowInPlaceUpdate)return 8;
         if (arguments.Length!=5 || !int.TryParse(arguments[1],out var pid) ||
@@ -90,7 +113,7 @@ public static class SelfUpdater
         var dest=Path.GetFullPath(arguments[2]);
         var downloaded=Path.GetFullPath(arguments[3]);
         if (!dest.EndsWith(".exe",StringComparison.OrdinalIgnoreCase)
-            || !Inside(downloaded,Path.Combine(LocalSettings.Home,"packages")))
+            || !Inside(downloaded,packageRoot))
             return 4;
         try
         {
@@ -121,7 +144,8 @@ public static class SelfUpdater
                 throw;
             }
             // Keep the previous launcher file for explicit recovery.
-            Process.Start(new ProcessStartInfo(dest) { UseShellExecute=true,WorkingDirectory=Path.GetDirectoryName(dest)! });
+            if(relaunch)
+                Process.Start(new ProcessStartInfo(dest) { UseShellExecute=true,WorkingDirectory=Path.GetDirectoryName(dest)! });
             return 0;
         }
         catch { return 7; }

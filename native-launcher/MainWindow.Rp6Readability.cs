@@ -93,6 +93,7 @@ public partial class MainWindow
         AdjustRp6Header();
         ApplyCompactWorkspaces(profile.EffectiveWidthDip);
         AdjustServerWizardViewport(profile);
+        AdjustPlayerFirstViewportHint();
         PrioritizeRp6Overview();
         RefreshRp6Toolbar();
         return profile;
@@ -109,6 +110,17 @@ public partial class MainWindow
         ServerWizardLayout.Height=_rp6ReadableMode
             ?Math.Max(240,profile.EffectiveHeightDip-270)
             :double.NaN;
+    }
+    // Keep full safety detail in desktop mode; on a 5.5-inch RP6 surface
+    // show concise, correct SOAP loopback, SSH and password guidance before
+    // the original, unchanged credential fields.
+    private void AdjustPlayerFirstViewportHint()
+    {
+        if(PlayerCompactSafetyHint is null || PlayerAccountHint is null)return;
+        PlayerCompactSafetyHint.Visibility=_rp6ReadableMode
+            ?Visibility.Visible:Visibility.Collapsed;
+        PlayerAccountHint.Visibility=_rp6ReadableMode
+            ?Visibility.Collapsed:Visibility.Visible;
     }
     // The title and four header actions must not compete for one fixed
     // horizontal row on a 5.5-inch RP6 display. Move REAL buttons onto an
