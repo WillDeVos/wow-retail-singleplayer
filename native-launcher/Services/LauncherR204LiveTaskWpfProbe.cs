@@ -29,7 +29,12 @@ public static class LauncherR204LiveTaskWpfProbe
         bool OverviewTaskStatusFullyWithinViewport,
         bool DesktopStatusAvailableAfterScaleSwitch,
         bool NoServerOrAccountAction,
-        bool OriginalInMemoryCredentialsPreserved);
+        bool OriginalInMemoryCredentialsPreserved,
+        bool ServerHostEditRevokesVerifiedTransport,
+        bool ReenteringOldHostCannotReauthorize,
+        bool StagingDirectoryEditPreservesVerifiedTransport,
+        bool PlatformEditRevokesVerifiedTransport,
+        bool FingerprintEditRevokesVerifiedTransport);
     public sealed record Report(bool Passed,bool SyntheticOnly,
         bool PhysicalRp6Accepted,bool LiveServerOrPlayerModified,
         IReadOnlyList<Scenario> Scenarios);
@@ -180,13 +185,40 @@ public static class LauncherR204LiveTaskWpfProbe
                 var desktop=owner.FirstRunTaskSummary.IsVisible
                     &&owner.FirstRunTaskSummary.Text.Contains("Server setup:")
                     &&owner.FirstRunTaskSummary.Text.Contains("Players:");
+                // Original WPF: no credentials persisted, remote calls or host contact.
+                // The synthetic helper only sets in-memory fields and session bits.
+                owner.SetSyntheticServerStageForQa(verified:false,authenticated:true);
+                owner.UseRemoteAccounts.IsChecked=true;
+                owner.RefreshPlayerForQa();
+                var originallyVerified=owner.ServerSshVerifiedForQa
+                    &&owner.PlayerListEnabledForQa &&owner.PlayerMutationsEnabledForQa;
+                owner.ServerStaging.Text="synthetic-safe-alternate-staging";
+                var stagingPreserved=owner.ServerSshVerifiedForQa
+                    &&owner.PlayerListEnabledForQa;
+                owner.ServerHost.Text="changed.example.invalid";
+                var hostRevoked=originallyVerified&&!owner.ServerSshVerifiedForQa
+                    &&!owner.PlayerListEnabledForQa&&!owner.PlayerMutationsEnabledForQa
+                    &&owner.PlayerTransportReadiness.Text.Contains("not been verified");
+                owner.ServerHost.Text="synthetic.example";
+                var noRearm=!owner.ServerSshVerifiedForQa&&!owner.PlayerListEnabledForQa;
+                owner.SetSyntheticServerStageForQa(verified:false,authenticated:true);
+                owner.RefreshPlayerForQa();
+                owner.ServerPlatform.SelectedIndex=1;
+                var platformRevoked=!owner.ServerSshVerifiedForQa
+                    &&!owner.PlayerListEnabledForQa;
+                owner.SetSyntheticServerStageForQa(verified:false,authenticated:true);
+                owner.RefreshPlayerForQa();
+                owner.ServerFingerprint.Text="SHA256:"+new string('B',43);
+                var pinRevoked=!owner.ServerSshVerifiedForQa
+                    &&!owner.PlayerListEnabledForQa;
                 owner.SoapPassword.Clear();
                 owner.PlayerPassword.Clear();
                 cases.Add(new(dpi,owner.MainTabs.Items.Count==8,initial,
                     hostname,user,remote,guided,remoteDisabled,
                     openReview,nextOnly,missingSsh,wizardFocus,back,localNext,
                     locallyReady,localActions,busy,nonsecret,fits,desktop,
-                    noActions,credentials));
+                    noActions,credentials,hostRevoked,noRearm,
+                    stagingPreserved,platformRevoked,pinRevoked));
             }
             finally{owner.Close();}
         }
@@ -208,6 +240,11 @@ public static class LauncherR204LiveTaskWpfProbe
             &&x.OverviewTaskStatusFullyWithinViewport
             &&x.DesktopStatusAvailableAfterScaleSwitch
             &&x.NoServerOrAccountAction
-            &&x.OriginalInMemoryCredentialsPreserved),true,false,false,cases);
+            &&x.OriginalInMemoryCredentialsPreserved
+            &&x.ServerHostEditRevokesVerifiedTransport
+            &&x.ReenteringOldHostCannotReauthorize
+            &&x.StagingDirectoryEditPreservesVerifiedTransport
+            &&x.PlatformEditRevokesVerifiedTransport
+            &&x.FingerprintEditRevokesVerifiedTransport),true,false,false,cases);
     }
 }

@@ -31,6 +31,9 @@ public partial class MainWindow : Window
     private bool _serviceActionBusy;
     private ClientCopyReceipt? _selectedCopy;
     private bool _serverSessionVerified;
+    // Increment whenever the SSH identity changes or another verification starts.
+    // An obsolete async reply may not authenticate a newly edited endpoint.
+    private long _serverVerificationEpoch;
     private bool _serverInspected;
     private ServerInventory? _serverInventory;
     private bool _serverInventoryBusy;
@@ -625,7 +628,7 @@ public partial class MainWindow : Window
             || SoapPassword is null || PlayerUsername is null
             || PlayerPassword is null || UseRemoteAccounts is null)return;
         var review=LauncherR201FirstRunTaskGuidance.Evaluate(
-            ServerHost.Text,ServerUser.Text,_serverSessionVerified,
+            ServerHost.Text,ServerUser.Text,CurrentServerMatchesVerifiedSession(),
             UseRemoteAccounts.IsChecked==true,
             !string.IsNullOrWhiteSpace(SoapUsername.Text),
             !string.IsNullOrWhiteSpace(SoapPassword.Password),
@@ -636,7 +639,7 @@ public partial class MainWindow : Window
         var status=LauncherR204TaskDiagnosticPolicy.Evaluate(
             !string.IsNullOrWhiteSpace(ServerHost.Text),
             !string.IsNullOrWhiteSpace(ServerUser.Text),
-            _serverSessionVerified,UseRemoteAccounts.IsChecked==true,
+            CurrentServerMatchesVerifiedSession(),UseRemoteAccounts.IsChecked==true,
             readiness.AdminReady,readiness.PlayerReady,_playerActionBusy);
         FirstRunTaskSummary.Text=status.Summary;
         FirstRunTaskSummary.ToolTip=review.Summary;
@@ -1240,14 +1243,36 @@ public partial class MainWindow : Window
         StagePackageButton.IsEnabled=decision.CanStage && !_stagePackageBusy;
     }
 
+    private void RevokeServerVerificationAfterIdentityEdit()
+    {
+        ++_serverVerificationEpoch; // Also invalidates any in-flight SSH check.
+        if(!_serverSessionVerified || CurrentServerMatchesVerifiedSession())return;
+        _serverSessionVerified=false;
+        _serverInspected=false;
+        _serverInventory=null;
+        _serverSetupReviewed=false;
+        _stagingReady=false;
+        _stagingCheckCompleted=false;
+        _serverScanError=null;
+        InvalidateServiceObservation();
+        RefreshPlayerFormReadiness();
+        RefreshSetupGuide();
+    }
+
     private void StageServerPlatformChanged(object sender,SelectionChangedEventArgs e)
     {
+        RevokeServerVerificationAfterIdentityEdit();
         InvalidateServiceObservation();
         RefreshStagePackageReadiness();
     }
 
     private void StageServerIdentityChanged(object sender,TextChangedEventArgs e)
     {
+        // Staging-directory edits do not change the pinned SSH identity.
+        if(ReferenceEquals(sender,ServerHost) || ReferenceEquals(sender,ServerUser)
+            || ReferenceEquals(sender,ServerPort) || ReferenceEquals(sender,ServerKeyPath)
+            || ReferenceEquals(sender,ServerFingerprint))
+            RevokeServerVerificationAfterIdentityEdit();
         InvalidateServiceObservation();
         RefreshStagePackageReadiness();
         RefreshServerStepFocusCue();
@@ -2229,12 +2254,22 @@ public partial class MainWindow : Window
 
     private async void TestRemote(object sender,RoutedEventArgs e)
     {
+        // Only the newest check of the unchanged local identity can establish
+        // SSH session readiness. No response contents are stored in the epoch.
+        var attempt=++_serverVerificationEpoch;
         try
         {
+            var profile=ReadRemoteProfile();
+            var platform=Platform(ServerPlatform);
             ServerLog.Text="Connecting to pinned SSH host…";
-            var result=await _remote.CommandAsync(ReadRemoteProfile(),
-                Platform(ServerPlatform)=="Linux"?"uname -s":"cmd.exe /c ver",
+            var result=await _remote.CommandAsync(profile,
+                platform=="Linux"?"uname -s":"cmd.exe /c ver",
                 CancellationToken.None);
+            if(attempt!=_serverVerificationEpoch)
+            {
+                ServerLog.Text="An older SSH result was ignored after connection settings changed or another check started. Verify SSH again.";
+                return;
+            }
             ServerLog.Text="Authenticated remote server responded: "+result;
             _serverSessionVerified=true;
             SaveSettings();
@@ -2247,6 +2282,7 @@ public partial class MainWindow : Window
         }
         catch(Exception ex)
         {
+            if(attempt!=_serverVerificationEpoch)return; // Ignore stale failures too.
             _serverSessionVerified=false;
             InvalidateServiceObservation();
             RefreshStagePackageReadiness();

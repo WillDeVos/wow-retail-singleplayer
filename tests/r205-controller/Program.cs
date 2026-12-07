@@ -1,0 +1,20 @@
+using WoWRetailLauncher.Services;
+int n=0;
+void Check(bool ok,string name){if(!ok)throw new Exception("R205 controller A/B safety: "+name);n++;}
+var pad=new LauncherPadPolicy();
+Check(pad.Sample(LauncherPadPolicy.ButtonA,0)==LauncherPadAction.None,"startup held A ignored");
+Check(pad.Sample(LauncherPadPolicy.ButtonA,70)==LauncherPadAction.None,"held startup A never activates");
+Check(pad.Sample(0,140)==LauncherPadAction.None,"release re-arms");
+Check(pad.Sample(LauncherPadPolicy.ButtonA,210)==LauncherPadAction.Activate,"fresh A edge activates once");
+Check(pad.Sample(LauncherPadPolicy.ButtonA,280)==LauncherPadAction.None,"held A never repeats");
+Check(pad.Sample(LauncherPadPolicy.ButtonA,10000)==LauncherPadAction.None,"long held A never repeats");
+Check(pad.Sample(LauncherPadPolicy.ButtonA|LauncherPadPolicy.ButtonB,10070)==LauncherPadAction.Back,"B wins simultaneous A/B");
+Check(pad.Sample(LauncherPadPolicy.ButtonA,10140)==LauncherPadAction.None,"B release with held A does not click");
+pad.Reset();
+Check(pad.Sample(LauncherPadPolicy.ButtonA,10210)==LauncherPadAction.None,"reconnect held A ignored");
+Check(pad.Sample(0,10280)==LauncherPadAction.None,"reconnect release");
+Check(pad.Sample(LauncherPadPolicy.ButtonA,10350)==LauncherPadAction.Activate,"fresh press after reconnect");
+Check(pad.Sample(0,10420)==LauncherPadAction.None,"post activation release");
+Check(pad.Sample(LauncherPadPolicy.ButtonA|LauncherPadPolicy.ButtonB,10490)==LauncherPadAction.Back,"simultaneous initial B wins");
+Check(pad.Sample(LauncherPadPolicy.ButtonA,10560)==LauncherPadAction.None,"suppressed A does not replay");
+Console.WriteLine("R205_COMPILED_ORIGINAL_HELD_A_B_REPEAT_GUARD_PASS assertions="+n);
