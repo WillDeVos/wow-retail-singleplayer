@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "as_of_date": "2026-12-06",
+  "as_of_date": "2026-12-07",
   "priority_order": [
     "native-launcher-usability",
     "client-copy-and-update-recovery",
@@ -57,7 +57,18 @@
     "native_wpf_preview_release_tag": "v0.2.3-native-preview",
     "native_wpf_preview_release_source_commit": "3655c048fc6b822de1d7af7db3d0c578a9c5ad41",
     "native_wpf_preview_release_sha256": "3074312d74bf830a8802d7fa076073ffb4e8e6a9a33aabe7de1b5b6aff5cf2e9",
-    "native_wpf_preview_windows_hosted_selftest_success": true
+    "native_wpf_preview_windows_hosted_selftest_success": true,
+    "native_recovery_guidance": {
+      "source_implemented": true,
+      "visible_only_for_verified_missing_or_partial_recovery": true,
+      "explicit_yes_no_confirmation_required": true,
+      "helper_rechecked_after_confirmation": true,
+      "helper_waits_for_launcher_exit": true,
+      "synthetic_policy_tests_added": true,
+      "hosted_windows_validation": "pending",
+      "owner_installation_modified": false,
+      "real_client_server_or_account_touched": false
+    }
   },
   "updates": {
     "github_stable_release_readonly_check": true,
