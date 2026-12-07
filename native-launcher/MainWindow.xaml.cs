@@ -678,6 +678,9 @@ public partial class MainWindow : Window
 
     private async Task FirstLaunchAsync()
     {
+        // Show local orphaned receipt status BEFORE any release lookup;
+        // disconnected GitHub cannot hide an interrupted native update.
+        RefreshNativeRecoveryDiagnostics();
         RefreshCopiesInternal();
         MainTabs.SelectedItem=OverviewTab;
         // Detect installed Apollo/Sunshine registration state without provider writes.
@@ -1103,24 +1106,8 @@ public partial class MainWindow : Window
         var details=ReleaseClient.DescribePublishedComponents(_releases);
         RuntimeUpdatesSummary.Text=native+" "+details;
         ReleaseUpdateSummary.Text=native+" "+details;
-        // Pure read-only interrupted-update diagnosis. Never auto-recover,
-        // hide user settings or touch the running executable from the UI.
-        var installed=Environment.ProcessPath;
-        if(!string.IsNullOrWhiteSpace(installed) &&
-           NativeRecoveryGuidance is not null)
-        {
-            var review=NativeUpdateRecovery.Inspect(
-                NativeUpdateRecovery.JournalFor(installed));
-            var guide=NativeUpdateRecovery.DescribeOwnerAction(
-                NativeUpdateRecovery.JournalFor(installed));
-            NativeRecoveryCopyInstructions.Visibility=guide.CanCopy
-                ?Visibility.Visible:Visibility.Collapsed;
-            NativeRecoveryCopyInstructions.IsEnabled=guide.CanCopy;
-            NativeRecoveryGuidance.Visibility=review.State=="none"
-                ?Visibility.Collapsed:Visibility.Visible;
-            NativeRecoveryGuidance.Text=guide.State=="none"?""
-                :"Native update recovery ("+guide.State+"): "+guide.Guidance;
-        }
+        // Native recovery status is always local, independent of GitHub.
+        RefreshNativeRecoveryDiagnostics();
         var buttonText=_latestNativeUpdate is null
             ? "Check for launcher updates"
             : "Install "+_latestNativeUpdate.Release.Tag;
@@ -1130,6 +1117,44 @@ public partial class MainWindow : Window
         SelfUpdateButton.Content=buttonText;
         SelfUpdateButton.Visibility=_latestNativeUpdate is null
             ? Visibility.Collapsed:Visibility.Visible;
+    }
+
+    private void RefreshNativeRecoveryDiagnostics(string? journalForQa=null)
+    {
+        if(NativeRecoveryGuidance is null || NativeOrphanCopyDiagnostic is null)
+            return;
+        var installed=Environment.ProcessPath;
+        if(journalForQa is null && string.IsNullOrWhiteSpace(installed))return;
+        var journal=journalForQa??NativeUpdateRecovery.JournalFor(installed!);
+        // All of these operations are read-only; helper validation checks
+        // filename, path, reparse points and original SHA-256.
+        var review=NativeUpdateRecovery.Inspect(journal);
+        var guide=NativeUpdateRecovery.DescribeOwnerAction(journal);
+        var orphan=NativeUpdateRecovery.DescribeOrphanedDiagnostic(journal);
+        NativeRecoveryCopyInstructions.Visibility=guide.CanCopy
+            ?Visibility.Visible:Visibility.Collapsed;
+        NativeRecoveryCopyInstructions.IsEnabled=guide.CanCopy;
+        NativeOrphanCopyDiagnostic.Visibility=orphan.CanCopy
+            ?Visibility.Visible:Visibility.Collapsed;
+        NativeOrphanCopyDiagnostic.IsEnabled=orphan.CanCopy;
+        NativeRecoveryGuidance.Visibility=review.State=="none"
+            ?Visibility.Collapsed:Visibility.Visible;
+        NativeRecoveryGuidance.Text=guide.State=="none"?""
+            :"Native update recovery ("+guide.State+"): "+guide.Guidance;
+    }
+
+    // Only the hosted synthetic acceptance can substitute a temporary
+    // isolated journal. Never allow this entrypoint on an owner's install.
+    internal void RefreshNativeRecoveryForQa(string journal)
+    {
+        var temp=Environment.GetEnvironmentVariable("RUNNER_TEMP");
+        if(Environment.GetEnvironmentVariable("GITHUB_ACTIONS")!="true"
+            || string.IsNullOrWhiteSpace(temp)
+            || !Path.GetFullPath(journal).StartsWith(
+                Path.GetFullPath(temp).TrimEnd(Path.DirectorySeparatorChar)
+                +Path.DirectorySeparatorChar,StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException("Not a hosted isolated journal.");
+        RefreshNativeRecoveryDiagnostics(journal);
     }
 
     private async Task RefreshReleaseListAsync(bool showError)

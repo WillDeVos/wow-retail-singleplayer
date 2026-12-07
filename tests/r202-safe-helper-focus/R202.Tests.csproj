@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+ <PropertyGroup><TargetFramework>net8.0</TargetFramework><OutputType>Exe</OutputType>
+  <ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable></PropertyGroup>
+ <ItemGroup>
+  <Compile Include="../../native-launcher/Services/NativeUpdateRecovery.cs" Link="NativeUpdateRecovery.cs"/>
+  <Compile Include="../../native-launcher/Services/LauncherR202QuickFocusPolicy.cs" Link="LauncherR202QuickFocusPolicy.cs"/>
+ </ItemGroup>
+</Project>

@@ -23,6 +23,18 @@ public partial class MainWindow
     }
 
 
+    // A user touch or controller-A copies only the redacted orphan status;
+    // no recovery, helper launch, deletion, source path or passwords.
+    private void CopyOrphanedUpdateDiagnostic(object sender,RoutedEventArgs e)
+    {
+        var installed=Environment.ProcessPath;
+        if(string.IsNullOrWhiteSpace(installed))return;
+        var report=NativeUpdateRecovery.DescribeOrphanedDiagnostic(
+            NativeUpdateRecovery.JournalFor(installed));
+        if(report.CanCopy && report.Text.Length>0)
+            Clipboard.SetText(report.Text);
+    }
+
     private bool _reviewingServerFromPlayers;
 
     // Original WPF: reversible task navigation only, no SSH, SOAP or changes.
@@ -62,22 +74,34 @@ public partial class MainWindow
     // These are strictly navigation actions. No local or remote server command.
     private void OpenQuickServer(object sender, RoutedEventArgs e)
     {
+        // Navigate to the ORIGINAL first server step. Pick the next missing
+        // field, not a stale focus target, and never initiate SSH/inspection.
+        SetWizardStep(0);
         MainTabs.SelectedItem=ServersTab;
         Dispatcher.BeginInvoke(new Action(() =>
         {
-            if(MainTabs.SelectedItem==ServersTab && ServerHost.IsVisible)
-                FocusAndReveal(ServerHost);
+            if(MainTabs.SelectedItem!=ServersTab)return;
+            var target=LauncherR202QuickFocusPolicy.Server(
+                ServerHost.Text,ServerUser.Text).TargetName==nameof(ServerUser)
+                ?(Control)ServerUser:ServerHost;
+            if(target.IsVisible && target.IsEnabled)FocusAndReveal(target);
         }), DispatcherPriority.Loaded);
     }
 
     private void OpenQuickPlayers(object sender, RoutedEventArgs e)
     {
+        if(_playerActionBusy)return;
         MainTabs.SelectedItem=AccountsTab;
         RefreshPlayerFormReadiness();
         Dispatcher.BeginInvoke(new Action(() =>
         {
-            if(MainTabs.SelectedItem==AccountsTab && SoapUsername.IsVisible)
-                FocusAndReveal(SoapUsername);
+            if(MainTabs.SelectedItem!=AccountsTab||_playerActionBusy)return;
+            // Re-evaluate the authoritative existing single-flight input cue
+            // after navigation. Focus-only; never activate a SOAP button.
+            var cue=CurrentPlayerNextCue();
+            if(!cue.Enabled)return;
+            var target=PlayerNextControl(cue.TargetName);
+            if(target.IsVisible && target.IsEnabled)FocusAndReveal(target);
         }), DispatcherPriority.Loaded);
     }
 
