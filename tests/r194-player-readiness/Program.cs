@@ -98,6 +98,12 @@ CheckFailure(new XmlException(secretText),
 CheckFailure(new InvalidOperationException(secretText),
     "ACCOUNT_SAFETY_CHECK_BLOCKED","local safety rejection");
 CheckFailure(new Exception(secretText),"ACCOUNT_REQUEST_FAILED","unknown failure");
+CheckFailure(new HttpRequestException(secretText,null,HttpStatusCode.ServiceUnavailable),
+    "ACCOUNT_SERVICE_UNAVAILABLE","temporarily unavailable account service");
+var unavailable=PlayerAccountFailureSummary.Describe(new HttpRequestException(
+    secretText,null,HttpStatusCode.ServiceUnavailable));
+Check(unavailable.Guidance.Contains("temporarily unavailable",StringComparison.Ordinal),
+    "service outage guidance describes the temporary failure");
 var formatted=PlayerAccountFailureSummary.Format("Read-only account list",
     PlayerAccountFailureSummary.Describe(new HttpRequestException(
         secretText,null,HttpStatusCode.Unauthorized)));
