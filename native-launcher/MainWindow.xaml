@@ -589,7 +589,11 @@
               For a remote server, the launcher creates a temporary authenticated SSH tunnel.
               Passwords are never saved in launcher settings.
             </TextBlock>
-            <Button Name="PlayerJumpToActions" Content="Go to player fields"
+            <Button Name="PlayerNextRequiredField" Content="Next: SOAP administrator"
+                    Click="FocusNextRequiredPlayerField" HorizontalAlignment="Left"
+                    Style="{StaticResource QuietAction}"
+                    ToolTip="Focus the next incomplete account field, never execute a command"
+                    AutomationProperties.Name="Focus next required player field without server action" />            <Button Name="PlayerJumpToActions" Content="Go to player fields"
                     Click="JumpToPlayerDetails" Style="{StaticResource QuietAction}"
                     HorizontalAlignment="Left"
                     ToolTip="Move to player username, password and account actions; no server request."

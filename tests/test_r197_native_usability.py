@@ -13,8 +13,8 @@ def read(path):
 
 class R197OriginalNativeUsability(unittest.TestCase):
     def test_exact_unreleased_native_036_version(self):
-        self.assertIn("<Version>0.3.6</Version>",read("native-launcher/WoWRetailLauncher.csproj"))
-        self.assertIn("0.3.6-native-preview",read("native-launcher/Models/LauncherModels.cs"))
+        self.assertIn("<Version>0.3.7</Version>",read("native-launcher/WoWRetailLauncher.csproj"))
+        self.assertIn("0.3.7-native-preview",read("native-launcher/Models/LauncherModels.cs"))
 
     def test_original_first_server_address_is_first_editable_field(self):
         xaml=read("native-launcher/MainWindow.xaml")
@@ -104,7 +104,7 @@ class R197OriginalNativeUsability(unittest.TestCase):
         self.assertIn("public static int Apply(string[] arguments)=>",src)
         self.assertIn('Path.Combine(LocalSettings.Home,"packages"),relaunch:true',src)
         self.assertIn("private static int ApplyCore(",src)
-        self.assertIn("ApplyCore(arguments,packageRoot,relaunch:false)",src)
+        self.assertIn("ApplyCore(arguments,packageRoot,relaunch:relaunchAck is not null,",src)
         self.assertIn('Environment.GetEnvironmentVariable("GITHUB_ACTIONS")!="true"',src)
         self.assertIn('Path.Combine(runnerTemp,"r197-disposable-updater")',src)
         self.assertIn("if(relaunch)",src)

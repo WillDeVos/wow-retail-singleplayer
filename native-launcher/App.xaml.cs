@@ -75,7 +75,77 @@ public partial class App : Application
             catch(Exception){Shutdown(2);}
             return;
         }
-        if(e.Args.Length==2 && e.Args[0]=="--r197-disposable-selfupdate-report")
+        if(e.Args.Length==2 && e.Args[0]=="--r198-player-task-flow-report")
+        {
+            ShutdownMode=ShutdownMode.OnExplicitShutdown;
+            try
+            {
+                var temp=Environment.GetEnvironmentVariable("RUNNER_TEMP");
+                var output=System.IO.Path.GetFullPath(e.Args[1]);
+                if(Environment.GetEnvironmentVariable("GITHUB_ACTIONS")!="true"
+                    || string.IsNullOrWhiteSpace(temp)
+                    || !output.StartsWith(System.IO.Path.GetFullPath(temp)
+                        +System.IO.Path.DirectorySeparatorChar,StringComparison.OrdinalIgnoreCase)
+                    || System.IO.File.Exists(output))
+                    throw new InvalidOperationException("Not a hosted original WPF QA output.");
+                var result=LauncherR198PlayerTaskFlowProbe.Run();
+                System.IO.File.WriteAllText(output,
+                    System.Text.Json.JsonSerializer.Serialize(result));
+                Shutdown(result.Passed?0:1);
+            }
+            catch(Exception){Shutdown(2);}
+            return;
+        }
+        if(e.Args.Length==2 && e.Args[0]=="--r198-disposable-relaunch-ack")
+        {
+            ShutdownMode=ShutdownMode.OnExplicitShutdown;
+            try
+            {
+                var temp=Environment.GetEnvironmentVariable("RUNNER_TEMP");
+                var process=Environment.ProcessPath;
+                if(Environment.GetEnvironmentVariable("GITHUB_ACTIONS")!="true"
+                   || string.IsNullOrWhiteSpace(temp)
+                   || string.IsNullOrWhiteSpace(process))
+                    throw new InvalidOperationException("Not a hosted disposable relaunch.");
+                var sandbox=System.IO.Path.GetFullPath(
+                    System.IO.Path.Combine(temp,"r198-disposable-updater"));
+                var ack=System.IO.Path.GetFullPath(e.Args[1]);
+                if(!System.IO.Path.GetDirectoryName(ack)!.Equals(sandbox,
+                       StringComparison.OrdinalIgnoreCase)
+                   || !System.IO.Path.GetFullPath(process).StartsWith(
+                       sandbox+System.IO.Path.DirectorySeparatorChar,
+                       StringComparison.OrdinalIgnoreCase)
+                   || System.IO.File.Exists(ack))
+                    throw new InvalidOperationException("Relaunch acknowledgement outside private sandbox.");
+                System.IO.File.WriteAllText(ack,
+                    "R198_DISPOSABLE_REAL_NATIVE_WPF_RELAUNCH_OK");
+                Shutdown(0);
+            }
+            catch(Exception){Shutdown(2);}
+            return;
+        }
+        if(e.Args.Length==2 && e.Args[0]=="--r198-disposable-recovery-report")
+        {
+            ShutdownMode=ShutdownMode.OnExplicitShutdown;
+            try
+            {
+                var temp=Environment.GetEnvironmentVariable("RUNNER_TEMP");
+                var output=System.IO.Path.GetFullPath(e.Args[1]);
+                if(Environment.GetEnvironmentVariable("GITHUB_ACTIONS")!="true"
+                   || string.IsNullOrWhiteSpace(temp)
+                   || !output.StartsWith(System.IO.Path.GetFullPath(temp)
+                        +System.IO.Path.DirectorySeparatorChar,
+                        StringComparison.OrdinalIgnoreCase)
+                   || System.IO.File.Exists(output))
+                    throw new InvalidOperationException("Not a hosted recovery test.");
+                var result=LauncherR198DisposableUpdateRecoveryProbe.Run();
+                System.IO.File.WriteAllText(output,
+                    System.Text.Json.JsonSerializer.Serialize(result));
+                Shutdown(result.Passed?0:1);
+            }
+            catch(Exception){Shutdown(2);}
+            return;
+        }        if(e.Args.Length==2 && e.Args[0]=="--r197-disposable-selfupdate-report")
         {
             ShutdownMode=ShutdownMode.OnExplicitShutdown;
             try

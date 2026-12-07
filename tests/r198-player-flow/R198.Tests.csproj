@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+ <PropertyGroup><TargetFramework>net8.0</TargetFramework><OutputType>Exe</OutputType>
+ <ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable></PropertyGroup>
+ <ItemGroup>
+  <Compile Include="../../native-launcher/Services/LauncherPlayerReadinessPolicy.cs" Link="LauncherPlayerReadinessPolicy.cs"/>
+  <Compile Include="../../native-launcher/Services/LauncherR198PlayerNextFieldPolicy.cs" Link="LauncherR198PlayerNextFieldPolicy.cs"/>
+ </ItemGroup>
+</Project>

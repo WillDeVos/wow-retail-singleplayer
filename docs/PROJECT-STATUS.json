@@ -1064,5 +1064,26 @@
     "verified_candidate_bytes": 146564622,
     "verified_host_img_sha256": "e9234a7fc8545d05726cef3f6e71d6961cfb6840934b88c41b386b91bf9bd655",
     "immutable_handover_path": "docs/UX-R197-FIRST-SERVER-PLAYER-UPDATE-SANDBOX-FULLHD-VERIFIED-HANDOVER.md"
+  },
+  "r198_guided_player_task_and_disposable_native_recovery": {
+    "date": "2026-12-07",
+    "immutable_parent": "83f9b1348f0cfa8fe2624ed73bf095bc8e406198",
+    "original_wpf_guided_next_missing_player_field": true,
+    "controller_a_navigation_no_account_submission": true,
+    "guarded_busy_player_ui": true,
+    "pure_csharp_compiled_player_field_policy_assertions": 25,
+    "original_wpf_3dpi_player_focus": "pending hosted Windows",
+    "genuine_native_wpf_disposable_restart": "pending hosted Windows",
+    "interrupted_update_after_copy_rollback": "pending hosted Windows",
+    "original_wpf_9_fullhd_screenshots": "pending hosted Windows",
+    "source_version_candidate": "v0.3.7-native-preview",
+    "candidate_only_unreleased_uninstalled": true,
+    "original_owner_install_preserved": true,
+    "original_C_F_clients_unchanged": true,
+    "dell_contacted": false,
+    "apollo_sunshine_changed": false,
+    "real_account_ssh_soap_operations": false,
+    "physical_rp6_acceptance": false,
+    "pr_draft_unmerged": true
   }
 }
