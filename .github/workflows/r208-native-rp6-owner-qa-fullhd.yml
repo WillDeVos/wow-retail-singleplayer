@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - engineering/r209-native-self-update-apollo-rp6-20261207
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:

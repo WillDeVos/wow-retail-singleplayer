@@ -39,6 +39,7 @@ class R209OriginalInPlaceUpgrade(unittest.TestCase):
         self.assertIn('--r209-standard-upgrade-report',app)
         self.assertIn('LauncherR209RealInPlaceUpgradeProbe.Run(old)',app)
         self.assertIn('tests.test_r209_native_update',wf)
+        self.assertIn("workflow_dispatch:",wf)
         self.assertIn('tools/r209_verify_candidate.py',wf)
         self.assertIn('r195_verify_screenshots.py',wf)
         self.assertIn('r203_verify_orphan_screenshot.py',wf)
