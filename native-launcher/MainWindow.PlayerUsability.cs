@@ -49,9 +49,13 @@ public partial class MainWindow
         MainTabs.SelectedItem=ServersTab;
         Dispatcher.BeginInvoke(new Action(()=>
         {
-            if(_reviewingServerFromPlayers && MainTabs.SelectedItem==ServersTab
-                && ServerHost.IsVisible)
-                FocusAndReveal(ServerHost);
+            if(_reviewingServerFromPlayers && MainTabs.SelectedItem==ServersTab)
+            {
+                var target=LauncherR202QuickFocusPolicy.Server(
+                    ServerHost.Text,ServerUser.Text).TargetName==nameof(ServerUser)
+                    ?(Control)ServerUser:ServerHost;
+                if(target.IsVisible && target.IsEnabled)FocusAndReveal(target);
+            }
         }), DispatcherPriority.Loaded);
     }
 
@@ -137,11 +141,23 @@ public partial class MainWindow
                 FocusAndReveal(SoapUsername);
         }), DispatcherPriority.Loaded);
     }
-    private LauncherR198PlayerNextFieldPolicy.Cue CurrentPlayerNextCue()=>
-        LauncherR198PlayerNextFieldPolicy.Evaluate(SoapUsername.Text,
+    private LauncherR198PlayerNextFieldPolicy.Cue CurrentPlayerNextCue()
+    {
+        var cue=LauncherR198PlayerNextFieldPolicy.Evaluate(SoapUsername.Text,
             !string.IsNullOrEmpty(SoapPassword.Password),PlayerUsername.Text,
             System.Text.RegularExpressions.Regex.IsMatch(PlayerPassword.Password,
                 @"^[a-zA-Z0-9!@#$%^&*_+=-]{8,64}$"),_playerActionBusy);
+        // When remote SOAP was selected but SSH has not been verified
+        // THIS session, guide the user to the existing reversible server
+        // review button BEFORE any account action. This merely focuses
+        // the button; a separate A/tap is needed to open the server page.
+        // Never skip the authoritative SOAP and SSH execution gates.
+        if(!cue.Enabled || UseRemoteAccounts.IsChecked!=true
+            || _serverSessionVerified)
+            return cue;
+        return new(nameof(PlayerReviewServer),"Next: review server SSH",
+            "Remote player access needs session-verified SSH. Focus server review without connecting.",true);
+    }
 
     private Control PlayerNextControl(string name)=>name switch
     {
@@ -150,6 +166,7 @@ public partial class MainWindow
         nameof(PlayerUsername)=>PlayerUsername,
         nameof(PlayerPassword)=>PlayerPassword,
         nameof(ListPlayerAccountsButton)=>ListPlayerAccountsButton,
+        nameof(PlayerReviewServer)=>PlayerReviewServer,
         _=>throw new InvalidOperationException("Unknown guided player focus field.")
     };
 
@@ -187,6 +204,12 @@ public partial class MainWindow
     private void PlayerTransportChanged(object sender, RoutedEventArgs e)=>
         RefreshPlayerFormReadiness();
 
+    // Transport is an independent security prerequisite, not a local
+    // credential-format check. Never claim remote admin action readiness
+    // from entered SOAP fields alone while SSH is unverified this session.
+    private bool PlayerTransportVerifiedForAction()=>
+        UseRemoteAccounts.IsChecked!=true || _serverSessionVerified;
+
     private LauncherPlayerReadinessPolicy.Review CurrentPlayerFormReview()
     {
         var validPlayer=false;
@@ -216,11 +239,16 @@ public partial class MainWindow
         var result=CurrentPlayerFormReview();
         PlayerAdminReadiness.Text=result.AdminGuidance;
         PlayerActionReadiness.Text=result.PlayerGuidance;
-        PlayerTransportReadiness.Text=result.TransportGuidance;
-        ListPlayerAccountsButton.IsEnabled=result.CanList;
-        CreatePlayerAccountButton.IsEnabled=result.CanMutate;
-        ResetPlayerPasswordButton.IsEnabled=result.CanMutate;
+        PlayerTransportReadiness.Text=UseRemoteAccounts.IsChecked==true
+            && !_serverSessionVerified
+            ? "Remote mode: SSH has not been verified this session. Review server setup before a separately approved remote account request. No connection has been made."
+            : result.TransportGuidance;
+        var transportReady=PlayerTransportVerifiedForAction();
+        ListPlayerAccountsButton.IsEnabled=result.CanList&&transportReady;
+        CreatePlayerAccountButton.IsEnabled=result.CanMutate&&transportReady;
+        ResetPlayerPasswordButton.IsEnabled=result.CanMutate&&transportReady;
         RefreshPlayerNextCue();
+        RefreshFirstRunTaskGuidance();
     }
 
     // Test-only: inspect live WPF button policy without any SOAP/SSH request.

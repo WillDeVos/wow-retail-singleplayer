@@ -1269,5 +1269,30 @@
     "candidate_exe_sha256_verified": "d2eeb17cc4e68cf9d66d1b375e06574d1ae63086210bf4cb063f0d40553eddc9",
     "candidate_exe_bytes": 146691600,
     "immutable_handover_path": "docs/UX-R203-ORIGINAL-WPF-CONTROLLER-B-ORPHAN-FULLHD-VERIFIED-HANDOVER.md"
+  },
+  "r204_original_wpf_live_first_run_remote_ssh": {
+    "date": "2026-12-07",
+    "immutable_parent": "e34bb392934eb28ca41014bb0b586f221f9c2b59",
+    "original_wpf_reactive_nonsecret_first_run_status": true,
+    "original_wpf_remote_player_next_field_reviews_ssh_first": true,
+    "original_wpf_server_wizard_next_required_username": true,
+    "remote_player_soap_actions_disabled_until_session_verified_ssh": true,
+    "soap_handlers_independent_remote_ssh_guard": true,
+    "local_soap_actions_still_explicit_approval": true,
+    "native_controller_a_b_three_dpi": "pending hosted Windows",
+    "protected_nine_original_wpf_1920x1080": "pending hosted source SHA and independent checksum verification",
+    "tenth_orphan_original_wpf_1920x1080": "pending hosted source SHA and independent checksum verification",
+    "local_python_tests_pass": 181,
+    "local_compiled_csharp_assertions_pass": 342,
+    "lenovo_dotnet_sdk": "9.0.321 (net10 WPF compiled on isolated hosted Windows only)",
+    "version": "v0.3.13-native-preview",
+    "candidate_only_unreleased_uninstalled": true,
+    "no_owner_install_change": true,
+    "no_apollo_sunshine_changes": true,
+    "original_C_F_clients_unchanged": true,
+    "no_dell_contact": true,
+    "no_real_soap_ssh_account_commands": true,
+    "rp6_unavailable": true,
+    "all_prs_draft_unmerged": true
   }
 }

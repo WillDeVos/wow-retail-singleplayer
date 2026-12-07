@@ -9,8 +9,8 @@ def read(path):
 
 class R194NativeUsability(unittest.TestCase):
     def test_exact_native_version(self):
-        self.assertIn("<Version>0.3.12</Version>",read("native-launcher/WoWRetailLauncher.csproj"))
-        self.assertIn("0.3.12-native-preview",read("native-launcher/Models/LauncherModels.cs"))
+        self.assertIn("<Version>0.3.13</Version>",read("native-launcher/WoWRetailLauncher.csproj"))
+        self.assertIn("0.3.13-native-preview",read("native-launcher/Models/LauncherModels.cs"))
 
     def test_workspaces_preserved_and_quick_actions_safe(self):
         root=ET.fromstring(read("native-launcher/MainWindow.xaml"))
@@ -23,7 +23,8 @@ class R194NativeUsability(unittest.TestCase):
         self.assertIn("MainTabs.SelectedItem=ServersTab;",src)
         self.assertIn("MainTabs.SelectedItem=AccountsTab;",src)
         self.assertIn("FocusAndReveal(SoapUsername)",src)
-        self.assertIn("FocusAndReveal(ServerHost)",src)
+        self.assertIn("LauncherR202QuickFocusPolicy.Server(",src)
+        self.assertIn("FocusAndReveal(target)",src)
         self.assertNotIn("RunAsync(",src)
         self.assertNotIn("CreateAsync(",src)
         self.assertNotIn("ResetPasswordAsync(",src)
@@ -50,13 +51,13 @@ class R194NativeUsability(unittest.TestCase):
         self.assertIn("PlayerAccounts.ValidatePlayer(",source)
         self.assertIn("CurrentPlayerFormReview()",source)
         self.assertIn("!string.IsNullOrEmpty(SoapPassword.Password)",source)
-        self.assertIn("ListPlayerAccountsButton.IsEnabled=result.CanList;",source)
-        self.assertIn("CreatePlayerAccountButton.IsEnabled=result.CanMutate;",source)
+        self.assertIn("ListPlayerAccountsButton.IsEnabled=result.CanList&&transportReady;",source)
+        self.assertIn("CreatePlayerAccountButton.IsEnabled=result.CanMutate&&transportReady;",source)
 
     def test_all_async_soap_actions_are_single_flight_and_approval_preserved(self):
         src=read("native-launcher/MainWindow.xaml.cs")
         self.assertIn("private bool BeginPlayerAction(bool requiresPlayer)",src)
-        self.assertIn("if(_playerActionBusy)return false;",src)
+        self.assertIn("if(_playerActionBusy || !PlayerTransportVerifiedForAction())",src)
         self.assertIn("private void FinishPlayerAction()",src)
         self.assertIn("if(!BeginPlayerAction(requiresPlayer:true))return;",src)
         self.assertIn("if(!BeginPlayerAction(requiresPlayer:false))return;",src)
