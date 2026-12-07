@@ -1,11 +1,11 @@
-name: R207 original WPF task-hub focus return
+name: R209 original WPF task-hub focus return
 on:
   push:
     branches:
-      - engineering/r207-task-hub-focus-return-20261207
+      - engineering/r209-task-focus-safe-fallback-20261207
   pull_request:
     branches:
-      - engineering/r200-wpf-task-recovery-20261207
+      - engineering/r207-task-hub-focus-return-20261207
 permissions:
   contents: read
 jobs:
@@ -25,16 +25,16 @@ jobs:
         shell: pwsh
         run: |
           python -m unittest -q tests.test_r172_all_tasks_hub tests.test_r68_compact_ui
-          if ($LASTEXITCODE -ne 0) { throw 'R207_TASK_HUB_SOURCE_REGRESSION_FAILED' }
+          if ($LASTEXITCODE -ne 0) { throw 'R209_TASK_HUB_SOURCE_REGRESSION_FAILED' }
           python tools/check_docs.py
-          if ($LASTEXITCODE -ne 0) { throw 'R207_DOCS_CONTRACT_FAILED' }
+          if ($LASTEXITCODE -ne 0) { throw 'R209_DOCS_CONTRACT_FAILED' }
       - name: Publish original WPF launcher to disposable runner temp
         shell: pwsh
         run: |
           $dest=Join-Path $env:RUNNER_TEMP 'r207-native-release'
           dotnet publish native-launcher/WoWRetailLauncher.csproj --configuration Release --runtime win-x64 -p:RP6PortableQa=false --output $dest
-          if ($LASTEXITCODE -ne 0) { throw 'R207_NATIVE_WPF_COMPILE_FAILED' }
-          if (!(Test-Path (Join-Path $dest 'WoW-Retail-Singleplayer.exe'))) { throw 'R207_WPF_EXE_MISSING' }
+          if ($LASTEXITCODE -ne 0) { throw 'R209_NATIVE_WPF_COMPILE_FAILED' }
+          if (!(Test-Path (Join-Path $dest 'WoW-Retail-Singleplayer.exe'))) { throw 'R209_WPF_EXE_MISSING' }
       - name: Accept original WPF task-hub focus return at simulated 100/125/150 percent
         shell: pwsh
         run: |
@@ -42,13 +42,14 @@ jobs:
           $exe=Join-Path $env:RUNNER_TEMP 'r207-native-release/WoW-Retail-Singleplayer.exe'
           $report=Join-Path $env:RUNNER_TEMP 'r207-task-hub-focus.json'
           $p=Start-Process -FilePath $exe -ArgumentList @('--task-hub-layout-report',('"'+$report+'"')) -PassThru
-          if (!$p.WaitForExit(90000)) { $p.Kill(); throw 'R207_WPF_FOCUS_PROBE_TIMEOUT' }
-          if (!(Test-Path $report)) { throw 'R207_WPF_FOCUS_REPORT_MISSING' }
+          if (!$p.WaitForExit(90000)) { $p.Kill(); throw 'R209_WPF_FOCUS_PROBE_TIMEOUT' }
+          if (!(Test-Path $report)) { throw 'R209_WPF_FOCUS_REPORT_MISSING' }
           $result=Get-Content $report -Raw | ConvertFrom-Json
           Write-Output (Get-Content $report -Raw)
           if ($p.ExitCode -ne 0 -or !$result.Passed -or !$result.SyntheticOnly -or
               @($result.Scenarios).Count -ne 3 -or
               @($result.Scenarios | Where-Object { !$_.SameWorkspaceFocusRestored -or
-                !$_.CrossWorkspaceFocusRestored -or !$_.TabUnchangedOnDismiss }).Count -ne 0) {
-            throw 'R207_ORIGINAL_WPF_TASK_HUB_FOCUS_RETURN_FAILED'
+                !$_.CrossWorkspaceFocusRestored -or !$_.MissingFocusFallbackRestored -or
+                !$_.TabUnchangedOnDismiss }).Count -ne 0) {
+            throw 'R209_ORIGINAL_WPF_TASK_HUB_FOCUS_RETURN_FAILED'
           }
