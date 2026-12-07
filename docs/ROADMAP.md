@@ -1,6 +1,6 @@
 ## R199 — accurate account-timeout guidance (2026-12-07)
 
-The account failure summary now checks for an underlying timeout before generic cancellation. This lets a timed-out SOAP/SSH request show fixed timeout guidance instead of a cancellation message. Synthetic C# coverage includes a TaskCanceledException wrapping a TimeoutException, and the original WPF probe checks the visible message without contacting an account service. Hosted validation is pending.
+The account failure summary now checks for an underlying timeout before generic cancellation. This lets a timed-out SOAP/SSH request show fixed timeout guidance instead of a cancellation message. At source head `feb05002e6a93a1f88a820bab15cf76d2879a45b`, hosted validation passed with 51 compiled C# assertions, 93 Python regressions, and the original WPF timeout-message probe at simulated 100%, 125%, and 150% display density. The probe used synthetic exception text and contacted no account service.
 
 ## R198 — safe player-account error guidance (2026-12-07)
 
