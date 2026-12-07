@@ -79,7 +79,7 @@ class R172AllTasks(unittest.TestCase):
         self.assertIn("SameWorkspaceFocusRestored",PROBE)
         self.assertIn("CrossWorkspaceFocusRestored",PROBE)
         self.assertIn("MissingFocusFallbackRestored",PROBE)
-        controller=read("native-launcher/MainWindow.Controller.cs")
+        controller=(R/"native-launcher/MainWindow.Controller.cs").read_text("utf-8")
         self.assertIn("WalkInteractiveControls(root)",controller)
         self.assertIn("FirstOrDefault(IsUsableControllerControl)",controller)
         self.assertIn("ForgetWorkspaceFocusForQa",PROBE)
