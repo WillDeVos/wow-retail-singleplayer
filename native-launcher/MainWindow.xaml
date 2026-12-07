@@ -147,13 +147,24 @@
                 <WrapPanel>
                   <Button Name="NextStepButton" Content="Continue setup" Click="ContinueSetup" />
                   <Button Name="OverviewServerShortcut" Content="Set up server" Click="OpenQuickServer"
+                          MinHeight="44" MinWidth="190"
                           Style="{StaticResource QuietAction}"
                           AutomationProperties.Name="Open private server setup without starting any operation"/>
-                  <Button Name="OverviewPlayersShortcut" Content="Manage players" Click="OpenQuickPlayers"
+                  <Button Name="OverviewPlayersShortcut" Content="Review player accounts" Click="OpenQuickPlayers"
+                          MinHeight="44" MinWidth="190"
                           Style="{StaticResource QuietAction}"
-                          AutomationProperties.Name="Open player account management without contacting any server"/>
-
+                          AutomationProperties.Name="Review player account management without contacting any server"/>
                 </WrapPanel>
+                <TextBlock Name="FirstRunTaskSummary" TextWrapping="Wrap" FontSize="13"
+                           Foreground="{StaticResource Foreground}" Margin="0,6,0,3"
+                           Text="Start with Server setup, then Players; each operation requires separate approval."
+                           AutomationProperties.LiveSetting="Polite"/>
+                <TextBlock Name="FirstRunServerStep" TextWrapping="Wrap" FontSize="12"
+                           Foreground="{StaticResource Secondary}" Margin="0,2,0,2"
+                           Text="Step 1: review private server details without connecting."/>
+                <TextBlock Name="FirstRunPlayerStep" TextWrapping="Wrap" FontSize="12"
+                           Foreground="{StaticResource Secondary}" Margin="0,2,0,0"
+                           Text="Step 2: review restricted SOAP administrator and player fields without creating accounts."/>
               </StackPanel>
             </Border>
             <TextBlock TextWrapping="Wrap" Text="READINESS" FontWeight="Bold" Foreground="{StaticResource Gold}" Margin="4,14,0,7" /><TextBlock TextWrapping="Wrap" Name="SetupClientStatus" Foreground="{StaticResource Secondary}" Margin="0,6" Text="Checking your saved clients…" />

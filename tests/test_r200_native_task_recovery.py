@@ -6,8 +6,8 @@ ROOT=Path(__file__).resolve().parents[1]
 def read(path):return (ROOT/path).read_text(encoding="utf-8-sig")
 class R200Native(unittest.TestCase):
  def test_candidate_remains_source_only(self):
-  self.assertIn("<Version>0.3.9</Version>",read("native-launcher/WoWRetailLauncher.csproj"))
-  self.assertIn("0.3.9-native-preview",read("native-launcher/Models/LauncherModels.cs"))
+  self.assertIn("<Version>0.3.10</Version>",read("native-launcher/WoWRetailLauncher.csproj"))
+  self.assertIn("0.3.10-native-preview",read("native-launcher/Models/LauncherModels.cs"))
   self.assertIn("v0.3.8-native-preview",read("tools/r199_verify_candidate.py"))
   self.assertIn("v0.3.9-native-preview",read("tools/r200_verify_candidate.py"))
  def test_original_wpf_server_player_reversible_buttons(self):
@@ -65,7 +65,8 @@ class R200Native(unittest.TestCase):
   self.assertLess(updater.index('PauseForCrashAcceptance(pauseMarker,pausePhase,"after-receipt"'),
                   updater.index("File.Move(dest,backup);"))
   self.assertIn('PauseForCrashAcceptance(pauseMarker,pausePhase,"after-verified-copy"',updater)
-  self.assertIn('&& !resolved.Equals(r200,StringComparison.OrdinalIgnoreCase))',updater)
+  self.assertIn('&& !resolved.Equals(r200,StringComparison.OrdinalIgnoreCase)',updater)
+  self.assertIn('&& !resolved.Equals(r201,StringComparison.OrdinalIgnoreCase))',updater)
   self.assertIn('!= new[]{"after-receipt","after-verified-copy"}.Contains(pausePhase)',updater)
   for term in ("Process.Kill","process.Kill(entireProcessTree:true)",
                "ReadonlyStateCorrect","WrongHelperRefused",

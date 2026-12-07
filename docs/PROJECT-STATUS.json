@@ -1166,5 +1166,28 @@
     "candidate_exe_sha256_verified": "f2995849315b43299dff82a6b33431592ce8d7ae59db09a2e78a67496d0755a0",
     "candidate_exe_bytes": 146630158,
     "immutable_handover_path": "docs/UX-R200-REAL-WPF-PLAYER-SERVER-RECOVERY-BOUNDARY-FULLHD-VERIFIED-HANDOVER.md"
+  },
+  "r201_original_wpf_first_run_uncommitted_journal": {
+    "date": "2026-12-07",
+    "immutable_parent": "ff3c5a7ed1c7347d3c5aa0afa04047d3e2ed2050",
+    "original_wpf_first_run_server_player_stateful_guidance": true,
+    "original_wpf_server_player_shortcuts_min_44dip_touch": true,
+    "original_wpf_controller_a_first_run_three_dpi": "pending hosted Windows",
+    "real_native_wpf_orphaned_temp_journal_process_kill": "pending hosted Windows",
+    "original_installed_exe_unchanged_on_orphan": true,
+    "orphaned_receipt_read_only_no_execution": true,
+    "original_native_wpf_9_fullhd_screenshots": "pending hosted Windows",
+    "local_python_tests_pass": 147,
+    "local_compiled_csharp_assertions_pass": 262,
+    "lenovo_dotnet_sdk": "9.0.321 (net10 WPF CI hosted Windows only; no owner SDK installation)",
+    "version": "v0.3.10-native-preview",
+    "candidate_only_unreleased_uninstalled": true,
+    "no_owner_install_change": true,
+    "no_apollo_sunshine_changes": true,
+    "original_C_F_clients_unchanged": true,
+    "no_dell_contact": true,
+    "no_real_soap_ssh_account_commands": true,
+    "rp6_unavailable": true,
+    "all_prs_draft_unmerged": true
   }
 }

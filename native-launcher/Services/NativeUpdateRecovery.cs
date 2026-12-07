@@ -56,13 +56,20 @@ public static class NativeUpdateRecovery
     }
 
     public static string Prepare(string destination,string backup,
-        string originalSha256,string incomingSha256,string helperPath)
+        string originalSha256,string incomingSha256,string helperPath,
+        Action<string>? qaAfterFlushedTemporaryReceipt=null)
     {
         var path=JournalFor(destination);
         var receipt=new Receipt(1,Path.GetFullPath(destination),
             Path.GetFullPath(backup),originalSha256,incomingSha256,
             Path.GetFullPath(helperPath));
-        if(!Valid(receipt,path) || File.Exists(path) ||
+        // An abrupt process kill can leave an uncommitted *.writing-* file.
+        // Never start a second update until the owner reviews that fragment.
+        var directory=Path.GetDirectoryName(path)!;
+        var stale=Directory.Exists(directory)
+            && Directory.EnumerateFiles(directory,
+                Path.GetFileName(path)+".writing-*",SearchOption.TopDirectoryOnly).Any();
+        if(!Valid(receipt,path) || File.Exists(path) || stale ||
             !File.Exists(destination) || Digest(destination)!=originalSha256)
             throw new InvalidDataException("Cannot overwrite or forge an interrupted update receipt.");
         var temp=path+".writing-"+Guid.NewGuid().ToString("N");
@@ -74,6 +81,10 @@ public static class NativeUpdateRecovery
                 JsonSerializer.Serialize(file,receipt);
                 file.Flush(flushToDisk:true);
             }
+            // Production provides no callback. A HOSTED WPF test can kill
+            // this native helper *here*; finally then never runs and the
+            // original installed executable is guaranteed untouched.
+            qaAfterFlushedTemporaryReceipt?.Invoke(temp);
             File.Move(temp,path,overwrite:false);
             return path;
         }
@@ -83,7 +94,24 @@ public static class NativeUpdateRecovery
     public static Review Inspect(string journal)
     {
         if(!File.Exists(journal))
+        {
+            try
+            {
+                var parent=Path.GetDirectoryName(Path.GetFullPath(journal))!;
+                if(Directory.Exists(parent)
+                    && Directory.EnumerateFiles(parent,
+                        Path.GetFileName(journal)+".writing-*",
+                        SearchOption.TopDirectoryOnly).Any())
+                    return new("orphaned",false,false,
+                        "An interrupted temporary update receipt exists, but the verified transaction was never committed. Preserve the running original launcher and request manual review; no recovery command is safe.");
+            }
+            catch(Exception)
+            {
+                return new("refused",false,false,
+                    "Unable to inspect unfinished update records; no files were changed.");
+            }
             return new("none",false,false,"No interrupted native update receipt.");
+        }
         try
         {
             var r=Read(journal);

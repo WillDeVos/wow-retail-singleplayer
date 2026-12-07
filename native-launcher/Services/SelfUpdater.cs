@@ -100,11 +100,13 @@ public static class SelfUpdater
         var r198=Path.GetFullPath(Path.Combine(runnerTemp,"r198-disposable-updater"));
         var r199=Path.GetFullPath(Path.Combine(runnerTemp,"r199-disposable-updater"));
         var r200=Path.GetFullPath(Path.Combine(runnerTemp,"r200-disposable-updater"));
+        var r201=Path.GetFullPath(Path.Combine(runnerTemp,"r201-disposable-updater"));
         var resolved=Path.GetFullPath(sandboxRoot);
         if(!resolved.Equals(allowed,StringComparison.OrdinalIgnoreCase)
            && !resolved.Equals(r198,StringComparison.OrdinalIgnoreCase)
            && !resolved.Equals(r199,StringComparison.OrdinalIgnoreCase)
-           && !resolved.Equals(r200,StringComparison.OrdinalIgnoreCase))
+           && !resolved.Equals(r200,StringComparison.OrdinalIgnoreCase)
+           && !resolved.Equals(r201,StringComparison.OrdinalIgnoreCase))
             return 9;
         if(!Inside(packageRoot,resolved)
            || !Inside(arguments[2],resolved)
@@ -117,12 +119,16 @@ public static class SelfUpdater
             return 9;
         if(pauseMarker is not null &&
           ((!resolved.Equals(r199,StringComparison.OrdinalIgnoreCase)
-            && !resolved.Equals(r200,StringComparison.OrdinalIgnoreCase))
+            && !resolved.Equals(r200,StringComparison.OrdinalIgnoreCase)
+            && !resolved.Equals(r201,StringComparison.OrdinalIgnoreCase))
            || !Inside(pauseMarker,resolved)
            || !new[]{"after-backup","after-partial-copy",
-                "after-receipt","after-verified-copy"}.Contains(pausePhase)
+                "after-receipt","after-verified-copy",
+                "journal-temp-flushed"}.Contains(pausePhase)
            || (resolved.Equals(r200,StringComparison.OrdinalIgnoreCase)
                 != new[]{"after-receipt","after-verified-copy"}.Contains(pausePhase))
+           || (resolved.Equals(r201,StringComparison.OrdinalIgnoreCase)
+                != (pausePhase=="journal-temp-flushed"))
            || File.Exists(pauseMarker)))
             return 9;
         return ApplyCore(arguments,packageRoot,relaunch:relaunchAck is not null,
@@ -163,7 +169,11 @@ public static class SelfUpdater
         {
             // Flush the original EXE digest and update intent BEFORE rename.
             journal=NativeUpdateRecovery.Prepare(dest,backup,oldSha,
-                arguments[4],Environment.ProcessPath!);
+                arguments[4],Environment.ProcessPath!,
+                pausePhase=="journal-temp-flushed" && pauseMarker is not null
+                    ? _=>PauseForCrashAcceptance(pauseMarker,pausePhase,
+                        "journal-temp-flushed",dest)
+                    :null);
             PauseForCrashAcceptance(pauseMarker,pausePhase,"after-receipt",dest);
             File.Move(dest,backup);
             PauseForCrashAcceptance(pauseMarker,pausePhase,"after-backup",dest);
