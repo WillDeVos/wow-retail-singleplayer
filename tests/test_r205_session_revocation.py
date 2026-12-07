@@ -16,6 +16,16 @@ class OriginalR205(unittest.TestCase):
    self.assertIn(item,code)
   self.assertLess(code.index("if(attempt!=_serverVerificationEpoch)"),
    code.index('ServerLog.Text="Authenticated remote server responded: "+result;'))
+ def test_bootstrap_key_auth_never_rebinds_after_identity_change(self):
+  src=read("native-launcher/MainWindow.xaml.cs")
+  block=src.split("private async void BootstrapSshKey(",1)[1].split("private void BrowseSshKey(",1)[0]
+  self.assertIn("var attempt=++_serverVerificationEpoch;",block)
+  self.assertIn("if(attempt!=_serverVerificationEpoch)",block)
+  self.assertIn("if(attempt!=_serverVerificationEpoch)return;",block)
+  self.assertLess(block.index("if(attempt!=_serverVerificationEpoch)"),
+   block.index("ServerKeyPath.Text=generated;"))
+  self.assertIn("generated key was not selected",block)
+  self.assertIn("ServerLoginPassword.Clear();",block)
  def test_session_change_is_revoked_without_saving_or_contacts(self):
   src=read("native-launcher/MainWindow.xaml.cs")
   part=src.split("private void RevokeServerVerificationAfterIdentityEdit()",1)[1].split("private void StageServerPlatformChanged",1)[0]

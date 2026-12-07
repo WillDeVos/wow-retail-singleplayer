@@ -2156,6 +2156,9 @@ public partial class MainWindow : Window
 
     private async void BootstrapSshKey(object sender,RoutedEventArgs e)
     {
+        // First-use key installation may take longer than controller edits.
+        // Never bind its eventual success to a different SSH identity.
+        var attempt=++_serverVerificationEpoch;
         try
         {
             var target=ReadRemoteProfile(requireKey:false);
@@ -2177,6 +2180,12 @@ public partial class MainWindow : Window
                 +"and testing key-only login…";
             var generated=await _sshFirstRun.InstallKeyAsync(target,oneTimePassword,
                 CancellationToken.None);
+            if(attempt!=_serverVerificationEpoch)
+            {
+                ServerLog.Text="Earlier SSH key setup finished after the server identity changed. The generated key was not selected; review the original target before verifying again.";
+                WizardFeedback.Text="SSH setup response is no longer current. Review server details and verify the connection again.";
+                return;
+            }
             ServerKeyPath.Text=generated;
             SaveSettings();
             ServerLog.Text="SSH key-based sign-in confirmed. New private key stored in "
@@ -2193,6 +2202,7 @@ public partial class MainWindow : Window
         }
         catch(Exception ex)
         {
+            if(attempt!=_serverVerificationEpoch)return; // A newer endpoint owns the visible status.
             WizardFeedback.Foreground=Brushes.Salmon;
             if(ex is ArgumentOutOfRangeException)
                 WizardFeedback.Text="SSH permissions could not be configured. This launcher version needs an update; do not retry an obsolete executable.";
