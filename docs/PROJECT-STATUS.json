@@ -1304,8 +1304,7 @@
     "candidate_exe_sha256_verified": "cfb1a8dade77f420d0d7854f5cbb76646ccb017a83c39945589e691734caf930",
     "candidate_exe_bytes": 146712080,
     "immutable_handover_path": "docs/UX-R204-ORIGINAL-WPF-LIVE-SETUP-REMOTE-SSH-ALL-TEN-FULLHD-VERIFIED-HANDOVER.md"
-  }
-,
+  },
   "r205_original_wpf_session_identity": {
     "date": "2026-12-07",
     "immutable_parent": "65a1a40be0f2a638ac876535fc0b1123fd474645",
@@ -1319,13 +1318,26 @@
     "held_controller_a_edge_only_and_b_precedence_compiled_source_tests_defined": true,
     "native_three_dpi_synthetic_validation_defined": true,
     "ten_original_source_pinned_wpf_fullhd_screenshot_gates_preserved": true,
-    "exact_source_hosted_windows_verified": false,
+    "exact_source_hosted_windows_verified": true,
     "new_candidate_published": false,
     "new_candidate_installed": false,
     "physical_rp6_verified": false,
     "live_server_or_account_commands_executed": false,
     "installed_launcher_apollo_sunshine_clients_dell_changed": false,
     "related_prs_draft_unmerged": true,
-    "no_original_retail_71240_interoperability_claim": true
+    "no_original_retail_71240_interoperability_claim": true,
+    "exact_source_engineering_sha": "94cb35afd6fc2d0aa60b1519dd73a34c3c03ec4a",
+    "exact_source_hosted_workflow_count_success": 20,
+    "native_windows_ci_run_id": 47867867314,
+    "original_wpf_fullhd_nine_screenshots_sha_verified": true,
+    "original_wpf_fullhd_nine_screenshots_artifact_id": 16082710064,
+    "original_wpf_fullhd_tenth_orphan_sha_verified": true,
+    "original_wpf_fullhd_tenth_orphan_artifact_id": 16081324136,
+    "original_wpf_fullhd_tenth_orphan_sha256": "497a999a3b04b9803c64361edee60cd0550104650dad2e8bbb9940f32857f364",
+    "new_compiled_original_controller_regression_assertions_passed": 14,
+    "separate_native_v013_source_only_candidate_artifact_id": 16079903997,
+    "separate_candidate_exe_bytes": 146716176,
+    "separate_candidate_exe_sha256": "db73b6f0d97ad200799cfde7ae461424bdb467b65d23296c8d8531ce81a59703",
+    "verified_immutable_handover_path": "docs/UX-R205-ORIGINAL-WPF-SSH-IDENTITY-REVOKE-CONTROLLER-REPEAT-ALL-TEN-FULLHD-VERIFIED-HANDOVER.md"
   }
 }
