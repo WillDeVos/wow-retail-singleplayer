@@ -1187,7 +1187,10 @@
     "missing_or_unusable_saved_focus_falls_back_within_workspace": true,
     "overlay_back_keeps_immediate_focus_return": true,
     "hosted_wpf_density": [100, 125, 150],
-    "hosted_windows_validation": "pending",
+    "hosted_windows_validation": "success",
+    "hosted_windows_source_commit": "348bbc6e4aebe4ea4faf7919d7e357ce70f2ca22",
+    "hosted_windows_pr_workflows_success": 12,
+    "hosted_windows_push_run_id": 47831047614,
     "owner_installation_modified": false,
     "client_server_account_or_credentials_touched": false
   }
