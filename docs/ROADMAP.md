@@ -1,3 +1,7 @@
+## R198 — safe player-account error guidance (2026-12-07)
+
+The Players workspace now replaces raw exception output for account listing, creation, and password reset with fixed diagnostic codes and next-step guidance. The summary does not display exception messages, endpoint details, credentials, key paths, or SOAP response bodies. Synthetic C# cases and an original WPF visible-message probe use a fake secret string only; hosted CI is pending. No SOAP/SSH request or live account operation was performed.
+
 ## R197 — visible read-only account review expiry (2026-12-07)
 
 The Players workspace now shows a live `m:ss` countdown while the successful read-only account review remains current. A one-second dispatcher timer refreshes its visible state and readiness, then stops at expiry. This leaves R196’s two-minute identity-bound gate and separate Yes/No mutation approval intact. Pure policy checks cover full, near-expiry, boundary, expired, and future-dated timestamps; the original WPF probe confirmed the countdown remains visible at simulated 100%, 125%, and 150% display density (hosted run 47728704307).
