@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Threading;
 
 namespace WoWRetailLauncher.Services;
 
@@ -14,7 +15,8 @@ public static class LauncherTaskHubLayoutProbe
     public sealed record Scenario(
         int ScalePercent, int VisibleTasks, bool OverlayVisible,
         bool TaskButtonsVisible, bool CardFits, bool SearchWorks,
-        bool EmptySearchExplained, bool TabUnchangedOnDismiss);
+        bool EmptySearchExplained, bool TabUnchangedOnDismiss,
+        bool SameWorkspaceFocusRestored, bool CrossWorkspaceFocusRestored);
     public sealed record Report(bool Passed, bool SyntheticOnly,
         int ViewportsChecked, IReadOnlyList<Scenario> Scenarios);
 
@@ -88,10 +90,38 @@ public static class LauncherTaskHubLayoutProbe
                 var originalIndex=window.MainTabs.SelectedIndex;
                 window.CloseTaskHubForQa();
                 window.UpdateLayout();
+                var dismissed=window.AllTasksOverlay.Visibility==Visibility.Collapsed
+                    &&window.MainTabs.SelectedIndex==originalIndex;
+
+                // Choosing the task for the already-open workspace must return
+                // focus from the disappearing overlay to its prior safe control.
+                window.TrackWorkspaceFocusForQa(window.NextStepButton);
+                window.OpenTaskHubForQa();
+                window.NavigateToHubTaskForQa("overview");
+                window.Dispatcher.Invoke(()=>{},DispatcherPriority.ApplicationIdle);
+                var samePage=window.MainTabs.SelectedItem==window.OverviewTab
+                    &&window.AllTasksOverlay.Visibility==Visibility.Collapsed
+                    &&ReferenceEquals(window.ControllerFocusedControlForQa,
+                        window.NextStepButton);
+
+                // A task for another workspace must restore that workspace's
+                // own prior focus after its WPF visual tree is realized.
+                window.MainTabs.SelectedItem=window.AccountsTab;
+                window.UpdateLayout();
+                window.TrackWorkspaceFocusForQa(window.SoapUsername);
+                window.MainTabs.SelectedItem=window.OverviewTab;
+                window.UpdateLayout();
+                window.TrackWorkspaceFocusForQa(window.NextStepButton);
+                window.OpenTaskHubForQa();
+                window.NavigateToHubTaskForQa("accounts");
+                window.Dispatcher.Invoke(()=>{},DispatcherPriority.ApplicationIdle);
+                var otherPage=window.MainTabs.SelectedItem==window.AccountsTab
+                    &&window.AllTasksOverlay.Visibility==Visibility.Collapsed
+                    &&ReferenceEquals(window.ControllerFocusedControlForQa,
+                        window.SoapUsername);
+
                 cases.Add(new Scenario(scale,count,visible,buttonsVisible,
-                    fits,searchWorks,emptyExplained,
-                    window.AllTasksOverlay.Visibility==Visibility.Collapsed
-                    && window.MainTabs.SelectedIndex==originalIndex));
+                    fits,searchWorks,emptyExplained,dismissed,samePage,otherPage));
             }
             finally
             {
@@ -102,7 +132,8 @@ public static class LauncherTaskHubLayoutProbe
                 x.VisibleTasks==LauncherTaskCatalog.All.Count
                 && x.OverlayVisible && x.TaskButtonsVisible && x.CardFits
                 && x.SearchWorks && x.EmptySearchExplained
-                && x.TabUnchangedOnDismiss),
+                && x.TabUnchangedOnDismiss && x.SameWorkspaceFocusRestored
+                && x.CrossWorkspaceFocusRestored),
             true,cases.Count,cases);
     }
 }
