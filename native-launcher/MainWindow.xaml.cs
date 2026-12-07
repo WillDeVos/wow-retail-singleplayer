@@ -1080,20 +1080,7 @@ public partial class MainWindow : Window
         var details=ReleaseClient.DescribePublishedComponents(_releases);
         RuntimeUpdatesSummary.Text=native+" "+details;
         ReleaseUpdateSummary.Text=native+" "+details;
-        // Pure read-only interrupted-update diagnosis. Never auto-recover,
-        // hide user settings or touch the running executable from the UI.
-        var installed=Environment.ProcessPath;
-        if(!string.IsNullOrWhiteSpace(installed) &&
-           NativeRecoveryGuidance is not null)
-        {
-            var review=NativeUpdateRecovery.Inspect(
-                NativeUpdateRecovery.JournalFor(installed));
-            NativeRecoveryGuidance.Visibility=review.State=="none"
-                ?Visibility.Collapsed:Visibility.Visible;
-            NativeRecoveryGuidance.Text=review.State=="none"?""
-                :"Native update recovery ("+review.State+"): "+review.Guidance+
-                 " Recovery requires the preserved original update helper and explicit owner action.";
-        }
+        RefreshNativeRecoveryGuidance();
         var buttonText=_latestNativeUpdate is null
             ? "Check for launcher updates"
             : "Install "+_latestNativeUpdate.Release.Tag;
@@ -1103,6 +1090,79 @@ public partial class MainWindow : Window
         SelfUpdateButton.Content=buttonText;
         SelfUpdateButton.Visibility=_latestNativeUpdate is null
             ? Visibility.Collapsed:Visibility.Visible;
+    }
+
+    private void RefreshNativeRecoveryGuidance()
+    {
+        var installed=Environment.ProcessPath;
+        if(string.IsNullOrWhiteSpace(installed) || NativeRecoveryGuidance is null)
+        {
+            SetNativeRecoveryGuidanceForQa(
+                new NativeUpdateRecovery.Review("none",false,false,""),false);
+            return;
+        }
+        var journal=NativeUpdateRecovery.JournalFor(installed);
+        var review=NativeUpdateRecovery.Inspect(journal);
+        var helper=review.CanRecover
+            ?NativeUpdateRecovery.VerifiedRecoveryHelperPath(journal):null;
+        SetNativeRecoveryGuidanceForQa(review,helper is not null);
+    }
+
+    internal void SetNativeRecoveryGuidanceForQa(
+        NativeUpdateRecovery.Review review,bool helperVerified)
+    {
+        NativeRecoveryGuidance.Visibility=review.State=="none"
+            ?Visibility.Collapsed:Visibility.Visible;
+        NativeRecoveryGuidance.Text=review.State=="none"?""
+            :"Native update recovery ("+review.State+"): "+review.Guidance+
+             (helperVerified?" Choose Recover previous launcher to start the preserved helper."
+                :" Recovery helper is unavailable or failed verification; no recovery action is offered.");
+        RecoverNativeUpdateButton.Visibility=review.CanRecover&&helperVerified
+            ?Visibility.Visible:Visibility.Collapsed;
+        RecoverNativeUpdateButton.IsEnabled=review.CanRecover&&helperVerified;
+    }
+
+    private void RecoverNativeUpdateClick(object sender,RoutedEventArgs e)
+    {
+        try
+        {
+            var installed=Environment.ProcessPath;
+            if(string.IsNullOrWhiteSpace(installed))return;
+            var journal=NativeUpdateRecovery.JournalFor(installed);
+            var review=NativeUpdateRecovery.Inspect(journal);
+            var helper=NativeUpdateRecovery.VerifiedRecoveryHelperPath(journal);
+            if(!review.CanRecover||helper is null)
+            {
+                RefreshNativeRecoveryGuidance();
+                return;
+            }
+            if(ConfirmApproval(
+                "Restore the checksum-verified previous launcher? The current launcher will close while the preserved helper verifies and restores files.",
+                "Recover previous launcher",MessageBoxButton.YesNo,MessageBoxImage.Warning)
+                !=MessageBoxResult.Yes)return;
+
+            // Revalidate after the confirmation; files or receipt may have
+            // changed while the dialog was open.
+            review=NativeUpdateRecovery.Inspect(journal);
+            helper=NativeUpdateRecovery.VerifiedRecoveryHelperPath(journal);
+            if(!review.CanRecover||helper is null)
+            {
+                RefreshNativeRecoveryGuidance();
+                return;
+            }
+            var start=new ProcessStartInfo(helper){UseShellExecute=false};
+            start.ArgumentList.Add("--recover-native-update");
+            start.ArgumentList.Add(journal);
+            start.ArgumentList.Add(Environment.ProcessId.ToString());
+            using var recovery=Process.Start(start)
+                ??throw new IOException("Preserved recovery helper did not start.");
+            Application.Current.Shutdown();
+        }
+        catch(Exception)
+        {
+            RecoverNativeUpdateButton.IsEnabled=false;
+            NativeRecoveryGuidance.Text="Recovery helper could not be started. No files were changed; refresh the page and review the recovery state again.";
+        }
     }
 
     private async Task RefreshReleaseListAsync(bool showError)

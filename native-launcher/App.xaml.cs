@@ -22,13 +22,27 @@ public partial class App : Application
                 ? StreamingRegistration.ApplyForCurrentProcess(e.Args[1]) : 2);
             return;
         }
-        if(e.Args.Length==2 && e.Args[0]=="--recover-native-update")
+        if((e.Args.Length==2 || e.Args.Length==3)
+            && e.Args[0]=="--recover-native-update")
         {
-            // Explicit manual recovery from a preserved staged helper only.
-            // There is no automatic owner EXE replacement or server action.
+            // Recovery helper invocation is explicit and source-bound. When
+            // launched by the UI it waits until that UI has fully exited.
             ShutdownMode=ShutdownMode.OnExplicitShutdown;
             try
             {
+                if(e.Args.Length==3)
+                {
+                    if(!int.TryParse(e.Args[2],out var parentPid)
+                        || parentPid<=0 || parentPid==Environment.ProcessId)
+                        throw new InvalidDataException("Invalid launcher parent.");
+                    try
+                    {
+                        using var parent=System.Diagnostics.Process.GetProcessById(parentPid);
+                        if(!parent.WaitForExit(60000))throw new TimeoutException(
+                            "Launcher did not exit before recovery timeout.");
+                    }
+                    catch(ArgumentException){ /* parent already exited */ }
+                }
                 var helper=Environment.ProcessPath
                     ??throw new IOException("No update helper executable.");
                 var result=NativeUpdateRecovery.Recover(e.Args[1],helper);
@@ -36,6 +50,27 @@ public partial class App : Application
                     "complete","restored","prepared"}.Contains(result)?0:7);
             }
             catch(Exception){Shutdown(7);}
+            return;
+        }
+        if(e.Args.Length==2 && e.Args[0]=="--r200-native-recovery-guidance-report")
+        {
+            ShutdownMode=ShutdownMode.OnExplicitShutdown;
+            try
+            {
+                var temp=System.IO.Path.GetFullPath(Environment.GetEnvironmentVariable("RUNNER_TEMP")
+                    ??throw new InvalidOperationException("Hosted runner path missing."));
+                var output=System.IO.Path.GetFullPath(e.Args[1]);
+                if(Environment.GetEnvironmentVariable("GITHUB_ACTIONS")!="true"
+                    || !output.StartsWith(temp+System.IO.Path.DirectorySeparatorChar,
+                        StringComparison.OrdinalIgnoreCase)
+                    || System.IO.File.Exists(output))
+                    throw new InvalidOperationException("Refuse non-hosted QA output.");
+                var result=LauncherR200RecoveryGuidanceProbe.Run();
+                System.IO.File.WriteAllText(output,
+                    System.Text.Json.JsonSerializer.Serialize(result));
+                Shutdown(result.Passed?0:1);
+            }
+            catch(Exception){Shutdown(2);}
             return;
         }
         if(e.Args.Length==2 && e.Args[0]=="--r199-abrupt-update-worker")

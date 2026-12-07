@@ -1,0 +1,66 @@
+name: R200 original WPF guided native update recovery
+on:
+  push:
+    branches:
+      - engineering/r200-guided-native-update-recovery-20261207
+  pull_request:
+    branches:
+      - engineering/r199-original-wpf-recovery-20261207
+permissions:
+  contents: read
+jobs:
+  native-windows:
+    runs-on: windows-2022
+    timeout-minutes: 25
+    steps:
+      - name: Checkout exact source without persistent credentials
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Install original native WPF .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Run source regressions and docs contract
+        shell: pwsh
+        run: |
+          python -m unittest -q tests.test_r200_guided_native_recovery tests.test_r199_native_crash_recovery tests.test_r198_native_task_recovery
+          if ($LASTEXITCODE -ne 0) { throw 'R200_SOURCE_REGRESSION_FAILED' }
+          python tools/check_docs.py
+          if ($LASTEXITCODE -ne 0) { throw 'R200_DOCS_CONTRACT_FAILED' }
+      - name: Compile synthetic native recovery receipt policy
+        shell: pwsh
+        run: |
+          dotnet run --project tests/r199-native-recovery/R199.Tests.csproj --configuration Release
+          if ($LASTEXITCODE -ne 0) { throw 'R200_NATIVE_RECOVERY_POLICY_FAILED' }
+      - name: Publish original Windows WPF launcher to disposable runner temp
+        shell: pwsh
+        run: |
+          $dest=Join-Path $env:RUNNER_TEMP 'r200-native-release'
+          dotnet publish native-launcher/WoWRetailLauncher.csproj --configuration Release --runtime win-x64 -p:RP6PortableQa=false --output $dest
+          if ($LASTEXITCODE -ne 0) { throw 'R200_NATIVE_WPF_COMPILE_FAILED' }
+          if (!(Test-Path (Join-Path $dest 'WoW-Retail-Singleplayer.exe'))) { throw 'R200_EXE_MISSING' }
+      - name: Test original WPF explicit recovery guide at simulated DPI
+        shell: pwsh
+        run: |
+          $exe=Join-Path $env:RUNNER_TEMP 'r200-native-release/WoW-Retail-Singleplayer.exe'
+          $report=Join-Path $env:RUNNER_TEMP 'r200-recovery-guidance.json'
+          $p=Start-Process -FilePath $exe -ArgumentList @('--r200-native-recovery-guidance-report',('"'+$report+'"')) -PassThru
+          if (!$p.WaitForExit(90000)) { $p.Kill(); throw 'R200_WPF_PROBE_TIMEOUT' }
+          if (!(Test-Path $report)) { throw 'R200_WPF_PROBE_REPORT_MISSING' }
+          $result=Get-Content $report -Raw | ConvertFrom-Json
+          Write-Output (Get-Content $report -Raw)
+          if ($p.ExitCode -ne 0 -or !$result.Passed -or !$result.SyntheticOnly -or
+              $result.PhysicalRp6Accepted -or $result.LiveInstallationModified -or
+              @($result.Scenarios).Count -ne 3 -or @($result.Scenarios |
+                Where-Object { !$_.RecoveryButtonVisibleAndEnabled -or
+                  !$_.PreparedReceiptDisabled -or !$_.MissingHelperDisabled -or
+                  !$_.NoRecoveryExecuted -or !$_.TouchTargetAtLeast44Dip -or
+                  !$_.InsideFullHdViewport }).Count -ne 0) {
+            throw 'R200_NATIVE_WPF_GUIDANCE_REJECTED'
+          }
+      - name: Preserve original hosted R199 abrupt-update process-kill acceptance
+        shell: pwsh
+        run: |
+          python -m unittest -q tests.test_r199_native_crash_recovery
+          if ($LASTEXITCODE -ne 0) { throw 'R199_REGRESSION_FAILED' }

@@ -118,6 +118,32 @@ public static class NativeUpdateRecovery
             "Recovery receipt could not be verified. No changes were made."); }
     }
 
+    /// <summary>
+    /// Returns the original staged helper only for a currently recoverable
+    /// receipt and only when its path and bytes match the recorded prior EXE.
+    /// This is a read-only UI gate; Recover rechecks the same trust conditions.
+    /// </summary>
+    public static string? VerifiedRecoveryHelperPath(string journal)
+    {
+        try
+        {
+            var receipt=Read(journal);
+            if(!Inspect(journal).CanRecover)return null;
+            var helper=Path.GetFullPath(receipt.HelperPath);
+            var allowed=Path.GetFullPath(Path.Combine(LocalSettings.Home,"updater"))
+                +Path.DirectorySeparatorChar;
+            if(!helper.StartsWith(allowed,StringComparison.OrdinalIgnoreCase)
+                || !Path.GetFileName(helper).Equals("WoWRS-update-helper.exe",
+                    StringComparison.OrdinalIgnoreCase)
+                || !File.Exists(helper)
+                || !Digest(helper).Equals(receipt.PreviousSha256,
+                    StringComparison.OrdinalIgnoreCase))
+                return null;
+            return helper;
+        }
+        catch(Exception){return null;}
+    }
+
     public static string Recover(string journal,string expectedHelper,
         bool isolatedQa=false)
     {

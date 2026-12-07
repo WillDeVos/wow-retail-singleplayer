@@ -18,6 +18,14 @@ try
     var incoming=Convert.ToHexString(SHA256.HashData(next)).ToLowerInvariant();
     var helper=Path.Combine(root,"updater","source","WoWRS-update-helper.exe");
     File.WriteAllBytes(helper,old);
+    File.WriteAllBytes(helper,Encoding.ASCII.GetBytes("MZ-TAMPERED-HELPER"));
+    Check(NativeUpdateRecovery.VerifiedRecoveryHelperPath(
+        Path.Combine(root,"nonexistent.native-update-pending.json")) is null,
+        "missing receipt hides recovery action");
+    File.WriteAllBytes(helper,old);
+    Check(NativeUpdateRecovery.VerifiedRecoveryHelperPath(
+        Path.Combine(root,"nonexistent.native-update-pending.json")) is null,
+        "missing receipt remains fail closed");
     foreach(var state in new[]{"prepared","missing","partial","complete","tamper"})
     {
         var dir=Path.Combine(root,state);
@@ -53,6 +61,16 @@ try
             }
             Check(NativeUpdateRecovery.Inspect(journal).State==
                 (state=="tamper"?"partial":state),state+" diagnostic");
+            Check((NativeUpdateRecovery.VerifiedRecoveryHelperPath(journal)==helper)
+                ==(state is "missing" or "partial" or "tamper"),
+                state+" guided helper availability follows verified recoverable state");
+            if(state=="missing")
+            {
+                File.WriteAllBytes(helper,Encoding.ASCII.GetBytes("MZ-TAMPERED-HELPER"));
+                Check(NativeUpdateRecovery.VerifiedRecoveryHelperPath(journal) is null,
+                    "tampered helper hides explicit recovery action");
+                File.WriteAllBytes(helper,old);
+            }
             Check(NativeUpdateRecovery.Recover(journal,Path.Combine(root,"not-helper.exe"))
                 =="refused",state+" unauthorized helper rejected");
             var result=NativeUpdateRecovery.Recover(journal,helper);
