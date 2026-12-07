@@ -1,6 +1,7 @@
 name: R173 guided backup restore preflight and native WPF QA
 
 on:
+  workflow_dispatch:
   pull_request:
     paths:
       - 'native-launcher/MainWindow.xaml'

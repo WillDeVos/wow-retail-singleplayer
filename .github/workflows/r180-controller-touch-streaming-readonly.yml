@@ -1,6 +1,7 @@
 name: R180 original WPF gamepad touch and read-only streaming
 
 on:
+  workflow_dispatch:
   pull_request:
     paths:
       - 'native-launcher/**'

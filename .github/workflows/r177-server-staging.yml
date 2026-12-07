@@ -1,6 +1,7 @@
 name: R177 guided verified server-package staging
 
 on:
+  workflow_dispatch:
   pull_request:
     paths:
       - 'native-launcher/MainWindow.xaml'

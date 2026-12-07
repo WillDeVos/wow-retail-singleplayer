@@ -1,6 +1,7 @@
 name: R175 sanitized SSH failure guidance
 
 on:
+  workflow_dispatch:
   pull_request:
     paths:
       - 'native-launcher/MainWindow.xaml.cs'

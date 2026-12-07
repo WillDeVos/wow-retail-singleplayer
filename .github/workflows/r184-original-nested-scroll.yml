@@ -1,6 +1,7 @@
 name: R184 original native WPF nested scroll and safe back continuity
 
 on:
+  workflow_dispatch:
   pull_request:
     paths:
       - 'native-launcher/**'

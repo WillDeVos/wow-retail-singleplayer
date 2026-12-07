@@ -1,6 +1,7 @@
 name: R185 original WPF RP6 full-HD logical surfaces at 100 125 150 percent
 
 on:
+  workflow_dispatch:
   pull_request:
     paths:
       - 'native-launcher/**'

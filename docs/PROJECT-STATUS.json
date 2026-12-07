@@ -1422,6 +1422,8 @@
     "original_71240_login_verified": false,
     "migrated_legacy_source_guards": 14,
     "source_regressions_green": 203,
-    "historical_r204_013_verifier_preserved": true
+    "historical_r204_013_verifier_preserved": true,
+    "historical_draft_branch_manual_ci_hooks": 18,
+    "ci_manual_trigger_only_on_r209_branch": true
   }
 }

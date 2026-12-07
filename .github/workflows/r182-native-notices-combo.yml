@@ -1,6 +1,7 @@
 name: R182 native notices combo and streaming readiness
 
 on:
+  workflow_dispatch:
   pull_request:
     paths:
       - 'native-launcher/**'

@@ -1,6 +1,7 @@
 name: R170 version vault recovery and receipt integrity
 
 on:
+  workflow_dispatch:
   pull_request:
     paths:
       - 'native-launcher/MainWindow.xaml.cs'

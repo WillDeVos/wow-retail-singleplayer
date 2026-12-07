@@ -1,3 +1,4 @@
+**R209 exact-source historical CI:** Add a branch-local workflow_dispatch trigger to 18 protected legacy native/WPF workflows (R168-R188); historical workflow code, assertions and public release configuration unchanged. ci.yml already has manual dispatch. The existing registered R208 path runs the R209 original standard in-place-updater suite; no owner systems touched.
 **R209 historic test migration:** Fourteen legacy source guards now assert the actual 0.3.14 active standard WPF version while still testing original R204 0.3.13 archived source receipts unchanged. R196 now inspects the stronger exact native-asset helper, SHA and GitHub URL instead of obsolete inline source.
 
 **R209 protected Windows CI dispatch support:** Draft-branch-only manual workflow dispatch is added to the source-pinned Windows native acceptance paths because ref-API and Git-protocol push did not schedule CI; it cannot publish or install a release.

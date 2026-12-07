@@ -1,6 +1,7 @@
 name: R172 unified in-launcher All Tasks hub
 
 on:
+  workflow_dispatch:
   pull_request:
     paths:
       - 'native-launcher/MainWindow.xaml'
