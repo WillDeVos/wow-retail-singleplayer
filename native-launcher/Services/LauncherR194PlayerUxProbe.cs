@@ -107,6 +107,11 @@ public static class LauncherR194PlayerUxProbe
                 var safeUnavailable=owner.AccountsLog.Text.Contains("ACCOUNT_SERVICE_UNAVAILABLE")
                     && owner.AccountsLog.Text.Contains("temporarily unavailable")
                     && !owner.AccountsLog.Text.Contains(syntheticSecret);
+                owner.SetPlayerAccountFailureForQa(new System.Net.Http.HttpRequestException(
+                    syntheticSecret,null,System.Net.HttpStatusCode.GatewayTimeout));
+                var safeGateway=owner.AccountsLog.Text.Contains("ACCOUNT_GATEWAY_TEMPORARY_FAILURE")
+                    && owner.AccountsLog.Text.Contains("review the account list")
+                    && !owner.AccountsLog.Text.Contains(syntheticSecret);
                 var handheldHeader=Grid.GetRow(owner.HeaderActionsPanel)==1
                     && Grid.GetColumn(owner.HeaderActionsPanel)==0
                     && Grid.GetColumnSpan(owner.HeaderActionsPanel)==2
