@@ -1180,5 +1180,15 @@
     "hosted_windows_push_run_id": 47820616920,
     "owner_installation_modified": false,
     "client_server_account_or_credentials_touched": false
+  },
+  "r209_task_hub_focus_fallback": {
+    "source_implemented": true,
+    "valid_saved_workspace_focus_is_preserved": true,
+    "missing_or_unusable_saved_focus_falls_back_within_workspace": true,
+    "overlay_back_keeps_immediate_focus_return": true,
+    "hosted_wpf_density": [100, 125, 150],
+    "hosted_windows_validation": "pending",
+    "owner_installation_modified": false,
+    "client_server_account_or_credentials_touched": false
   }
 }
