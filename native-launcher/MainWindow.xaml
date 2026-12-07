@@ -279,6 +279,13 @@
                     Style="{StaticResource QuietAction}"
                     Click="CopyNativeRecoveryInstructions"
                     AutomationProperties.Name="Copy verified native update recovery instructions without executing them" />
+            <Button Name="NativeOrphanCopyDiagnostic" Visibility="Collapsed"
+                    MinHeight="44" MinWidth="250" HorizontalAlignment="Left"
+                    Content="Copy read-only update diagnostic"
+                    Style="{StaticResource QuietAction}"
+                    Click="CopyOrphanedUpdateDiagnostic"
+                    ToolTip="Copies a status note only. Does not include paths, run a helper or repair files."
+                    AutomationProperties.Name="Copy orphaned update status without paths, secrets or executable commands" />
             <ComboBox Name="ReleaseSelector" SelectionChanged="FilterReleases" Margin="0,8"
                 AutomationProperties.Name="Choose a published release">
               <ComboBox.ItemTemplate>

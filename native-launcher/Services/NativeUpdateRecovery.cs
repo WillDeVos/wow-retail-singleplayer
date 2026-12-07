@@ -148,6 +148,56 @@ public static class NativeUpdateRecovery
 
     public sealed record OwnerInstructions(string State,bool CanCopy,
         string Guidance,string Command);
+    public sealed record OwnerDiagnostic(bool CanCopy,string Text);
+    // Safe to copy on a deliberate user gesture: intentionally contains no
+    // file path, receipt content, hash, username, credential or command.
+    public static OwnerDiagnostic DescribeOrphanedDiagnostic(string journal)
+    {
+        if(Inspect(journal).State!="orphaned")
+            return new(false,"");
+        return new(true,
+            "WoW Retail Single-Player / native launcher update diagnostic"+
+            Environment.NewLine+"State: unfinished temporary receipt (not committed)"+
+            Environment.NewLine+"Recovery command: NONE"+
+            Environment.NewLine+"What happened: the updater stopped before recording a verified replacement."+
+            Environment.NewLine+"Keep the existing launcher and temporary update fragment for manual review."+
+            Environment.NewLine+"Do not remove the fragment, run a replacement helper or retry an update until it is reviewed."+
+            Environment.NewLine+"This report contains no local paths, private settings or passwords.");
+    }
+
+    // The SAME original-helper gate is shared by the read-only UI and actual
+    // manual helper path. No replacement EXE is considered an original helper
+    // merely because its filename matches. Reject reparse-point escapes.
+    private static bool VerifiedOriginalHelper(Receipt r)
+    {
+        var path=Path.GetFullPath(r.HelperPath);
+        var root=Path.GetFullPath(Path.Combine(LocalSettings.Home,"updater"))
+            .TrimEnd(Path.DirectorySeparatorChar);
+        var prefix=root+Path.DirectorySeparatorChar;
+        if(!path.StartsWith(prefix,StringComparison.OrdinalIgnoreCase)
+            || !Path.GetFileName(path).Equals("WoWRS-update-helper.exe",
+                StringComparison.OrdinalIgnoreCase)
+            || !File.Exists(path))return false;
+        for(var part=path;;)
+        {
+            if((File.GetAttributes(part)&FileAttributes.ReparsePoint)!=0)
+                return false;
+            if(part.Equals(root,StringComparison.OrdinalIgnoreCase))break;
+            var parent=Path.GetDirectoryName(part);
+            if(string.IsNullOrEmpty(parent)
+                || !part.StartsWith(prefix,StringComparison.OrdinalIgnoreCase))
+                return false;
+            part=parent;
+        }
+        return Digest(path).Equals(r.PreviousSha256,
+            StringComparison.OrdinalIgnoreCase);
+    }
+    public static bool IsVerifiedOriginalHelper(string journal)
+    {
+        try{return VerifiedOriginalHelper(Read(journal));}
+        catch(Exception){return false;}
+    }
+
 
     // Non-destructive manual recovery instructions. The command is made
     // available ONLY when the original staged helper is present, in the
@@ -169,16 +219,9 @@ public static class NativeUpdateRecovery
         {
             var r=Read(journal);
             var path=Path.GetFullPath(r.HelperPath);
-            var allowed=Path.GetFullPath(Path.Combine(LocalSettings.Home,"updater"))
-                +Path.DirectorySeparatorChar;
-            if(!path.StartsWith(allowed,StringComparison.OrdinalIgnoreCase)
-                || !Path.GetFileName(path).Equals("WoWRS-update-helper.exe",
-                    StringComparison.OrdinalIgnoreCase)
-                || !File.Exists(path)
-                || !Digest(path).Equals(r.PreviousSha256,
-                    StringComparison.OrdinalIgnoreCase))
+            if(!VerifiedOriginalHelper(r))
                 return new("refused",false,
-                    "Original staged update helper is unavailable or unverified. Keep the receipt and backup; do not run a replacement helper.","");
+                    "Original staged update helper is unavailable, replaced, reparse-linked or unverified. Keep the receipt and backup; do not run a replacement helper.","");
             // PowerShell single-quoted arguments are escaped safely; Windows
             // paths cannot contain single quote? They can, so double them.
             static string Literal(string value)=>"'"+value.Replace("'","''")+"'";
@@ -227,13 +270,7 @@ public static class NativeUpdateRecovery
         }
         else
         {
-            var helpers=Path.GetFullPath(Path.Combine(LocalSettings.Home,"updater"))
-                +Path.DirectorySeparatorChar;
-            if(!helper.StartsWith(helpers,StringComparison.OrdinalIgnoreCase)
-                || !Path.GetFileName(helper).Equals("WoWRS-update-helper.exe",
-                    StringComparison.OrdinalIgnoreCase)
-                || !File.Exists(helper)
-                || Digest(helper)!=receipt.PreviousSha256)
+            if(!VerifiedOriginalHelper(receipt))
                 return "refused";
         }
         var state=Inspect(journal);

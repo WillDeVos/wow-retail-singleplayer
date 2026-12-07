@@ -7,8 +7,8 @@ def read(p):return (ROOT/p).read_text(encoding="utf-8-sig")
 
 class R199NativeSafety(unittest.TestCase):
  def test_candidate_current_version_not_release(self):
-  self.assertIn("<Version>0.3.10</Version>",read("native-launcher/WoWRetailLauncher.csproj"))
-  self.assertIn("0.3.10-native-preview",read("native-launcher/Models/LauncherModels.cs"))
+  self.assertIn("<Version>0.3.11</Version>",read("native-launcher/WoWRetailLauncher.csproj"))
+  self.assertIn("0.3.11-native-preview",read("native-launcher/Models/LauncherModels.cs"))
   self.assertIn('v0.3.7-native-preview',read("tools/r198_verify_candidate.py"))
   self.assertIn('v0.3.8-native-preview',read("tools/r199_verify_candidate.py"))
  def test_source_durable_record_written_before_old_exe_move(self):
@@ -27,8 +27,8 @@ class R199NativeSafety(unittest.TestCase):
     "File.Move(temp,path,overwrite:false)","JournalFor(dest)",
     "Digest(r.Backup)","PreviousSha256","IncomingSha256",
     '"missing"','"partial"','"refused"','"complete"','"prepared"',
-    "Path.GetFileName(helper).Equals","WoWRS-update-helper.exe",
-    "Digest(helper)!=receipt.PreviousSha256","File.Move(receipt.Destination,quarantined",
+    "Path.GetFileName(path).Equals","WoWRS-update-helper.exe",
+    "Digest(path).Equals(r.PreviousSha256","File.Move(receipt.Destination,quarantined",
     "File.Move(receipt.Backup,receipt.Destination",
     'Path.Combine(runner,"r199-disposable-updater")'):
    self.assertIn(token,code)

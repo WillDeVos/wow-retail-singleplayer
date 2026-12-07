@@ -14,7 +14,13 @@ public static class LauncherR201FirstRunWpfProbe
         bool ControllerAOpensServerWithoutNetwork,
         bool ControllerAOpensPlayersWithoutNetwork,bool NoAccountAction,
         bool NoClippedDuplicateReadinessSection,
-        bool DesktopReadinessPreserved);
+        bool DesktopReadinessPreserved,
+        bool R202EmptyServerHostFocusedByControllerA,
+        bool R202MissingSshUserFocusedByControllerA,
+        bool R202MissingSoapAdminFocusedByControllerA,
+        bool R202MissingSoapPasswordFocusedByControllerA,
+        bool R202OrphanStatusVisibleButRecoveryCommandHidden,
+        bool R202OrphanDiagnosticDisappearsWhenFixtureRemoved);
     public sealed record Report(bool Passed,bool SyntheticOnly,
         bool PhysicalRp6Accepted,bool LiveServerOrPlayerModified,
         IReadOnlyList<Case> Cases);
@@ -77,12 +83,67 @@ public static class LauncherR201FirstRunWpfProbe
                 var playerNav=owner.MainTabs.SelectedItem==owner.AccountsTab
                     &&owner.SoapUsername.IsVisible;
                 var noClipped=owner.OverviewReadinessDetails.Visibility==Visibility.Collapsed;
+                string FocusViaA(System.Windows.Controls.Button action)
+                {
+                    owner.MainTabs.SelectedItem=owner.OverviewTab;
+                    owner.Dispatcher.Invoke(new Action(()=>{}),DispatcherPriority.ApplicationIdle);
+                    owner.SetControllerFocusForQa(action);
+                    owner.ControllerActionForQa(LauncherPadAction.Activate);
+                    owner.Dispatcher.Invoke(new Action(()=>{}),DispatcherPriority.ApplicationIdle);
+                    return owner.ControllerFocusedControlNameForQa??"";
+                }
+                owner.ServerHost.Text="";
+                owner.ServerUser.Text="";
+                var hostNext=FocusViaA(owner.OverviewServerShortcut)==nameof(owner.ServerHost)
+                    &&owner.MainTabs.SelectedItem==owner.ServersTab;
+                owner.ServerHost.Text="server.example.invalid";
+                owner.ServerUser.Text="";
+                var sshNext=FocusViaA(owner.OverviewServerShortcut)==nameof(owner.ServerUser)
+                    &&owner.MainTabs.SelectedItem==owner.ServersTab;
+                owner.SoapUsername.Text="";
+                owner.SoapPassword.Clear();
+                var soapNext=FocusViaA(owner.OverviewPlayersShortcut)==nameof(owner.SoapUsername)
+                    &&owner.MainTabs.SelectedItem==owner.AccountsTab;
+                owner.SoapUsername.Text="synthetic_admin";
+                owner.SoapPassword.Clear();
+                var secretNext=FocusViaA(owner.OverviewPlayersShortcut)==nameof(owner.SoapPassword)
+                    &&owner.MainTabs.SelectedItem==owner.AccountsTab;
+                var temp=Environment.GetEnvironmentVariable("RUNNER_TEMP");
+                if(Environment.GetEnvironmentVariable("GITHUB_ACTIONS")!="true"
+                    ||string.IsNullOrWhiteSpace(temp))
+                    throw new InvalidOperationException("R202 orphan WPF UI acceptance hosted Windows only.");
+                var fixture=System.IO.Path.Combine(temp,"r202-native-orphan-ui-"
+                    +Guid.NewGuid().ToString("N"));
+                Directory.CreateDirectory(fixture);
+                var orphanVisible=false;
+                var orphanGone=false;
+                try
+                {
+                    var fake=System.IO.Path.Combine(fixture,"disposable-synthetic.exe");
+                    var journal=NativeUpdateRecovery.JournalFor(fake);
+                    var fragment=journal+".writing-incomplete";
+                    File.WriteAllText(fragment,"{synthetic untrusted fragment}");
+                    owner.MainTabs.SelectedItem=owner.ReleasesTab;
+                    owner.RefreshNativeRecoveryForQa(journal);
+                    owner.WorkbenchRoot.UpdateLayout();
+                    orphanVisible=owner.NativeOrphanCopyDiagnostic.IsVisible
+                        && owner.NativeOrphanCopyDiagnostic.ActualHeight>=44
+                        && owner.NativeRecoveryCopyInstructions.Visibility==Visibility.Collapsed
+                        && owner.NativeRecoveryGuidance.Text.Contains("orphaned")
+                        && !owner.NativeRecoveryGuidance.Text.Contains(fixture);
+                    File.Delete(fragment); // synthetic hosted fixture only
+                    owner.RefreshNativeRecoveryForQa(journal);
+                    orphanGone=owner.NativeOrphanCopyDiagnostic.Visibility==Visibility.Collapsed
+                        && owner.NativeRecoveryGuidance.Visibility==Visibility.Collapsed;
+                }
+                finally{Directory.Delete(fixture,recursive:true);}
                 owner.MainTabs.SelectedItem=owner.OverviewTab;
                 owner.SetRp6ReadableForQa(1920,1080,dpi/100.0,false);
                 var desktopRestored=owner.OverviewReadinessDetails.Visibility==Visibility.Visible;
                 outcomes.Add(new(dpi,owner.MainTabs.Items.Count==8,summary,
                     server,player,serverTouch,playerTouch,serverNav,playerNav,
-                    owner.AccountsLog.Text==log,noClipped,desktopRestored));
+                    owner.AccountsLog.Text==log,noClipped,desktopRestored,
+                    hostNext,sshNext,soapNext,secretNext,orphanVisible,orphanGone));
             }
             finally{owner.Close();}
         }
@@ -93,7 +154,13 @@ public static class LauncherR201FirstRunWpfProbe
             &&c.ControllerAOpensServerWithoutNetwork
             &&c.ControllerAOpensPlayersWithoutNetwork&&c.NoAccountAction
             &&c.NoClippedDuplicateReadinessSection
-            &&c.DesktopReadinessPreserved),
+            &&c.DesktopReadinessPreserved
+            &&c.R202EmptyServerHostFocusedByControllerA
+            &&c.R202MissingSshUserFocusedByControllerA
+            &&c.R202MissingSoapAdminFocusedByControllerA
+            &&c.R202MissingSoapPasswordFocusedByControllerA
+            &&c.R202OrphanStatusVisibleButRecoveryCommandHidden
+            &&c.R202OrphanDiagnosticDisappearsWhenFixtureRemoved),
             true,false,false,outcomes);
     }
 }
