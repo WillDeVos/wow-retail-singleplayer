@@ -44,9 +44,11 @@ jobs:
         shell: pwsh
         run: |
           $report=Join-Path $env:RUNNER_TEMP 'r201-guidance-report.json'
-          & (Join-Path $env:RUNNER_TEMP 'r201-native-release/WoW-Retail-Singleplayer.exe') --r201-verified-receipt-cleanup-report $report
+          $probeOutput=& (Join-Path $env:RUNNER_TEMP 'r201-native-release/WoW-Retail-Singleplayer.exe') --r201-verified-receipt-cleanup-report $report 2>&1
           $probeExit=$LASTEXITCODE
-          if (!(Test-Path $report)) { throw 'R201_WPF_REPORT_MISSING' }
+          Write-Host ("R201_WPF_PROCESS_EXIT=" + $probeExit)
+          if ($probeOutput) { Write-Host ("R201_WPF_PROCESS_OUTPUT=" + ($probeOutput -join ' ')) }
+          if (!(Test-Path $report)) { throw ('R201_WPF_REPORT_MISSING exit=' + $probeExit) }
           $json=Get-Content $report -Raw | ConvertFrom-Json
           Write-Host ("R201_WPF_PROBE_REPORT=" + ($json | ConvertTo-Json -Compress -Depth 8))
           if ($probeExit -ne 0 -or !$json.Passed) { throw 'R201_WPF_RECEIPT_CLEANUP_GUIDANCE_FAILED' }
