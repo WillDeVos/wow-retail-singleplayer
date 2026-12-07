@@ -2,7 +2,7 @@
 
 The Players workspace now shows a live `m:ss` countdown while the successful read-only account review remains current. A one-second dispatcher timer refreshes its visible state and readiness, then stops at expiry. This leaves R196’s two-minute identity-bound gate and separate Yes/No mutation approval intact. Pure policy checks cover full, near-expiry, boundary, expired, and future-dated timestamps; the original WPF probe confirmed the countdown remains visible at simulated 100%, 125%, and 150% display density (hosted run 47728704307).
 
-The first exact-head matrix exposed two QA issues, not launcher behavior: missing R197 release/status documentation and a Windows-hosted test comparing a Linux socket fixture without normalizing path separators. The docs are refreshed, and the synthetic assertion now normalizes Windows separators before comparing the Linux-target config. Full hosted revalidation is running. No live SOAP/SSH, server, client, or RP6 access occurred.
+Hosted validation passed all 12 applicable checks at source-and-tests SHA `bbfe1baf94354a5fb4699cf43d3309b7b65b87e3`, including the native WPF probe, C# timestamp-policy tests, Python regressions, and the Windows-hosted Linux socket-fixture check. The initial QA issues were missing R197 release/status notes and a case where the synthetic Linux socket path was compared without normalizing Windows separators; both are corrected. No live SOAP/SSH, server, client, or RP6 access occurred.
 
 ## R196 — read-only account review before player changes (2026-12-07)
 

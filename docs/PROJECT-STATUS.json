@@ -1032,7 +1032,7 @@
     "synthetic_csharp_timestamp_assertions": "added for full, near-expiry, boundary, expired and future-dated timestamps",
     "original_wpf_probe": {
       "result": "passed",
-      "workflow_run": 47728704307,
+      "workflow_run": 47729129962,
       "simulated_display_density_percent": [
         100,
         125,
@@ -1041,13 +1041,17 @@
       "countdown_visible_at_each_density": true,
       "server_contacted": false
     },
-    "latest_tested_source_sha": "1da832dd8cc049e71a88684e85539fa7827d8ac5",
-    "hosted_matrix": "rerunning after documentation freshness update and Windows-hosted POSIX socket assertion normalization",
+    "latest_tested_source_sha": "bbfe1baf94354a5fb4699cf43d3309b7b65b87e3",
+    "hosted_matrix": "passed all 12 applicable checks at the exact source-and-tests SHA; documentation-only follow-up will be checked separately",
     "physical_rp6_acceptance_passed": false,
     "live_soap_ssh_account_operation_performed": false,
     "owner_clients_or_vault_modified": false,
     "installed_launcher_modified": false,
     "dell_or_production_server_modified": false,
-    "client_version_compatibility_changed": false
+    "client_version_compatibility_changed": false,
+    "hosted_checks_total": 12,
+    "hosted_checks_passed": 12,
+    "native_player_wpf_workflow_run": 47729129962,
+    "windows_posix_socket_fixture_regression": "passed after normalizing only the synthetic Linux config comparison for Windows separators"
   }
 }
