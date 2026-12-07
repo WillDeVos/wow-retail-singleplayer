@@ -151,6 +151,13 @@ public partial class MainWindow
     internal void TrackWorkspaceFocusForQa(Control control)=>
         TrackWorkspaceControlFocus(control);
 
+    internal void ForgetWorkspaceFocusForQa(int workspaceIndex)=>
+        _workspaceFocus.Remove(workspaceIndex);
+
+    internal bool HasUsableFocusWithinForQa(DependencyObject root)=>
+        _controllerFocusedControl is { } control
+        &&IsUsableControllerControl(control)&&IsWithin(control,root);
+
     private void FocusAndReveal(Control control)
     {
         _controllerFocusedControl=control;
@@ -168,11 +175,23 @@ public partial class MainWindow
     {
         if(MainTabs.SelectedIndex!=workspaceIndex
             || AllTasksOverlay.Visibility==Visibility.Visible)return;
-        if(!_workspaceFocus.TryGetValue(workspaceIndex,out var weak)
-            || !weak.TryGetTarget(out var control)
-            || !IsUsableControllerControl(control)
-            || !IsWithin(control,MainTabs))return;
-        FocusAndReveal(control);
+        if(_workspaceFocus.TryGetValue(workspaceIndex,out var weak)
+            && weak.TryGetTarget(out var control)
+            && IsUsableControllerControl(control)
+            && IsWithin(control,MainTabs))
+        {
+            FocusAndReveal(control);
+            return;
+        }
+
+        // A remembered input or action may have become unavailable while the
+        // overlay was open. Keep focus inside the selected workspace instead
+        // of leaving it on the now-closed hub button.
+        // Walk the realized TabControl tree: SelectedContent may still be null
+        // during deferred WPF layout, while visible/enabled filters exclude hidden tabs.
+        var fallback=WalkInteractiveControls(MainTabs)
+            .FirstOrDefault(IsUsableControllerControl);
+        if(fallback is not null)FocusAndReveal(fallback);
     }
 
     private bool IsUsableControllerButton(Button button) =>

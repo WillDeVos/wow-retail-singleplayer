@@ -18,6 +18,7 @@ The native Windows launcher is a self-contained .NET 10/WPF application under ac
 - [Check releases and back up your server](UPDATES.html)
 - [Current project updates](RELEASE-NOTES.html)
 - [R207 All Tasks focus restoration handover](UX-R207-ALL-TASKS-FOCUS-RESTORE.html)
+- [R209 All Tasks safe focus fallback](UX-R209-TASK-HUB-SAFE-FOCUS-FALLBACK.html)
 - [Roadmap](ROADMAP.html)
 
 The [native Windows v0.2.9 preview](https://github.com/WillDeVos/wow-retail-singleplayer/releases/tag/v0.2.9-native-preview) is downloadable now. It does not include a playable server. The older v0.1.0 preview bundles Python and is not the recommended native version.
