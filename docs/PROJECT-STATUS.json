@@ -1480,6 +1480,8 @@
     "owner_launcher_updated": false,
     "apollo_sunshine_changed": false,
     "c_f_clients_or_dell_changed": false,
-    "exact_branch_push_workflow_defined": true
+    "exact_branch_push_workflow_defined": true,
+    "historical_r68_stale_assertion_corrected": true,
+    "initial_failing_windows_run": "47923608405"
   }
 }

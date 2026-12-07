@@ -36,7 +36,13 @@ class R68CompactUI(unittest.TestCase):
   self.assertNotIn("QUICK ACTIONS",UI)
   self.assertNotIn("Open next step",UI)
   self.assertEqual(named("Button","OverviewInstallUpdateButton").get("Visibility"),"Collapsed")
-  self.assertIn("OverviewInstallUpdateButton.Visibility=_latestNativeUpdate is null",CODE)
+  # R211: the native self-updater is a single explicit user action, not an
+  # extra quick-action strip. Its Check control must remain reachable even
+  # while up to date or when the network is unavailable.
+  self.assertIn("OverviewInstallUpdateButton.Visibility=canCheck?Visibility.Visible:Visibility.Collapsed;",CODE)
+  self.assertIn("OverviewInstallUpdateButton.IsEnabled=canCheck&&!_launcherUpdateBusy;",CODE)
+  self.assertIn("RefreshNativeUpdateActionButtons();",CODE)
+  self.assertIn("LauncherRuntimeChannel.AllowInPlaceUpdate",CODE)
  def test_connected_server_one_step_at_a_time_not_dropdown(self):
   panel=named("StackPanel","WizardVerifyPanel")
   server_buttons={x.get("Name") for x in panel.iter(NS+"Button")}
