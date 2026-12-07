@@ -975,7 +975,7 @@
     "nine_true_original_wpf_images_required": 9,
     "sixteen_distributed_pixel_checks_source": true,
     "exact_git_sha_and_png_sha256_verifier_source": true,
-    "independent_native_windows_ci": "initial source 99a18ac72d820aa0b1986ad09e5e36fc6490db69 Windows run 47754716129 success",
+    "independent_native_windows_ci": "17/17 hosted workflows green at e70caf0fd6789a75d3b1d39476bcf2bd6986c102",
     "actual_nine_image_screenshots_verified": true,
     "physical_rp6_acceptance": false,
     "launcher_installed_or_released": false,
@@ -986,6 +986,12 @@
     "verified_initial_screen_artifact_id": 16031851214,
     "source_player_hint_wrapping": true,
     "source_player_two_way_gamepad_touch_jump": true,
-    "latest_wpf_player_jump_ci": "pending"
+    "latest_wpf_player_jump_ci": "PASS Windows run 47755449244 exact source e70caf0fd6789a75d3b1d39476bcf2bd6986c102",
+    "verified_latest_screen_artifact_id": 16031527844,
+    "verified_native_exe_artifact_id": 16030984109,
+    "verified_native_exe_sha256": "7ae3d8a89b19dfddd42044167f2444c80c258c2e66e73cf25008b018b5edb00b",
+    "verified_native_exe_bytes": 146527758,
+    "source_verification_sha": "e70caf0fd6789a75d3b1d39476bcf2bd6986c102",
+    "immutable_handover_path": "docs/UX-R195-ORIGINAL-WPF-OFFSCREEN-FULLHD-PLAYER-JUMPS-VERIFIED-HANDOVER.md"
   }
 }
