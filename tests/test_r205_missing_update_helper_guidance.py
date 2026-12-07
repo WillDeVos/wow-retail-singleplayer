@@ -10,7 +10,7 @@ class R205MissingUpdateHelperGuidance(unittest.TestCase):
   ui=read("native-launcher/MainWindow.xaml.cs")
   block=ui[ui.index("internal void SetNativeRecoveryGuidanceForQa"):ui.index("private void RecoverNativeUpdateClick")]
   self.assertIn("HasActionableRecovery(review)",block)
-  self.assertIn("&& !helperVerified",block)
+  self.assertIn("&&!helperVerified",block)
   self.assertIn("Keep this receipt",block)
   self.assertIn("Open Releases & updates",block)
   self.assertIn('review.State!="refused"',block)
