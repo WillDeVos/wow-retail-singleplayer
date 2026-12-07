@@ -164,6 +164,26 @@ public partial class MainWindow
         ResetPlayerPasswordButton.IsEnabled=result.CanMutate;
     }
 
+    private void FailPlayerAccount(string action,Exception error)
+    {
+        var notice=PlayerAccountFailureSummary.Describe(error);
+        var message=PlayerAccountFailureSummary.Format(action,notice);
+        AccountsLog.Text=message;
+        Status("Account operation refused ("+notice.Code+").");
+        ShowLauncherNotice(message,"Account operation not completed",
+            MessageBoxButton.OK,MessageBoxImage.Warning);
+    }
+
+    // Test-only hook exercises the actual visible account error text without a
+    // modal dialog or a SOAP/SSH request.
+    internal string SetPlayerAccountFailureForQa(Exception error)
+    {
+        var message=PlayerAccountFailureSummary.Format(
+            "Synthetic account operation",PlayerAccountFailureSummary.Describe(error));
+        AccountsLog.Text=message;
+        return message;
+    }
+
     // Test-only hooks update policy state with synthetic timestamps. They never
     // contact SOAP, SSH, a local service, or a production account.
     internal bool PlayerListEnabledForQa=>ListPlayerAccountsButton.IsEnabled;

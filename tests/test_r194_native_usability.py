@@ -98,6 +98,26 @@ class R194NativeUsability(unittest.TestCase):
         self.assertIn("AdminUsernameChanged",source)
         self.assertIn("AdminPasswordChanged",source)
 
+    def test_player_account_failures_use_fixed_nonsecret_guidance(self):
+        main=read("native-launcher/MainWindow.xaml.cs")
+        for marker in ('FailPlayerAccount("Player account creation",ex)',
+                       'FailPlayerAccount("Player password reset",ex)',
+                       'FailPlayerAccount("Read-only account listing",ex)'):
+            self.assertIn(marker,main)
+        source=read("native-launcher/MainWindow.PlayerUsability.cs")
+        self.assertIn("PlayerAccountFailureSummary.Describe(error)",source)
+        self.assertIn("AccountsLog.Text=message;",source)
+        self.assertNotIn('Fail("Account',main)
+        failure=read("native-launcher/Services/PlayerAccountFailureSummary.cs")
+        self.assertNotIn("error.Message",failure)
+        self.assertNotIn("error.ToString()",failure)
+        self.assertNotIn("StackTrace",failure)
+        self.assertIn("Sensitive technical details were withheld",failure)
+        self.assertIn("SetPlayerAccountFailureForQa",source)
+        probe=read("native-launcher/Services/LauncherR194PlayerUxProbe.cs")
+        self.assertIn("AccountErrorsStayNonsecret",probe)
+        self.assertIn("synthetic-admin-password-and-key-path-7841",probe)
+
     def test_synthetic_screenshot_gate_never_reads_owner_device(self):
         src=read("native-launcher/Services/LauncherR194SyntheticScreenshotProbe.cs")
         self.assertIn('Environment.GetEnvironmentVariable("GITHUB_ACTIONS")!="true"',src)

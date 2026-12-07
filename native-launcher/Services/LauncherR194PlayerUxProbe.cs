@@ -12,6 +12,7 @@ public static class LauncherR194PlayerUxProbe
         bool MissingAdminBlocksActions,bool ReadOnlyListingAfterAdmin,
         bool InvalidPlayerStillBlocksMutations,bool ValidPlayerEnablesMutations,
         bool BusyBlocksAll,bool RemoteModeDescribesPinnedSsh,
+        bool AccountErrorsStayNonsecret,
         bool MutationRequiresCurrentReadOnlyList,bool ReadOnlyReviewCountdownVisible,
         bool ExpiredListBlocksMutations,
         bool ChangedServerBlocksMutations,
@@ -82,6 +83,12 @@ public static class LauncherR194PlayerUxProbe
                 owner.UseRemoteAccounts.IsChecked=true;
                 var remote=owner.PlayerTransportReadiness.Text.Contains("SSH identity")
                     && owner.PlayerTransportReadiness.Text.Contains("No connection");
+                const string syntheticSecret="synthetic-admin-password-and-key-path-7841";
+                owner.SetPlayerAccountFailureForQa(new System.Net.Http.HttpRequestException(
+                    syntheticSecret,null,System.Net.HttpStatusCode.Unauthorized));
+                var safeAccountError=owner.AccountsLog.Text.Contains("ACCOUNT_ADMIN_REJECTED")
+                    && owner.AccountsLog.Text.Contains("restricted SOAP administrator")
+                    && !owner.AccountsLog.Text.Contains(syntheticSecret);
                 var handheldHeader=Grid.GetRow(owner.HeaderActionsPanel)==1
                     && Grid.GetColumn(owner.HeaderActionsPanel)==0
                     && Grid.GetColumnSpan(owner.HeaderActionsPanel)==2
@@ -103,8 +110,9 @@ public static class LauncherR194PlayerUxProbe
                 owner.SoapPassword.Clear();
                 owner.PlayerPassword.Clear();
                 scenarios.Add(new(dpi,server,players,back,missing,listing,
-                    missingPlayer,mutation,busy,remote,mutationBlockedBeforeList,
-                    countdown,expiredBlocked,changedServerBlocked,controls,handheldHeader));
+                    missingPlayer,mutation,busy,remote,safeAccountError,
+                    mutationBlockedBeforeList,countdown,expiredBlocked,changedServerBlocked,
+                    controls,handheldHeader));
             }
             finally{owner.Close();}
         }
@@ -115,7 +123,7 @@ public static class LauncherR194PlayerUxProbe
                 && x.ReadOnlyListingAfterAdmin
                 && x.InvalidPlayerStillBlocksMutations
                 && x.ValidPlayerEnablesMutations && x.BusyBlocksAll
-                && x.MutationRequiresCurrentReadOnlyList && x.ReadOnlyReviewCountdownVisible
+                && x.AccountErrorsStayNonsecret && x.MutationRequiresCurrentReadOnlyList && x.ReadOnlyReviewCountdownVisible
                 && x.ExpiredListBlocksMutations
                 && x.ChangedServerBlocksMutations
                 && x.RemoteModeDescribesPinnedSsh

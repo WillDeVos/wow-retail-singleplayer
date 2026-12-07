@@ -2579,7 +2579,7 @@ public partial class MainWindow : Window
             AccountsLog.Text=result;
             PlayerPassword.Clear();
         }
-        catch(Exception ex) { Fail("Account creation refused",ex); }
+        catch(Exception ex) { FailPlayerAccount("Player account creation",ex); }
         finally { FinishPlayerAction(); }
     }
 
@@ -2604,7 +2604,7 @@ public partial class MainWindow : Window
             AccountsLog.Text=result;
             PlayerPassword.Clear();
         }
-        catch(Exception ex) { Fail("Password reset refused",ex); }
+        catch(Exception ex) { FailPlayerAccount("Player password reset",ex); }
         finally { FinishPlayerAction(); }
     }
 
@@ -2633,7 +2633,7 @@ public partial class MainWindow : Window
         catch(Exception ex)
         {
             InvalidatePlayerListVerification();
-            Fail("Account listing refused",ex);
+            FailPlayerAccount("Read-only account listing",ex);
         }
         finally { FinishPlayerAction(); }
     }
