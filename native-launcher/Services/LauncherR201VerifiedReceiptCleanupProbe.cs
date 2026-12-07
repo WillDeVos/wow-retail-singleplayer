@@ -51,8 +51,9 @@ public static class LauncherR201VerifiedReceiptCleanupProbe
                     true);
                 owner.WorkbenchRoot.UpdateLayout();
                 var prepared=owner.RecoverNativeUpdateButton.IsEnabled
-                    &&owner.RecoverNativeUpdateButton.IsVisible
-                    &&Equals(owner.RecoverNativeUpdateButton.Content,"Clear verified update receipt");
+                    &&owner.RecoverNativeUpdateButton.IsVisible;
+                var cleanupLabelClear=Equals(owner.RecoverNativeUpdateButton.Content,
+                    "Clear verified update receipt");
                 owner.SetNativeRecoveryGuidanceForQa(
                     new NativeUpdateRecovery.Review("complete",false,true,"synthetic"),
                     true);
@@ -70,7 +71,7 @@ public static class LauncherR201VerifiedReceiptCleanupProbe
                 var missing=!owner.RecoverNativeUpdateButton.IsEnabled
                     &&owner.RecoverNativeUpdateButton.Visibility==Visibility.Collapsed;
                 cases.Add(new(dpi,visible,prepared,complete,restored,missing,true,target,inside,
-                    Equals(owner.RecoverNativeUpdateButton.Content,"Clear verified update receipt")));
+                    cleanupLabelClear));
             }
             finally{owner.Close();}
         }
