@@ -66,9 +66,10 @@ class R172AllTasks(unittest.TestCase):
         route=CODE[CODE.index("    private void NavigateToHubTask("):
                    CODE.index("    private void OpenContextActionMenu(")]
         self.assertIn("MainTabs.SelectedIndex=task.PageIndex;",route)
-        self.assertIn("CloseTaskHub(this,new RoutedEventArgs())",route)
-        close=CODE[CODE.index("    private void CloseTaskHub("):
+        self.assertIn("CloseTaskHubCore(deferWorkspaceFocus:true)",route)
+        close=CODE[CODE.index("    private void CloseTaskHubCore("):
                    CODE.index("    private void HubSearchChanged(")]
+        self.assertIn("CloseTaskHubCore(deferWorkspaceFocus:false)",CODE)
         self.assertIn("Dispatcher.BeginInvoke",close)
         self.assertIn("DispatcherPriority.Loaded",close)
         self.assertIn("RestoreWorkspaceFocus(workspace)",close)
