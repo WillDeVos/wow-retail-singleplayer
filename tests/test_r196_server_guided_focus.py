@@ -138,6 +138,50 @@ class R196NativeSource(unittest.TestCase):
             exe.write_bytes(b"MZ"+b"X"*(1024*1024))
             with self.assertRaises(ValueError):
                 impl.verify(root,sha)
+    def test_disposable_update_candidate_rejects_symlinked_package_paths(self):
+        import hashlib
+        import importlib.util
+        import json
+        import tempfile
+        module=ROOT/"tools/r196_verify_candidate.py"
+        spec=importlib.util.spec_from_file_location("r196candidate_symlink",module)
+        impl=importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(impl)
+        sha="c"*40
+        try:
+            with tempfile.TemporaryDirectory() as d:
+                base=Path(d)
+                root=base/"candidate"
+                root.mkdir()
+                external=base/"outside"
+                external.mkdir()
+                name="WoW-Retail-Singleplayer-Native-win-x64.exe"
+                exe_bytes=b"MZ"+b"S"*(1024*1024)
+                digest=hashlib.sha256(exe_bytes).hexdigest()
+                manifest={"exact_source_sha":sha,"version":"v0.3.5-native-preview",
+                          "component":"WoW-Retail-Singleplayer-Native",
+                          "physical_rp6_acceptance_passed":False,
+                          "server_commands_executed":False,
+                          "real_accounts_modified":False,
+                          "apollo_or_sunshine_changed":False,"sha256":digest}
+                files={name:exe_bytes,"PROVENANCE.json":json.dumps(manifest).encode(),
+                       "SHA256SUMS":(digest+"  "+name+"\\n").encode(),
+                       "README-R196.txt":b"Synthetic only","COPYING":b"Synthetic only"}
+                for filename,data in files.items():(root/filename).write_bytes(data)
+                linked_root=base/"candidate-link"
+                linked_root.symlink_to(root,target_is_directory=True)
+                with self.assertRaisesRegex(ValueError,"symbolic link or reparse point"):
+                    impl.verify(linked_root,sha)
+                target=external/name
+                target.write_bytes(exe_bytes)
+                asset=root/name
+                asset.unlink()
+                asset.symlink_to(target)
+                with self.assertRaisesRegex(ValueError,"regular files without links"):
+                    impl.verify(root,sha)
+        except (OSError,NotImplementedError) as error:
+            self.skipTest("Host cannot create disposable symbolic links: "+str(error))
+
     def test_hosted_ci_keeps_original_screen_and_disposable_no_deploy(self):
         yml=read(".github/workflows/r196-native-server-focus-screenshots.yml")
         self.assertIn("engineering/r196-server-step-focus-and-handheld-20261207",yml)
