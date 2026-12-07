@@ -81,6 +81,12 @@ CheckFailure(new HttpRequestException(secretText,null,HttpStatusCode.Unauthorize
     "ACCOUNT_ADMIN_REJECTED","unauthorized SOAP response");
 CheckFailure(new HttpRequestException(secretText,null,HttpStatusCode.InternalServerError),
     "ACCOUNT_SERVICE_ERROR","service returned an HTTP error response");
+CheckFailure(new HttpRequestException(secretText,null,HttpStatusCode.TooManyRequests),
+    "ACCOUNT_RATE_LIMITED","rate-limited account request");
+var rateLimit=PlayerAccountFailureSummary.Describe(new HttpRequestException(
+    secretText,null,HttpStatusCode.TooManyRequests));
+Check(rateLimit.Guidance.Contains("Wait briefly",StringComparison.Ordinal),
+    "rate limit guidance tells the player when to retry");
 CheckFailure(new HttpRequestException(secretText),
     "ACCOUNT_SERVICE_UNREACHABLE","transport failure");
 CheckFailure(new TaskCanceledException(secretText,new TimeoutException(secretText)),
