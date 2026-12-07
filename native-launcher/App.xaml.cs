@@ -1,4 +1,5 @@
 using System.Windows;
+using WoWRetailLauncher.Models;
 using WoWRetailLauncher.Services;
 
 namespace WoWRetailLauncher;
