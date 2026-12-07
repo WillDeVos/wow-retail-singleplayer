@@ -61,10 +61,9 @@ public partial class App : Application
                 var temp=System.IO.Path.TrimEndingDirectorySeparator(System.IO.Path.GetFullPath(
                     Environment.GetEnvironmentVariable("RUNNER_TEMP")
                     ??throw new InvalidOperationException("Hosted runner path missing.")));
-                var output=System.IO.Path.GetFullPath(e.Args[1]);
-                if(Environment.GetEnvironmentVariable("GITHUB_ACTIONS")!="true"
-                    || !output.StartsWith(temp+System.IO.Path.DirectorySeparatorChar,
-                        StringComparison.OrdinalIgnoreCase)
+                var output=System.IO.Path.Combine(temp,"r201-guidance-report.json");
+                if(!System.IO.Path.GetFullPath(e.Args[1]).Equals(output,
+                    StringComparison.OrdinalIgnoreCase)
                     || System.IO.File.Exists(output))
                     throw new InvalidOperationException("Refuse non-hosted QA output.");
                 System.IO.File.WriteAllText(output,
@@ -81,11 +80,11 @@ public partial class App : Application
                 {
                     var temp=Environment.GetEnvironmentVariable("RUNNER_TEMP");
                     var output=System.IO.Path.GetFullPath(e.Args[1]);
-                    if(Environment.GetEnvironmentVariable("GITHUB_ACTIONS")=="true"
-                        && !string.IsNullOrWhiteSpace(temp)
-                        && output.StartsWith(System.IO.Path.TrimEndingDirectorySeparator(
-                            System.IO.Path.GetFullPath(temp))
-                            +System.IO.Path.DirectorySeparatorChar,
+                    if(!string.IsNullOrWhiteSpace(temp)
+                        && output.Equals(System.IO.Path.Combine(
+                            System.IO.Path.TrimEndingDirectorySeparator(
+                                System.IO.Path.GetFullPath(temp)),
+                            "r201-guidance-report.json"),
                             StringComparison.OrdinalIgnoreCase))
                     {
                         var started=System.IO.File.Exists(output)
