@@ -1,6 +1,6 @@
-## December 7, 2026 — R209 safe All Tasks focus fallback (draft; validation pending)
+## December 7, 2026 — R209 safe All Tasks focus fallback
 
-When a previously focused control is no longer available, task navigation now returns focus to the first visible and enabled control in the selected workspace. Escape/gamepad Back keep their immediate focus return. Synthetic native WPF acceptance at simulated 100/125/150% density is pending. No owner systems, client, server, accounts or compatibility paths are involved.
+When a previously focused control is no longer available, task navigation now returns focus to the first visible and enabled control in the selected workspace. Escape/gamepad Back keep their immediate focus return. The hosted Windows .NET 10/WPF Release build and native synthetic visual-tree probe passed at simulated 100/125/150% density. All 12 applicable hosted PR workflows passed on source SHA `348bbc6e4aebe4ea4faf7919d7e357ce70f2ca22`; dedicated push run `47831047614` also passed. Physical device acceptance is not claimed. No owner systems, client, server, accounts or compatibility paths were involved.
 
 ## December 7, 2026 — R207 All Tasks focus restoration
 
