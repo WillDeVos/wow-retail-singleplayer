@@ -1,6 +1,6 @@
 ## R200 — account rate-limit guidance (2026-12-07)
 
-The account failure summary now classifies HTTP 429 responses before generic service errors and gives fixed wait-and-review guidance. Synthetic C# coverage checks the 429 code, actionable guidance, and hidden exception text; the original WPF probe checks the visible message across simulated display densities. Hosted validation is pending.
+The account failure summary now classifies HTTP 429 responses before generic service errors and gives fixed wait-and-review guidance. At implementation head `16d79046df565eabd3f48a3eaffd5b909a55e934`, hosted validation passed with 54 compiled C# assertions, 93 Python regressions, and the original WPF visible-message probe at simulated 100%, 125%, and 150% display density. The probe used synthetic exception text and contacted no account service. Final evidence-commit CI is pending.
 
 ## R199 — accurate account-timeout guidance (2026-12-07)
 
