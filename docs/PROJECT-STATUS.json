@@ -1172,11 +1172,11 @@
     "immutable_parent": "ff3c5a7ed1c7347d3c5aa0afa04047d3e2ed2050",
     "original_wpf_first_run_server_player_stateful_guidance": true,
     "original_wpf_server_player_shortcuts_min_44dip_touch": true,
-    "original_wpf_controller_a_first_run_three_dpi": "PASS initial source actual 3 DPI native WPF, screenshot-driven duplicate readiness visual fix pending stricter rerun",
-    "real_native_wpf_orphaned_temp_journal_process_kill": "PASS first native Windows source 9590d52d, original EXE untouched, orphan receipt refused",
+    "original_wpf_controller_a_first_run_three_dpi": "PASS original source-built WPF 100/125/150 DPI, real controller A Server/Players navigation, all guidance and buttons visibly rendered",
+    "real_native_wpf_orphaned_temp_journal_process_kill": "PASS source-built original native WPF helper externally killed after flushed temporary receipt before commit, exact original EXE intact, no journal/backup, no executable command, next update refused",
     "original_installed_exe_unchanged_on_orphan": true,
     "orphaned_receipt_read_only_no_execution": true,
-    "original_native_wpf_9_fullhd_screenshots": "pending hosted Windows",
+    "original_native_wpf_9_fullhd_screenshots": "PASS 9/9 genuine source-pinned 1920x1080 HwndSource WPF PNGs; hashes independently verified, first-run RP6 Overview visually accepted",
     "local_python_tests_pass": 147,
     "local_compiled_csharp_assertions_pass": 262,
     "lenovo_dotnet_sdk": "9.0.321 (net10 WPF CI hosted Windows only; no owner SDK installation)",
@@ -1191,6 +1191,14 @@
     "all_prs_draft_unmerged": true,
     "initial_native_windows_run_id": 47824955686,
     "initial_source_sha": "9590d52d203410f855c1343e744ba0a1ff8b9af4",
-    "rp6_clipped_legacy_readiness_visual_fix_pending_native": true
+    "rp6_clipped_legacy_readiness_visual_fix_pending_native": false,
+    "verified_engineering_source_sha": "01021a37f7f2d2c909fcfb5e9f208392ecfbd253",
+    "verified_native_windows_run_id": 47826151908,
+    "exact_source_hosted_workflows_success": 20,
+    "source_pinned_screenshots_artifact_id": 16062294880,
+    "source_pinned_native_candidate_artifact_id": 16062294902,
+    "candidate_exe_sha256_verified": "2797258a29d313fdc5fe256d38ac696761210d642e12d1262251681443f48ac3",
+    "candidate_exe_bytes": 146658832,
+    "immutable_handover_path": "docs/UX-R201-FIRST-RUN-WPF-ORPHANED-JOURNAL-FULLHD-VERIFIED-HANDOVER.md"
   }
 }
