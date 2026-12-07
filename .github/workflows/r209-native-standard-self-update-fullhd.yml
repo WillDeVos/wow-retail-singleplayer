@@ -1,9 +1,10 @@
-name: R210 bounded native self-updater, real Windows rollback and Apollo safety
+name: R211 RP6 native WPF updater retry, bounded download and Apollo safety
 on:
   push:
     branches:
       - engineering/r209-native-self-update-apollo-rp6-20261207
       - engineering/r210-bounded-native-updater-20261207
+      - engineering/r211-native-wpf-rp6-updater-retry-20261207
   workflow_dispatch:
 permissions:
   contents: read

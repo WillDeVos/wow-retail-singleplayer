@@ -1479,6 +1479,7 @@
     "public_native_release_published": false,
     "owner_launcher_updated": false,
     "apollo_sunshine_changed": false,
-    "c_f_clients_or_dell_changed": false
+    "c_f_clients_or_dell_changed": false,
+    "exact_branch_push_workflow_defined": true
   }
 }
