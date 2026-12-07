@@ -1,6 +1,6 @@
 ## R198 — safe player-account error guidance (2026-12-07)
 
-The Players workspace now replaces raw exception output for account listing, creation, and password reset with fixed diagnostic codes and next-step guidance. The summary does not display exception messages, endpoint details, credentials, key paths, or SOAP response bodies. Synthetic C# cases and an original WPF visible-message probe use a fake secret string only; hosted CI is pending. No SOAP/SSH request or live account operation was performed.
+The Players workspace now replaces raw exception output for account listing, creation, and password reset with fixed diagnostic codes and next-step guidance. The summary does not display exception messages, endpoint details, credentials, key paths, or SOAP response bodies. Synthetic C# cases include returned HTTP service-error classification and use fake secret text only. At source head `d4cf04b1b8e2e328c2a735e0006ff23df623c811`, all 20 applicable hosted checks passed: 49 compiled C# assertions, 93 Python regressions, and the original WPF visible-message probe at simulated 100%, 125%, and 150% density. No SOAP/SSH request or live account operation was performed.
 
 ## R197 — visible read-only account review expiry (2026-12-07)
 
