@@ -1466,5 +1466,19 @@
     "handover_path": "docs/UX-R209-NATIVE-SELF-UPDATER-014-APOLLO-PRESERVATION-ALL-TEN-VERIFIED-HANDOVER.md",
     "pr_number": 87,
     "pr_draft_unmerged": true
+  },
+  "r211_wpf_native_updater_retry": {
+    "source_only": true,
+    "base_r210_handover": "03a123c718e7a948cedb96dc526f0e45a8615985",
+    "pr_draft_unmerged": true,
+    "standard_check_button_always_visible_source": true,
+    "stale_feed_cannot_advertise_install_source": true,
+    "synthetic_original_wpf_three_dpi_probe_defined": true,
+    "hosted_native_wpf_acceptance_verified": false,
+    "physical_rp6_acceptance": false,
+    "public_native_release_published": false,
+    "owner_launcher_updated": false,
+    "apollo_sunshine_changed": false,
+    "c_f_clients_or_dell_changed": false
   }
 }
