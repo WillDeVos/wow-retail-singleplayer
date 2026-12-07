@@ -302,29 +302,59 @@ public partial class MainWindow : Window
         }
         RefreshRp6Toolbar();
     }
-    private void MainWindowKeyDown(object sender,KeyEventArgs e)
+    // The same native focus/navigation route is used by real keyboard input
+    // and hosted WPF QA. A shortcut never sends SSH, SOAP or a service command.
+    private bool ProcessWorkbenchShortcut(Key key, ModifierKeys modifiers,bool editingText)
     {
-        if(e.Key==Key.K && Keyboard.Modifiers.HasFlag(ModifierKeys.Control))
+        if(key==Key.K && modifiers==ModifierKeys.Control)
         {
             if(AllTasksOverlay.Visibility==Visibility.Visible)
-                CloseTaskHub(sender,new RoutedEventArgs());
-            else
-                OpenTaskHub(sender,new RoutedEventArgs());
-            e.Handled=true;
-            return;
+                CloseTaskHub(this,new RoutedEventArgs());
+            else OpenTaskHub(this,new RoutedEventArgs());
+            return true;
         }
-        if(e.Key==Key.Escape && AllTasksOverlay.Visibility==Visibility.Visible)
+        if(key==Key.Escape && AllTasksOverlay.Visibility==Visibility.Visible)
         {
-            CloseTaskHub(sender,new RoutedEventArgs());
-            e.Handled=true;
-            return;
+            CloseTaskHub(this,new RoutedEventArgs());
+            return true;
         }
-        if(e.Key==Key.F11 || (e.Key==Key.Escape && _workbenchFullscreen))
+        if(key==Key.F11 || key==Key.Escape && _workbenchFullscreen)
         {
-            ToggleFullScreen(sender,new RoutedEventArgs());
-            e.Handled=true;
+            ToggleFullScreen(this,new RoutedEventArgs());
+            return true;
         }
+        // Never navigate behind an open task hub. Esc/Control+K closes it.
+        if(AllTasksOverlay.Visibility==Visibility.Visible)return false;
+        if(key==Key.Left && modifiers==ModifierKeys.Alt
+           || key==Key.Escape && modifiers==ModifierKeys.None && !editingText)
+        {
+            ApplyControllerAction(LauncherPadAction.Back);
+            return true;
+        }
+        if(modifiers==ModifierKeys.Control && key is Key.D1 or Key.NumPad1)
+        {
+            OpenQuickServer(this,new RoutedEventArgs()); // focus-only
+            return true;
+        }
+        if(modifiers==ModifierKeys.Control && key is Key.D2 or Key.NumPad2)
+        {
+            OpenQuickPlayers(this,new RoutedEventArgs()); // focus-only
+            return true;
+        }
+        return false;
     }
+
+    private void MainWindowKeyDown(object sender,KeyEventArgs e)
+    {
+        // WPF reports Alt+Left as Key.System with a SystemKey of Left.
+        var key=e.Key==Key.System?e.SystemKey:e.Key;
+        if(ProcessWorkbenchShortcut(key,Keyboard.Modifiers,
+            Keyboard.FocusedElement is TextBox or PasswordBox))
+            e.Handled=true;
+    }
+
+    internal bool WorkbenchShortcutForQa(Key key,ModifierKeys modifiers,
+        bool editingText=false)=>ProcessWorkbenchShortcut(key,modifiers,editingText);
 
     private static string GiB(long bytes) => $"{bytes/(1024.0*1024*1024):N1} GiB";
     private void Status(string line) { FooterStatus.Text=line; }

@@ -1339,5 +1339,23 @@
     "separate_candidate_exe_bytes": 146716176,
     "separate_candidate_exe_sha256": "db73b6f0d97ad200799cfde7ae461424bdb467b65d23296c8d8531ce81a59703",
     "verified_immutable_handover_path": "docs/UX-R205-ORIGINAL-WPF-SSH-IDENTITY-REVOKE-CONTROLLER-REPEAT-ALL-TEN-FULLHD-VERIFIED-HANDOVER.md"
+  },
+  "r206_original_wpf_keyboard_controller_focus": {
+    "date": "2026-12-07",
+    "immutable_parent": "63e1d8175200f8dabfae12ea707da36f2bb8d420",
+    "draft_only": true,
+    "original_wpf_keyboard_alt_left_escape_safe_controller_b_route_source": true,
+    "ctrl_1_server_ctrl_2_players_focus_only_shortcuts_source": true,
+    "workspace_only_focus_tracking_rejects_tab_headers_source": true,
+    "keyboard_actual_focus_precedes_stale_controller_anchor_source": true,
+    "original_native_three_dpi_qa_defined": true,
+    "all_ten_original_wpf_fullhd_and_native_update_recovery_gates_retained": true,
+    "exact_source_hosted_windows_verified": false,
+    "live_server_or_account_commands_executed": false,
+    "physical_rp6_verified": false,
+    "new_candidate_published": false,
+    "new_candidate_installed": false,
+    "apollosunshine_clients_dell_unchanged": true,
+    "trinitycore_retail_71240_compatible_claim": false
   }
 }
