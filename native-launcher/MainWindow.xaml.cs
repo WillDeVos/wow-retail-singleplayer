@@ -1113,7 +1113,7 @@ public partial class MainWindow : Window
         var actionable=NativeUpdateRecovery.HasActionableRecovery(review)
             &&helperVerified;
         var helperRepair=NativeUpdateRecovery.HasActionableRecovery(review)
-            &&!helperVerified;
+            &&!helperVerified && review.State!="refused";
         NativeRecoveryGuidance.Visibility=review.State=="none"
             ?Visibility.Collapsed:Visibility.Visible;
         var action=review.CanRecover
