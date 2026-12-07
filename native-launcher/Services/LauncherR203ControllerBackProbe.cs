@@ -86,8 +86,12 @@ public static class LauncherR203ControllerBackProbe
                 // Player A -> actual guided restricted fields -> B -> Overview.
                 Overview();
                 A(owner.OverviewPlayersShortcut);
+                // Both restricted SOAP administrator fields were deliberately
+                // populated above. The existing authoritative next-field
+                // policy MUST advance to PlayerUsername, not return to the
+                // already-populated SOAP password.
                 var fromPlayers=owner.MainTabs.SelectedItem==owner.AccountsTab
-                    &&owner.ControllerFocusedControlNameForQa==nameof(owner.SoapPassword);
+                    &&owner.ControllerFocusedControlNameForQa==nameof(owner.PlayerUsername);
                 B();
                 var playerBack=fromPlayers&&owner.MainTabs.SelectedItem==owner.OverviewTab;
                 var playerFocus=owner.ControllerFocusedControlNameForQa

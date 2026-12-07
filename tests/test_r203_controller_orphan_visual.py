@@ -35,6 +35,8 @@ class OriginalR203(unittest.TestCase):
    'CredentialsSurviveBackNavigation','NoAccountOrNetworkAction'):
    self.assertIn(term,src)
   self.assertIn('owner.SoapPassword.Clear()',src)
+  self.assertIn('ControllerFocusedControlNameForQa==nameof(owner.PlayerUsername)',src)
+  self.assertIn('existing authoritative next-field',src)
   self.assertNotIn('HttpClient',src)
  def test_shared_pre_mutation_receipt_and_original_helper_recheck(self):
   src=read("native-launcher/Services/NativeUpdateRecovery.cs")
