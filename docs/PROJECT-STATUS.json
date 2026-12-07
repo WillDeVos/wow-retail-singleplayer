@@ -1105,10 +1105,10 @@
     "original_wpf_read_only_recovery_diagnostics": true,
     "incomplete_executable_quarantine": true,
     "reject_tampered_backup_and_untrusted_helper": true,
-    "hosted_second_native_process_external_kill": "pending hosted Windows",
-    "hosted_two_actual_abrupt_checkpoint_recovery": "pending hosted Windows",
-    "native_three_dpi_touch_first_viewport": "pending hosted Windows",
-    "nine_original_wpf_1920x1080_screenshots": "pending hosted Windows",
+    "hosted_second_native_process_external_kill": "PASS both original native second-process kill checkpoints, zero owner changes",
+    "hosted_two_actual_abrupt_checkpoint_recovery": "PASS source-bound journal, backup checksum, helper/tamper rejection, exact restored byte hash, incomplete quarantine, receipt cleanup",
+    "native_three_dpi_touch_first_viewport": "PASS 100/125/150 original-WPF simulated DPI, real controller A and 44x250 DIP guided target visible",
+    "nine_original_wpf_1920x1080_screenshots": "PASS 9/9 genuine source-compiled original HwndSource WPF synthetic PNGs 1920x1080 with individual SHA-256 independent verification",
     "version": "v0.3.8-native-preview",
     "candidate_only_unreleased_uninstalled": true,
     "local_python_tests_pass": 130,
@@ -1119,6 +1119,14 @@
     "no_dell_contact": true,
     "original_C_F_clients_unchanged": true,
     "real_rp6_unavailable": true,
-    "all_prs_draft_unmerged": true
+    "all_prs_draft_unmerged": true,
+    "verified_engineering_source_sha": "d41da940de7f7f0073431396ab512c9b6339e242",
+    "verified_native_ci_run_id": 47773854630,
+    "exact_source_hosted_workflows_success": 20,
+    "screenshots_artifact_id": 16039262644,
+    "candidate_artifact_id": 16039439155,
+    "verified_candidate_sha256": "2dd86f51fb355f313b0b32bed6d9dcf21fcec64b47dd742ac991d3e08db8cf18",
+    "verified_candidate_bytes": 146609678,
+    "immutable_handover_path": "docs/UX-R199-ABRUPT-NATIVE-UPDATE-RECOVERY-RP6-TOUCH-FULLHD-VERIFIED-HANDOVER.md"
   }
 }
