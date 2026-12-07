@@ -12,7 +12,8 @@ public static class LauncherR194PlayerUxProbe
         bool MissingAdminBlocksActions,bool ReadOnlyListingAfterAdmin,
         bool InvalidPlayerStillBlocksMutations,bool ValidPlayerEnablesMutations,
         bool BusyBlocksAll,bool RemoteModeDescribesPinnedSsh,
-        bool MutationRequiresCurrentReadOnlyList,bool ExpiredListBlocksMutations,
+        bool MutationRequiresCurrentReadOnlyList,bool ReadOnlyReviewCountdownVisible,
+        bool ExpiredListBlocksMutations,
         bool ChangedServerBlocksMutations,
         bool TouchTargetsAndRealControls, bool HandheldHeaderActionsOnSeparateRow);
     public sealed record Report(bool Passed,bool SyntheticOnly,
@@ -65,6 +66,8 @@ public static class LauncherR194PlayerUxProbe
                     && owner.PlayerActionReadiness.Text.Contains("List accounts",StringComparison.OrdinalIgnoreCase);
                 owner.RecordPlayerListForQa(DateTimeOffset.UtcNow);
                 var mutation=owner.PlayerMutationsEnabledForQa;
+                var countdown=owner.PlayerActionReadiness.Text.Contains(
+                    "Read-only review expires in ",StringComparison.Ordinal);
                 owner.RecordPlayerListForQa(DateTimeOffset.UtcNow.AddMinutes(-3));
                 var expiredBlocked=!owner.PlayerMutationsEnabledForQa;
                 owner.RecordPlayerListForQa(DateTimeOffset.UtcNow);
@@ -101,7 +104,7 @@ public static class LauncherR194PlayerUxProbe
                 owner.PlayerPassword.Clear();
                 scenarios.Add(new(dpi,server,players,back,missing,listing,
                     missingPlayer,mutation,busy,remote,mutationBlockedBeforeList,
-                    expiredBlocked,changedServerBlocked,controls,handheldHeader));
+                    countdown,expiredBlocked,changedServerBlocked,controls,handheldHeader));
             }
             finally{owner.Close();}
         }
@@ -112,7 +115,8 @@ public static class LauncherR194PlayerUxProbe
                 && x.ReadOnlyListingAfterAdmin
                 && x.InvalidPlayerStillBlocksMutations
                 && x.ValidPlayerEnablesMutations && x.BusyBlocksAll
-                && x.MutationRequiresCurrentReadOnlyList && x.ExpiredListBlocksMutations
+                && x.MutationRequiresCurrentReadOnlyList && x.ReadOnlyReviewCountdownVisible
+                && x.ExpiredListBlocksMutations
                 && x.ChangedServerBlocksMutations
                 && x.RemoteModeDescribesPinnedSsh
                 && x.TouchTargetsAndRealControls

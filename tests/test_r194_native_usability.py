@@ -60,6 +60,9 @@ class R194NativeUsability(unittest.TestCase):
         self.assertIn("!string.IsNullOrEmpty(SoapPassword.Password)",source)
         self.assertIn("ListPlayerAccountsButton.IsEnabled=result.CanList;",source)
         self.assertIn("CreatePlayerAccountButton.IsEnabled=result.CanMutate;",source)
+        self.assertIn("Interval=TimeSpan.FromSeconds(1)",source)
+        self.assertIn("ReadOnlyListExpiryGuidance(",source)
+        self.assertIn("Read-only review expires in ",read("native-launcher/Services/LauncherPlayerReadinessPolicy.cs"))
 
     def test_all_async_soap_actions_are_single_flight_and_approval_preserved(self):
         src=read("native-launcher/MainWindow.xaml.cs")

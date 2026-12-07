@@ -1025,5 +1025,33 @@
     "hosted_native_player_workflow_run": 47721902401,
     "hosted_synthetic_launcher_workflow_run": 47721902288,
     "second_hosted_failure": "run 47721395755: WPF QA matched List accounts case-sensitively while existing player guidance correctly used lowercase; QA assertion corrected to case-insensitive at the latest tested source SHA"
+  },
+  "r197_readonly_review_expiry": {
+    "evidence_date": "2026-12-07",
+    "behavior": "Players shows a live m:ss remaining-time label for the two-minute read-only account review; the one-second timer refreshes the label and readiness and stops after expiry",
+    "synthetic_csharp_timestamp_assertions": "added for full, near-expiry, boundary, expired and future-dated timestamps",
+    "original_wpf_probe": {
+      "result": "passed",
+      "workflow_run": 47729129962,
+      "simulated_display_density_percent": [
+        100,
+        125,
+        150
+      ],
+      "countdown_visible_at_each_density": true,
+      "server_contacted": false
+    },
+    "latest_tested_source_sha": "bbfe1baf94354a5fb4699cf43d3309b7b65b87e3",
+    "hosted_matrix": "all 12 applicable checks passed at source-and-tests SHA bbfe1baf94354a5fb4699cf43d3309b7b65b87e3; the separate documentation follow-up at SHA 26b0c54d71829a4fa6e521b09cb16d8cc20bf20d also passed all 12",
+    "physical_rp6_acceptance_passed": false,
+    "live_soap_ssh_account_operation_performed": false,
+    "owner_clients_or_vault_modified": false,
+    "installed_launcher_modified": false,
+    "dell_or_production_server_modified": false,
+    "client_version_compatibility_changed": false,
+    "hosted_checks_total": 12,
+    "hosted_checks_passed": 12,
+    "native_player_wpf_workflow_run": 47729129962,
+    "windows_posix_socket_fixture_regression": "passed after normalizing only the synthetic Linux config comparison for Windows separators"
   }
 }
