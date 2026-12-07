@@ -53,6 +53,8 @@ class R200Native(unittest.TestCase):
   self.assertLess(updater.index('PauseForCrashAcceptance(pauseMarker,pausePhase,"after-receipt"'),
                   updater.index("File.Move(dest,backup);"))
   self.assertIn('PauseForCrashAcceptance(pauseMarker,pausePhase,"after-verified-copy"',updater)
+  self.assertIn('&& !resolved.Equals(r200,StringComparison.OrdinalIgnoreCase))',updater)
+  self.assertIn('!= new[]{"after-receipt","after-verified-copy"}.Contains(pausePhase)',updater)
   for term in ("Process.Kill","process.Kill(entireProcessTree:true)",
                "ReadonlyStateCorrect","WrongHelperRefused",
                "ExactOriginalOrNewHashPreserved","BackupCorrect",

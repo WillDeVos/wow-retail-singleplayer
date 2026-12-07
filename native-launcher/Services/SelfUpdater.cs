@@ -116,7 +116,8 @@ public static class SelfUpdater
             || File.Exists(relaunchAck)))
             return 9;
         if(pauseMarker is not null &&
-          (!resolved.Equals(r199,StringComparison.OrdinalIgnoreCase)
+          ((!resolved.Equals(r199,StringComparison.OrdinalIgnoreCase)
+            && !resolved.Equals(r200,StringComparison.OrdinalIgnoreCase))
            || !Inside(pauseMarker,resolved)
            || !new[]{"after-backup","after-partial-copy",
                 "after-receipt","after-verified-copy"}.Contains(pausePhase)
