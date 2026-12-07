@@ -183,9 +183,11 @@ public partial class MainWindow : Window
         AllTasksButton.Focus();
         _controllerFocusedButton=AllTasksButton;
         _controllerFocusedControl=AllTasksButton;
-        // A task hub is an overlay, not a new navigation-history entry.
-        // Restore the last safe workspace control if still available.
-        RestoreWorkspaceFocus(MainTabs.SelectedIndex);
+        // Wait until the selected workspace is laid out before restoring focus.
+        // This also handles selecting a task for the already-open workspace.
+        var workspace=MainTabs.SelectedIndex;
+        Dispatcher.BeginInvoke(new Action(()=>RestoreWorkspaceFocus(workspace)),
+            System.Windows.Threading.DispatcherPriority.Loaded);
     }
 
     private void HubSearchChanged(object sender,TextChangedEventArgs e)
@@ -229,7 +231,6 @@ public partial class MainWindow : Window
     {
         var task=LauncherTaskCatalog.Find(id);
         if(task is null) return;
-        AllTasksOverlay.Visibility=Visibility.Collapsed;
 
         // Only navigate to existing UI; each workspace retains its secure
         // checks, confirmation dialogs, and explicit player action.
@@ -237,14 +238,18 @@ public partial class MainWindow : Window
         {
             // Console opening may fail its pinned-SSH prerequisites. Preserve
             // that real diagnostic instead of falsely reporting success.
+            CloseTaskHub(this,new RoutedEventArgs());
             OpenSshConsole(this,new RoutedEventArgs());
             return;
         }
         MainTabs.SelectedIndex=task.PageIndex;
+        CloseTaskHub(this,new RoutedEventArgs());
         Status("Opened "+task.Title+". Choose the next action in this workspace.");
     }
 
     internal void OpenTaskHubForQa() => OpenTaskHub(this,new RoutedEventArgs());
+    internal void NavigateToHubTaskForQa(string id) => NavigateToHubTask(id);
+    internal Control? ControllerFocusedControlForQa => _controllerFocusedControl;
     internal void SearchTaskHubForQa(string term) => HubSearchBox.Text=term;
     internal void CloseTaskHubForQa() => CloseTaskHub(this,new RoutedEventArgs());
 
