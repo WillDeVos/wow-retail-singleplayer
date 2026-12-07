@@ -13,7 +13,7 @@ class R205MissingUpdateHelperGuidance(unittest.TestCase):
   self.assertIn("&& !helperVerified",block)
   self.assertIn("Keep this receipt",block)
   self.assertIn("Open Releases & updates",block)
-  self.assertIn('review.State=="refused"',ui)
+  self.assertIn('review.State!="refused"',block)
   self.assertIn("ReviewNativeUpdateHelperButton.Visibility=helperRepair",block)
  def test_repair_route_only_navigates_without_download_or_receipt_mutation(self):
   ui=read("native-launcher/MainWindow.xaml.cs")
