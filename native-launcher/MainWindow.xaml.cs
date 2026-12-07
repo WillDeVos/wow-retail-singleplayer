@@ -1145,6 +1145,7 @@ public partial class MainWindow : Window
 
     internal void OpenNativeUpdateHelperRepairForQa() =>
         OpenNativeUpdateHelperRepair(this,new RoutedEventArgs());
+    internal bool IsLauncherUpdateBusyForQa => _launcherUpdateBusy;
 
     private void RecoverNativeUpdateClick(object sender,RoutedEventArgs e)
     {
