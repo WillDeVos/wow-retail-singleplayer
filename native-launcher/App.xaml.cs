@@ -67,6 +67,9 @@ public partial class App : Application
                         StringComparison.OrdinalIgnoreCase)
                     || System.IO.File.Exists(output))
                     throw new InvalidOperationException("Refuse non-hosted QA output.");
+                System.IO.File.WriteAllText(output,
+                    System.Text.Json.JsonSerializer.Serialize(new
+                    {Passed=false,SyntheticOnly=true,Stage="started"}));
                 var result=LauncherR201VerifiedReceiptCleanupProbe.Run();
                 System.IO.File.WriteAllText(output,
                     System.Text.Json.JsonSerializer.Serialize(result));
