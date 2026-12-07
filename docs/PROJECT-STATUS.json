@@ -1166,5 +1166,16 @@
     "candidate_exe_sha256_verified": "f2995849315b43299dff82a6b33431592ce8d7ae59db09a2e78a67496d0755a0",
     "candidate_exe_bytes": 146630158,
     "immutable_handover_path": "docs/UX-R200-REAL-WPF-PLAYER-SERVER-RECOVERY-BOUNDARY-FULLHD-VERIFIED-HANDOVER.md"
+  },
+  "r207_task_hub_focus_restore": {
+    "source_implemented": true,
+    "same_workspace_task_selection_restores_saved_focus": true,
+    "cross_workspace_task_selection_restores_saved_focus": true,
+    "workspace_focus_is_memory_only": true,
+    "controller_task_navigation_retains_existing_workspace_gates": true,
+    "hosted_wpf_density": [100, 125, 150],
+    "hosted_windows_validation": "pending",
+    "owner_installation_modified": false,
+    "client_server_account_or_credentials_touched": false
   }
 }
