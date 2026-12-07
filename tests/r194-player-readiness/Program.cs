@@ -87,6 +87,16 @@ var rateLimit=PlayerAccountFailureSummary.Describe(new HttpRequestException(
     secretText,null,HttpStatusCode.TooManyRequests));
 Check(rateLimit.Guidance.Contains("Wait briefly",StringComparison.Ordinal),
     "rate limit guidance tells the player when to retry");
+foreach(var gatewayStatus in new[]{HttpStatusCode.BadGateway,HttpStatusCode.GatewayTimeout})
+{
+    var gateway=PlayerAccountFailureSummary.Describe(new HttpRequestException(
+        secretText,null,gatewayStatus));
+    CheckFailure(new HttpRequestException(secretText,null,gatewayStatus),
+        "ACCOUNT_GATEWAY_TEMPORARY_FAILURE",gatewayStatus+" gets distinct safe gateway guidance");
+    Check(gateway.Guidance.Contains("Wait briefly",StringComparison.Ordinal)
+        && gateway.Guidance.Contains("review the account list",StringComparison.Ordinal),
+        gatewayStatus+" advises wait and review before a possible retry");
+}
 CheckFailure(new HttpRequestException(secretText),
     "ACCOUNT_SERVICE_UNREACHABLE","transport failure");
 CheckFailure(new TaskCanceledException(secretText,new TimeoutException(secretText)),
