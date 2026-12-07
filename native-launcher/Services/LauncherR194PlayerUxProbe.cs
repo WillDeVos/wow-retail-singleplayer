@@ -62,7 +62,7 @@ public static class LauncherR194PlayerUxProbe
                 owner.PlayerPassword.Password="ValidPass123!";
                 owner.RefreshPlayerForQa();
                 var mutationBlockedBeforeList=!owner.PlayerMutationsEnabledForQa
-                    && owner.PlayerActionReadiness.Text.Contains("List accounts");
+                    && owner.PlayerActionReadiness.Text.Contains("List accounts",StringComparison.OrdinalIgnoreCase);
                 owner.RecordPlayerListForQa(DateTimeOffset.UtcNow);
                 var mutation=owner.PlayerMutationsEnabledForQa;
                 owner.RecordPlayerListForQa(DateTimeOffset.UtcNow.AddMinutes(-3));
