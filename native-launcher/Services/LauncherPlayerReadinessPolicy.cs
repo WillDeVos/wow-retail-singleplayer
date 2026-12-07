@@ -49,7 +49,7 @@ public static class LauncherPlayerReadinessPolicy
             remoteSelected
                 ? readOnlyListCurrent
                     ? "Remote mode: the read-only list succeeded for this selected host. Each change still uses verified SSH and its own Yes/No approval."
-                    : "Remote mode: verified SSH identity and tunnel will be checked when listing runs. List accounts first; no connection has been made."
+                    : "Remote mode: verified SSH identity and tunnel will be checked when listing runs. List accounts first. No connection has been made."
                 : readOnlyListCurrent
                     ? "Local mode: the read-only list succeeded from 127.0.0.1:7878. Each change still requires its own Yes/No approval."
                     : "Local mode: restricted SOAP endpoint is 127.0.0.1:7878. List accounts first; no connection has been made.");

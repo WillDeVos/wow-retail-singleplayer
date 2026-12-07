@@ -79,6 +79,8 @@ class R194NativeUsability(unittest.TestCase):
         policy=read("native-launcher/Services/LauncherPlayerReadinessPolicy.cs")
         self.assertIn("readOnlyListCurrent && !busy",policy)
         self.assertIn("ReadOnlyListLifetime=TimeSpan.FromMinutes(2)",policy)
+        self.assertIn("No connection has been made.",policy)
+        self.assertIn("IsReadOnlyListFresh",policy)
         xaml=read("native-launcher/MainWindow.xaml")
         self.assertLess(xaml.index('Name="ListPlayerAccountsButton"'),
                         xaml.index('Name="CreatePlayerAccountButton"'))

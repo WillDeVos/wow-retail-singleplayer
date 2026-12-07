@@ -8,7 +8,7 @@ Changing the administrator username/password or toggling local/remote transport 
 
 ## Test scope
 
-Native C# policy tests cover validity, two-minute expiry, clock reversal, failed listing, busy operations, and the requirement for a read-only review. The original WPF probe uses only synthetic input and direct test-only state injection; it never contacts SOAP or SSH. Python source checks cover the real WPF button order and gating. Hosted GitHub validation is pending.
+Native C# policy tests cover validity, two-minute expiry, clock reversal, failed listing, busy operations, and the requirement for a read-only review. The original WPF probe uses only synthetic input and direct test-only state injection; it never contacts SOAP or SSH. Python source checks cover the real WPF button order and gating. The first hosted C# run caught a case-sensitive wording expectation in the no-connection guidance; the policy now uses the explicit capitalized sentence. Exact-head hosted validation is pending.
 
 ## Boundaries
 
