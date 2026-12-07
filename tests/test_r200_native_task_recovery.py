@@ -44,6 +44,14 @@ class R200Native(unittest.TestCase):
                "return new(review.State,true,review.Guidance", "Read(journal)"):
    self.assertIn(term,source)
   self.assertIn("NativeRecoveryCopyInstructions.Visibility=guide.CanCopy",read("native-launcher/MainWindow.xaml.cs"))
+  self.assertIn("ReviewServerTouchTargetInsideFirstViewport",
+                read("native-launcher/Services/LauncherR198PlayerTaskFlowProbe.cs"))
+  self.assertIn("reviewPos.Y+reviewButton.ActualHeight",
+                read("native-launcher/Services/LauncherR198PlayerTaskFlowProbe.cs"))
+  ui=read("native-launcher/MainWindow.xaml")
+  self.assertLess(ui.index('Name="PlayerReviewServer"'),
+                  ui.index('Name="SoapUsername"'))
+
   native=read("native-launcher/Services/LauncherR198PlayerTaskFlowProbe.cs")
   self.assertIn("WizardStepDescription.Visibility==Visibility.Visible",native)
   self.assertIn("ServerReturnToPlayers.Visibility==Visibility.Collapsed",native)

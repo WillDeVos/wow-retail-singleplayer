@@ -185,6 +185,7 @@ jobs:
                 !$_.ServerReviewReturnByControllerB -or
                 !$_.TouchReturnToPlayers -or
                 !$_.CredentialsSurvivedRoundTrip -or
+                !$_.ReviewServerTouchTargetInsideFirstViewport -or
                 !$_.GuidedTouchTargetMeets44Dip -or
                 !$_.GuidedButtonInsideOriginalViewport }).Count -ne 0) {
             throw 'R198_ORIGINAL_NATIVE_WPF_GAMEPAD_PLAYER_TASK_FLOW_REFUSED'
@@ -338,7 +339,7 @@ jobs:
       - name: Upload source-pinned release candidate only; no installation
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: wowrs-r200-native-v0.3.8-release-candidate
+          name: wowrs-r200-native-v0.3.9-release-candidate
           path: r200-release-candidate/
           if-no-files-found: error
           retention-days: 30

@@ -1139,9 +1139,9 @@
     "copy_only_verified_manual_recovery_command": true,
     "local_private_sha256_verified_staged_helper_required": true,
     "no_native_recovery_execution_from_ui": true,
-    "native_crash_kill_after_durable_receipt": "pending hosted Windows",
-    "native_crash_kill_after_verified_new_copy": "pending hosted Windows",
-    "original_native_wpf_three_dpi_player_server_roundtrip": "pending hosted Windows",
+    "native_crash_kill_after_durable_receipt": "PASS first native Windows run 47814693045, original second WPF EXE killed externally",
+    "native_crash_kill_after_verified_new_copy": "PASS first native Windows run 47814693045, original second WPF EXE killed externally",
+    "original_native_wpf_three_dpi_player_server_roundtrip": "PASS original navigation; original screenshot found offscreen review button; stricter full-rectangle review-button visibility pending",
     "original_native_wpf_9_fullhd_screenshots": "pending hosted Windows",
     "local_python_tests_pass": 137,
     "local_compiled_csharp_assertions_pass": 219,
@@ -1154,6 +1154,9 @@
     "no_dell_contact": true,
     "no_real_soap_ssh_account_commands": true,
     "rp6_unavailable": true,
-    "all_prs_draft_unmerged": true
+    "all_prs_draft_unmerged": true,
+    "initial_native_windows_run_id": 47814693045,
+    "initial_native_source_sha": "3719652334da8c83e344a2a24f11e54db093adae",
+    "first_viewport_review_button_visual_correction_pending_native": true
   }
 }

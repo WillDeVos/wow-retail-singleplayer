@@ -17,7 +17,8 @@ public static class LauncherR198PlayerTaskFlowProbe
         bool ReviewServerByControllerAWithoutNetwork,
         bool ServerReviewReturnByControllerB,
         bool TouchReturnToPlayers,
-        bool CredentialsSurvivedRoundTrip);
+        bool CredentialsSurvivedRoundTrip,
+        bool ReviewServerTouchTargetInsideFirstViewport);
     public sealed record Report(bool Passed,bool SyntheticOnly,
         bool PhysicalRp6Accepted,bool LiveServerOrPlayerModified,
         IReadOnlyList<Scenario> Scenarios);
@@ -54,6 +55,17 @@ public static class LauncherR198PlayerTaskFlowProbe
                     && btnLocation.X+button.ActualWidth<=
                         owner.WorkbenchRoot.RenderSize.Width+2
                     && btnLocation.Y+button.ActualHeight<=
+                        owner.WorkbenchRoot.RenderSize.Height+2;
+                var reviewButton=owner.PlayerReviewServer;
+                var reviewPos=reviewButton.TransformToAncestor(owner.WorkbenchRoot)
+                    .Transform(new Point(0,0));
+                var reviewOnscreen=reviewButton.IsVisible
+                    &&reviewButton.ActualWidth>=205
+                    &&reviewButton.ActualHeight>=44
+                    &&reviewPos.X>=0 &&reviewPos.Y>=0
+                    &&reviewPos.X+reviewButton.ActualWidth<=
+                        owner.WorkbenchRoot.RenderSize.Width+2
+                    &&reviewPos.Y+reviewButton.ActualHeight<=
                         owner.WorkbenchRoot.RenderSize.Height+2;
                 bool FocusExpected(string target)
                 {
@@ -119,7 +131,7 @@ public static class LauncherR198PlayerTaskFlowProbe
                         && owner.PlayerPassword.Password.Length==0,
                     noCommand,owner.MainTabs.SelectedItem==owner.AccountsTab,
                     touchTarget,buttonOnscreen,controllerReview,backByB,
-                    touchReturn,credentialsPreserved));
+                    touchReturn,credentialsPreserved,reviewOnscreen));
             }
             finally{owner.Close();}
         }
@@ -134,6 +146,7 @@ public static class LauncherR198PlayerTaskFlowProbe
             &&x.ReviewServerByControllerAWithoutNetwork
             &&x.ServerReviewReturnByControllerB
             &&x.TouchReturnToPlayers
-            &&x.CredentialsSurvivedRoundTrip),true,false,false,cases);
+            &&x.CredentialsSurvivedRoundTrip
+            &&x.ReviewServerTouchTargetInsideFirstViewport),true,false,false,cases);
     }
 }
