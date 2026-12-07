@@ -1,3 +1,7 @@
+## December 7, 2026 — R199 draft: accurate account timeout guidance
+
+The Players workspace now distinguishes a timed-out account request from a cancellation when the timeout is wrapped by the HTTP client. Fixed guidance tells the player to check service availability; exception text remains hidden. Synthetic C# and original WPF message checks are defined. Hosted validation is pending, and no account service was contacted.
+
 ## December 7, 2026 — R198 draft: safe player-account failure guidance
 
 The Players workspace now shows fixed diagnostic codes and useful next steps for failed read-only account listing, account creation, and password reset, distinguishing returned service errors from connection failures. Raw exception text and sensitive connection details are withheld from the account log, launcher status, and warning dialog. Synthetic C# classifier tests distinguish returned HTTP errors from connection failures. At tested source head `d4cf04b1b8e2e328c2a735e0006ff23df623c811`, all 20 applicable hosted checks passed, including 49 compiled C# assertions, 93 Python regression tests, and an original WPF probe at simulated 100%, 125%, and 150% density. No live account request occurred.
