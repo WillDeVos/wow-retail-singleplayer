@@ -101,19 +101,22 @@ public static class SelfUpdater
         var r199=Path.GetFullPath(Path.Combine(runnerTemp,"r199-disposable-updater"));
         var r200=Path.GetFullPath(Path.Combine(runnerTemp,"r200-disposable-updater"));
         var r201=Path.GetFullPath(Path.Combine(runnerTemp,"r201-disposable-updater"));
+        var r209=Path.GetFullPath(Path.Combine(runnerTemp,"r209-disposable-updater"));
         var resolved=Path.GetFullPath(sandboxRoot);
         if(!resolved.Equals(allowed,StringComparison.OrdinalIgnoreCase)
            && !resolved.Equals(r198,StringComparison.OrdinalIgnoreCase)
            && !resolved.Equals(r199,StringComparison.OrdinalIgnoreCase)
            && !resolved.Equals(r200,StringComparison.OrdinalIgnoreCase)
-           && !resolved.Equals(r201,StringComparison.OrdinalIgnoreCase))
+           && !resolved.Equals(r201,StringComparison.OrdinalIgnoreCase)
+           && !resolved.Equals(r209,StringComparison.OrdinalIgnoreCase))
             return 9;
         if(!Inside(packageRoot,resolved)
            || !Inside(arguments[2],resolved)
            || !Inside(arguments[3],resolved))
             return 9;
         if(relaunchAck is not null &&
-           (!resolved.Equals(r198,StringComparison.OrdinalIgnoreCase)
+           ((!resolved.Equals(r198,StringComparison.OrdinalIgnoreCase)
+             && !resolved.Equals(r209,StringComparison.OrdinalIgnoreCase))
             || !Inside(relaunchAck,resolved)
             || File.Exists(relaunchAck)))
             return 9;
@@ -195,7 +198,9 @@ public static class SelfUpdater
                     };
                     if(relaunchAck is not null)
                     {
-                        psi.ArgumentList.Add("--r198-disposable-relaunch-ack");
+                        psi.ArgumentList.Add(relaunchAck.Contains(
+                            "r209-disposable-updater",StringComparison.OrdinalIgnoreCase)
+                            ?"--r209-disposable-relaunch-ack":"--r198-disposable-relaunch-ack");
                         psi.ArgumentList.Add(relaunchAck);
                     }
                     using var next=Process.Start(psi)

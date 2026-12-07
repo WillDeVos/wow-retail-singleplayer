@@ -1548,7 +1548,7 @@ public partial class MainWindow : Window
         if(!LauncherRuntimeChannel.AllowInPlaceUpdate)
         {
             ShowLauncherNotice(
-                "This RP6 QA launcher uses its own settings folder and will never overwrite your installed v0.2.9 launcher. New QA versions must be extracted alongside it.",
+                "This legacy isolated QA channel cannot run the standard launcher self-updater. Update your existing installed custom launcher using only its built-in Update button; do not extract replacement files manually.",
                 "RP6 portable QA: updates disabled",
                 MessageBoxButton.OK,MessageBoxImage.Information);
             return;
@@ -1576,8 +1576,11 @@ public partial class MainWindow : Window
                 $"Installed launcher: {LauncherConstants.AppVersion}\n"
                 +$"Available verified update: {update.Release.Tag}\n\n"
                 +"Download and SHA-256 verify the new Windows launcher, then install it?\n"
-                +"Your existing launcher will remain available for rollback. The original retail installation, "
-                +"preserved clients and server data will not be modified.",
+                +"Only the installed custom launcher EXE at its EXISTING Windows path will be replaced; "
+                +"the previous original EXE is retained for verified rollback.\n"
+                +"Apollo/Sunshine registrations and services remain unchanged, preserving their launcher path. "
+                +"The streamed launcher view may briefly restart.\n"
+                +"Original retail clients, C:/F vaults and DELL data remain unchanged.",
                 "Update native launcher",MessageBoxButton.YesNo,MessageBoxImage.Question);
             if(answer!=MessageBoxResult.Yes)
             {
@@ -1596,7 +1599,7 @@ public partial class MainWindow : Window
                 update.Asset,update.Release.Tag,progress,CancellationToken.None);
             _stagedFile=downloaded;
             _stagedAsset=update.Asset;
-            DownloadsLog.Text="Verified update staged. Replacing only this launcher and restarting…";
+            DownloadsLog.Text="SHA-256 verified. Updating this existing launcher in place; Apollo/Sunshine registrations unchanged. Preserving the previous EXE and restarting…";
             SelfUpdater.Begin(downloaded,update.Asset.Sha256!);
         }
         catch(Exception ex) { Fail("Native launcher update refused",ex); }
