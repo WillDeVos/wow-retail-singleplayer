@@ -58,8 +58,9 @@ public partial class App : Application
             ShutdownMode=ShutdownMode.OnExplicitShutdown;
             try
             {
-                var temp=System.IO.Path.GetFullPath(Environment.GetEnvironmentVariable("RUNNER_TEMP")
-                    ??throw new InvalidOperationException("Hosted runner path missing."));
+                var temp=System.IO.Path.TrimEndingDirectorySeparator(System.IO.Path.GetFullPath(
+                    Environment.GetEnvironmentVariable("RUNNER_TEMP")
+                    ??throw new InvalidOperationException("Hosted runner path missing.")));
                 var output=System.IO.Path.GetFullPath(e.Args[1]);
                 if(Environment.GetEnvironmentVariable("GITHUB_ACTIONS")!="true"
                     || !output.StartsWith(temp+System.IO.Path.DirectorySeparatorChar,
@@ -79,7 +80,8 @@ public partial class App : Application
                     var output=System.IO.Path.GetFullPath(e.Args[1]);
                     if(Environment.GetEnvironmentVariable("GITHUB_ACTIONS")=="true"
                         && !string.IsNullOrWhiteSpace(temp)
-                        && output.StartsWith(System.IO.Path.GetFullPath(temp)
+                        && output.StartsWith(System.IO.Path.TrimEndingDirectorySeparator(
+                            System.IO.Path.GetFullPath(temp))
                             +System.IO.Path.DirectorySeparatorChar,
                             StringComparison.OrdinalIgnoreCase)
                         && !System.IO.File.Exists(output))
@@ -91,6 +93,7 @@ public partial class App : Application
                             }));
                 }
                 catch(Exception){}
+                Console.Error.WriteLine("R201_WPF_QA_FAILURE "+ex.GetType().Name+": "+ex.Message);
                 Shutdown(2);
             }
             return;
