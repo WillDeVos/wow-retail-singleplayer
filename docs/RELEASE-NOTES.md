@@ -1,6 +1,6 @@
 ## December 7, 2026 — R198 draft: safe player-account failure guidance
 
-The Players workspace now shows fixed diagnostic codes and useful next steps for failed read-only account listing, account creation, and password reset. Raw exception text and sensitive connection details are withheld from the account log, launcher status, and warning dialog. Synthetic C# cases and an original WPF visible-message probe are defined; hosted validation is pending. No live account request occurred.
+The Players workspace now shows fixed diagnostic codes and useful next steps for failed read-only account listing, account creation, and password reset, distinguishing returned service errors from connection failures. Raw exception text and sensitive connection details are withheld from the account log, launcher status, and warning dialog. Synthetic C# cases and an original WPF visible-message probe are defined; hosted validation is pending. No live account request occurred.
 
 ## December 7, 2026 — R197 draft: show read-only account review expiry
 
