@@ -7,8 +7,8 @@ def read(p):return (ROOT/p).read_text(encoding="utf-8-sig")
 
 class R198OriginalNative(unittest.TestCase):
  def test_original_version_source_only(self):
-  self.assertIn("<Version>0.3.8</Version>",read("native-launcher/WoWRetailLauncher.csproj"))
-  self.assertIn('0.3.8-native-preview',read("native-launcher/Models/LauncherModels.cs"))
+  self.assertIn("<Version>0.3.9</Version>",read("native-launcher/WoWRetailLauncher.csproj"))
+  self.assertIn('0.3.9-native-preview',read("native-launcher/Models/LauncherModels.cs"))
  def test_original_wpf_guided_next_focus_accessible(self):
   tree=ET.fromstring(read("native-launcher/MainWindow.xaml"))
   found=[n for n in tree.iter() if n.attrib.get("Name")=="PlayerNextRequiredField"]

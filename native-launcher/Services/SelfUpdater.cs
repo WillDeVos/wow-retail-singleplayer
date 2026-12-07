@@ -99,10 +99,12 @@ public static class SelfUpdater
         var allowed=Path.GetFullPath(Path.Combine(runnerTemp,"r197-disposable-updater"));
         var r198=Path.GetFullPath(Path.Combine(runnerTemp,"r198-disposable-updater"));
         var r199=Path.GetFullPath(Path.Combine(runnerTemp,"r199-disposable-updater"));
+        var r200=Path.GetFullPath(Path.Combine(runnerTemp,"r200-disposable-updater"));
         var resolved=Path.GetFullPath(sandboxRoot);
         if(!resolved.Equals(allowed,StringComparison.OrdinalIgnoreCase)
            && !resolved.Equals(r198,StringComparison.OrdinalIgnoreCase)
-           && !resolved.Equals(r199,StringComparison.OrdinalIgnoreCase))
+           && !resolved.Equals(r199,StringComparison.OrdinalIgnoreCase)
+           && !resolved.Equals(r200,StringComparison.OrdinalIgnoreCase))
             return 9;
         if(!Inside(packageRoot,resolved)
            || !Inside(arguments[2],resolved)
@@ -114,9 +116,13 @@ public static class SelfUpdater
             || File.Exists(relaunchAck)))
             return 9;
         if(pauseMarker is not null &&
-          (!resolved.Equals(r199,StringComparison.OrdinalIgnoreCase)
+          ((!resolved.Equals(r199,StringComparison.OrdinalIgnoreCase)
+            && !resolved.Equals(r200,StringComparison.OrdinalIgnoreCase))
            || !Inside(pauseMarker,resolved)
-           || !new[]{"after-backup","after-partial-copy"}.Contains(pausePhase)
+           || !new[]{"after-backup","after-partial-copy",
+                "after-receipt","after-verified-copy"}.Contains(pausePhase)
+           || (resolved.Equals(r200,StringComparison.OrdinalIgnoreCase)
+                != new[]{"after-receipt","after-verified-copy"}.Contains(pausePhase))
            || File.Exists(pauseMarker)))
             return 9;
         return ApplyCore(arguments,packageRoot,relaunch:relaunchAck is not null,
@@ -158,6 +164,7 @@ public static class SelfUpdater
             // Flush the original EXE digest and update intent BEFORE rename.
             journal=NativeUpdateRecovery.Prepare(dest,backup,oldSha,
                 arguments[4],Environment.ProcessPath!);
+            PauseForCrashAcceptance(pauseMarker,pausePhase,"after-receipt",dest);
             File.Move(dest,backup);
             PauseForCrashAcceptance(pauseMarker,pausePhase,"after-backup",dest);
             try
@@ -168,6 +175,7 @@ public static class SelfUpdater
                 if(failAfterCopy)throw new IOException("Synthetic interrupted update copy.");
                 if (!Sha(dest).Equals(arguments[4],StringComparison.OrdinalIgnoreCase))
                     throw new InvalidOperationException("Installed update hash mismatch.");
+                PauseForCrashAcceptance(pauseMarker,pausePhase,"after-verified-copy",dest);
                 if(relaunch)
                 {
                     var psi=new ProcessStartInfo(dest)

@@ -38,7 +38,34 @@ public partial class App : Application
             catch(Exception){Shutdown(7);}
             return;
         }
-        if(e.Args.Length==2 && e.Args[0]=="--r199-abrupt-update-worker")
+        if(e.Args.Length==2 && e.Args[0]=="--r200-abrupt-update-worker")
+        {
+            ShutdownMode=ShutdownMode.OnExplicitShutdown;
+            try { Shutdown(LauncherR200BoundaryProbe.RunWorker(e.Args[1])); }
+            catch(Exception){Shutdown(9);}
+            return;
+        }
+        if(e.Args.Length==2 && e.Args[0]=="--r200-boundary-report")
+        {
+            ShutdownMode=ShutdownMode.OnExplicitShutdown;
+            try
+            {
+                var temp=Environment.GetEnvironmentVariable("RUNNER_TEMP");
+                var output=System.IO.Path.GetFullPath(e.Args[1]);
+                if(Environment.GetEnvironmentVariable("GITHUB_ACTIONS")!="true"
+                   || string.IsNullOrWhiteSpace(temp)
+                   || !output.StartsWith(System.IO.Path.GetFullPath(temp)
+                        +System.IO.Path.DirectorySeparatorChar,StringComparison.OrdinalIgnoreCase)
+                   || System.IO.File.Exists(output))
+                    throw new InvalidOperationException("Not a hosted original native WPF QA output.");
+                var result=LauncherR200BoundaryProbe.Run();
+                System.IO.File.WriteAllText(output,
+                    System.Text.Json.JsonSerializer.Serialize(result));
+                Shutdown(result.Passed?0:1);
+            }
+            catch(Exception){Shutdown(2);}
+            return;
+        }        if(e.Args.Length==2 && e.Args[0]=="--r199-abrupt-update-worker")
         {
             ShutdownMode=ShutdownMode.OnExplicitShutdown;
             try { Shutdown(LauncherR199AbruptUpdateProbe.RunWorker(e.Args[1])); }

@@ -260,6 +260,12 @@
                        TextWrapping="Wrap" Margin="0,4,0,9"
                        AutomationProperties.LiveSetting="Polite"
                        AutomationProperties.Name="Read only interrupted native launcher update recovery guidance" />
+            <Button Name="NativeRecoveryCopyInstructions" Visibility="Collapsed"
+                    MinHeight="44" MinWidth="250" HorizontalAlignment="Left"
+                    Content="Copy verified recovery instructions"
+                    Style="{StaticResource QuietAction}"
+                    Click="CopyNativeRecoveryInstructions"
+                    AutomationProperties.Name="Copy verified native update recovery instructions without executing them" />
             <ComboBox Name="ReleaseSelector" SelectionChanged="FilterReleases" Margin="0,8"
                 AutomationProperties.Name="Choose a published release">
               <ComboBox.ItemTemplate>
@@ -318,6 +324,11 @@
                 <Grid.ColumnDefinitions><ColumnDefinition Width="1.2*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                 <TextBlock Name="WizardStepLabel" Grid.Column="0" Foreground="{StaticResource Gold}" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap" Text="Step 1 of 4 — Server details" />
                 <TextBlock Name="WizardStepDescription" Grid.Column="1" Foreground="{StaticResource Secondary}" FontSize="12" HorizontalAlignment="Right" MaxWidth="440" TextWrapping="Wrap" TextAlignment="Right" Text="Server configuration" />
+                <Button Name="ServerReturnToPlayers" Grid.Column="1" Content="Return to Players"
+                        Visibility="Collapsed" HorizontalAlignment="Right" MinHeight="44" MinWidth="185"
+                        Click="ReturnFromServerReviewToPlayers"
+                        Style="{StaticResource QuietAction}"
+                        AutomationProperties.Name="Return to player administration without network actions" />
               </Grid>
               <ProgressBar Name="WizardProgress" Height="5" Margin="0,6,0,0" Maximum="6" Value="1" Foreground="{StaticResource Gold}" />
             </StackPanel>
@@ -599,11 +610,18 @@
                     MinHeight="44" MinWidth="250"
                     Style="{StaticResource QuietAction}"
                     ToolTip="Focus the next incomplete account field, never execute a command"
-                    AutomationProperties.Name="Focus next required player field without server action" />            <Button Name="PlayerJumpToActions" Content="Go to player fields"
-                    Click="JumpToPlayerDetails" Style="{StaticResource QuietAction}"
-                    HorizontalAlignment="Left"
-                    ToolTip="Move to player username, password and account actions; no server request."
-                    AutomationProperties.Name="Jump to player account fields without running a command"/>
+                    AutomationProperties.Name="Focus next required player field without server action" />            <WrapPanel Orientation="Horizontal" Margin="0,3,0,6">
+              <Button Name="PlayerJumpToActions" Content="Go to player fields"
+                      Click="JumpToPlayerDetails" Style="{StaticResource QuietAction}"
+                      HorizontalAlignment="Left" MinHeight="44" Margin="0,0,10,0"
+                      ToolTip="Move to player username, password and account actions; no server request."
+                      AutomationProperties.Name="Jump to player account fields without running a command"/>
+              <Button Name="PlayerReviewServer" Content="Review server setup" MinHeight="44"
+                      MinWidth="205" HorizontalAlignment="Left" Click="ReviewServerFromPlayers"
+                      Style="{StaticResource QuietAction}"
+                      ToolTip="Open server details without contacting or changing the server"
+                      AutomationProperties.Name="Review server details and return to player accounts without contacting server" />
+            </WrapPanel>
             <TextBlock Text="SOAP administrator username" />
             <TextBox Name="SoapUsername" HorizontalAlignment="Stretch" TextChanged="PlayerCredentialsChanged" AutomationProperties.Name="Restricted SOAP administrator username" />
             <TextBlock Text="SOAP administrator password" />

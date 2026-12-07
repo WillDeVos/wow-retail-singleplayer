@@ -341,6 +341,11 @@ public partial class MainWindow
             if(_fingerprintPanelOpen){SetWizardStep(1);return;}
             if(_advancedServerOpen){ToggleServerAdvanced(this,new RoutedEventArgs());return;}
             if(_wizardStep>0){WizardBack(this,new RoutedEventArgs());return;}
+            if(_reviewingServerFromPlayers)
+            {
+                ReturnFromServerReviewToPlayers(this,new RoutedEventArgs());
+                return;
+            }
         }
         if(_workspaceBackStack.Count==0)
         {

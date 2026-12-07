@@ -13,7 +13,12 @@ public static class LauncherR198PlayerTaskFlowProbe
         bool ValidFieldsFocusReadOnlyAction,bool BusyDisablesNavigation,
         bool OriginalPasswordsInMemoryOnly,bool NoAccountCommand,
         bool CorrectWorkspace,bool GuidedTouchTargetMeets44Dip,
-        bool GuidedButtonInsideOriginalViewport);
+        bool GuidedButtonInsideOriginalViewport,
+        bool ReviewServerByControllerAWithoutNetwork,
+        bool ServerReviewReturnByControllerB,
+        bool TouchReturnToPlayers,
+        bool CredentialsSurvivedRoundTrip,
+        bool ReviewServerTouchTargetInsideFirstViewport);
     public sealed record Report(bool Passed,bool SyntheticOnly,
         bool PhysicalRp6Accepted,bool LiveServerOrPlayerModified,
         IReadOnlyList<Scenario> Scenarios);
@@ -51,6 +56,17 @@ public static class LauncherR198PlayerTaskFlowProbe
                         owner.WorkbenchRoot.RenderSize.Width+2
                     && btnLocation.Y+button.ActualHeight<=
                         owner.WorkbenchRoot.RenderSize.Height+2;
+                var reviewButton=owner.PlayerReviewServer;
+                var reviewPos=reviewButton.TransformToAncestor(owner.WorkbenchRoot)
+                    .Transform(new Point(0,0));
+                var reviewOnscreen=reviewButton.IsVisible
+                    &&reviewButton.ActualWidth>=205
+                    &&reviewButton.ActualHeight>=44
+                    &&reviewPos.X>=0 &&reviewPos.Y>=0
+                    &&reviewPos.X+reviewButton.ActualWidth<=
+                        owner.WorkbenchRoot.RenderSize.Width+2
+                    &&reviewPos.Y+reviewButton.ActualHeight<=
+                        owner.WorkbenchRoot.RenderSize.Height+2;
                 bool FocusExpected(string target)
                 {
                     owner.RefreshPlayerForQa();
@@ -74,6 +90,38 @@ public static class LauncherR198PlayerTaskFlowProbe
                 var busy=!owner.PlayerNextRequiredField.IsEnabled
                     && owner.PlayerNextCueTargetForQa=="";
                 owner.SetPlayerBusyForQa(false);
+                var beforeName=owner.SoapUsername.Text;
+                var beforePasswordLength=owner.SoapPassword.Password.Length;
+                // Real WPF controller A opens the original server wizard for
+                // read-only review; B returns without forgetting credentials.
+                owner.SetControllerFocusForQa(owner.PlayerReviewServer);
+                owner.ControllerActionForQa(LauncherPadAction.Activate);
+                owner.Dispatcher.Invoke(new Action(()=>{}),DispatcherPriority.ApplicationIdle);
+                var controllerReview=owner.MainTabs.SelectedItem==owner.ServersTab
+                    && owner.IsServerReviewFromPlayersForQa
+                    && owner.ServerReturnToPlayers.IsVisible
+                    && owner.ServerHost.IsVisible;
+                owner.ControllerActionForQa(LauncherPadAction.Back);
+                owner.Dispatcher.Invoke(new Action(()=>{}),DispatcherPriority.ApplicationIdle);
+                var backByB=owner.MainTabs.SelectedItem==owner.AccountsTab
+                    && !owner.IsServerReviewFromPlayersForQa
+                    && owner.PlayerNextRequiredField.IsVisible
+                    // The server tab is now INACTIVE. IsVisible is therefore
+                    // false by WPF design; assert the preserved intended
+                    // Visibility state, not the inactive tab's rendered state.
+                    && owner.WizardStepDescription.Visibility==Visibility.Visible
+                    && owner.ServerReturnToPlayers.Visibility==Visibility.Collapsed;
+                owner.PlayerReviewServer.RaiseEvent(new RoutedEventArgs(
+                    System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+                owner.Dispatcher.Invoke(new Action(()=>{}),DispatcherPriority.ApplicationIdle);
+                owner.ServerReturnToPlayers.RaiseEvent(new RoutedEventArgs(
+                    System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+                owner.Dispatcher.Invoke(new Action(()=>{}),DispatcherPriority.ApplicationIdle);
+                var touchReturn=owner.MainTabs.SelectedItem==owner.AccountsTab
+                    && !owner.ServerReturnToPlayers.IsVisible;
+                var credentialsPreserved=owner.SoapUsername.Text==beforeName
+                    && owner.SoapPassword.Password.Length==beforePasswordLength
+                    && owner.PlayerUsername.Text=="synthetic_hero";
                 var noCommand=owner.AccountsLog.Text==log;
                 owner.SoapPassword.Clear();
                 owner.PlayerPassword.Clear();
@@ -82,7 +130,8 @@ public static class LauncherR198PlayerTaskFlowProbe
                     owner.SoapPassword.Password.Length==0
                         && owner.PlayerPassword.Password.Length==0,
                     noCommand,owner.MainTabs.SelectedItem==owner.AccountsTab,
-                    touchTarget,buttonOnscreen));
+                    touchTarget,buttonOnscreen,controllerReview,backByB,
+                    touchReturn,credentialsPreserved,reviewOnscreen));
             }
             finally{owner.Close();}
         }
@@ -93,6 +142,11 @@ public static class LauncherR198PlayerTaskFlowProbe
             &&x.ValidFieldsFocusReadOnlyAction&&x.BusyDisablesNavigation
             &&x.OriginalPasswordsInMemoryOnly&&x.NoAccountCommand
             &&x.CorrectWorkspace&&x.GuidedTouchTargetMeets44Dip
-            &&x.GuidedButtonInsideOriginalViewport),true,false,false,cases);
+            &&x.GuidedButtonInsideOriginalViewport
+            &&x.ReviewServerByControllerAWithoutNetwork
+            &&x.ServerReviewReturnByControllerB
+            &&x.TouchReturnToPlayers
+            &&x.CredentialsSurvivedRoundTrip
+            &&x.ReviewServerTouchTargetInsideFirstViewport),true,false,false,cases);
     }
 }

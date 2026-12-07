@@ -118,6 +118,58 @@ public static class NativeUpdateRecovery
             "Recovery receipt could not be verified. No changes were made."); }
     }
 
+    public sealed record OwnerInstructions(string State,bool CanCopy,
+        string Guidance,string Command);
+
+    // Non-destructive manual recovery instructions. The command is made
+    // available ONLY when the original staged helper is present, in the
+    // private updater tree, and its own bytes match the OLD executable.
+    // No password, SSH, SOAP or private server settings are read.
+    public static OwnerInstructions DescribeOwnerAction(string journal)
+    {
+        var review=Inspect(journal);
+        if(review.State=="none")
+            return new("none",false,"No pending native update recovery.","");
+        // Even a safe fully committed/prepared transaction retains its
+        // receipt after a killed helper: allow a verified manual FINALIZE
+        // command, which only clears the receipt and never replaces an EXE.
+        var finalizable=review.State is "complete" or "restored" or "prepared";
+        if(!review.CanRecover && !finalizable)
+            return new(review.State,false,review.Guidance+
+                " Keep the previous executable and the receipt for manual review.","");
+        try
+        {
+            var r=Read(journal);
+            var path=Path.GetFullPath(r.HelperPath);
+            var allowed=Path.GetFullPath(Path.Combine(LocalSettings.Home,"updater"))
+                +Path.DirectorySeparatorChar;
+            if(!path.StartsWith(allowed,StringComparison.OrdinalIgnoreCase)
+                || !Path.GetFileName(path).Equals("WoWRS-update-helper.exe",
+                    StringComparison.OrdinalIgnoreCase)
+                || !File.Exists(path)
+                || !Digest(path).Equals(r.PreviousSha256,
+                    StringComparison.OrdinalIgnoreCase))
+                return new("refused",false,
+                    "Original staged update helper is unavailable or unverified. Keep the receipt and backup; do not run a replacement helper.","");
+            // PowerShell single-quoted arguments are escaped safely; Windows
+            // paths cannot contain single quote? They can, so double them.
+            static string Literal(string value)=>"'"+value.Replace("'","''")+"'";
+            var cmd="& "+Literal(path)+" --recover-native-update "
+                +Literal(Path.GetFullPath(journal));
+            var instruction=finalizable
+                ? " Your installed EXE is already checksum-valid; the command will ONLY finalize and remove the verified pending receipt, not restore or replace an executable."
+                : " The command verifies the old SHA-256 and quarantines any incomplete new executable before restoring the original.";
+            return new(review.State,true,review.Guidance+
+                " On your own Windows computer, close the launcher. Open PowerShell as your normal user. Run the copied command ONLY if you explicitly approve this action."
+                + instruction+" Start the launcher afterward.",cmd);
+        }
+        catch(Exception)
+        {
+            return new("refused",false,
+                "Recovery instructions cannot verify the preserved helper. Do not run any command.","");
+        }
+    }
+
     public static string Recover(string journal,string expectedHelper,
         bool isolatedQa=false)
     {
@@ -135,10 +187,14 @@ public static class NativeUpdateRecovery
             if(Environment.GetEnvironmentVariable("GITHUB_ACTIONS")!="true"
                 || string.IsNullOrWhiteSpace(runner))
                 return "refused";
-            var root=Path.GetFullPath(Path.Combine(runner,"r199-disposable-updater"))
+            var root199=Path.GetFullPath(Path.Combine(runner,"r199-disposable-updater"))
                 +Path.DirectorySeparatorChar;
-            if(!Path.GetFullPath(journal).StartsWith(root,StringComparison.OrdinalIgnoreCase)
-               || !helper.StartsWith(root,StringComparison.OrdinalIgnoreCase))
+            var root200=Path.GetFullPath(Path.Combine(runner,"r200-disposable-updater"))
+                +Path.DirectorySeparatorChar;
+            if(!(Path.GetFullPath(journal).StartsWith(root199,StringComparison.OrdinalIgnoreCase)
+                 && helper.StartsWith(root199,StringComparison.OrdinalIgnoreCase))
+               && !(Path.GetFullPath(journal).StartsWith(root200,StringComparison.OrdinalIgnoreCase)
+                 && helper.StartsWith(root200,StringComparison.OrdinalIgnoreCase)))
                 return "refused";
         }
         else
