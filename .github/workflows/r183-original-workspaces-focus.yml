@@ -1,6 +1,7 @@
 name: R183 original WPF compact workspaces focus and provider identity
 
 on:
+  workflow_dispatch:
   pull_request:
     paths:
       - 'native-launcher/**'

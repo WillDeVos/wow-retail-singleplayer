@@ -1,6 +1,7 @@
 name: R168 independent launcher next-step policy QA
 
 on:
+  workflow_dispatch:
   pull_request:
     paths:
       - 'native-launcher/MainWindow.xaml.cs'

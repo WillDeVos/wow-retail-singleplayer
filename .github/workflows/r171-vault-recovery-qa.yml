@@ -1,6 +1,7 @@
 name: R171 accessible multi-version vault recovery
 
 on:
+  workflow_dispatch:
   pull_request:
     paths:
       - 'native-launcher/MainWindow.xaml'

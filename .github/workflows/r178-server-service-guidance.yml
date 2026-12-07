@@ -1,6 +1,7 @@
 name: R178 native status-first server service controls
 
 on:
+  workflow_dispatch:
   pull_request:
     paths:
       - 'native-launcher/MainWindow.xaml'

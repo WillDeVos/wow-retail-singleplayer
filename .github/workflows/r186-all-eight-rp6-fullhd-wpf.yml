@@ -1,6 +1,7 @@
 name: R186 original WPF eight RP6 full-HD workspaces and locale-safe wizard
 
 on:
+  workflow_dispatch:
   pull_request:
     paths:
       - 'native-launcher/**'

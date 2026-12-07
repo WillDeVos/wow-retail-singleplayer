@@ -1,6 +1,7 @@
 name: R187 original WPF dynamic full-HD eight-workspace focus and resize
 
 on:
+  workflow_dispatch:
   pull_request:
     paths:
       - 'native-launcher/**'

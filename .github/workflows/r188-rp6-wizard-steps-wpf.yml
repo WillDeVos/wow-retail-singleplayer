@@ -1,6 +1,7 @@
 name: R188 original WPF RP6 wizard step switch and gamepad A B focus
 
 on:
+  workflow_dispatch:
   pull_request:
     paths:
       - 'native-launcher/**'

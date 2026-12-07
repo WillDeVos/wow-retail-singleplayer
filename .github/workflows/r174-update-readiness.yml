@@ -1,6 +1,7 @@
 name: R174 native verified update and rollback readiness
 
 on:
+  workflow_dispatch:
   pull_request:
     paths:
       - 'native-launcher/MainWindow.xaml'
