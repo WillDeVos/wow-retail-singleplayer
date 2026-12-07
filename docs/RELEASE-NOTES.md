@@ -1,3 +1,7 @@
+## December 7, 2026 — R209 safe All Tasks focus fallback (draft; validation pending)
+
+When a previously focused control is no longer available, task navigation now returns focus to the first visible and enabled control in the selected workspace. Escape/gamepad Back keep their immediate focus return. Synthetic native WPF acceptance at simulated 100/125/150% density is pending. No owner systems, client, server, accounts or compatibility paths are involved.
+
 ## December 7, 2026 — R207 All Tasks focus restoration
 
 Selecting a task for the already-open workspace now closes the All Tasks overlay and restores the last safe keyboard/controller focus after WPF lays out the selected view. Gamepad Back and Escape retain their immediate focus return. The original Windows .NET 10/WPF build and synthetic probe passed at simulated 100/125/150% density; all 20 applicable hosted PR workflows passed on source SHA `3d39eef992cd8b0366257323347dfeb3ddd9f44d` (push run `47820616920` also passed). This is hosted synthetic validation, not physical-device acceptance. No client, server, account, installation or compatibility operation was performed.
