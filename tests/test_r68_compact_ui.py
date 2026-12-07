@@ -47,7 +47,7 @@ class R68CompactUI(unittest.TestCase):
   self.assertIn("SetWizardStep(5)",CODE)
   self.assertIn("CheckWizardStagingAsync",CODE)
   self.assertIn("SkipServerInspection",CODE)
-  self.assertIn("Finish server preparation",CODE)
+  self.assertIn("Save SSH connection and finish",CODE)
   self.assertIn("WizardScanFailureActions.Visibility=Visibility.Visible",CODE)
   self.assertIn("WizardNextButton.Visibility=Visibility.Collapsed",CODE)
   self.assertIn("if(!_serverSessionVerified)",CODE)
@@ -76,10 +76,13 @@ class R68CompactUI(unittest.TestCase):
      tab.get("Header"))
   # R181 adds an explicit touch keyboard and selected read-only apps.json
   # inspection; existing eight-panel no-page-scroll constraint remains; one bounded server wizard scroller is permitted.
-  # Three deliberate first-party actions were added after R181:
-  # streaming registration, streaming host restart, and RP6 readability.
-  # Keep the original eight page surfaces / no-page-scrollbar rule.
-  self.assertLessEqual(UI.count("<Button"),91)
+  # R207 adds only three contextual task controls, all attached to existing
+  # eight workspaces. They are never a ninth page or an always-visible
+  # quick-action strip: guided Linux releases and custom SSH discovery start
+  # collapsed and require deliberate user navigation.
+  self.assertLessEqual(UI.count("<Button"),94)
+  self.assertEqual(named("StackPanel","ServerReleaseContextPanel").get("Visibility"),"Collapsed")
+  self.assertEqual(named("StackPanel","WizardCustomInstallPanel").get("Visibility"),"Collapsed")
   for required in ("RegisterStreamingButton","RestartStreamingHostButton","Rp6ReadabilityButton","OverviewServerShortcut","OverviewPlayersShortcut","PlayerJumpToActions","PlayerReturnToAdmin"):
    self.assertIsNotNone(named("Button",required))
   self.assertIn('Name="TouchKeyboardButton"',UI)

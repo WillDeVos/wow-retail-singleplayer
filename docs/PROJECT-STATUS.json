@@ -1,6 +1,22 @@
 {
   "schema": 1,
-  "as_of_date": "2026-12-06",
+  "as_of_date": "2026-12-07",
+  "r207_linux_setup": {
+    "source_only": true,
+    "custom_directory_discovery": "read-only opt-in, no live contact",
+    "original_client_requested": "12.1.7.71240",
+    "server_compatibility_verified": false,
+    "owner_launcher_installed": false,
+    "physical_rp6_acceptance": false,
+    "engineering_sha": "38e1d7e3444413c9a785c64faeacaf588ad4735a",
+    "source_workflows_green": 20,
+    "original_native_wpf_dpi_scenarios_green": 3,
+    "python_source_tests": 196,
+    "original_fullhd_screenshots_source_verified": 10,
+    "live_owner_server_contact": false,
+    "pr_number": 85,
+    "pr_draft_unmerged": true
+  },
   "priority_order": [
     "native-launcher-usability",
     "client-copy-and-update-recovery",

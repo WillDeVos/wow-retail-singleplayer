@@ -342,6 +342,11 @@ public partial class MainWindow
 
     private void HandleControllerBack()
     {
+        if(MainTabs.SelectedItem==ReleasesTab && _serverReleaseContext)
+        {
+            ReturnFromServerReleases(this,new RoutedEventArgs());
+            return;
+        }
         if(AllTasksOverlay.Visibility==Visibility.Visible)
         {
             CloseTaskHub(this,new RoutedEventArgs());

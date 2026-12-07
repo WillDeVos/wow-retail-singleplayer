@@ -22,6 +22,11 @@ public partial class MainWindow : Window
     private CancellationTokenSource? _copyCancellation;
     private IReadOnlyList<ProjectRelease> _releases = Array.Empty<ProjectRelease>();
     private bool _releaseMetadataFresh;
+    private bool _serverReleaseContext;
+    private int _serverReleaseReturnStep=5;
+    private ServerCustomInstallProbe.Finding? _customInstallFinding;
+    private bool _customInstallBusy;
+    private long _customInstallEpoch;
     private string? _stagedFile;
     private ReleaseAsset? _stagedAsset;
     private string? _stagedReleaseTag;
@@ -137,6 +142,7 @@ public partial class MainWindow : Window
                 OpenSshConsole(sender,e);
                 return;
             }
+            if(target==2)ResetServerReleaseContext(); // Explicit general Downloads navigation
             MainTabs.SelectedIndex=target;
         }
     }
@@ -1116,7 +1122,59 @@ public partial class MainWindow : Window
     }
 
     private void OpenClient(object sender,RoutedEventArgs e) => MainTabs.SelectedItem=ClientTab;
-    private void OpenReleases(object sender,RoutedEventArgs e) => MainTabs.SelectedItem=ReleasesTab;
+    private void OpenReleases(object sender,RoutedEventArgs e)
+    {
+        ResetServerReleaseContext();
+        MainTabs.SelectedItem=ReleasesTab;
+    }
+
+    private void OpenLinuxServerReleases(object sender,RoutedEventArgs e)
+    {
+        _serverReleaseReturnStep=_wizardStep;
+        _serverReleaseContext=true;
+        DownloadPlatform.SelectedIndex=1; // Linux even when generic Downloads was Windows
+        DownloadPlatform.IsEnabled=false;
+        ReleaseSelector.Visibility=Visibility.Collapsed;
+        ServerReleaseContextPanel.Visibility=Visibility.Visible;
+        MainTabs.SelectedItem=ReleasesTab;
+        FilterReleaseAssets();
+        Status("Linux server packages only. No verified 71240 compatibility; nothing will be installed.");
+    }
+
+    private void ResetServerReleaseContext()
+    {
+        if(!_serverReleaseContext)return;
+        _serverReleaseContext=false;
+        DownloadPlatform.IsEnabled=true;
+        ReleaseSelector.Visibility=Visibility.Visible;
+        ServerReleaseContextPanel.Visibility=Visibility.Collapsed;
+        FilterReleaseAssets();
+    }
+
+    private void ReturnFromServerReleases(object sender,RoutedEventArgs e)
+    {
+        if(!_serverReleaseContext)return;
+        var step=_serverReleaseReturnStep;
+        ResetServerReleaseContext();
+        // The special-purpose page is not another server-wizard step. The
+        // B/Alt+Left path must not navigate to a stale Downloads/Players page.
+        if(_workspaceBackStack.Count>0 &&
+            _workspaceBackStack.Peek()==MainTabs.Items.IndexOf(ServersTab))
+            _workspaceBackStack.Pop();
+        _navigatingBack=true;
+        try{MainTabs.SelectedItem=ServersTab;}
+        finally{_navigatingBack=false;}
+        SetWizardStep(step);
+        Dispatcher.BeginInvoke(new Action(()=>
+        {
+            if(MainTabs.SelectedItem==ServersTab && _wizardStep==step)
+                FocusAndReveal(step==5?WizardViewReleasesButton:WizardCustomInstallPath);
+        }),System.Windows.Threading.DispatcherPriority.Loaded);
+    }
+
+    internal void OpenLinuxServerReleasesForQa()=>
+        OpenLinuxServerReleases(this,new RoutedEventArgs());
+    internal bool ServerReleaseContextForQa=>_serverReleaseContext;
     private void OpenServer(object sender,RoutedEventArgs e)
     {
         MainTabs.SelectedItem=ServersTab;
@@ -1276,6 +1334,8 @@ public partial class MainWindow : Window
     private void RevokeServerVerificationAfterIdentityEdit()
     {
         ++_serverVerificationEpoch; // Also invalidates any in-flight SSH check.
+        ++_customInstallEpoch; // A prior path result must not cross SSH identities.
+        _customInstallFinding=null;
         if(!_serverSessionVerified || CurrentServerMatchesVerifiedSession())return;
         _serverSessionVerified=false;
         _serverInspected=false;
@@ -1314,9 +1374,12 @@ public partial class MainWindow : Window
         if (AssetsList==null || ReleaseSelector==null || DownloadPlatform==null) return;
         var release=ReleaseSelector.SelectedItem as ProjectRelease;
         var platform=Platform(DownloadPlatform);
-        _assetFiltered=release?.Assets.Where(a=>platform=="All"
-            || a.Platform==platform || a.Platform=="Universal").ToArray()
-            ?? Array.Empty<ReleaseAsset>();
+        _assetFiltered=_serverReleaseContext
+            ?_releases.SelectMany(r=>r.Assets)
+                .Where(ServerLinuxReleasePolicy.IsLinux71240Candidate).ToArray()
+            :release?.Assets.Where(a=>platform=="All"
+                || a.Platform==platform || a.Platform=="Universal").ToArray()
+                ?? Array.Empty<ReleaseAsset>();
         _assetPage=0;
         DisplayAssetPage();
     }
@@ -1343,6 +1406,16 @@ public partial class MainWindow : Window
         if (ReleaseStageReadinessText is null || DownloadVerifiedAssetButton is null
             || ReleaseSelector is null || AssetsList is null || DownloadPlatform is null)
             return;
+        if(_serverReleaseContext)
+        {
+            var explanation=ServerLinuxReleasePolicy.GuidedPackageStatus(_assetFiltered.Length);
+            ServerReleaseContextText.Text=explanation+
+                " Save your verified SSH connection; do not download unrelated files.";
+            ReleaseStageReadinessText.Text=explanation;
+            ReleaseStageReadinessText.ToolTip="No source-attested client authentication proof.";
+            DownloadVerifiedAssetButton.IsEnabled=false;
+            return;
+        }
         var plan=ReleaseStagePolicy.Inspect(
             ReleaseSelector.SelectedItem as ProjectRelease,
             AssetsList.SelectedItem as ReleaseAsset,
@@ -1594,6 +1667,31 @@ public partial class MainWindow : Window
     }
 
     internal void SetWizardForQa(int step) => SetWizardStep(step);
+
+    // Hosted, synthetic-only fixtures: never send SSH, download a package or
+    // persist a server credential. Read-only path parsing is the real policy.
+    internal void SetSyntheticCustomInstallForQa(string flags)
+    {
+        _customInstallFinding=ServerCustomInstallProbe.Parse(flags);
+        WizardCustomInstallStatus.Text=_customInstallFinding.Summary();
+        UpdateWizardOutcome();
+    }
+    internal void SetSyntheticLinuxReleasesForQa()
+    {
+        const string tag="r207-synthetic";
+        var assets=new[]{
+            new ReleaseAsset("COPYING",12,"",null,"Other","Universal"),
+            new ReleaseAsset("launcher-win-x64.exe",300,"",null,"Launcher","Windows"),
+            new ReleaseAsset("server-runtime-ubuntu-71240.zip",1200,"",
+                new string('a',64),"Server","Linux")
+        };
+        _releases=new[]{new ProjectRelease(tag,"Synthetic source only",false,
+            DateTimeOffset.UtcNow,"",assets)};
+        _releaseMetadataFresh=true;
+        ReleaseSelector.ItemsSource=_releases;
+        ReleaseSelector.SelectedIndex=0;
+        FilterReleaseAssets();
+    }
     internal void OpenFingerprintForQa() => OpenFingerprintVerification(this,new RoutedEventArgs());
     internal void OpenAdvancedForQa() => ToggleServerAdvanced(this,new RoutedEventArgs());
 
@@ -1631,6 +1729,14 @@ public partial class MainWindow : Window
         WizardNextButton.IsEnabled=true;
         WizardScanFailureActions.Visibility=Visibility.Collapsed;
         WizardReconnectButton.Visibility=Visibility.Collapsed;
+        if(WizardCustomInstallPanel is not null)
+        {
+            WizardCustomInstallPanel.Visibility=_wizardStep==3 && _serverSessionVerified
+                && _serverInspected && Platform(ServerPlatform)=="Linux"
+                ?Visibility.Visible:Visibility.Collapsed;
+            WizardCustomInstallButton.IsEnabled=!_customInstallBusy && _serverSessionVerified
+                && Platform(ServerPlatform)=="Linux";
+        }
         WizardNextButton.Visibility=Visibility.Visible;
         if(_wizardStep==3)
         {
@@ -1674,7 +1780,7 @@ public partial class MainWindow : Window
         }
         else if(_wizardStep==5)
         {
-            WizardNextButton.Content="Finish server preparation";
+            WizardNextButton.Content="Save SSH connection and finish";
             WizardReadyHost.Text="SSH: authenticated server connection saved";
             WizardReadyScan.Text=_serverInspected
                 ? _serverInventory?.ManagedServiceDetected==true
@@ -1688,13 +1794,16 @@ public partial class MainWindow : Window
                     : _stagingCheckCompleted
                     ? "Private staging folder: not yet prepared"
                     : "Private staging folder: not checked";
-            ServerCompatibilityNotice.Text=
-                "Gameplay is NOT ready. Your saved client "+
-                (_selectedCopy?.Version??"not yet selected")+
-                " is not a verified match for TrinityCore "+
-                LauncherConstants.PinnedServerClientBuild+
-                ". This does not block preparing or managing the server.";
-            WizardReadyNext.Text="Your preparation can be saved now. No verified compatible Linux server package is published yet. When available, return to Downloads & updates to stage a matching server package safely.";
+            ServerCompatibilityNotice.Text=ServerLinuxReleasePolicy.ClientCompatibility(
+                _selectedCopy?.Version,LauncherConstants.PinnedServerClientBuild);
+            WizardReadyCustomStatus.Text=_customInstallFinding?.Summary()??
+                "TrinityCore installation in a custom directory: not checked. Standard inspection does NOT prove absence.";
+            WizardReadyCustomButton.Visibility=_serverSessionVerified
+                && Platform(ServerPlatform)=="Linux" && _serverInventory?.ManagedServiceDetected!=true
+                ?Visibility.Visible:Visibility.Collapsed;
+            WizardReadyNext.Text=_serverInventory?.ManagedServiceDetected==true
+                ?"SSH connection saved. Existing managed services were detected, but their build and login compatibility require independent verification. You may finish setup without downloading anything."
+                :"SSH connection saved. TrinityCore server software is NOT confirmed installed. You can finish now, inspect a custom folder read-only, or revisit later. No verified compatible 71240 Linux package is available.";
         }
         else
             WizardNextButton.Content=_wizardStep switch{
@@ -1934,8 +2043,8 @@ public partial class MainWindow : Window
                 SaveSettings();
                 RefreshSetupGuide();
                 MainTabs.SelectedItem=OverviewTab;
-                WizardFeedback.Text="Server preparation saved. Return later for compatible server packages.";
-                Status("Preparation saved. Gameplay waits for a verified matching server release.");
+                WizardFeedback.Text="Verified SSH connection saved. TrinityCore installation and gameplay compatibility remain separate.";
+                Status("SSH connection saved; server installation and 71240 login not confirmed.");
             }
         }
         catch(Exception ex)
@@ -1943,6 +2052,73 @@ public partial class MainWindow : Window
             WizardFeedback.Text=ex.Message;
             Status("Server setup: "+ex.Message);
         }
+    }
+
+    private void CustomInstallPathChanged(object sender,TextChangedEventArgs e)
+    {
+        ++_customInstallEpoch;
+        _customInstallFinding=null;
+        if(WizardCustomInstallStatus is null || WizardCustomInstallButton is null)return;
+        WizardCustomInstallStatus.Text="Path not checked. Inspect one absolute Linux directory read-only.";
+        var valid=ServerCustomInstallProbe.TryCommand(
+            WizardCustomInstallPath.Text,out _,out _);
+        WizardCustomInstallButton.IsEnabled=valid && _serverSessionVerified
+            && !_customInstallBusy && Platform(ServerPlatform)=="Linux";
+    }
+
+    private async void InspectCustomInstall(object sender,RoutedEventArgs e)
+    {
+        if(_customInstallBusy)return;
+        var path=WizardCustomInstallPath.Text.Trim();
+        if(!_serverSessionVerified || !CurrentServerMatchesVerifiedSession()
+           || Platform(ServerPlatform)!="Linux")
+        {
+            WizardCustomInstallStatus.Text="Reverify the same pinned SSH identity before a custom Linux check.";
+            return;
+        }
+        if(!ServerCustomInstallProbe.TryCommand(path,out var command,out var reason))
+        {
+            WizardCustomInstallStatus.Text=reason;
+            return;
+        }
+        var identityEpoch=_serverVerificationEpoch;
+        var pathEpoch=++_customInstallEpoch;
+        _customInstallBusy=true;
+        WizardCustomInstallStatus.Text="Checking only the specified directory, without sudo or writes...";
+        UpdateWizardOutcome();
+        try
+        {
+            var response=await _remote.CommandAsync(ReadRemoteProfile(),command,
+                CancellationToken.None);
+            // Do not display stale results after editing identity or path.
+            if(identityEpoch!=_serverVerificationEpoch || pathEpoch!=_customInstallEpoch
+               || !CurrentServerMatchesVerifiedSession()
+               || !string.Equals(path,WizardCustomInstallPath.Text.Trim(),
+                    StringComparison.Ordinal))return;
+            _customInstallFinding=ServerCustomInstallProbe.Parse(response);
+            WizardCustomInstallStatus.Text=_customInstallFinding.Summary();
+            WizardFeedback.Text="Custom Linux location inspected read-only. No install or service action.";
+        }
+        catch(Exception ex)
+        {
+            if(identityEpoch!=_serverVerificationEpoch || pathEpoch!=_customInstallEpoch)return;
+            var issue=SshFailureSummary.Describe(ex);
+            WizardCustomInstallStatus.Text="Read-only check failed ("+issue.Code+
+                "). SSH can remain connected; retry the directory or finish setup.";
+        }
+        finally
+        {
+            _customInstallBusy=false;
+            UpdateWizardOutcome();
+        }
+    }
+
+    private void OpenCustomDiscoveryFromReady(object sender,RoutedEventArgs e)
+    {
+        SetWizardStep(3);
+        if(WizardCustomInstallPanel.Visibility==Visibility.Visible)
+            Dispatcher.BeginInvoke(new Action(()=>FocusAndReveal(WizardCustomInstallPath)),
+                System.Windows.Threading.DispatcherPriority.Loaded);
     }
 
     private readonly SshFirstRun _sshFirstRun = new();
