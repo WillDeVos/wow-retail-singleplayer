@@ -1112,21 +1112,40 @@ public partial class MainWindow : Window
     {
         var actionable=NativeUpdateRecovery.HasActionableRecovery(review)
             &&helperVerified;
+        var helperRepair=NativeUpdateRecovery.HasActionableRecovery(review)
+            &&!helperVerified && review.State!="refused";
         NativeRecoveryGuidance.Visibility=review.State=="none"
             ?Visibility.Collapsed:Visibility.Visible;
         var action=review.CanRecover
             ?"Choose Recover previous launcher to start the preserved helper."
             :"Choose Clear verified update receipt; the helper will recheck the launcher state.";
+        var helperMessage=helperVerified
+            ?" "+action
+            :helperRepair
+                ?" The preserved recovery helper is missing or failed SHA-256 verification. Keep this receipt, then choose Open Releases & updates to review the standard verified launcher repair flow."
+                :" Recovery helper is unavailable or failed verification; no recovery action is offered.";
         NativeRecoveryGuidance.Text=review.State=="none"?""
-            :"Native update recovery ("+review.State+"): "+review.Guidance+
-             (helperVerified?" "+action
-                :" Recovery helper is unavailable or failed verification; no action is offered.");
+            :"Native update recovery ("+review.State+"): "+review.Guidance+helperMessage;
         RecoverNativeUpdateButton.Content=review.CanRecover
             ?"Recover previous launcher":"Clear verified update receipt";
         RecoverNativeUpdateButton.Visibility=actionable
             ?Visibility.Visible:Visibility.Collapsed;
         RecoverNativeUpdateButton.IsEnabled=actionable;
+        ReviewNativeUpdateHelperButton.Visibility=helperRepair
+            ?Visibility.Visible:Visibility.Collapsed;
+        ReviewNativeUpdateHelperButton.IsEnabled=helperRepair;
     }
+
+    private void OpenNativeUpdateHelperRepair(object sender,RoutedEventArgs e)
+    {
+        if(!ReviewNativeUpdateHelperButton.IsEnabled)return;
+        MainTabs.SelectedItem=ReleasesTab;
+        Status("Opened Releases & updates. The verified receipt is preserved; review the standard launcher repair options.");
+    }
+
+    internal void OpenNativeUpdateHelperRepairForQa() =>
+        OpenNativeUpdateHelperRepair(this,new RoutedEventArgs());
+    internal bool IsLauncherUpdateBusyForQa => _launcherUpdateBusy;
 
     private void RecoverNativeUpdateClick(object sender,RoutedEventArgs e)
     {

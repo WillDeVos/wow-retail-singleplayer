@@ -53,6 +53,33 @@ public partial class App : Application
             catch(Exception){Shutdown(7);}
             return;
         }
+        if(e.Args.Length==2 && e.Args[0]=="--r205-update-helper-guidance-report")
+        {
+            ShutdownMode=ShutdownMode.OnExplicitShutdown;
+            try
+            {
+                if(Environment.GetEnvironmentVariable("GITHUB_ACTIONS")!="true")
+                    throw new InvalidOperationException("R205 report is hosted-runner only.");
+                var temp=System.IO.Path.TrimEndingDirectorySeparator(
+                    System.IO.Path.GetFullPath(Environment.GetEnvironmentVariable("RUNNER_TEMP")
+                        ??throw new InvalidOperationException("Hosted runner path missing.")));
+                var output=System.IO.Path.Combine(temp,"r205-helper-guidance-report.json");
+                if(!System.IO.Path.GetFullPath(e.Args[1]).Equals(output,
+                    StringComparison.OrdinalIgnoreCase)
+                    ||System.IO.File.Exists(output))
+                    throw new InvalidOperationException("Refuse non-hosted QA output.");
+                var result=LauncherR205UpdateHelperRepairProbe.Run();
+                System.IO.File.WriteAllText(output,
+                    System.Text.Json.JsonSerializer.Serialize(result));
+                Shutdown(result.Passed?0:1);
+            }
+            catch(Exception ex)
+            {
+                Console.Error.WriteLine("R205_WPF_QA_FAILURE "+ex.GetType().Name);
+                Shutdown(2);
+            }
+            return;
+        }
         if(e.Args.Length==2 && e.Args[0]=="--r201-verified-receipt-cleanup-report")
         {
             ShutdownMode=ShutdownMode.OnExplicitShutdown;

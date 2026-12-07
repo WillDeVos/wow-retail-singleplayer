@@ -68,12 +68,9 @@ class R68CompactUI(unittest.TestCase):
      if x.tag==NS+"ScrollViewer"],
      ["WizardPanelViewport"] if tab.get("Name")=="ServersTab" else [],
      tab.get("Header"))
-  # R181 adds an explicit touch keyboard and selected read-only apps.json
-  # inspection; existing eight-panel no-page-scroll constraint remains; one bounded server wizard scroller is permitted.
-  # Three deliberate first-party actions were added after R181:
-  # streaming registration, streaming host restart, and RP6 readability.
-  # Keep the original eight page surfaces / no-page-scrollbar rule.
-  self.assertLessEqual(UI.count("<Button"),88)
+  # R205 adds one helper-recovery action that is visible only for a valid
+  # receipt with a missing or unverified helper. Page scrollbars remain banned.
+  self.assertLessEqual(UI.count("<Button"),89)
   for required in ("RegisterStreamingButton","RestartStreamingHostButton","Rp6ReadabilityButton","OverviewServerShortcut","OverviewPlayersShortcut","PlayerJumpToActions","PlayerReturnToAdmin"):
    self.assertIsNotNone(named("Button",required))
   self.assertIn('Name="TouchKeyboardButton"',UI)
@@ -82,7 +79,7 @@ class R68CompactUI(unittest.TestCase):
   self.assertIn('borderBottom<=grid.ActualHeight+1',LAYOUT)
  def test_menus_use_actual_dark_popup_theme(self):
   self.assertIn('<Style TargetType="MenuItem">',APP)
-  self.assertIn('IsHighlighted',APP)
+  self.assertIn("IsHighlighted",APP)
   self.assertIn("tools.IsOpen=true",PROBE)
   self.assertIn("Contrast(fg.Color,bg.Color)>=4.5",PROBE)
   self.assertIn("pagesReachable",PROBE)

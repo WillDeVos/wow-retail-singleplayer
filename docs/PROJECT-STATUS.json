@@ -1169,5 +1169,21 @@
     "hosted_windows_validation": "pending",
     "owner_installation_modified": false,
     "client_server_account_or_credentials_touched": false
+  },
+  "r205_update_helper_repair_guidance": {
+    "source_implemented": true,
+    "helper_missing_or_unverified_keeps_recovery_and_cleanup_hidden": true,
+    "explicit_keep_receipt_guidance": true,
+    "safe_in_launcher_route_to_verified_update_workspace": true,
+    "navigation_starts_no_download_or_repair": true,
+    "refused_receipt_offers_no_repair": true,
+    "hosted_wpf_density": [
+      100,
+      125,
+      150
+    ],
+    "hosted_windows_validation": "pending",
+    "owner_installation_modified": false,
+    "client_server_account_or_credentials_touched": false
   }
 }

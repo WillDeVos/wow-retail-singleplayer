@@ -159,7 +159,7 @@ The project-status JSON records this owner policy independently of older impleme
 
 The launcher validates partial manifest records against the selected source inventory and checks free space for the remaining files plus the safety reserve before resuming. Insufficient capacity leaves the copy paused and reports the required bytes. At tested code head `58cbeb8bb4a3e0db74ef68eda25c1aa5f6fcb51f`, the R176 hosted Windows workflow passed 31 Python regression tests (including 3 R176 integration checks), 11 compiled C# synthetic capacity assertions and the full WPF Release build (run 47634248737). The existing R170 vault suite and cross-platform C++/documentation QA also passed (runs 47634248729 and 47634248726). No original/vault files were used.
 
-## Historical roadmap (retained for context; compatibility tasks are not active)
+## R205 — safe next step when the update helper is unavailable\n\n- **Implemented in draft source; validation pending:** For a valid actionable update receipt with a missing or unverified preserved helper, keep recovery and receipt cleanup disabled, explain that the receipt must be retained, and offer navigation to the standard verified Releases & updates workspace. Navigation does not start a download or alter files. Refused receipts remain blocked. Hosted original-WPF simulated-density acceptance pending.\n\n## Historical roadmap (retained for context; compatibility tasks are not active)
 
 ## R72 — read-only retail evidence
 
