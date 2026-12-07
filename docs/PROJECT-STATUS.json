@@ -1026,5 +1026,14 @@
     "verified_native_exe_sha256": "1164e6e422b08e45944598451ca4f1b33781496edefffa6f2619644083072dbb",
     "verified_native_exe_bytes": 146544142,
     "immutable_handover_path": "docs/UX-R196-GUIDED-SERVER-VISIBLE-FOOTER-FULLHD-VERIFIED-HANDOVER.md"
+  },
+  "release_candidate_path_integrity_r203": {
+    "implemented": true,
+    "public_pr": 69,
+    "draft": true,
+    "reject_symlinked_candidate_directory": true,
+    "reject_symlinked_or_reparse_package_entries": true,
+    "installs_or_releases": false,
+    "synthetic_hosted_validation": "pending"
   }
 }
