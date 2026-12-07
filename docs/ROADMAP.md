@@ -1,3 +1,9 @@
+## R197 — visible read-only account review expiry (2026-12-07)
+
+The Players workspace now shows a live `m:ss` countdown while the successful read-only account review remains current. A one-second dispatcher timer refreshes its visible state and readiness, then stops at expiry. This leaves R196’s two-minute identity-bound gate and separate Yes/No mutation approval intact. Pure policy checks cover full, near-expiry, boundary, expired, and future-dated timestamps; the original WPF probe confirmed the countdown remains visible at simulated 100%, 125%, and 150% display density (hosted run 47728704307).
+
+The first exact-head matrix exposed two QA issues, not launcher behavior: missing R197 release/status documentation and a Windows-hosted test comparing a Linux socket fixture without normalizing path separators. The docs are refreshed, and the synthetic assertion now normalizes Windows separators before comparing the Linux-target config. Full hosted revalidation is running. No live SOAP/SSH, server, client, or RP6 access occurred.
+
 ## R196 — read-only account review before player changes (2026-12-07)
 
 The native Players workspace now requires a successful **List accounts (read-only)** result before Create or Reset can be enabled. That review is bound to the selected transport, server identity, pinned-host fingerprint, and SOAP administrator username; it expires after two minutes. Editing administrator credentials or transport clears the review, and the launcher rechecks identity at action time. Create and Reset retain their separate Yes/No approval and consume the review. Opening Players performs no server operation.

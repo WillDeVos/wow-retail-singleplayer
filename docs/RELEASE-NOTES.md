@@ -1,3 +1,7 @@
+## December 7, 2026 — R197 draft: show read-only account review expiry
+
+The native Players workspace now displays a live countdown for its two-minute read-only account review. The one-second timer refreshes visible guidance and button readiness, stopping when the review expires. Hosted original-WPF simulation showed the countdown at 100%, 125%, and 150% density (run 47728704307); deterministic C# timestamp checks cover expiry boundaries. Full hosted matrix is being rerun after two QA corrections: refreshing the required R197 release/status notes and making the Linux socket fixture assertion separator-neutral on Windows agents. No live account operation occurred.
+
 ## December 7, 2026 — R196 draft: read-only account review before player changes
 
 The Players workspace now guides players through a read-only account listing before enabling create or password reset. The listing confirmation is bound to the selected transport and server identity plus the SOAP administrator username, expires after two minutes, and is cleared by administrator credential or transport changes. The existing per-action Yes/No dialog remains. No account operation is started by opening the workspace. Hosted native C# and WPF synthetic acceptance is pending; no live account service was used.

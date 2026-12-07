@@ -37,7 +37,10 @@ class OriginalWorldserverOnlyTests(unittest.TestCase):
             self.assertIn("wowrs_world_46818719025", configured)
             self.assertIn('BindIP = "127.0.0.1"', configured)
             self.assertIn("Console.Enable = 0", configured)
-            self.assertIn(".;/var/lib/mysql/wowrs-fourdb-fixture/mysql.sock;root;", configured)
+            # This config fixture targets a Linux server, but the same source test runs on
+            # Windows hosted agents, where pathlib renders the POSIX socket with backslashes.
+            self.assertIn(".;/var/lib/mysql/wowrs-fourdb-fixture/mysql.sock;root;",
+                          configured.replace("\\", "/"))
             self.assertEqual(output.stat().st_mode & 0o777, 0o600)
 
     def test_missing_duplicate_or_malicious_template_fails_closed(self):
