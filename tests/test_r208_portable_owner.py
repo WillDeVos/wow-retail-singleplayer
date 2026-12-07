@@ -13,7 +13,7 @@ class R208PortableOwner(unittest.TestCase):
         self.assertIn("if(LauncherRuntimeChannel.IsRp6PortableQa)",source)
         self.assertIn("RegisterStreamingButton.IsEnabled=false;",source)
         self.assertIn("RegisterStreamingButton.IsEnabled=!LauncherRuntimeChannel.IsRp6PortableQa",source)
-        self.assertIn("Never",plan)
+        self.assertIn("never creates, replaces, registers or restarts",plan)
         self.assertIn("AutomaticRegistrationAllowed",plan)
         self.assertIn("OwnerManualOnly",plan)
         self.assertIn("SEPARATELY NAMED",plan)
