@@ -33,6 +33,10 @@ public static class PlayerAccountFailureSummary
             || item.StatusCode==HttpStatusCode.Forbidden))
             return new("ACCOUNT_ADMIN_REJECTED",
                 "The service rejected the restricted SOAP administrator. Check its username, password, and account permissions.");
+        if(chain.OfType<HttpRequestException>().Any(item=>item.StatusCode is not null))
+            return new("ACCOUNT_SERVICE_ERROR",
+                "The account service returned an error response. Check the service status and review its local logs.");
+
         if(Has("SshHostKeyException"))
             return new("ACCOUNT_IDENTITY_UNVERIFIED",
                 "The selected server identity could not be verified. Compare the saved host fingerprint with a trusted source.");
