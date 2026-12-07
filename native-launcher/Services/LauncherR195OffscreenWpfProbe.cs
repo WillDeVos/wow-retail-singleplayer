@@ -98,6 +98,12 @@ public static class LauncherR195OffscreenWpfProbe
                 if(!rp6 && Math.Abs(profile.LayoutZoom-1)>0.001)
                     throw new InvalidOperationException("Desktop 100 percent source profile invalid.");
                 ArrangeOriginalFullHd(root,profile);
+                if(rp6 && i==3)
+                {
+                    // Render the same real initial form reveal as navigation.
+                    owner.RevealInitialServerAddressForQa();
+                    root.UpdateLayout();
+                }
                 result.Add(CaptureOriginal(root,full,Names[i],profile.LayoutZoom));
             }
         }

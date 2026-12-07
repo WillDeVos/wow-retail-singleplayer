@@ -1033,7 +1033,7 @@
     "native_original_wpf_server_host_is_first_form_field": true,
     "original_player_compact_safety_hint": true,
     "desktop_complete_security_hint_preserved": true,
-    "native_first_viewport_3dpi_acceptance": "initial 3 DPI passed but inner server address input clipped in screenshot; stricter inner viewport test pending",
+    "native_first_viewport_3dpi_acceptance": "second native run 47766369222 fail all 3 DPIs: exact nested WPF viewport rejected address textbox; production inner-only auto reveal pending CI",
     "native_disposable_actual_update_apply_core_qa": "initial PASS on Windows run 47765867462",
     "original_wpf_fullhd_9_screenshots": "initial 9 images checksum valid but server address TextBox visually clipped; corrected source pending native",
     "new_version": "v0.3.6-native-preview",
@@ -1052,6 +1052,8 @@
     "original_player_hint_qa_updated": true,
     "initial_windows_run": 47765867462,
     "initial_windows_sha": "3eec2759992c44249e710d5fef147e3ecd840cde",
-    "inner_scrollviewer_client_bounds_required": true
+    "inner_scrollviewer_client_bounds_required": true,
+    "strict_second_native_run": 47766369222,
+    "inner_only_server_input_auto_reveal_source": true
   }
 }

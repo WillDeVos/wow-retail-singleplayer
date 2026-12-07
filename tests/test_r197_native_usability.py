@@ -64,6 +64,24 @@ class R197OriginalNativeUsability(unittest.TestCase):
         self.assertNotIn("SoapPassword.Password=",method)
         self.assertNotIn("ServerHost.Text=",method)
 
+    def test_real_original_server_inner_scroll_is_automatic_not_network_action(self):
+        src=read("native-launcher/MainWindow.Rp6Readability.cs")
+        controller=read("native-launcher/MainWindow.Controller.cs")
+        main=read("native-launcher/MainWindow.xaml.cs")
+        screenshots=read("native-launcher/Services/LauncherR195OffscreenWpfProbe.cs")
+        for token in ("private void RevealInitialServerAddress()",
+                      "WizardPanelViewport.ScrollToVerticalOffset(",
+                      "ServerHost.TransformToAncestor(WizardPanelViewport)",
+                      "DispatcherPriority.ContextIdle",
+                      "if(WizardPanelViewport.VerticalOffset>0.1",
+                      "MainTabs.SelectedItem!=ServersTab"):
+            self.assertIn(token,src)
+        self.assertIn("ScheduleInitialServerAddressReveal();",controller)
+        self.assertIn("ScheduleInitialServerAddressReveal();",main)
+        self.assertIn("owner.RevealInitialServerAddressForQa();",screenshots)
+        self.assertNotIn("Process.Start(",src)
+        self.assertNotIn("ServerStart(",src)
+        self.assertNotIn("ReadHostFingerprint(",src)
     def test_real_native_wpf_probe_has_three_dpis_and_first_viewport_bounds(self):
         src=read("native-launcher/Services/LauncherR197FirstViewportProbe.cs")
         self.assertIn("new MainWindow(skipStartup:true)",src)
@@ -71,6 +89,7 @@ class R197OriginalNativeUsability(unittest.TestCase):
         self.assertIn("ServerAddressInsideWizard",src)
         self.assertIn("owner.ServerHost.TransformToAncestor(owner.WizardPanelViewport)",src)
         self.assertIn("owner.WizardPanelViewport.ViewportHeight+2",src)
+        self.assertIn("owner.RevealInitialServerAddressForQa();",src)
         self.assertIn("owner.ServerHost.ActualHeight>=25",src)
         self.assertIn("owner.WizardComputerHeading.Visibility==Visibility.Collapsed",src)
         self.assertIn("SoapUsernameWithinOriginalViewport",src)

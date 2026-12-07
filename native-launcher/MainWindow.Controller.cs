@@ -70,6 +70,8 @@ public partial class MainWindow
         _controllerOpenedCombo=null;
         // The selected TabItem is realized after SelectionChanged. Never
         // activate any action while restoring focus.
+        if(MainTabs.SelectedItem==ServersTab)
+            ScheduleInitialServerAddressReveal();
         Dispatcher.BeginInvoke(new Action(()=>RestoreWorkspaceFocus(current)),
             DispatcherPriority.Loaded);
     }

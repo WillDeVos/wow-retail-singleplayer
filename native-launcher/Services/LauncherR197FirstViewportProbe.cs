@@ -42,6 +42,8 @@ public static class LauncherR197FirstViewportProbe
                 root.Measure(new Size(1920,1080));
                 root.Arrange(new Rect(0,0,1920,1080));
                 root.UpdateLayout();
+                owner.RevealInitialServerAddressForQa();
+                root.UpdateLayout();
                 var serverHint=owner.WizardConnectionPanel.Children.IndexOf(owner.ServerHost)
                     <owner.WizardConnectionPanel.Children.IndexOf(owner.ServerPlatform);
                 var serverLoc=owner.ServerHost.TransformToAncestor(owner.WizardPanelViewport)
@@ -54,7 +56,7 @@ public static class LauncherR197FirstViewportProbe
                     && owner.ServerHost.ActualWidth>=200
                     && owner.ServerHost.ActualHeight>=25
                     && owner.WizardPanelViewport.ViewportHeight>0
-                    && Math.Abs(owner.WizardPanelViewport.VerticalOffset)<0.1
+                    && owner.WizardPanelViewport.VerticalOffset>=0
                     && serverLoc.X>=0 && serverLoc.Y>=0
                     && serverLoc.Y+owner.ServerHost.ActualHeight<=
                         owner.WizardPanelViewport.ViewportHeight+2
