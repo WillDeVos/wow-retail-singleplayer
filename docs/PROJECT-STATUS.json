@@ -966,5 +966,22 @@
     "r194_synthetic_failure_artifact_retention_days": 7,
     "r194_rp6_two_row_action_header_source": true,
     "r194_header_desktop_reversion_source": true
+  },
+  "r195_native_offscreen_1920x1080": {
+    "date": "2026-12-07",
+    "immutable_parent": "d008de90a80f551cba8cf5ab3cd0e4e7a8d0cd20",
+    "draft_pr_58_unmerged": true,
+    "original_wpf_dedicated_hwndsource_source": true,
+    "nine_true_original_wpf_images_required": 9,
+    "sixteen_distributed_pixel_checks_source": true,
+    "exact_git_sha_and_png_sha256_verifier_source": true,
+    "independent_native_windows_ci": "pending",
+    "actual_nine_image_screenshots_verified": false,
+    "physical_rp6_acceptance": false,
+    "launcher_installed_or_released": false,
+    "production_streaming_settings_modified": false,
+    "dell_contacted": false,
+    "wow_client_vault_modified": false,
+    "soap_ssh_accounts_modified": false
   }
 }
