@@ -1,3 +1,7 @@
+## R202 — account gateway failure guidance (2026-12-07)
+
+The Players workspace now distinguishes HTTP 502 Bad Gateway and 504 Gateway Timeout from generic service errors. Fixed guidance advises waiting and reviewing the account list before a possible retry; exception details remain hidden. Native hosted validation is pending on draft PR #67. This is synthetic-only work and does not contact an account service.
+
 ## R201 — account service unavailable guidance (2026-12-07)
 
 The account failure summary now classifies HTTP 503 before generic service errors and gives fixed temporary-unavailability guidance. At implementation head `92e746faf17ab9b9adc4d1e20affbf1521377aea`, hosted validation passed with 57 compiled C# assertions, 93 Python regressions, and the original WPF visible-message probe at simulated 100%, 125%, and 150% display density. The probe used synthetic exception text and contacted no account service.
