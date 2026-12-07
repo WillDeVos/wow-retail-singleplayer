@@ -260,6 +260,11 @@
                        TextWrapping="Wrap" Margin="0,4,0,9"
                        AutomationProperties.LiveSetting="Polite"
                        AutomationProperties.Name="Read only interrupted native launcher update recovery guidance" />
+            <Button Name="RecoverNativeUpdateButton" Content="Recover previous launcher"
+                    Visibility="Collapsed" IsEnabled="False" MinHeight="44" MinWidth="250"
+                    Margin="0,2,0,9" Click="RecoverNativeUpdateClick"
+                    ToolTip="Starts only the SHA-256 verified helper already preserved by the launcher update."
+                    AutomationProperties.Name="Recover the verified previous launcher after interrupted update" />
             <ComboBox Name="ReleaseSelector" SelectionChanged="FilterReleases" Margin="0,8"
                 AutomationProperties.Name="Choose a published release">
               <ComboBox.ItemTemplate>
