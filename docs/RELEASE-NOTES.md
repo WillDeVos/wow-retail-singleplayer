@@ -1,3 +1,7 @@
+## December 7, 2026 — R201 draft: temporary account-service outage guidance
+
+The Players workspace now recognizes HTTP 503 and advises waiting before retrying. It also recommends reviewing the account list first if a change may have started; exception text stays hidden. Synthetic C# and original WPF message coverage are defined, with hosted validation pending.
+
 ## December 7, 2026 — R200 draft: account rate-limit guidance
 
 The Players workspace now recognizes HTTP 429 responses and recommends waiting briefly before retrying. It asks players to review the account list first if a change may have started, and hides exception text. At implementation head `16d79046df565eabd3f48a3eaffd5b909a55e934`, hosted validation passed with 54 compiled C# assertions, 93 Python regressions, and the original WPF probe at simulated 100%, 125%, and 150% display density.
