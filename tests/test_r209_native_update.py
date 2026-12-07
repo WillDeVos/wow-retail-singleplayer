@@ -28,6 +28,7 @@ class R209OriginalInPlaceUpgrade(unittest.TestCase):
         self.assertIn('r209-disposable-updater',updater)
         self.assertIn('--r209-disposable-relaunch-ack',updater)
         self.assertIn('NativeUpdateRecovery.Prepare(',updater)
+        self.assertIn("Existing launcher EXE remains unchanged",updater)
         self.assertIn('NativeUpdateRecovery.ClearAfterVerifiedSuccess',updater)
         self.assertIn('NativeUpdateRecovery.ClearAfterManagedRollback',updater)
     def test_exact_previous_source_rebuild_and_genuine_native_relaunch(self):

@@ -58,7 +58,7 @@ public static class SelfUpdater
         try { File.WriteAllBytes(probe,Array.Empty<byte>()); }
         catch (UnauthorizedAccessException ex)
         {
-            throw new InvalidOperationException("Launcher directory is not writable. Install the portable EXE under your user folder.",ex);
+            throw new InvalidOperationException("Existing launcher EXE remains unchanged: its folder is not writable. Review Windows permissions before retrying the built-in self-updater; do not install a separate copy.",ex);
         }
         finally { if (File.Exists(probe)) File.Delete(probe); }
 
