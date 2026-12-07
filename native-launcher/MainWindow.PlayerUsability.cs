@@ -53,6 +53,47 @@ public partial class MainWindow
                 FocusAndReveal(SoapUsername);
         }), DispatcherPriority.Loaded);
     }
+    private LauncherR198PlayerNextFieldPolicy.Cue CurrentPlayerNextCue()=>
+        LauncherR198PlayerNextFieldPolicy.Evaluate(SoapUsername.Text,
+            !string.IsNullOrEmpty(SoapPassword.Password),PlayerUsername.Text,
+            System.Text.RegularExpressions.Regex.IsMatch(PlayerPassword.Password,
+                @"^[a-zA-Z0-9!@#$%^&*_+=-]{8,64}$"),_playerActionBusy);
+
+    private Control PlayerNextControl(string name)=>name switch
+    {
+        nameof(SoapUsername)=>SoapUsername,
+        nameof(SoapPassword)=>SoapPassword,
+        nameof(PlayerUsername)=>PlayerUsername,
+        nameof(PlayerPassword)=>PlayerPassword,
+        nameof(ListPlayerAccountsButton)=>ListPlayerAccountsButton,
+        _=>throw new InvalidOperationException("Unknown guided player focus field.")
+    };
+
+    private void RefreshPlayerNextCue()
+    {
+        if(PlayerNextRequiredField is null || SoapUsername is null
+            || PlayerPassword is null)return;
+        var cue=CurrentPlayerNextCue();
+        PlayerNextRequiredField.Content=cue.Label;
+        PlayerNextRequiredField.ToolTip=cue.Guidance;
+        PlayerNextRequiredField.IsEnabled=cue.Enabled;
+    }
+
+    private void FocusNextRequiredPlayerField(object sender,RoutedEventArgs e)
+    {
+        if(_playerActionBusy)return;
+        var cue=CurrentPlayerNextCue();
+        if(!cue.Enabled)return;
+        if(MainTabs.SelectedItem!=AccountsTab)MainTabs.SelectedItem=AccountsTab;
+        Dispatcher.BeginInvoke(new Action(()=>
+        {
+            if(MainTabs.SelectedItem!=AccountsTab)return;
+            var target=PlayerNextControl(CurrentPlayerNextCue().TargetName);
+            if(target.IsVisible && target.IsEnabled)FocusAndReveal(target);
+        }), DispatcherPriority.Loaded);
+    }
+
+    internal string PlayerNextCueTargetForQa=>CurrentPlayerNextCue().TargetName;
     private void PlayerCredentialsChanged(object sender, TextChangedEventArgs e)=>
         RefreshPlayerFormReadiness();
 
@@ -95,6 +136,7 @@ public partial class MainWindow
         ListPlayerAccountsButton.IsEnabled=result.CanList;
         CreatePlayerAccountButton.IsEnabled=result.CanMutate;
         ResetPlayerPasswordButton.IsEnabled=result.CanMutate;
+        RefreshPlayerNextCue();
     }
 
     // Test-only: inspect live WPF button policy without any SOAP/SSH request.

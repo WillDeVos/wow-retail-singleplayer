@@ -84,8 +84,12 @@ public static class SelfUpdater
     // Hosted Windows disposable acceptance executes the SAME replacement
     // and rollback logic against synthetic EXEs under RUNNER_TEMP. The
     // production call below always relaunches; only isolated CI skips it.
+    // Same original updater core, but strictly bounded to Windows-hosted CI
+    // under one of two named and empty-at-start disposable runner sandboxes.
+    // These optional fault/relaunch controls are never reachable via Apply().
     internal static int ApplyDisposableForQa(string[] arguments,
-        string packageRoot,string sandboxRoot)
+        string packageRoot,string sandboxRoot,bool failAfterCopy=false,
+        string? relaunchAck=null)
     {
         if(Environment.GetEnvironmentVariable("GITHUB_ACTIONS")!="true")
             return 9;
@@ -93,19 +97,28 @@ public static class SelfUpdater
         if(string.IsNullOrWhiteSpace(runnerTemp)||arguments.Length!=5)
             return 9;
         var allowed=Path.GetFullPath(Path.Combine(runnerTemp,"r197-disposable-updater"));
-        if(!Path.GetFullPath(sandboxRoot).Equals(allowed,StringComparison.OrdinalIgnoreCase)
-            || !Inside(packageRoot,allowed)
-            || !Inside(arguments[2],allowed)
-            || !Inside(arguments[3],allowed))
+        var r198=Path.GetFullPath(Path.Combine(runnerTemp,"r198-disposable-updater"));
+        var resolved=Path.GetFullPath(sandboxRoot);
+        if(!resolved.Equals(allowed,StringComparison.OrdinalIgnoreCase)
+           && !resolved.Equals(r198,StringComparison.OrdinalIgnoreCase))
             return 9;
-        return ApplyCore(arguments,packageRoot,relaunch:false);
+        if(!Inside(packageRoot,resolved)
+           || !Inside(arguments[2],resolved)
+           || !Inside(arguments[3],resolved))
+            return 9;
+        if(relaunchAck is not null &&
+           (!resolved.Equals(r198,StringComparison.OrdinalIgnoreCase)
+            || !Inside(relaunchAck,resolved)
+            || File.Exists(relaunchAck)))
+            return 9;
+        return ApplyCore(arguments,packageRoot,relaunch:relaunchAck is not null,
+            failAfterCopy:failAfterCopy,relaunchAck:relaunchAck);
     }
-
     public static int Apply(string[] arguments)=>
         ApplyCore(arguments,Path.Combine(LocalSettings.Home,"packages"),relaunch:true);
 
-    private static int ApplyCore(string[] arguments,string packageRoot,bool relaunch)
-    {
+    private static int ApplyCore(string[] arguments,string packageRoot,bool relaunch,
+        bool failAfterCopy=false,string? relaunchAck=null)    {
         if(!LauncherRuntimeChannel.AllowInPlaceUpdate)return 8;
         if (arguments.Length!=5 || !int.TryParse(arguments[1],out var pid) ||
             pid<=0 || !Hash.IsMatch(arguments[4]))
@@ -134,8 +147,31 @@ public static class SelfUpdater
             try
             {
                 File.Copy(downloaded,dest,overwrite:false);
+                // Test-only injection; production Apply() cannot set it.
+                if(failAfterCopy)throw new IOException("Synthetic interrupted update copy.");
                 if (!Sha(dest).Equals(arguments[4],StringComparison.OrdinalIgnoreCase))
                     throw new InvalidOperationException("Installed update hash mismatch.");
+                if(relaunch)
+                {
+                    var psi=new ProcessStartInfo(dest)
+                    {
+                        UseShellExecute=relaunchAck is null,
+                        WorkingDirectory=Path.GetDirectoryName(dest)!
+                    };
+                    if(relaunchAck is not null)
+                    {
+                        psi.ArgumentList.Add("--r198-disposable-relaunch-ack");
+                        psi.ArgumentList.Add(relaunchAck);
+                    }
+                    using var next=Process.Start(psi)
+                        ??throw new IOException("Native launcher relaunch failed.");
+                    // Only hosted Windows QA waits for the restarted native
+                    // process and validates an isolated acknowledgement.
+                    if(relaunchAck is not null &&
+                       (!next.WaitForExit(30000) || next.ExitCode!=0 ||
+                        !File.Exists(relaunchAck)))
+                        throw new IOException("Disposable native relaunch missing acknowledgement.");
+                }
             }
             catch
             {
@@ -144,8 +180,6 @@ public static class SelfUpdater
                 throw;
             }
             // Keep the previous launcher file for explicit recovery.
-            if(relaunch)
-                Process.Start(new ProcessStartInfo(dest) { UseShellExecute=true,WorkingDirectory=Path.GetDirectoryName(dest)! });
             return 0;
         }
         catch { return 7; }

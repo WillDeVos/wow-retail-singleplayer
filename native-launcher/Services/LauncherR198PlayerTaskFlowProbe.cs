@@ -1,0 +1,84 @@
+using System.Windows;
+using System.Windows.Threading;
+
+namespace WoWRetailLauncher.Services;
+
+/// <summary>Original live WPF button activated by controller A with fictional
+/// temporary strings only. Never invokes a SOAP command or writes settings.</summary>
+public static class LauncherR198PlayerTaskFlowProbe
+{
+    public sealed record Scenario(int DpiPercent,bool OriginalWpf,
+        bool MissingAdminNavigates,bool MissingAdminPasswordNavigates,
+        bool MissingPlayerNameNavigates,bool MissingPlayerPasswordNavigates,
+        bool ValidFieldsFocusReadOnlyAction,bool BusyDisablesNavigation,
+        bool OriginalPasswordsInMemoryOnly,bool NoAccountCommand,
+        bool CorrectWorkspace);
+    public sealed record Report(bool Passed,bool SyntheticOnly,
+        bool PhysicalRp6Accepted,bool LiveServerOrPlayerModified,
+        IReadOnlyList<Scenario> Scenarios);
+
+    public static Report Run()
+    {
+        var cases=new List<Scenario>();
+        foreach(var dpi in new[]{100,125,150})
+        {
+            var owner=new MainWindow(skipStartup:true)
+            {
+                Width=910,Height=512,ShowInTaskbar=false,ShowActivated=false,
+                Left=-10000,Top=-10000,WindowState=WindowState.Normal
+            };
+            try
+            {
+                owner.Show();
+                owner.MainTabs.SelectedItem=owner.AccountsTab;
+                var profile=owner.SetRp6ReadableForQa(
+                    1920.0*100/dpi,1080.0*100/dpi,dpi/100.0,true);
+                owner.WorkbenchRoot.Width=profile.EffectiveWidthDip;
+                owner.WorkbenchRoot.Height=profile.EffectiveHeightDip;
+                owner.WorkbenchRoot.Measure(new Size(1920,1080));
+                owner.WorkbenchRoot.Arrange(new Rect(0,0,1920,1080));
+                owner.WorkbenchRoot.UpdateLayout();
+                var log=owner.AccountsLog.Text;
+                bool FocusExpected(string target)
+                {
+                    owner.RefreshPlayerForQa();
+                    var cue=owner.PlayerNextCueTargetForQa;
+                    owner.SetControllerFocusForQa(owner.PlayerNextRequiredField);
+                    owner.ControllerActionForQa(LauncherPadAction.Activate);
+                    owner.Dispatcher.Invoke(new Action(()=>{}),DispatcherPriority.ApplicationIdle);
+                    return cue==target &&
+                        owner.ControllerFocusedControlNameForQa==target;
+                }
+                var admin=FocusExpected("SoapUsername");
+                owner.SoapUsername.Text="restricted.qa";
+                var adminPassword=FocusExpected("SoapPassword");
+                owner.SoapPassword.Password="SyntheticAdmin123";
+                var player=FocusExpected("PlayerUsername");
+                owner.PlayerUsername.Text="synthetic_hero";
+                var playerPassword=FocusExpected("PlayerPassword");
+                owner.PlayerPassword.Password="SyntheticPlayer123";
+                var list=FocusExpected("ListPlayerAccountsButton");
+                owner.SetPlayerBusyForQa(true);
+                var busy=!owner.PlayerNextRequiredField.IsEnabled
+                    && owner.PlayerNextCueTargetForQa=="";
+                owner.SetPlayerBusyForQa(false);
+                var noCommand=owner.AccountsLog.Text==log;
+                owner.SoapPassword.Clear();
+                owner.PlayerPassword.Clear();
+                cases.Add(new(dpi,owner.MainTabs.Items.Count==8,admin,
+                    adminPassword,player,playerPassword,list,busy,
+                    owner.SoapPassword.Password.Length==0
+                        && owner.PlayerPassword.Password.Length==0,
+                    noCommand,owner.MainTabs.SelectedItem==owner.AccountsTab));
+            }
+            finally{owner.Close();}
+        }
+        return new(cases.Count==3 && cases.All(x=>
+            x.OriginalWpf&&x.MissingAdminNavigates
+            &&x.MissingAdminPasswordNavigates
+            &&x.MissingPlayerNameNavigates&&x.MissingPlayerPasswordNavigates
+            &&x.ValidFieldsFocusReadOnlyAction&&x.BusyDisablesNavigation
+            &&x.OriginalPasswordsInMemoryOnly&&x.NoAccountCommand
+            &&x.CorrectWorkspace),true,false,false,cases);
+    }
+}

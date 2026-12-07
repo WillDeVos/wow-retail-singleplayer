@@ -73,7 +73,7 @@ class R68CompactUI(unittest.TestCase):
   # Three deliberate first-party actions were added after R181:
   # streaming registration, streaming host restart, and RP6 readability.
   # Keep the original eight page surfaces / no-page-scrollbar rule.
-  self.assertLessEqual(UI.count("<Button"),86)
+  self.assertLessEqual(UI.count("<Button"),87)
   for required in ("RegisterStreamingButton","RestartStreamingHostButton","Rp6ReadabilityButton","OverviewServerShortcut","OverviewPlayersShortcut","PlayerJumpToActions","PlayerReturnToAdmin"):
    self.assertIsNotNone(named("Button",required))
   self.assertIn('Name="TouchKeyboardButton"',UI)
