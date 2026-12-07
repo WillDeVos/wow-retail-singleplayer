@@ -1305,4 +1305,27 @@
     "candidate_exe_bytes": 146712080,
     "immutable_handover_path": "docs/UX-R204-ORIGINAL-WPF-LIVE-SETUP-REMOTE-SSH-ALL-TEN-FULLHD-VERIFIED-HANDOVER.md"
   }
+,
+  "r205_original_wpf_session_identity": {
+    "date": "2026-12-07",
+    "immutable_parent": "65a1a40be0f2a638ac876535fc0b1123fd474645",
+    "draft_pr": 83,
+    "source_only_original_net10_wpf_safety_patch": true,
+    "edited_ssh_identity_revokes_verified_session_immediately": true,
+    "changed_then_reentered_hostname_does_not_restore_verification": true,
+    "staging_directory_edit_does_not_invalidate_pinned_ssh_identity": true,
+    "stale_async_ssh_verification_and_bootstrap_results_discarded": true,
+    "remote_soap_create_reset_list_revalidate_current_ssh_identity": true,
+    "held_controller_a_edge_only_and_b_precedence_compiled_source_tests_defined": true,
+    "native_three_dpi_synthetic_validation_defined": true,
+    "ten_original_source_pinned_wpf_fullhd_screenshot_gates_preserved": true,
+    "exact_source_hosted_windows_verified": false,
+    "new_candidate_published": false,
+    "new_candidate_installed": false,
+    "physical_rp6_verified": false,
+    "live_server_or_account_commands_executed": false,
+    "installed_launcher_apollo_sunshine_clients_dell_changed": false,
+    "related_prs_draft_unmerged": true,
+    "no_original_retail_71240_interoperability_claim": true
+  }
 }
