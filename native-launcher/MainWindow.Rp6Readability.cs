@@ -92,11 +92,24 @@ public partial class MainWindow
                 profile.EffectiveWidthDip,profile.EffectiveHeightDip);
         AdjustRp6Header();
         ApplyCompactWorkspaces(profile.EffectiveWidthDip);
+        AdjustServerWizardViewport(profile);
         PrioritizeRp6Overview();
         RefreshRp6Toolbar();
         return profile;
     }
 
+    // Compact pages measure their content with unbounded height: a star
+    // row would otherwise act like Auto and clip the wizard action footer.
+    // Bound the ORIGINAL WPF server grid in RP6 mode, leaving the center
+    // wizard ScrollViewer to consume a finite star row. Restore natural
+    // sizing on desktop without changing any wizard/security operations.
+    private void AdjustServerWizardViewport(LauncherRp6ReadabilityPolicy.Result profile)
+    {
+        if(ServerWizardLayout is null)return;
+        ServerWizardLayout.Height=_rp6ReadableMode
+            ?Math.Max(240,profile.EffectiveHeightDip-270)
+            :double.NaN;
+    }
     // The title and four header actions must not compete for one fixed
     // horizontal row on a 5.5-inch RP6 display. Move REAL buttons onto an
     // independent touch/controller row; desktop retains the original header.
