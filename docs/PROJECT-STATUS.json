@@ -993,5 +993,25 @@
     "verified_native_exe_bytes": 146527758,
     "source_verification_sha": "e70caf0fd6789a75d3b1d39476bcf2bd6986c102",
     "immutable_handover_path": "docs/UX-R195-ORIGINAL-WPF-OFFSCREEN-FULLHD-PLAYER-JUMPS-VERIFIED-HANDOVER.md"
+  },
+  "r196_server_focus_and_native_update": {
+    "date": "2026-12-07",
+    "immutable_parent": "4e72c514b0818835e3533b3d639e4e63060db26c",
+    "original_wpf_six_server_stages_guided_focus": true,
+    "independent_fingerprint_and_optional_service_focus": true,
+    "focus_only_no_stage_advance": true,
+    "controller_a_24_original_wpf_cases": "pending Windows native CI",
+    "genuine_nine_fullhd_source_screenshots": "pending R196 exact-source verification",
+    "source_version_candidate": "v0.3.5-native-preview",
+    "v035_source_only_not_published_or_installed": true,
+    "independent_exact_source_sha256_disposable_candidate_checker": true,
+    "hosted_ci_status": "pending",
+    "physical_rp6_acceptance": false,
+    "signed_in_lenovo_launcher_not_installed": true,
+    "original_wow_clients_unchanged": true,
+    "dell_contacted": false,
+    "apollo_sunshine_changed": false,
+    "soap_ssh_accounts_modified": false,
+    "merge_performed": false
   }
 }

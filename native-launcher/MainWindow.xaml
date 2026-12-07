@@ -338,7 +338,7 @@
               <StackPanel Name="WizardIdentityPanel" Visibility="Collapsed">
                 <TextBlock Foreground="{StaticResource Gold}" FontSize="16" FontWeight="SemiBold" Text="Recognize your server" />
                 <TextBlock Style="{StaticResource Hint}" Text="Read its fingerprint. This is a network claim, not proof of identity." />
-                <Button Content="Read server identity" Click="ReadHostFingerprint" HorizontalAlignment="Left" />
+                <Button Name="WizardReadIdentityButton" Content="Read server identity" Click="ReadHostFingerprint" HorizontalAlignment="Left" />
                 <TextBlock Style="{StaticResource FormLabel}" Text="Observed SSH host fingerprint (SHA-256)" />
                 <TextBox Name="WizardObservedFingerprint" IsReadOnly="True" Text="Choose Read server identity." />
                 <CheckBox Name="WizardFirstUseConfirmed" Foreground="{StaticResource Foreground}" Margin="0,9,0,5" FontWeight="SemiBold" Content="I recognize this private server. Trust its fingerprint on first use." />
@@ -470,7 +470,7 @@
                 <TextBlock Name="WizardReadyNext" Foreground="{StaticResource Foreground}"
                            FontSize="13" TextWrapping="Wrap"
                            Text="You can finish preparation now. Later, install verified compatible server components when available." />
-                <Button Content="View available server releases" Click="OpenReleases"
+                <Button Name="WizardViewReleasesButton" Content="View available server releases" Click="OpenReleases"
                         Style="{StaticResource QuietAction}" HorizontalAlignment="Left" Margin="0,9,0,0" />
               </StackPanel>
               <StackPanel Name="WizardAdvancedPanel" Visibility="Collapsed">
@@ -521,6 +521,10 @@
             <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
             <WrapPanel Grid.Column="0">
               <Button Name="WizardBackButton" Content="Back" Style="{StaticResource QuietAction}" Click="WizardBack" IsEnabled="False" />
+            <Button Name="WizardFocusCurrentButton" Content="Focus server address" Style="{StaticResource QuietAction}"
+                    Click="FocusCurrentServerStep"
+                    ToolTip="Navigate to the current step control without running a server command"
+                    AutomationProperties.Name="Focus current server wizard field without starting an operation" />
               <Button Name="WizardTrustedButton" Content="Verify through trusted console" Style="{StaticResource QuietAction}"
                 Click="OpenFingerprintVerification" Visibility="Collapsed"
                 ToolTip="Compare the observed fingerprint with your server console before continuing." />

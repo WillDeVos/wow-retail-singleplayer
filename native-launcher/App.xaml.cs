@@ -54,6 +54,30 @@ public partial class App : Application
             }
             return;
         }
+        if(e.Args.Length==2 && e.Args[0]=="--r196-server-guided-focus-report")
+        {
+            ShutdownMode=ShutdownMode.OnExplicitShutdown;
+            try
+            {
+                var report=LauncherR196ServerGuidedFocusProbe.Run();
+                var file=System.IO.Path.GetFullPath(e.Args[1]);
+                if(System.IO.File.Exists(file))
+                    throw new IOException("Refuse to replace original WPF QA evidence.");
+                System.IO.File.WriteAllText(file,
+                    System.Text.Json.JsonSerializer.Serialize(report));
+                Shutdown(report.Passed?0:1);
+            }
+            catch(Exception ex)
+            {
+                var file=System.IO.Path.GetFullPath(e.Args[1]);
+                if(!System.IO.File.Exists(file))
+                    System.IO.File.WriteAllText(file,
+                        System.Text.Json.JsonSerializer.Serialize(new
+                        {Passed=false,SyntheticOnly=true,ErrorType=ex.GetType().Name}));
+                Shutdown(2);
+            }
+            return;
+        }
         if (e.Args.Length==2 && e.Args[0]=="--r195-player-field-jump-report")
         {
             ShutdownMode=ShutdownMode.OnExplicitShutdown;

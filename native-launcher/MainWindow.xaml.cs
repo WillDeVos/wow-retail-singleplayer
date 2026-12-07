@@ -1602,6 +1602,7 @@ public partial class MainWindow : Window
         UpdateWizardOutcome();
         RefreshStagePackageReadiness();
         RefreshServiceActionReadiness();
+        RefreshServerStepFocusCue();
         // An old long localized page can leave the next shorter page
         // scrolled down. Reset only on actual page/mode transitions; a
         // same-step recheck never disrupts reading position or focus.
@@ -1622,6 +1623,7 @@ public partial class MainWindow : Window
         WizardTrustedButton.Visibility=Visibility.Collapsed;
         WizardStepLabel.Text="Step 2 of 4 — Independently verify";
         WizardStepDescription.Text="Compare the server host key through a trusted channel";
+        RefreshServerStepFocusCue();
     }
 
     private void CloseFingerprintVerification(object sender,RoutedEventArgs e)
@@ -1645,6 +1647,7 @@ public partial class MainWindow : Window
         WizardStepLabel.Text=_advancedServerOpen?"Optional server tools":WizardTitles[_wizardStep];
         WizardStepDescription.Text=_advancedServerOpen?"Optional server operations":WizardDescriptions[_wizardStep];
         if(!_advancedServerOpen)SetWizardStep(_wizardStep);
+        RefreshServerStepFocusCue();
         ScheduleWizardFocusRecovery();
     }
 
