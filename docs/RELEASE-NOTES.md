@@ -1,6 +1,6 @@
-## December 7, 2026 — R207 All Tasks focus restoration (draft; validation pending)
+## December 7, 2026 — R207 All Tasks focus restoration
 
-Selecting a task for the already-open workspace now closes the All Tasks overlay through the shared focus-return path. The launcher restores that workspace's last safe keyboard/controller focus after WPF lays out the selected view. A synthetic native WPF probe checks same-workspace and cross-workspace selection at simulated 100/125/150% density. Hosted validation is pending. No client, server, account, installation or compatibility operation is performed.
+Selecting a task for the already-open workspace now closes the All Tasks overlay and restores the last safe keyboard/controller focus after WPF lays out the selected view. Gamepad Back and Escape retain their immediate focus return. The original Windows .NET 10/WPF build and synthetic probe passed at simulated 100/125/150% density; all 20 applicable hosted PR workflows passed on source SHA `3d39eef992cd8b0366257323347dfeb3ddd9f44d` (push run `47820616920` also passed). This is hosted synthetic validation, not physical-device acceptance. No client, server, account, installation or compatibility operation was performed.
 
 ## December 7, 2026 — R200 verified exit, original WPF player/server task flow and native process crash boundaries
 
