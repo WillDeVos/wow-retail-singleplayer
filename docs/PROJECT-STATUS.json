@@ -1093,5 +1093,32 @@
     "candidate_native_exe_sha256": "d70e863a7a7cd0c23cb4ca4f03f01ebe55d0c7314a74971fd4bc38152f63ed2b",
     "candidate_native_exe_bytes": 146589198,
     "immutable_handover_path": "docs/UX-R198-GUIDED-PLAYER-REAL-RESTART-ROLLBACK-FULLHD-VERIFIED-HANDOVER.md"
+  },
+  "r199_original_wpf_abrupt_update_recovery": {
+    "date": "2026-12-07",
+    "immutable_parent": "ae04efa9674bb7310298e368f70ec7a063db67ae",
+    "new_guided_player_button_min_touch_height_dip": 44,
+    "new_guided_player_button_min_touch_width_dip": 250,
+    "source_bounded_durable_original_update_journal": true,
+    "before_backup_move_checksum_receipt": true,
+    "explicit_staged_original_helper_only_recovery": true,
+    "original_wpf_read_only_recovery_diagnostics": true,
+    "incomplete_executable_quarantine": true,
+    "reject_tampered_backup_and_untrusted_helper": true,
+    "hosted_second_native_process_external_kill": "pending hosted Windows",
+    "hosted_two_actual_abrupt_checkpoint_recovery": "pending hosted Windows",
+    "native_three_dpi_touch_first_viewport": "pending hosted Windows",
+    "nine_original_wpf_1920x1080_screenshots": "pending hosted Windows",
+    "version": "v0.3.8-native-preview",
+    "candidate_only_unreleased_uninstalled": true,
+    "local_python_tests_pass": 130,
+    "local_compiled_csharp_assertions_pass": 160,
+    "no_owner_install_change": true,
+    "no_live_soap_ssh_account_action": true,
+    "no_apollo_sunshine_change": true,
+    "no_dell_contact": true,
+    "original_C_F_clients_unchanged": true,
+    "real_rp6_unavailable": true,
+    "all_prs_draft_unmerged": true
   }
 }

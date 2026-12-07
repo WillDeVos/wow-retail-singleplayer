@@ -12,7 +12,8 @@ public static class LauncherR198PlayerTaskFlowProbe
         bool MissingPlayerNameNavigates,bool MissingPlayerPasswordNavigates,
         bool ValidFieldsFocusReadOnlyAction,bool BusyDisablesNavigation,
         bool OriginalPasswordsInMemoryOnly,bool NoAccountCommand,
-        bool CorrectWorkspace);
+        bool CorrectWorkspace,bool GuidedTouchTargetMeets44Dip,
+        bool GuidedButtonInsideOriginalViewport);
     public sealed record Report(bool Passed,bool SyntheticOnly,
         bool PhysicalRp6Accepted,bool LiveServerOrPlayerModified,
         IReadOnlyList<Scenario> Scenarios);
@@ -39,6 +40,17 @@ public static class LauncherR198PlayerTaskFlowProbe
                 owner.WorkbenchRoot.Arrange(new Rect(0,0,1920,1080));
                 owner.WorkbenchRoot.UpdateLayout();
                 var log=owner.AccountsLog.Text;
+                var button=owner.PlayerNextRequiredField;
+                var btnLocation=button.TransformToAncestor(owner.WorkbenchRoot)
+                    .Transform(new Point(0,0));
+                var touchTarget=button.IsVisible
+                    && button.MinHeight>=44 && button.ActualHeight>=44
+                    && button.MinWidth>=250 && button.ActualWidth>=250;
+                var buttonOnscreen=btnLocation.X>=0 && btnLocation.Y>=0
+                    && btnLocation.X+button.ActualWidth<=
+                        owner.WorkbenchRoot.RenderSize.Width+2
+                    && btnLocation.Y+button.ActualHeight<=
+                        owner.WorkbenchRoot.RenderSize.Height+2;
                 bool FocusExpected(string target)
                 {
                     owner.RefreshPlayerForQa();
@@ -69,7 +81,8 @@ public static class LauncherR198PlayerTaskFlowProbe
                     adminPassword,player,playerPassword,list,busy,
                     owner.SoapPassword.Password.Length==0
                         && owner.PlayerPassword.Password.Length==0,
-                    noCommand,owner.MainTabs.SelectedItem==owner.AccountsTab));
+                    noCommand,owner.MainTabs.SelectedItem==owner.AccountsTab,
+                    touchTarget,buttonOnscreen));
             }
             finally{owner.Close();}
         }
@@ -79,6 +92,7 @@ public static class LauncherR198PlayerTaskFlowProbe
             &&x.MissingPlayerNameNavigates&&x.MissingPlayerPasswordNavigates
             &&x.ValidFieldsFocusReadOnlyAction&&x.BusyDisablesNavigation
             &&x.OriginalPasswordsInMemoryOnly&&x.NoAccountCommand
-            &&x.CorrectWorkspace),true,false,false,cases);
+            &&x.CorrectWorkspace&&x.GuidedTouchTargetMeets44Dip
+            &&x.GuidedButtonInsideOriginalViewport),true,false,false,cases);
     }
 }

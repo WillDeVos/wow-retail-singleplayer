@@ -89,7 +89,7 @@ public static class SelfUpdater
     // These optional fault/relaunch controls are never reachable via Apply().
     internal static int ApplyDisposableForQa(string[] arguments,
         string packageRoot,string sandboxRoot,bool failAfterCopy=false,
-        string? relaunchAck=null)
+        string? relaunchAck=null,string? pauseMarker=null,string? pausePhase=null)
     {
         if(Environment.GetEnvironmentVariable("GITHUB_ACTIONS")!="true")
             return 9;
@@ -98,9 +98,11 @@ public static class SelfUpdater
             return 9;
         var allowed=Path.GetFullPath(Path.Combine(runnerTemp,"r197-disposable-updater"));
         var r198=Path.GetFullPath(Path.Combine(runnerTemp,"r198-disposable-updater"));
+        var r199=Path.GetFullPath(Path.Combine(runnerTemp,"r199-disposable-updater"));
         var resolved=Path.GetFullPath(sandboxRoot);
         if(!resolved.Equals(allowed,StringComparison.OrdinalIgnoreCase)
-           && !resolved.Equals(r198,StringComparison.OrdinalIgnoreCase))
+           && !resolved.Equals(r198,StringComparison.OrdinalIgnoreCase)
+           && !resolved.Equals(r199,StringComparison.OrdinalIgnoreCase))
             return 9;
         if(!Inside(packageRoot,resolved)
            || !Inside(arguments[2],resolved)
@@ -111,14 +113,22 @@ public static class SelfUpdater
             || !Inside(relaunchAck,resolved)
             || File.Exists(relaunchAck)))
             return 9;
+        if(pauseMarker is not null &&
+          (!resolved.Equals(r199,StringComparison.OrdinalIgnoreCase)
+           || !Inside(pauseMarker,resolved)
+           || !new[]{"after-backup","after-partial-copy"}.Contains(pausePhase)
+           || File.Exists(pauseMarker)))
+            return 9;
         return ApplyCore(arguments,packageRoot,relaunch:relaunchAck is not null,
-            failAfterCopy:failAfterCopy,relaunchAck:relaunchAck);
+            failAfterCopy:failAfterCopy,relaunchAck:relaunchAck,
+            pauseMarker:pauseMarker,pausePhase:pausePhase);
     }
     public static int Apply(string[] arguments)=>
         ApplyCore(arguments,Path.Combine(LocalSettings.Home,"packages"),relaunch:true);
 
     private static int ApplyCore(string[] arguments,string packageRoot,bool relaunch,
-        bool failAfterCopy=false,string? relaunchAck=null)    {
+        bool failAfterCopy=false,string? relaunchAck=null,
+        string? pauseMarker=null,string? pausePhase=null)    {
         if(!LauncherRuntimeChannel.AllowInPlaceUpdate)return 8;
         if (arguments.Length!=5 || !int.TryParse(arguments[1],out var pid) ||
             pid<=0 || !Hash.IsMatch(arguments[4]))
@@ -141,12 +151,19 @@ public static class SelfUpdater
             !Sha(downloaded).Equals(arguments[4],StringComparison.OrdinalIgnoreCase))
             return 6;
         var backup=dest+".previous-"+DateTime.UtcNow.ToString("yyyyMMddHHmmss")+".exe";
+        string? journal=null;
+        var oldSha=Sha(dest);
         try
         {
+            // Flush the original EXE digest and update intent BEFORE rename.
+            journal=NativeUpdateRecovery.Prepare(dest,backup,oldSha,
+                arguments[4],Environment.ProcessPath!);
             File.Move(dest,backup);
+            PauseForCrashAcceptance(pauseMarker,pausePhase,"after-backup",dest);
             try
             {
                 File.Copy(downloaded,dest,overwrite:false);
+                PauseForCrashAcceptance(pauseMarker,pausePhase,"after-partial-copy",dest);
                 // Test-only injection; production Apply() cannot set it.
                 if(failAfterCopy)throw new IOException("Synthetic interrupted update copy.");
                 if (!Sha(dest).Equals(arguments[4],StringComparison.OrdinalIgnoreCase))
@@ -177,11 +194,33 @@ public static class SelfUpdater
             {
                 if (File.Exists(dest)) File.Delete(dest);
                 File.Move(backup,dest);
+                if(journal is not null)
+                    NativeUpdateRecovery.ClearAfterManagedRollback(journal,dest,oldSha);
                 throw;
             }
-            // Keep the previous launcher file for explicit recovery.
+            // Keep the previous launcher; clear only a verified success receipt.
+            if(journal is not null)
+                NativeUpdateRecovery.ClearAfterVerifiedSuccess(journal,dest,arguments[4]);
             return 0;
         }
         catch { return 7; }
+    }
+
+    // Only hosted Windows QA can provide a pause marker. A separate
+    // supervisor kills the actual original native WPF process while paused.
+    // No managed catch/finally runs, leaving the durable recovery receipt.
+    private static void PauseForCrashAcceptance(string? marker,string? requested,
+        string checkpoint,string destination)
+    {
+        if(marker is null || requested!=checkpoint)return;
+        if(checkpoint=="after-partial-copy")
+        {
+            // Hosted-only partial-write representation.
+            var bytes=File.ReadAllBytes(destination);
+            File.WriteAllBytes(destination,bytes[..Math.Max(2,bytes.Length/2)]);
+        }
+        File.WriteAllText(marker,checkpoint);
+        Thread.Sleep(TimeSpan.FromMinutes(2));
+        throw new IOException("Supervisor did not terminate disposable updater.");
     }
 }

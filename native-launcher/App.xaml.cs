@@ -22,6 +22,50 @@ public partial class App : Application
                 ? StreamingRegistration.ApplyForCurrentProcess(e.Args[1]) : 2);
             return;
         }
+        if(e.Args.Length==2 && e.Args[0]=="--recover-native-update")
+        {
+            // Explicit manual recovery from a preserved staged helper only.
+            // There is no automatic owner EXE replacement or server action.
+            ShutdownMode=ShutdownMode.OnExplicitShutdown;
+            try
+            {
+                var helper=Environment.ProcessPath
+                    ??throw new IOException("No update helper executable.");
+                var result=NativeUpdateRecovery.Recover(e.Args[1],helper);
+                Shutdown(new[]{"restored-missing","restored-partial",
+                    "complete","restored","prepared"}.Contains(result)?0:7);
+            }
+            catch(Exception){Shutdown(7);}
+            return;
+        }
+        if(e.Args.Length==2 && e.Args[0]=="--r199-abrupt-update-worker")
+        {
+            ShutdownMode=ShutdownMode.OnExplicitShutdown;
+            try { Shutdown(LauncherR199AbruptUpdateProbe.RunWorker(e.Args[1])); }
+            catch(Exception){Shutdown(9);}
+            return;
+        }
+        if(e.Args.Length==2 && e.Args[0]=="--r199-abrupt-recovery-report")
+        {
+            ShutdownMode=ShutdownMode.OnExplicitShutdown;
+            try
+            {
+                var temp=Environment.GetEnvironmentVariable("RUNNER_TEMP");
+                var output=System.IO.Path.GetFullPath(e.Args[1]);
+                if(Environment.GetEnvironmentVariable("GITHUB_ACTIONS")!="true"
+                    || string.IsNullOrWhiteSpace(temp)
+                    || !output.StartsWith(System.IO.Path.GetFullPath(temp)
+                        +System.IO.Path.DirectorySeparatorChar,StringComparison.OrdinalIgnoreCase)
+                    || System.IO.File.Exists(output))
+                    throw new InvalidOperationException("Not a hosted abrupt-update test.");
+                var result=LauncherR199AbruptUpdateProbe.Run();
+                System.IO.File.WriteAllText(output,
+                    System.Text.Json.JsonSerializer.Serialize(result));
+                Shutdown(result.Passed?0:1);
+            }
+            catch(Exception){Shutdown(2);}
+            return;
+        }
         if (e.Args.Length>0 && e.Args[0]=="--apply-native-update")
         {
             ShutdownMode=ShutdownMode.OnExplicitShutdown;

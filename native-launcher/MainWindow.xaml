@@ -255,6 +255,11 @@
             </WrapPanel>
             <TextBlock Name="ReleasesStatus" Foreground="{StaticResource Secondary}" Margin="0,8" TextWrapping="Wrap" />
             <TextBlock Name="ReleaseUpdateSummary" Foreground="{StaticResource Foreground}" Margin="0,5,0,8" TextWrapping="Wrap" Text="Updates will be checked when the launcher opens." />
+            <TextBlock Name="NativeRecoveryGuidance" Visibility="Collapsed"
+                       Foreground="{StaticResource Gold}" FontWeight="SemiBold"
+                       TextWrapping="Wrap" Margin="0,4,0,9"
+                       AutomationProperties.LiveSetting="Polite"
+                       AutomationProperties.Name="Read only interrupted native launcher update recovery guidance" />
             <ComboBox Name="ReleaseSelector" SelectionChanged="FilterReleases" Margin="0,8"
                 AutomationProperties.Name="Choose a published release">
               <ComboBox.ItemTemplate>
@@ -591,6 +596,7 @@
             </TextBlock>
             <Button Name="PlayerNextRequiredField" Content="Next: SOAP administrator"
                     Click="FocusNextRequiredPlayerField" HorizontalAlignment="Left"
+                    MinHeight="44" MinWidth="250"
                     Style="{StaticResource QuietAction}"
                     ToolTip="Focus the next incomplete account field, never execute a command"
                     AutomationProperties.Name="Focus next required player field without server action" />            <Button Name="PlayerJumpToActions" Content="Go to player fields"

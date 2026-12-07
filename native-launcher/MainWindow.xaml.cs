@@ -1080,6 +1080,20 @@ public partial class MainWindow : Window
         var details=ReleaseClient.DescribePublishedComponents(_releases);
         RuntimeUpdatesSummary.Text=native+" "+details;
         ReleaseUpdateSummary.Text=native+" "+details;
+        // Pure read-only interrupted-update diagnosis. Never auto-recover,
+        // hide user settings or touch the running executable from the UI.
+        var installed=Environment.ProcessPath;
+        if(!string.IsNullOrWhiteSpace(installed) &&
+           NativeRecoveryGuidance is not null)
+        {
+            var review=NativeUpdateRecovery.Inspect(
+                NativeUpdateRecovery.JournalFor(installed));
+            NativeRecoveryGuidance.Visibility=review.State=="none"
+                ?Visibility.Collapsed:Visibility.Visible;
+            NativeRecoveryGuidance.Text=review.State=="none"?""
+                :"Native update recovery ("+review.State+"): "+review.Guidance+
+                 " Recovery requires the preserved original update helper and explicit owner action.";
+        }
         var buttonText=_latestNativeUpdate is null
             ? "Check for launcher updates"
             : "Install "+_latestNativeUpdate.Release.Tag;
