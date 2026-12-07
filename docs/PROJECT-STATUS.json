@@ -1424,6 +1424,19 @@
     "source_regressions_green": 203,
     "historical_r204_013_verifier_preserved": true,
     "historical_draft_branch_manual_ci_hooks": 18,
-    "ci_manual_trigger_only_on_r209_branch": true
+    "ci_manual_trigger_only_on_r209_branch": true,
+    "engineering_sha": "0dfd45b6f05722a6633cb7b7e47d1ff582823b9b",
+    "source_workflows_green": 41,
+    "native_windows_run_id": 47905855850,
+    "python_regressions_passed": 203,
+    "original_fullhd_screenshots_source_verified": 10,
+    "source_built_previous_to_current_upgrade_verified": true,
+    "sandbox_apollo_entries_unchanged": true,
+    "sandbox_sunshine_entries_unchanged": true,
+    "private_candidate_artifact_id": 16095834886,
+    "private_candidate_exe_sha256": "17a7b99325d44335856d3319f0cb3ff3b9d6949bb590e890e855d492ecf55f5a",
+    "handover_path": "docs/UX-R209-NATIVE-SELF-UPDATER-014-APOLLO-PRESERVATION-ALL-TEN-VERIFIED-HANDOVER.md",
+    "pr_number": 87,
+    "pr_draft_unmerged": true
   }
 }
