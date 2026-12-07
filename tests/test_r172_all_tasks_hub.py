@@ -39,8 +39,11 @@ class R172AllTasks(unittest.TestCase):
         self.assertEqual(named("TextBox","HubSearchBox").get("TextChanged"),"HubSearchChanged")
         self.assertEqual(named("Button","AllTasksButton").get("Click"),"OpenTaskHub")
         self.assertEqual(named("Button","HubCloseButton").get("Click"),"CloseTaskHub")
-        self.assertIn("Keyboard.Modifiers.HasFlag(ModifierKeys.Control)",CODE)
-        self.assertIn("e.Key==Key.Escape && AllTasksOverlay.Visibility==Visibility.Visible",CODE)
+        self.assertIn("if(key==Key.K && modifiers==ModifierKeys.Control)",CODE)
+        self.assertIn("private bool ProcessWorkbenchShortcut(Key key, ModifierKeys modifiers,bool editingText)",CODE)
+        self.assertIn('KeyDown="MainWindowKeyDown"',UI)
+        self.assertIn("if(key==Key.Escape && AllTasksOverlay.Visibility==Visibility.Visible)",CODE)
+        self.assertIn("CloseTaskHub(this,new RoutedEventArgs())",CODE)
         self.assertIn("if(e.Key==Key.Enter)",CODE)
         self.assertIn("Keyboard.Focus(HubSearchBox);",CODE)
 

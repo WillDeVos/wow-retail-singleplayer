@@ -127,9 +127,15 @@ public partial class MainWindow
     // Focus references, not entered text or passwords. No persistent storage.
     private readonly Dictionary<int,WeakReference<Control>> _workspaceFocus=new();
 
+    // A TabItem header is not a task control. Remember only controls in
+    // the actual selected workspace content (never another tab or its header).
+    private bool IsCurrentWorkspaceControl(Control control)=>
+        MainTabs.SelectedContent is DependencyObject workspace
+        && IsWithin(control,workspace);
+
     private void RememberFocus(Control control)
     {
-        if(_trackedWorkspace>=0 && IsWithin(control,MainTabs))
+        if(_trackedWorkspace>=0 && IsCurrentWorkspaceControl(control))
             _workspaceFocus[_trackedWorkspace]=new WeakReference<Control>(control);
     }
 
@@ -140,7 +146,8 @@ public partial class MainWindow
 
     private void TrackWorkspaceControlFocus(Control control)
     {
-        if(!IsWithin(control,MainTabs)||!IsUsableControllerControl(control)
+        if(!IsCurrentWorkspaceControl(control)
+            ||!IsUsableControllerControl(control)
             ||AllTasksOverlay.Visibility==Visibility.Visible)return;
         _controllerFocusedControl=control;
         _controllerFocusedButton=control as Button;
@@ -171,7 +178,7 @@ public partial class MainWindow
         if(!_workspaceFocus.TryGetValue(workspaceIndex,out var weak)
             || !weak.TryGetTarget(out var control)
             || !IsUsableControllerControl(control)
-            || !IsWithin(control,MainTabs))return;
+            || !IsCurrentWorkspaceControl(control))return;
         FocusAndReveal(control);
     }
 
@@ -257,10 +264,14 @@ public partial class MainWindow
         var root=AllTasksOverlay.Visibility==Visibility.Visible
             ?(DependencyObject)AllTasksOverlay:WorkbenchRoot;
         var controls=WalkInteractiveControls(root).Where(IsUsableControllerControl).ToArray();
-        Control? selected=(_controllerFocusedControl is not null
-            && controls.Contains(_controllerFocusedControl))
-            ?_controllerFocusedControl:Keyboard.FocusedElement as Control;
-        if(selected is null || !controls.Contains(selected))selected=null;
+        // A real keyboard/touch focus change always wins over a remembered
+        // controller anchor. Otherwise D-pad movement can jump back to an old
+        // button after the player tabs into a new server/player field.
+        var keyboard=Keyboard.FocusedElement as Control;
+        Control? selected=keyboard is not null && controls.Contains(keyboard)
+            ?keyboard:_controllerFocusedControl is not null
+                && controls.Contains(_controllerFocusedControl)
+                ?_controllerFocusedControl:null;
         if(action==LauncherPadAction.Activate)
         {
             var chosen=selected as Button;
