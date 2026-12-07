@@ -1,6 +1,7 @@
 {
   "schema": 1,
-  "as_of_date": "2026-12-06",
+  "as_of_date": "2026-12-07",
+  "r207_linux_setup": {"source_only": true, "custom_directory_discovery": "read-only opt-in, no live contact", "original_client_requested": "12.1.7.71240", "server_compatibility_verified": false, "owner_launcher_installed": false, "physical_rp6_acceptance": false},
   "priority_order": [
     "native-launcher-usability",
     "client-copy-and-update-recovery",
