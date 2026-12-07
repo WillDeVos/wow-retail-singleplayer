@@ -177,17 +177,28 @@ public partial class MainWindow : Window
         Keyboard.Focus(HubSearchBox);
     }
 
-    private void CloseTaskHub(object sender,RoutedEventArgs e)
+    private void CloseTaskHub(object sender,RoutedEventArgs e) =>
+        CloseTaskHubCore(deferWorkspaceFocus:false);
+
+    private void CloseTaskHubCore(bool deferWorkspaceFocus)
     {
         AllTasksOverlay.Visibility=Visibility.Collapsed;
         AllTasksButton.Focus();
         _controllerFocusedButton=AllTasksButton;
         _controllerFocusedControl=AllTasksButton;
-        // Wait until the selected workspace is laid out before restoring focus.
-        // This also handles selecting a task for the already-open workspace.
         var workspace=MainTabs.SelectedIndex;
-        Dispatcher.BeginInvoke(new Action(()=>RestoreWorkspaceFocus(workspace)),
-            System.Windows.Threading.DispatcherPriority.Loaded);
+        if(deferWorkspaceFocus)
+        {
+            // Let WPF lay out the selected view first. This also handles a task
+            // selection for the workspace that was already open.
+            Dispatcher.BeginInvoke(new Action(()=>RestoreWorkspaceFocus(workspace)),
+                System.Windows.Threading.DispatcherPriority.Loaded);
+        }
+        else
+        {
+            // Escape and gamepad B dismiss an overlay and return focus immediately.
+            RestoreWorkspaceFocus(MainTabs.SelectedIndex);
+        }
     }
 
     private void HubSearchChanged(object sender,TextChangedEventArgs e)
@@ -243,7 +254,7 @@ public partial class MainWindow : Window
             return;
         }
         MainTabs.SelectedIndex=task.PageIndex;
-        CloseTaskHub(this,new RoutedEventArgs());
+        CloseTaskHubCore(deferWorkspaceFocus:true);
         Status("Opened "+task.Title+". Choose the next action in this workspace.");
     }
 
