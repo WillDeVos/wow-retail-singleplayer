@@ -22,7 +22,7 @@ public partial class App : Application
                 ? StreamingRegistration.ApplyForCurrentProcess(e.Args[1]) : 2);
             return;
         }
-        if((e.Args.Length==2 || e.Args.Length==3)
+        if((e.Args.Length==2 || e.Args.Length==3 || e.Args.Length==4)
             && e.Args[0]=="--recover-native-update")
         {
             // Recovery helper invocation is explicit and source-bound. When
@@ -45,11 +45,64 @@ public partial class App : Application
                 }
                 var helper=Environment.ProcessPath
                     ??throw new IOException("No update helper executable.");
-                var result=NativeUpdateRecovery.Recover(e.Args[1],helper);
+                var result=NativeUpdateRecovery.Recover(e.Args[1],helper,
+                    expectedReceiptSha256:e.Args.Length==4?e.Args[3]:null);
                 Shutdown(new[]{"restored-missing","restored-partial",
                     "complete","restored","prepared"}.Contains(result)?0:7);
             }
             catch(Exception){Shutdown(7);}
+            return;
+        }
+        if(e.Args.Length==2 && e.Args[0]=="--r201-verified-receipt-cleanup-report")
+        {
+            ShutdownMode=ShutdownMode.OnExplicitShutdown;
+            try
+            {
+                var temp=System.IO.Path.TrimEndingDirectorySeparator(System.IO.Path.GetFullPath(
+                    Environment.GetEnvironmentVariable("RUNNER_TEMP")
+                    ??throw new InvalidOperationException("Hosted runner path missing.")));
+                var output=System.IO.Path.Combine(temp,"r201-guidance-report.json");
+                if(!System.IO.Path.GetFullPath(e.Args[1]).Equals(output,
+                    StringComparison.OrdinalIgnoreCase)
+                    || System.IO.File.Exists(output))
+                    throw new InvalidOperationException("Refuse non-hosted QA output.");
+                System.IO.File.WriteAllText(output,
+                    System.Text.Json.JsonSerializer.Serialize(new
+                    {Passed=false,SyntheticOnly=true,Stage="started"}));
+                var result=LauncherR201VerifiedReceiptCleanupProbe.Run();
+                System.IO.File.WriteAllText(output,
+                    System.Text.Json.JsonSerializer.Serialize(result));
+                Shutdown(result.Passed?0:1);
+            }
+            catch(Exception ex)
+            {
+                try
+                {
+                    var temp=Environment.GetEnvironmentVariable("RUNNER_TEMP");
+                    var output=System.IO.Path.GetFullPath(e.Args[1]);
+                    if(!string.IsNullOrWhiteSpace(temp)
+                        && output.Equals(System.IO.Path.Combine(
+                            System.IO.Path.TrimEndingDirectorySeparator(
+                                System.IO.Path.GetFullPath(temp)),
+                            "r201-guidance-report.json"),
+                            StringComparison.OrdinalIgnoreCase))
+                    {
+                        var started=System.IO.File.Exists(output)
+                            &&System.IO.File.ReadAllText(output).Contains("\"Stage\":\"started\"",
+                                StringComparison.Ordinal);
+                        if(started)
+                            System.IO.File.WriteAllText(output,
+                                System.Text.Json.JsonSerializer.Serialize(new
+                                {
+                                    Passed=false,SyntheticOnly=true,Stage="failed",
+                                    ErrorType=ex.GetType().Name,Error=ex.Message
+                                }));
+                    }
+                }
+                catch(Exception){}
+                Console.Error.WriteLine("R201_WPF_QA_FAILURE "+ex.GetType().Name+": "+ex.Message);
+                Shutdown(2);
+            }
             return;
         }
         if(e.Args.Length==2 && e.Args[0]=="--r200-native-recovery-guidance-report")

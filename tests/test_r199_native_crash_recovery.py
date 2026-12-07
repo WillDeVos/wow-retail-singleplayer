@@ -35,7 +35,7 @@ class R199NativeSafety(unittest.TestCase):
  def test_explicit_helper_command_no_silent_recovery(self):
   app=read("native-launcher/App.xaml.cs")
   self.assertIn('e.Args[0]=="--recover-native-update"',app)
-  self.assertIn("NativeUpdateRecovery.Recover(e.Args[1],helper)",app)
+  self.assertIn("NativeUpdateRecovery.Recover(e.Args[1],helper,",app)
   self.assertIn('e.Args[0]=="--r199-abrupt-update-worker"',app)
   self.assertIn('e.Args[0]=="--r199-abrupt-recovery-report"',app)
   ui=read("native-launcher/MainWindow.xaml.cs")
@@ -73,7 +73,7 @@ class R199NativeSafety(unittest.TestCase):
   cs=read("tests/r199-native-recovery/R199.Tests.csproj")
   code=read("tests/r199-native-recovery/Program.cs")
   self.assertIn("native-launcher/Services/NativeUpdateRecovery.cs",cs)
-  for token in ('"prepared","missing","partial","complete","tamper"',
+  for token in ('"prepared","missing","partial","complete","restored","tamper"',
     "NativeUpdateRecovery.Prepare(","NativeUpdateRecovery.Inspect(",
     "NativeUpdateRecovery.Recover(","MZ-UNTRUSTED-BACKUP",
     "ORIGINAL"):

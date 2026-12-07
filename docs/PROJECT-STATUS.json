@@ -60,17 +60,19 @@
     "native_wpf_preview_windows_hosted_selftest_success": true,
     "native_recovery_guidance": {
       "source_implemented": true,
-      "visible_only_for_verified_missing_or_partial_recovery": true,
+      "visible_only_for_verified_missing_or_partial_recovery": false,
       "explicit_yes_no_confirmation_required": true,
       "helper_rechecked_after_confirmation": true,
       "helper_waits_for_launcher_exit": true,
       "synthetic_policy_tests_added": true,
-      "hosted_windows_validation": "PASS dedicated run 47780884678 and 20/20 pull-request workflows at 8d630d86a99fea35d365db9e7be75c05b254d7fe",
+      "hosted_windows_validation": "pending R201 exact-head CI",
       "owner_installation_modified": false,
       "real_client_server_or_account_touched": false,
       "exact_source_sha": "8d630d86a99fea35d365db9e7be75c05b254d7fe",
       "exact_source_workflow_run": 47780884678,
-      "final_documentation_head_validation": "pending"
+      "final_documentation_head_validation": "pending",
+      "visible_for_verified_recovery_or_terminal_receipt_cleanup": true,
+      "terminal_receipt_cleanup": "in progress; verified helper rechecks and clears only prepared/complete/restored receipt"
     }
   },
   "updates": {
@@ -1142,5 +1144,30 @@
     "verified_candidate_sha256": "2dd86f51fb355f313b0b32bed6d9dcf21fcec64b47dd742ac991d3e08db8cf18",
     "verified_candidate_bytes": 146609678,
     "immutable_handover_path": "docs/UX-R199-ABRUPT-NATIVE-UPDATE-RECOVERY-RP6-TOUCH-FULLHD-VERIFIED-HANDOVER.md"
+  },
+  "r201_verified_update_receipt_cleanup": {
+    "source_implemented": true,
+    "receipt_states": [
+      "prepared",
+      "complete",
+      "restored"
+    ],
+    "cleanup_requires_verified_preserved_helper": true,
+    "recovery_states_remain_distinct": [
+      "missing",
+      "partial"
+    ],
+    "explicit_yes_no_confirmation_required": true,
+    "approval_bound_to_rechecked_receipt_state": true,
+    "executable_replaced_during_terminal_cleanup": false,
+    "synthetic_csharp_tests_added": true,
+    "simulated_wpf_density": [
+      100,
+      125,
+      150
+    ],
+    "hosted_windows_validation": "pending",
+    "owner_installation_modified": false,
+    "client_server_account_or_credentials_touched": false
   }
 }

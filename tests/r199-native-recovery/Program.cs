@@ -4,7 +4,7 @@ using System.Text;
 int n=0;
 void Check(bool ok,string reason)
 {
-    if(!ok)throw new Exception("R199 ORIGINAL native recovery: "+reason);
+    if(!ok)throw new Exception("R201 ORIGINAL native recovery: "+reason);
     n++;
 }
 var root=Path.Combine(Path.GetTempPath(),"wowrs-r199-pure-"+Guid.NewGuid().ToString("N"));
@@ -26,7 +26,7 @@ try
     Check(NativeUpdateRecovery.VerifiedRecoveryHelperPath(
         Path.Combine(root,"nonexistent.native-update-pending.json")) is null,
         "missing receipt remains fail closed");
-    foreach(var state in new[]{"prepared","missing","partial","complete","tamper"})
+    foreach(var state in new[]{"prepared","missing","partial","complete","restored","tamper"})
     {
         var dir=Path.Combine(root,state);
         Directory.CreateDirectory(dir);
@@ -40,8 +40,17 @@ try
         catch(InvalidDataException){Check(true,state+" no journal overwrite");}
         if(state=="prepared")
         {
-            Check(NativeUpdateRecovery.Recover(journal,helper)=="prepared",
-                "prepared-but-not-replaced leaves original alone");
+            Check(NativeUpdateRecovery.VerifiedRecoveryHelperPath(journal)==helper,
+                "prepared receipt offers only verified-helper cleanup");
+            var approvedReceipt=NativeUpdateRecovery.ReceiptSha256(journal);
+            Check(approvedReceipt is not null,"prepared receipt snapshot is hash-bound");
+            Check(NativeUpdateRecovery.Recover(journal,helper,
+                expectedReceiptSha256:new string('0',64))=="refused",
+                "changed receipt snapshot refuses cleanup");
+            Check(File.Exists(journal),"receipt mismatch leaves journal untouched");
+            Check(NativeUpdateRecovery.Recover(journal,helper,
+                expectedReceiptSha256:approvedReceipt)=="prepared",
+                "prepared receipt cleanup keeps original and clears only journal");
             Check(File.ReadAllBytes(dest).SequenceEqual(old),"prepared source unchanged");
         }
         else
@@ -50,6 +59,7 @@ try
             if(state is "partial" or "tamper")
                 File.WriteAllBytes(dest,Encoding.ASCII.GetBytes("MZ-CORRUPTED-PARTIAL"));
             if(state=="complete")File.WriteAllBytes(dest,next);
+            if(state=="restored")File.WriteAllBytes(dest,old);
             if(state=="tamper")
             {
                 File.WriteAllBytes(backup,Encoding.ASCII.GetBytes("MZ-UNTRUSTED-BACKUP"));
@@ -62,7 +72,7 @@ try
             Check(NativeUpdateRecovery.Inspect(journal).State==
                 (state=="tamper"?"partial":state),state+" diagnostic");
             Check((NativeUpdateRecovery.VerifiedRecoveryHelperPath(journal)==helper)
-                ==(state is "missing" or "partial" or "tamper"),
+                ==(state is "prepared" or "missing" or "partial" or "complete" or "restored" or "tamper"),
                 state+" guided helper availability follows verified recoverable state");
             if(state=="missing")
             {
@@ -75,16 +85,16 @@ try
                 =="refused",state+" unauthorized helper rejected");
             var result=NativeUpdateRecovery.Recover(journal,helper);
             Check(result==(state=="missing"?"restored-missing":
-                state=="complete"?"complete":"restored-partial"),state+" recovery outcome");
+                state=="complete"?"complete":state=="restored"?"restored":"restored-partial"),state+" recovery outcome");
             Check(File.ReadAllBytes(dest).SequenceEqual(state=="complete"?next:old),
                 state+" exact recovered hash");
             if(state is "partial" or "tamper")
                 Check(Directory.GetFiles(dir,"*.incomplete-*.exe").Length==1,
                     state+" incomplete replacement quarantined");
         }
-        Check(!File.Exists(journal),state+" receipt cleared after verified state");
+        Check(!File.Exists(journal),state+" receipt cleared after verified recovery or explicit cleanup");
     }
-    Console.WriteLine("R199_COMPILED_ORIGINAL_NATIVE_RECOVERY_POLICY_PASS assertions="+n);
+    Console.WriteLine("R201_COMPILED_ORIGINAL_NATIVE_RECEIPT_CLEANUP_PASS assertions="+n);
 }
 finally
 {

@@ -1,0 +1,55 @@
+name: R201 verified native update receipt cleanup
+on:
+  push:
+    branches:
+      - engineering/r201-verified-update-receipt-cleanup-20261207
+  pull_request:
+    branches:
+      - engineering/r200-guided-native-update-recovery-20261207
+permissions:
+  contents: read
+jobs:
+  native-windows:
+    runs-on: windows-2022
+    timeout-minutes: 25
+    steps:
+      - name: Checkout exact source without persistent credentials
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Install original native WPF .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Run source regressions and docs contract
+        shell: pwsh
+        run: |
+          python -m unittest -q tests.test_r201_verified_update_receipt_cleanup tests.test_r200_guided_native_recovery tests.test_r199_native_crash_recovery tests.test_r198_native_task_recovery
+          if ($LASTEXITCODE -ne 0) { throw 'R201_SOURCE_REGRESSION_FAILED' }
+          python tools/check_docs.py
+          if ($LASTEXITCODE -ne 0) { throw 'R201_DOCS_CONTRACT_FAILED' }
+      - name: Compile synthetic native recovery and receipt cleanup policy
+        shell: pwsh
+        run: |
+          dotnet run --project tests/r199-native-recovery/R199.Tests.csproj --configuration Release
+          if ($LASTEXITCODE -ne 0) { throw 'R201_NATIVE_POLICY_FAILED' }
+      - name: Publish original Windows WPF launcher to disposable runner temp
+        shell: pwsh
+        run: |
+          $dest=Join-Path $env:RUNNER_TEMP 'r201-native-release'
+          dotnet publish native-launcher/WoWRetailLauncher.csproj --configuration Release --runtime win-x64 -p:RP6PortableQa=false --output $dest
+          if ($LASTEXITCODE -ne 0) { throw 'R201_NATIVE_WPF_COMPILE_FAILED' }
+          if (!(Test-Path (Join-Path $dest 'WoW-Retail-Singleplayer.exe'))) { throw 'R201_WPF_EXE_MISSING' }
+      - name: Accept original WPF cleanup guidance across simulated display density
+        shell: pwsh
+        run: |
+          $report=Join-Path $env:RUNNER_TEMP 'r201-guidance-report.json'
+          $exe=Join-Path $env:RUNNER_TEMP 'r201-native-release/WoW-Retail-Singleplayer.exe'
+          $process=Start-Process -FilePath $exe -ArgumentList @('--r201-verified-receipt-cleanup-report',$report) -Wait -PassThru
+          $probeExit=$process.ExitCode
+          Write-Host ("R201_WPF_PROCESS_EXIT=" + $probeExit)
+          if (!(Test-Path $report)) { throw ('R201_WPF_REPORT_MISSING exit=' + $probeExit) }
+          $json=Get-Content $report -Raw | ConvertFrom-Json
+          Write-Host ("R201_WPF_PROBE_REPORT=" + ($json | ConvertTo-Json -Compress -Depth 8))
+          if ($probeExit -ne 0 -or !$json.Passed) { throw 'R201_WPF_RECEIPT_CLEANUP_GUIDANCE_FAILED' }
+          if (!$json.SyntheticOnly -or $json.LiveInstallationModified -or $json.PhysicalRp6Accepted) { throw 'R201_WPF_REPORT_NOT_SYNTHETIC' }
