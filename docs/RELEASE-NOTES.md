@@ -1,3 +1,7 @@
+## December 7, 2026 — R203 draft: release-candidate path integrity
+
+The checksum-only native release-candidate verifier now refuses symbolic links and Windows reparse points in the package path, preventing external files from being treated as package contents. Synthetic hosted validation is pending on draft PR #69. Candidate verification still does not install or release the launcher.
+
 ## December 7, 2026 - R196 final native footer and artifact acceptance VERIFIED
 
 Final original Windows native source 8bdb9e6a57ec5d3d18913665fefc39cfea9d1598 passed all 20 exact-source hosted workflows and native run 47761824179, including 24 original WPF server-stage controller/DPI focus cases and clipping-parent footer geometry, original eight-workspace plus desktop genuine 1920x1080 screenshots with SHA-256 receipts, and independent v0.3.5 native win-x64 release candidate integrity validation. The final original Server screenshot visibly shows Back, Focus server address and Continue to SSH identity; its pixel data differs from the previously clipped image. Candidate EXE bytes 146544142, SHA-256 1164e6e422b08e45944598451ca4f1b33781496edefffa6f2619644083072dbb. LENOVO source checks 105 Python + 93 independently compiled C# safety assertions green. The installed owner launcher, Apollo/Sunshine, C:/F: original clients and DELL were not changed. v0.3.5 is a verified candidate-only build, no published release and no physical RP6 acceptance. R196 immutable engineering handover is source and evidence pinned.
