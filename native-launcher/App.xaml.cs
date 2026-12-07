@@ -38,6 +38,40 @@ public partial class App : Application
             catch(Exception){Shutdown(7);}
             return;
         }
+        if(e.Args.Length==2 && e.Args[0]=="--r203-controller-back-report")
+        {
+            ShutdownMode=ShutdownMode.OnExplicitShutdown;
+            try
+            {
+                var temp=Environment.GetEnvironmentVariable("RUNNER_TEMP");
+                var output=System.IO.Path.GetFullPath(e.Args[1]);
+                if(Environment.GetEnvironmentVariable("GITHUB_ACTIONS")!="true"
+                    ||string.IsNullOrWhiteSpace(temp)
+                    ||!output.StartsWith(System.IO.Path.GetFullPath(temp)
+                        .TrimEnd(System.IO.Path.DirectorySeparatorChar)
+                        +System.IO.Path.DirectorySeparatorChar,
+                        StringComparison.OrdinalIgnoreCase)
+                    ||System.IO.File.Exists(output))
+                    throw new InvalidOperationException("Not a hosted original WPF back report.");
+                var result=LauncherR203ControllerBackProbe.Run();
+                System.IO.File.WriteAllText(output,
+                    System.Text.Json.JsonSerializer.Serialize(result));
+                Shutdown(result.Passed?0:1);
+            }
+            catch(Exception){Shutdown(2);}
+            return;
+        }
+        if(e.Args.Length==2 && e.Args[0]=="--r203-orphan-original-wpf-screenshot")
+        {
+            ShutdownMode=ShutdownMode.OnExplicitShutdown;
+            try
+            {
+                var result=LauncherR203OrphanOffscreenProbe.Run(e.Args[1]);
+                Shutdown(result.Passed?0:1);
+            }
+            catch(Exception){Shutdown(2);}
+            return;
+        }
         if(e.Args.Length==1 && e.Args[0]=="--r201-journal-write-worker")
         {
             ShutdownMode=ShutdownMode.OnExplicitShutdown;

@@ -198,6 +198,22 @@ public static class NativeUpdateRecovery
         catch(Exception){return false;}
     }
 
+    // Read-only second authorization checkpoint. Re-read the exact receipt
+    // and rehash the ORIGINAL staged helper immediately before any recovery
+    // mutation. A stale copied command is never sufficient authorization.
+    // These checks narrow, but do not claim to eliminate, filesystem races.
+    private static bool ReceiptUnchanged(string journal,Receipt expected)
+    {
+        try {return Read(journal)==expected;}
+        catch(Exception){return false;}
+    }
+    public static bool IsManualRecoveryAuthorizationCurrent(
+        string journal,Receipt expected)
+    {
+        return ReceiptUnchanged(journal,expected)
+            && VerifiedOriginalHelper(expected);
+    }
+
 
     // Non-destructive manual recovery instructions. The command is made
     // available ONLY when the original staged helper is present, in the
@@ -208,6 +224,9 @@ public static class NativeUpdateRecovery
         var review=Inspect(journal);
         if(review.State=="none")
             return new("none",false,"No pending native update recovery.","");
+        if(review.State=="orphaned")
+            return new("orphaned",false,
+                "An unfinished temporary update fragment exists; the authoritative recovery receipt was never committed. Preserve your existing launcher and the temporary fragment. Do not retry the update, delete files or run a replacement helper. Copy the read-only diagnostic for manual review. No recovery command is available.","");
         // Even a safe fully committed/prepared transaction retains its
         // receipt after a killed helper: allow a verified manual FINALIZE
         // command, which only clears the receipt and never replaces an EXE.
@@ -222,6 +241,9 @@ public static class NativeUpdateRecovery
             if(!VerifiedOriginalHelper(r))
                 return new("refused",false,
                     "Original staged update helper is unavailable, replaced, reparse-linked or unverified. Keep the receipt and backup; do not run a replacement helper.","");
+            if(!ReceiptUnchanged(journal,r))
+                return new("refused",false,
+                    "Update receipt changed while preparing instructions. Preserve it for independent review; no command is safe.","");
             // PowerShell single-quoted arguments are escaped safely; Windows
             // paths cannot contain single quote? They can, so double them.
             static string Literal(string value)=>"'"+value.Replace("'","''")+"'";
@@ -274,6 +296,12 @@ public static class NativeUpdateRecovery
                 return "refused";
         }
         var state=Inspect(journal);
+        // No file move, deletion, or finalization when the receipt changed
+        // since it was read, or its originally verified helper changed.
+        // Hosted R199/R200 recovery uses its own strictly isolated sandbox.
+        if(!ReceiptUnchanged(journal,receipt)
+            || (!isolatedQa && !VerifiedOriginalHelper(receipt)))
+            return "refused";
         if(state.State=="complete" || state.State=="restored" || state.State=="prepared")
         {
             File.Delete(journal);

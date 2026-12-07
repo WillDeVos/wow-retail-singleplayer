@@ -7,7 +7,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>WoW-Retail-Singleplayer</AssemblyName>
     <RootNamespace>WoWRetailLauncher</RootNamespace>
-    <Version>0.3.11</Version>
+    <Version>0.3.12</Version>
     <ApplicationIcon>Assets/wowrs.ico</ApplicationIcon>
     <Company>WoW Retail Single-Player Contributors</Company>
     <Product>WoW Retail Single-Player</Product>

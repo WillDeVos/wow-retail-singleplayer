@@ -13,8 +13,8 @@ def read(path):
 
 class R197OriginalNativeUsability(unittest.TestCase):
     def test_exact_unreleased_native_036_version(self):
-        self.assertIn("<Version>0.3.11</Version>",read("native-launcher/WoWRetailLauncher.csproj"))
-        self.assertIn("0.3.11-native-preview",read("native-launcher/Models/LauncherModels.cs"))
+        self.assertIn("<Version>0.3.12</Version>",read("native-launcher/WoWRetailLauncher.csproj"))
+        self.assertIn("0.3.12-native-preview",read("native-launcher/Models/LauncherModels.cs"))
 
     def test_original_first_server_address_is_first_editable_field(self):
         xaml=read("native-launcher/MainWindow.xaml")
