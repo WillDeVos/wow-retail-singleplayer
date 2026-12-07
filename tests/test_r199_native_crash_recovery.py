@@ -73,7 +73,7 @@ class R199NativeSafety(unittest.TestCase):
   cs=read("tests/r199-native-recovery/R199.Tests.csproj")
   code=read("tests/r199-native-recovery/Program.cs")
   self.assertIn("native-launcher/Services/NativeUpdateRecovery.cs",cs)
-  for token in ('"prepared","missing","partial","complete","tamper"',
+  for token in ('"prepared","missing","partial","complete","restored","tamper"',
     "NativeUpdateRecovery.Prepare(","NativeUpdateRecovery.Inspect(",
     "NativeUpdateRecovery.Recover(","MZ-UNTRUSTED-BACKUP",
     "ORIGINAL"):
