@@ -1,9 +1,10 @@
-name: R210 bounded native self-updater, real Windows rollback and Apollo safety
+name: R211 RP6 native WPF updater retry, bounded download and Apollo safety
 on:
   push:
     branches:
       - engineering/r209-native-self-update-apollo-rp6-20261207
       - engineering/r210-bounded-native-updater-20261207
+      - engineering/r211-native-wpf-rp6-updater-retry-20261207
   workflow_dispatch:
 permissions:
   contents: read
@@ -23,7 +24,7 @@ jobs:
       - name: Original Python WPF controller regressions and truthful docs
         shell: pwsh
         run: |
-          python -m unittest -q tests.test_r210_download_bounds tests.test_r209_native_update tests.test_r208_portable_owner tests.test_r207_linux_setup_deadend tests.test_r206_keyboard_controller_focus tests.test_r205_session_revocation tests.test_r204_native_task_guidance tests.test_r203_controller_orphan_visual tests.test_r202_native_focus_orphan tests.test_r201_first_run_journal tests.test_r200_native_task_recovery tests.test_r199_native_crash_recovery tests.test_r198_native_task_recovery tests.test_r197_native_usability tests.test_r196_server_guided_focus tests.test_r195_native_offscreen tests.test_r194_native_usability tests.test_r193_native_rp6_independent tests.test_r192_rp6_readability tests.test_r191_host_restart tests.test_r190_host_discovery_clarity tests.test_r189_streaming_registration tests.test_r188_rp6_portable_qa tests.test_r188_wizard_transitions tests.test_r187_dynamic_resize tests.test_r186_all_workspaces tests.test_r185_fullhd_wpf tests.test_r184_native_scroll tests.test_r183_wpf_workspaces tests.test_r182_native_streaming tests.test_r181_approval_touch tests.test_r180_launcher_controller tests.test_native_launcher tests.test_r68_compact_ui
+          python -m unittest -q tests.test_r211_native_update_check tests.test_r210_download_bounds tests.test_r209_native_update tests.test_r208_portable_owner tests.test_r207_linux_setup_deadend tests.test_r206_keyboard_controller_focus tests.test_r205_session_revocation tests.test_r204_native_task_guidance tests.test_r203_controller_orphan_visual tests.test_r202_native_focus_orphan tests.test_r201_first_run_journal tests.test_r200_native_task_recovery tests.test_r199_native_crash_recovery tests.test_r198_native_task_recovery tests.test_r197_native_usability tests.test_r196_server_guided_focus tests.test_r195_native_offscreen tests.test_r194_native_usability tests.test_r193_native_rp6_independent tests.test_r192_rp6_readability tests.test_r191_host_restart tests.test_r190_host_discovery_clarity tests.test_r189_streaming_registration tests.test_r188_rp6_portable_qa tests.test_r188_wizard_transitions tests.test_r187_dynamic_resize tests.test_r186_all_workspaces tests.test_r185_fullhd_wpf tests.test_r184_native_scroll tests.test_r183_wpf_workspaces tests.test_r182_native_streaming tests.test_r181_approval_touch tests.test_r180_launcher_controller tests.test_native_launcher tests.test_r68_compact_ui
           if ($LASTEXITCODE -ne 0) { throw 'R194_ORIGINAL_SOURCE_REGRESSION_FAILED' }
           python tools/check_docs.py
           if ($LASTEXITCODE -ne 0) { throw 'R194_DOCS_CONTRACT_FAILED' }
@@ -137,6 +138,27 @@ jobs:
               $r.ApplyCode -ne 0 -or $r.CorruptCode -ne 6 -or
               $r.InterruptedCode -ne 7 -or $r.EscapeCode -ne 9) {
             throw 'R209_ORIGINAL_UPDATER_SHA_BACKUP_RELAUNCH_APOLLO_ACCEPTANCE_FAILED'
+          }
+      - name: R211 real standard WPF three-DPI persistent updater retry and RP6 focus
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $exe=Join-Path $env:RUNNER_TEMP 'r204-native-release/WoW-Retail-Singleplayer.exe'
+          $report=Join-Path $env:RUNNER_TEMP 'r211-wpf-update-check.json'
+          $p=Start-Process -FilePath $exe -ArgumentList @('--r211-update-check-wpf-report',('"'+$report+'"')) -PassThru
+          if (!$p.WaitForExit(90000)) { $p.Kill(); throw 'R211_ORIGINAL_WPF_UPDATE_RETRY_TIMEOUT' }
+          if (!(Test-Path $report)) { throw "R211_ORIGINAL_WPF_REPORT_MISSING_$($p.ExitCode)" }
+          $r=Get-Content $report -Raw|ConvertFrom-Json
+          Write-Output (Get-Content $report -Raw)
+          if ($p.ExitCode -ne 0 -or !$r.Passed -or !$r.SyntheticOnly -or
+              $r.NetworkContacted -or $r.OwnerLauncherUpdated -or $r.PhysicalRp6Accepted -or
+              @($r.Scenarios).Count -ne 3 -or
+              @($r.Scenarios|Where-Object { !$_.CheckInitiallyVisible -or
+                  !$_.CheckWhenUpToDate -or !$_.InstallOnlyWhenChecksumBacked -or
+                  !$_.InvalidDigestRefusesInstall -or !$_.FailedFeedRetainsCheck -or
+                  !$_.HonestOfflineGuidance -or !$_.TouchHeightAndControllerFocusable -or
+                  !$_.NoServerOrPlayerAction }).Count -ne 0) {
+            throw 'R211_ORIGINAL_WPF_RETRY_CANDIDATE_RP6_POLICY_FAILED'
           }
       - name: Original WPF handheld player-field two-way jump and nontruncating text
         shell: pwsh

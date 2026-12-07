@@ -101,6 +101,9 @@ public partial class MainWindow : Window
             ? Path.Combine(LocalSettings.Home, "backups") : _settings.BackupDirectory;
         RefreshPlayerFormReadiness();
         InitializeRp6OwnerHandoff();
+        // Keep owner-accessible Check for launcher updates available even before
+        // the first network check, including when a previous check failed.
+        RefreshNativeUpdateActionButtons();
         if (!skipStartup) Loaded += async (_,_) => await FirstLaunchAsync();
         Closing += (_,e) =>
         {
@@ -1242,27 +1245,43 @@ public partial class MainWindow : Window
     private async void RefreshReleases(object sender,RoutedEventArgs e)
         => await RefreshReleaseListAsync(true);
 
+    private void RefreshNativeUpdateActionButtons()
+    {
+        // Both existing owner controls use SelfUpdate: an explicit user action
+        // that re-fetches live GitHub release metadata before any approval.
+        // Never remove the retry action simply because no update is offered.
+        var canCheck=LauncherRuntimeChannel.AllowInPlaceUpdate;
+        var title=_releaseMetadataFresh && _latestNativeUpdate is not null
+            ? "Install "+_latestNativeUpdate.Release.Tag
+            : "Check for launcher updates";
+        OverviewInstallUpdateButton.Content=title;
+        SelfUpdateButton.Content=title;
+        OverviewInstallUpdateButton.Visibility=canCheck?Visibility.Visible:Visibility.Collapsed;
+        SelfUpdateButton.Visibility=canCheck?Visibility.Visible:Visibility.Collapsed;
+        OverviewInstallUpdateButton.IsEnabled=canCheck&&!_launcherUpdateBusy;
+        SelfUpdateButton.IsEnabled=canCheck&&!_launcherUpdateBusy;
+    }
+
     private void PresentRuntimeUpdates()
     {
-        _latestNativeUpdate=ReleaseClient.FindLatestNativeUpdate(
-            _releases,LauncherConstants.AppVersion);
-        var native=_latestNativeUpdate is null
-            ? "Launcher "+LauncherConstants.AppVersion+" is current."
-            : "New launcher "+_latestNativeUpdate.Release.Tag+" available (GitHub SHA-256 metadata present; download not yet verified).";
-        var details=ReleaseClient.DescribePublishedComponents(_releases);
+        // A stale or failed feed must never claim the owner is up to date, nor
+        // present an old update as still eligible for installation.
+        _latestNativeUpdate=_releaseMetadataFresh
+            ?ReleaseClient.FindLatestNativeUpdate(_releases,LauncherConstants.AppVersion)
+            :null;
+        var native=!_releaseMetadataFresh
+            ?"Launcher updates have not been verified. Use Check for launcher updates to retry."
+            :_latestNativeUpdate is null
+                ?"No newer checksum-backed native launcher is published than "+LauncherConstants.AppVersion+"."
+                :"New launcher "+_latestNativeUpdate.Release.Tag+" available (GitHub SHA-256 metadata present; download not yet verified).";
+        var details=_releaseMetadataFresh
+            ?ReleaseClient.DescribePublishedComponents(_releases)
+            :"Published components were not checked.";
         RuntimeUpdatesSummary.Text=native+" "+details;
         ReleaseUpdateSummary.Text=native+" "+details;
         // Native recovery status is always local, independent of GitHub.
         RefreshNativeRecoveryDiagnostics();
-        var buttonText=_latestNativeUpdate is null
-            ? "Check for launcher updates"
-            : "Install "+_latestNativeUpdate.Release.Tag;
-        OverviewInstallUpdateButton.Content=buttonText;
-        OverviewInstallUpdateButton.Visibility=_latestNativeUpdate is null
-            ? Visibility.Collapsed:Visibility.Visible;
-        SelfUpdateButton.Content=buttonText;
-        SelfUpdateButton.Visibility=_latestNativeUpdate is null
-            ? Visibility.Collapsed:Visibility.Visible;
+        RefreshNativeUpdateActionButtons();
     }
 
     private void RefreshNativeRecoveryDiagnostics(string? journalForQa=null)
@@ -1329,6 +1348,9 @@ public partial class MainWindow : Window
         catch(Exception ex)
         {
             _releaseMetadataFresh=false;
+            // Do not keep a stale Install label after the live feed fails.
+            _latestNativeUpdate=null;
+            PresentRuntimeUpdates();
             RefreshReleaseStageReview();
             var notice="Update check unavailable: "+ex.Message
                 +". Your installed launcher and game were not changed. Retry from Releases & Updates.";
@@ -1562,6 +1584,7 @@ public partial class MainWindow : Window
             DownloadsLog.Text="Checking published native Windows versions…";
             // Fetch fresh release metadata on user action even if the startup check already ran.
             _releases=await _releasesClient.GetReleasesAsync(CancellationToken.None);
+            _releaseMetadataFresh=true;
             PresentRuntimeUpdates();
             var update=_latestNativeUpdate;
             if (update is null)
@@ -1602,13 +1625,33 @@ public partial class MainWindow : Window
             DownloadsLog.Text="SHA-256 verified. Updating this existing launcher in place; Apollo/Sunshine registrations unchanged. Preserving the previous EXE and restarting…";
             SelfUpdater.Begin(downloaded,update.Asset.Sha256!);
         }
-        catch(Exception ex) { Fail("Native launcher update refused",ex); }
+        catch(Exception ex)
+        {
+            _releaseMetadataFresh=false;
+            _latestNativeUpdate=null;
+            PresentRuntimeUpdates();
+            Fail("Native launcher update refused",ex);
+        }
         finally
         {
             _launcherUpdateBusy=false;
-            SelfUpdateButton.IsEnabled=true;
-            OverviewInstallUpdateButton.IsEnabled=true;
+            RefreshNativeUpdateActionButtons();
         }
+    }
+
+    // Hosted original WPF only: release selection through the real production
+    // policy using synthetic in-memory metadata. No HTTP, download or install.
+    internal void SetSyntheticNativeUpdateForQa(bool eligible,bool fresh=true)
+    {
+        const string tag="v0.3.15-native-preview";
+        const string name="WoW-Retail-Singleplayer-Native-win-x64.exe";
+        var asset=new ReleaseAsset(name,2_000_000,
+            "https://github.com/WillDeVos/wow-retail-singleplayer/releases/download/"
+                +tag+"/"+name,eligible?new string('a',64):null,"Launcher","Windows");
+        _releases=new[]{new ProjectRelease(tag,"Synthetic published-release model",
+            true,DateTimeOffset.UtcNow,"",new[]{asset})};
+        _releaseMetadataFresh=fresh;
+        PresentRuntimeUpdates();
     }
 
     // Hosted WPF acceptance only: synthetic release metadata, no HTTP or download.

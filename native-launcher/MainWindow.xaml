@@ -177,7 +177,9 @@
                 <TextBlock Foreground="{StaticResource Gold}" FontWeight="SemiBold" FontSize="16" Text="Software updates" />
                 <TextBlock Name="RuntimeUpdatesSummary" Foreground="{StaticResource Secondary}" Margin="0,7,0,7" Text="Checking launcher and published components at startup…" />
                 <WrapPanel>
-                  <Button Name="OverviewInstallUpdateButton" Visibility="Collapsed" Content="Check for launcher update" Click="SelfUpdate" />
+                  <Button Name="OverviewInstallUpdateButton" Visibility="Collapsed" MinHeight="44"
+                          AutomationProperties.Name="Check for launcher updates in the existing application"
+                          Content="Check for launcher updates" Click="SelfUpdate" />
 
                 </WrapPanel>
               </StackPanel>
@@ -329,7 +331,9 @@
                      Style="{StaticResource QuietAction}" /><TextBlock Name="AssetPageLabel" Text="Page 1 of 1" Foreground="{StaticResource Secondary}" VerticalAlignment="Center" Margin="7,0,9,0" /><Button Name="NextAssetPageButton" Content="Next" Click="NextAssetPage"
                      Style="{StaticResource QuietAction}" /></WrapPanel><WrapPanel Margin="0,12,0,0">
               <Button Name="DownloadVerifiedAssetButton" Content="Download &amp; verify selected asset" Click="DownloadAsset" />
-              <Button Name="SelfUpdateButton" Visibility="Collapsed" Content="Update launcher" Click="SelfUpdate" />
+              <Button Name="SelfUpdateButton" Visibility="Collapsed" MinHeight="44"
+                      AutomationProperties.Name="Check or install SHA-256 verified native launcher update"
+                      Content="Check for launcher updates" Click="SelfUpdate" />
               <Button Name="ReleaseMoreActionsButton" Content="More release actions  ▾"
                       Style="{StaticResource QuietAction}" Click="OpenContextActionMenu">
                 <Button.ContextMenu><ContextMenu Background="#26384F"
