@@ -16,7 +16,8 @@ public static class LauncherTaskHubLayoutProbe
         int ScalePercent, int VisibleTasks, bool OverlayVisible,
         bool TaskButtonsVisible, bool CardFits, bool SearchWorks,
         bool EmptySearchExplained, bool TabUnchangedOnDismiss,
-        bool SameWorkspaceFocusRestored, bool CrossWorkspaceFocusRestored);
+        bool SameWorkspaceFocusRestored, bool CrossWorkspaceFocusRestored,
+        bool MissingFocusFallbackRestored);
     public sealed record Report(bool Passed, bool SyntheticOnly,
         int ViewportsChecked, IReadOnlyList<Scenario> Scenarios);
 
@@ -120,8 +121,19 @@ public static class LauncherTaskHubLayoutProbe
                     &&ReferenceEquals(window.ControllerFocusedControlForQa,
                         window.SoapUsername);
 
+                // If that remembered account field is no longer available,
+                // focus must still land on a usable control in Accounts.
+                window.ForgetWorkspaceFocusForQa(window.MainTabs.SelectedIndex);
+                window.OpenTaskHubForQa();
+                window.NavigateToHubTaskForQa("accounts");
+                window.Dispatcher.Invoke(()=>{},DispatcherPriority.ApplicationIdle);
+                var fallback=window.MainTabs.SelectedItem==window.AccountsTab
+                    &&window.AllTasksOverlay.Visibility==Visibility.Collapsed
+                    &&window.HasUsableFocusWithinForQa(window.AccountsTab);
+
                 cases.Add(new Scenario(scale,count,visible,buttonsVisible,
-                    fits,searchWorks,emptyExplained,dismissed,samePage,otherPage));
+                    fits,searchWorks,emptyExplained,dismissed,samePage,otherPage,
+                    fallback));
             }
             finally
             {
@@ -133,7 +145,8 @@ public static class LauncherTaskHubLayoutProbe
                 && x.OverlayVisible && x.TaskButtonsVisible && x.CardFits
                 && x.SearchWorks && x.EmptySearchExplained
                 && x.TabUnchangedOnDismiss && x.SameWorkspaceFocusRestored
-                && x.CrossWorkspaceFocusRestored),
+                && x.CrossWorkspaceFocusRestored
+                && x.MissingFocusFallbackRestored),
             true,cases.Count,cases);
     }
 }
