@@ -1474,7 +1474,7 @@
     "standard_check_button_always_visible_source": true,
     "stale_feed_cannot_advertise_install_source": true,
     "synthetic_original_wpf_three_dpi_probe_defined": true,
-    "hosted_native_wpf_acceptance_verified": false,
+    "hosted_native_wpf_acceptance_verified": true,
     "physical_rp6_acceptance": false,
     "public_native_release_published": false,
     "owner_launcher_updated": false,
@@ -1482,6 +1482,21 @@
     "c_f_clients_or_dell_changed": false,
     "exact_branch_push_workflow_defined": true,
     "historical_r68_stale_assertion_corrected": true,
-    "initial_failing_windows_run": "47923608405"
+    "initial_failing_windows_run": "47923608405",
+    "verified_source_sha": "7710d9cb6d61ca920241c592b55f6af5bb0b8cad",
+    "draft_pr_number": 89,
+    "exact_source_pr_workflows_passed": 19,
+    "exact_source_native_push_workflows_passed": 1,
+    "exact_source_total_workflows_passed": 20,
+    "python_regression_tests_passed": 209,
+    "original_windows_net10_native_qa_run": "https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/47923799621",
+    "original_wpf_persistent_updater_test_100_125_150_percent": true,
+    "original_native_actual_sha256_backup_rollback_relaunch": true,
+    "original_apollo_sunshine_synthetic_configs_unchanged": true,
+    "source_pinned_fullhd_screenshots_verified": 10,
+    "nine_original_wpf_artifact_id": 16105698611,
+    "tenth_original_wpf_artifact_id": 16107566004,
+    "candidate_artifact_id": 16106511369,
+    "candidate_artifact_zip_sha256": "c9896a6581109415e8c8ff0a24cd5feaa1160fbf00fc262093caeac6eec8c3b0"
   }
 }
