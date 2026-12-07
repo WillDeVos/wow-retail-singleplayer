@@ -1,3 +1,7 @@
+## December 7, 2026 — R198 draft: safe player-account failure guidance
+
+The Players workspace now shows fixed diagnostic codes and useful next steps for failed read-only account listing, account creation, and password reset, distinguishing returned service errors from connection failures. Raw exception text and sensitive connection details are withheld from the account log, launcher status, and warning dialog. Synthetic C# classifier tests distinguish returned HTTP errors from connection failures. At tested source head `d4cf04b1b8e2e328c2a735e0006ff23df623c811`, all 20 applicable hosted checks passed, including 49 compiled C# assertions, 93 Python regression tests, and an original WPF probe at simulated 100%, 125%, and 150% density. No live account request occurred.
+
 ## December 7, 2026 — R197 draft: show read-only account review expiry
 
 The native Players workspace now displays a live countdown for its two-minute read-only account review. The one-second timer refreshes visible guidance and button readiness, stopping when the review expires. Hosted original-WPF simulation showed the countdown at 100%, 125%, and 150% density. At source-and-tests SHA `bbfe1baf94354a5fb4699cf43d3309b7b65b87e3`, all 12 applicable hosted checks passed, including C# timestamp checks and a Windows-hosted regression proving the synthetic Linux socket fixture comparison handles Windows separators. No live account operation occurred.

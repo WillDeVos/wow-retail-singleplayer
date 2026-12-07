@@ -1,3 +1,6 @@
+using System.Net;
+using System.Net.Http;
+using System.Xml;
 using WoWRetailLauncher.Services;
 var count=0;
 void Check(bool valid,string reason)
@@ -66,4 +69,29 @@ foreach(var token in new[]{"synthetic-secret-abcd","adminpassword","123456789"})
     Check(!status.AdminGuidance.Contains(token) && !status.PlayerGuidance.Contains(token)
         && !status.TransportGuidance.Contains(token),"never echo secret");
 }
-Console.WriteLine("R196_COMPILED_PLAYER_READINESS_POLICY_PASS assertions="+count);
+var secretText="synthetic-admin-password-and-private-key-path-7841";
+void CheckFailure(Exception error,string expectedCode,string label)
+{
+    var notice=PlayerAccountFailureSummary.Describe(error);
+    Check(notice.Code==expectedCode,label+" receives safe code");
+    Check(!notice.Code.Contains(secretText) && !notice.Guidance.Contains(secretText),
+        label+" never exposes exception text");
+}
+CheckFailure(new HttpRequestException(secretText,null,HttpStatusCode.Unauthorized),
+    "ACCOUNT_ADMIN_REJECTED","unauthorized SOAP response");
+CheckFailure(new HttpRequestException(secretText,null,HttpStatusCode.InternalServerError),
+    "ACCOUNT_SERVICE_ERROR","service returned an HTTP error response");
+CheckFailure(new HttpRequestException(secretText),
+    "ACCOUNT_SERVICE_UNREACHABLE","transport failure");
+CheckFailure(new TaskCanceledException(secretText),
+    "ACCOUNT_CANCELLED","cancelled request");
+CheckFailure(new XmlException(secretText),
+    "ACCOUNT_RESPONSE_INVALID","invalid SOAP response");
+CheckFailure(new InvalidOperationException(secretText),
+    "ACCOUNT_SAFETY_CHECK_BLOCKED","local safety rejection");
+CheckFailure(new Exception(secretText),"ACCOUNT_REQUEST_FAILED","unknown failure");
+var formatted=PlayerAccountFailureSummary.Format("Read-only account list",
+    PlayerAccountFailureSummary.Describe(new HttpRequestException(
+        secretText,null,HttpStatusCode.Unauthorized)));
+Check(!formatted.Contains(secretText),"visible message never includes raw exception text");
+Console.WriteLine("R198_COMPILED_PLAYER_FAILURE_POLICY_PASS assertions="+count);
