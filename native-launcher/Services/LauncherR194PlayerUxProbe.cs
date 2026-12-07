@@ -14,6 +14,7 @@ public static class LauncherR194PlayerUxProbe
         bool BusyBlocksAll,bool RemoteModeDescribesPinnedSsh,
         bool AccountErrorsStayNonsecret,
         bool AccountTimeoutStaysNonsecret,
+        bool AccountRateLimitStaysNonsecret,
         bool MutationRequiresCurrentReadOnlyList,bool ReadOnlyReviewCountdownVisible,
         bool ExpiredListBlocksMutations,
         bool ChangedServerBlocksMutations,
@@ -95,6 +96,11 @@ public static class LauncherR194PlayerUxProbe
                 var safeTimeout=owner.AccountsLog.Text.Contains("ACCOUNT_REQUEST_TIMEOUT")
                     && owner.AccountsLog.Text.Contains("did not respond in time")
                     && !owner.AccountsLog.Text.Contains(syntheticSecret);
+                owner.SetPlayerAccountFailureForQa(new System.Net.Http.HttpRequestException(
+                    syntheticSecret,null,System.Net.HttpStatusCode.TooManyRequests));
+                var safeRateLimit=owner.AccountsLog.Text.Contains("ACCOUNT_RATE_LIMITED")
+                    && owner.AccountsLog.Text.Contains("Wait briefly")
+                    && !owner.AccountsLog.Text.Contains(syntheticSecret);
                 var handheldHeader=Grid.GetRow(owner.HeaderActionsPanel)==1
                     && Grid.GetColumn(owner.HeaderActionsPanel)==0
                     && Grid.GetColumnSpan(owner.HeaderActionsPanel)==2
@@ -116,7 +122,7 @@ public static class LauncherR194PlayerUxProbe
                 owner.SoapPassword.Clear();
                 owner.PlayerPassword.Clear();
                 scenarios.Add(new(dpi,server,players,back,missing,listing,
-                    missingPlayer,mutation,busy,remote,safeAccountError,safeTimeout,
+                    missingPlayer,mutation,busy,remote,safeAccountError,safeTimeout,safeRateLimit,
                     mutationBlockedBeforeList,countdown,expiredBlocked,changedServerBlocked,
                     controls,handheldHeader));
             }
@@ -130,6 +136,7 @@ public static class LauncherR194PlayerUxProbe
                 && x.InvalidPlayerStillBlocksMutations
                 && x.ValidPlayerEnablesMutations && x.BusyBlocksAll
                 && x.AccountErrorsStayNonsecret && x.AccountTimeoutStaysNonsecret
+                && x.AccountRateLimitStaysNonsecret
                 && x.MutationRequiresCurrentReadOnlyList && x.ReadOnlyReviewCountdownVisible
                 && x.ExpiredListBlocksMutations
                 && x.ChangedServerBlocksMutations

@@ -117,6 +117,10 @@ class R194NativeUsability(unittest.TestCase):
         self.assertLess(failure.index("is TimeoutException"),
                         failure.index("is OperationCanceledException"))
         self.assertIn("ACCOUNT_REQUEST_TIMEOUT",failure)
+        self.assertIn("StatusCode==HttpStatusCode.TooManyRequests",failure)
+        self.assertLess(failure.index("StatusCode==HttpStatusCode.TooManyRequests"),
+                        failure.index("StatusCode is not null"))
+        self.assertIn("ACCOUNT_RATE_LIMITED",failure)
         probe=read("native-launcher/Services/LauncherR194PlayerUxProbe.cs")
         self.assertIn("AccountErrorsStayNonsecret",probe)
         self.assertIn("synthetic-admin-password-and-key-path-7841",probe)
