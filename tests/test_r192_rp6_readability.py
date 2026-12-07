@@ -8,8 +8,8 @@ def read(path):
 
 class R192Rp6RealReadability(unittest.TestCase):
     def test_exact_native_version_and_persisted_toggle_default_on(self):
-        self.assertIn('<Version>0.3.8</Version>',read("native-launcher/WoWRetailLauncher.csproj"))
-        self.assertIn('0.3.8-native-preview',read("native-launcher/Models/LauncherModels.cs"))
+        self.assertIn('<Version>0.3.9</Version>',read("native-launcher/WoWRetailLauncher.csproj"))
+        self.assertIn('0.3.9-native-preview',read("native-launcher/Models/LauncherModels.cs"))
         self.assertIn('public bool Rp6ReadableMode { get; set; } = true;',
             read("native-launcher/Models/LauncherModels.cs"))
         main=read("native-launcher/MainWindow.xaml.cs")

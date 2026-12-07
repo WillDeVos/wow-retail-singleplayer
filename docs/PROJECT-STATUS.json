@@ -1128,5 +1128,32 @@
     "verified_candidate_sha256": "2dd86f51fb355f313b0b32bed6d9dcf21fcec64b47dd742ac991d3e08db8cf18",
     "verified_candidate_bytes": 146609678,
     "immutable_handover_path": "docs/UX-R199-ABRUPT-NATIVE-UPDATE-RECOVERY-RP6-TOUCH-FULLHD-VERIFIED-HANDOVER.md"
+  },
+  "r200_wpf_task_and_update_recovery_guidance": {
+    "date": "2026-12-07",
+    "immutable_parent": "c915262b9987610914ea5371cbc580398a9ef02c",
+    "original_wpf_reversible_player_server_review": true,
+    "original_wpf_controller_a_server_b_player_loop": true,
+    "player_credentials_preserved_across_navigation": true,
+    "original_wpf_44dip_touch_review_return": true,
+    "copy_only_verified_manual_recovery_command": true,
+    "local_private_sha256_verified_staged_helper_required": true,
+    "no_native_recovery_execution_from_ui": true,
+    "native_crash_kill_after_durable_receipt": "pending hosted Windows",
+    "native_crash_kill_after_verified_new_copy": "pending hosted Windows",
+    "original_native_wpf_three_dpi_player_server_roundtrip": "pending hosted Windows",
+    "original_native_wpf_9_fullhd_screenshots": "pending hosted Windows",
+    "local_python_tests_pass": 137,
+    "local_compiled_csharp_assertions_pass": 219,
+    "lenovo_dotnet_sdk": "9.0.321 (cannot directly compile net10 WPF; hosted Windows CI required)",
+    "version": "v0.3.9-native-preview",
+    "candidate_only_unreleased_uninstalled": true,
+    "no_owner_install_change": true,
+    "no_apollo_sunshine_changes": true,
+    "original_C_F_clients_unchanged": true,
+    "no_dell_contact": true,
+    "no_real_soap_ssh_account_commands": true,
+    "rp6_unavailable": true,
+    "all_prs_draft_unmerged": true
   }
 }

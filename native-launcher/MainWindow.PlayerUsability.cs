@@ -8,6 +8,56 @@ namespace WoWRetailLauncher;
 public partial class MainWindow
 {
     private bool _playerActionBusy;
+    // Only a user click/button-A can copy. Never executes recovery, never
+    // starts a helper and never changes installed files.
+    private void CopyNativeRecoveryInstructions(object sender,RoutedEventArgs e)
+    {
+        var installed=Environment.ProcessPath;
+        if(string.IsNullOrWhiteSpace(installed))return;
+        var instructions=NativeUpdateRecovery.DescribeOwnerAction(
+            NativeUpdateRecovery.JournalFor(installed));
+        if(!instructions.CanCopy || string.IsNullOrWhiteSpace(instructions.Command))
+            return;
+        Clipboard.SetText(instructions.Guidance+Environment.NewLine+
+            instructions.Command);
+    }
+
+
+    private bool _reviewingServerFromPlayers;
+
+    // Original WPF: reversible task navigation only, no SSH, SOAP or changes.
+    // The full server wizard remains protected by its original approval gates.
+    private void ReviewServerFromPlayers(object sender,RoutedEventArgs e)
+    {
+        if(_playerActionBusy)return;
+        _reviewingServerFromPlayers=true;
+        WizardStepDescription.Visibility=Visibility.Collapsed;
+        ServerReturnToPlayers.Visibility=Visibility.Visible;
+        SetWizardStep(0);
+        MainTabs.SelectedItem=ServersTab;
+        Dispatcher.BeginInvoke(new Action(()=>
+        {
+            if(_reviewingServerFromPlayers && MainTabs.SelectedItem==ServersTab
+                && ServerHost.IsVisible)
+                FocusAndReveal(ServerHost);
+        }), DispatcherPriority.Loaded);
+    }
+
+    private void ReturnFromServerReviewToPlayers(object sender,RoutedEventArgs e)
+    {
+        if(!_reviewingServerFromPlayers)return;
+        _reviewingServerFromPlayers=false;
+        ServerReturnToPlayers.Visibility=Visibility.Collapsed;
+        WizardStepDescription.Visibility=Visibility.Visible;
+        MainTabs.SelectedItem=AccountsTab;
+        Dispatcher.BeginInvoke(new Action(()=>
+        {
+            if(MainTabs.SelectedItem==AccountsTab && PlayerNextRequiredField.IsVisible)
+                FocusAndReveal(PlayerNextRequiredField);
+        }), DispatcherPriority.Loaded);
+    }
+
+    internal bool IsServerReviewFromPlayersForQa=>_reviewingServerFromPlayers;
 
     // These are strictly navigation actions. No local or remote server command.
     private void OpenQuickServer(object sender, RoutedEventArgs e)

@@ -1088,11 +1088,15 @@ public partial class MainWindow : Window
         {
             var review=NativeUpdateRecovery.Inspect(
                 NativeUpdateRecovery.JournalFor(installed));
+            var guide=NativeUpdateRecovery.DescribeOwnerAction(
+                NativeUpdateRecovery.JournalFor(installed));
+            NativeRecoveryCopyInstructions.Visibility=guide.CanCopy
+                ?Visibility.Visible:Visibility.Collapsed;
+            NativeRecoveryCopyInstructions.IsEnabled=guide.CanCopy;
             NativeRecoveryGuidance.Visibility=review.State=="none"
                 ?Visibility.Collapsed:Visibility.Visible;
-            NativeRecoveryGuidance.Text=review.State=="none"?""
-                :"Native update recovery ("+review.State+"): "+review.Guidance+
-                 " Recovery requires the preserved original update helper and explicit owner action.";
+            NativeRecoveryGuidance.Text=guide.State=="none"?""
+                :"Native update recovery ("+guide.State+"): "+guide.Guidance;
         }
         var buttonText=_latestNativeUpdate is null
             ? "Check for launcher updates"
