@@ -16,6 +16,7 @@ public static class LauncherR194PlayerUxProbe
         bool AccountTimeoutStaysNonsecret,
         bool AccountRateLimitStaysNonsecret,
         bool AccountServiceUnavailableStaysNonsecret,
+        bool AccountGatewayErrorsStayNonsecret,
         bool MutationRequiresCurrentReadOnlyList,bool ReadOnlyReviewCountdownVisible,
         bool ExpiredListBlocksMutations,
         bool ChangedServerBlocksMutations,
@@ -107,6 +108,11 @@ public static class LauncherR194PlayerUxProbe
                 var safeUnavailable=owner.AccountsLog.Text.Contains("ACCOUNT_SERVICE_UNAVAILABLE")
                     && owner.AccountsLog.Text.Contains("temporarily unavailable")
                     && !owner.AccountsLog.Text.Contains(syntheticSecret);
+                owner.SetPlayerAccountFailureForQa(new System.Net.Http.HttpRequestException(
+                    syntheticSecret,null,System.Net.HttpStatusCode.GatewayTimeout));
+                var safeGateway=owner.AccountsLog.Text.Contains("ACCOUNT_GATEWAY_TEMPORARY_FAILURE")
+                    && owner.AccountsLog.Text.Contains("review the account list")
+                    && !owner.AccountsLog.Text.Contains(syntheticSecret);
                 var handheldHeader=Grid.GetRow(owner.HeaderActionsPanel)==1
                     && Grid.GetColumn(owner.HeaderActionsPanel)==0
                     && Grid.GetColumnSpan(owner.HeaderActionsPanel)==2
@@ -128,7 +134,7 @@ public static class LauncherR194PlayerUxProbe
                 owner.SoapPassword.Clear();
                 owner.PlayerPassword.Clear();
                 scenarios.Add(new(dpi,server,players,back,missing,listing,
-                    missingPlayer,mutation,busy,remote,safeAccountError,safeTimeout,safeRateLimit,safeUnavailable,
+                    missingPlayer,mutation,busy,remote,safeAccountError,safeTimeout,safeRateLimit,safeUnavailable,safeGateway,
                     mutationBlockedBeforeList,countdown,expiredBlocked,changedServerBlocked,
                     controls,handheldHeader));
             }
@@ -143,6 +149,7 @@ public static class LauncherR194PlayerUxProbe
                 && x.ValidPlayerEnablesMutations && x.BusyBlocksAll
                 && x.AccountErrorsStayNonsecret && x.AccountTimeoutStaysNonsecret
                 && x.AccountRateLimitStaysNonsecret && x.AccountServiceUnavailableStaysNonsecret
+                && x.AccountGatewayErrorsStayNonsecret
                 && x.MutationRequiresCurrentReadOnlyList && x.ReadOnlyReviewCountdownVisible
                 && x.ExpiredListBlocksMutations
                 && x.ChangedServerBlocksMutations

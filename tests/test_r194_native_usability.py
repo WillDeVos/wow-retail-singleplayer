@@ -125,7 +125,12 @@ class R194NativeUsability(unittest.TestCase):
         self.assertLess(failure.index("StatusCode==HttpStatusCode.ServiceUnavailable"),
                         failure.index("StatusCode is not null"))
         self.assertIn("ACCOUNT_SERVICE_UNAVAILABLE",failure)
+        self.assertIn("HttpStatusCode.BadGateway or HttpStatusCode.GatewayTimeout",failure)
+        self.assertIn("ACCOUNT_GATEWAY_TEMPORARY_FAILURE",failure)
+        self.assertLess(failure.index("HttpStatusCode.GatewayTimeout"),
+                        failure.index("StatusCode is not null"))
         probe=read("native-launcher/Services/LauncherR194PlayerUxProbe.cs")
+        self.assertIn("AccountGatewayErrorsStayNonsecret",probe)
         self.assertIn("AccountErrorsStayNonsecret",probe)
         self.assertIn("synthetic-admin-password-and-key-path-7841",probe)
 

@@ -1130,5 +1130,22 @@
     "synthetic_csharp_assertions": 57,
     "python_regression_tests": 93,
     "original_wpf_probe": "passed at simulated 100%, 125%, and 150% display density; fixed service-unavailable guidance stayed nonsecret"
+  },
+  "account_gateway_recovery_r202": {
+    "implemented": true,
+    "public_pr": 67,
+    "draft": true,
+    "http_statuses": [
+      502,
+      504
+    ],
+    "failure_code": "ACCOUNT_GATEWAY_TEMPORARY_FAILURE",
+    "exception_details_exposed": false,
+    "live_account_service_contacted": false,
+    "hosted_validation": "passed at source-and-test commit 8f669db7ba441e2d2475c45d8ae64730a6393665; exact final documentation head checked separately",
+    "hosted_windows_workflow_run": 47757687384,
+    "synthetic_csharp_assertions": 63,
+    "python_regressions": 93,
+    "original_wpf_message_probe": "passed at simulated 100%, 125%, and 150% display density"
   }
 }
