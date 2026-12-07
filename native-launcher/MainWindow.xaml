@@ -265,6 +265,11 @@
                     Margin="0,2,0,9" Click="RecoverNativeUpdateClick"
                     ToolTip="Starts only the SHA-256 verified helper already preserved by the launcher update."
                     AutomationProperties.Name="Recover the verified previous launcher after interrupted update" />
+            <Button Name="ReviewNativeUpdateHelperButton" Content="Open Releases &amp; updates"
+                    Visibility="Collapsed" IsEnabled="False" MinHeight="44" MinWidth="250"
+                    Margin="0,2,0,9" Click="OpenNativeUpdateHelperRepair"
+                    ToolTip="Open the existing launcher update workspace. The receipt is kept and no download starts."
+                    AutomationProperties.Name="Open Releases and updates to review the standard verified launcher repair flow" />
             <ComboBox Name="ReleaseSelector" SelectionChanged="FilterReleases" Margin="0,8"
                 AutomationProperties.Name="Choose a published release">
               <ComboBox.ItemTemplate>
