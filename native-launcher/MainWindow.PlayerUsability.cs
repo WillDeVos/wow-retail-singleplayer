@@ -61,7 +61,17 @@ public partial class MainWindow
         _reviewingServerFromPlayers=false;
         ServerReturnToPlayers.Visibility=Visibility.Collapsed;
         WizardStepDescription.Visibility=Visibility.Visible;
-        MainTabs.SelectedItem=AccountsTab;
+        // The Server page was entered from Players for a *review*, not as a
+        // new history destination. A touch Return or controller B must not
+        // leave stale Server/Players entries that trap the next B press in
+        // the same workspace. Keep the origin from before the review.
+        var playersIndex=MainTabs.Items.IndexOf(AccountsTab);
+        if(_workspaceBackStack.Count>0 && _workspaceBackStack.Peek()==playersIndex)
+            _workspaceBackStack.Pop();
+        var wasNavigatingBack=_navigatingBack;
+        _navigatingBack=true;
+        try { MainTabs.SelectedItem=AccountsTab; }
+        finally { _navigatingBack=wasNavigatingBack; }
         Dispatcher.BeginInvoke(new Action(()=>
         {
             if(MainTabs.SelectedItem==AccountsTab && PlayerNextRequiredField.IsVisible)
