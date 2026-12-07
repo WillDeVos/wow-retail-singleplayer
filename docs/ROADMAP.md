@@ -1,6 +1,6 @@
 ## R201 — account service unavailable guidance (2026-12-07)
 
-The account failure summary now classifies HTTP 503 before generic service errors and gives fixed temporary-unavailability guidance. Synthetic C# coverage checks the code and retry direction without exposing exception text; the original WPF probe checks the visible message across simulated display densities. Hosted validation is pending.
+The account failure summary now classifies HTTP 503 before generic service errors and gives fixed temporary-unavailability guidance. At implementation head `92e746faf17ab9b9adc4d1e20affbf1521377aea`, hosted validation passed with 57 compiled C# assertions, 93 Python regressions, and the original WPF visible-message probe at simulated 100%, 125%, and 150% display density. The probe used synthetic exception text and contacted no account service.
 
 ## R200 — account rate-limit guidance (2026-12-07)
 
