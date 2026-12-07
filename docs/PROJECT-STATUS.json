@@ -1042,7 +1042,7 @@
       "server_contacted": false
     },
     "latest_tested_source_sha": "bbfe1baf94354a5fb4699cf43d3309b7b65b87e3",
-    "hosted_matrix": "passed all 12 applicable checks at the exact source-and-tests SHA; documentation-only follow-up will be checked separately",
+    "hosted_matrix": "all 12 applicable checks passed at source-and-tests SHA bbfe1baf94354a5fb4699cf43d3309b7b65b87e3; the separate documentation follow-up at SHA 26b0c54d71829a4fa6e521b09cb16d8cc20bf20d also passed all 12",
     "physical_rp6_acceptance_passed": false,
     "live_soap_ssh_account_operation_performed": false,
     "owner_clients_or_vault_modified": false,
