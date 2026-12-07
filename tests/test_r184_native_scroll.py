@@ -42,8 +42,8 @@ class R184(unittest.TestCase):
             self.assertNotIn(forbidden,NAV)
 
     def test_overlay_b_history_not_modified(self):
-        self.assertIn("Dispatcher.BeginInvoke",MAIN)
-        self.assertIn("RestoreWorkspaceFocus(workspace)",MAIN)
+        self.assertIn("CloseTaskHubCore(deferWorkspaceFocus:false)",MAIN)
+        self.assertIn("RestoreWorkspaceFocus(MainTabs.SelectedIndex)",MAIN)
         self.assertIn("ControllerBackHistoryDepthForQa",CONTROLLER)
         self.assertIn("CloseTaskHub(this,new RoutedEventArgs());",CONTROLLER)
         self.assertIn("OverlayBackRestoresFocus",PROBE)
