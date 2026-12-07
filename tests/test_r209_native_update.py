@@ -12,6 +12,8 @@ class R209OriginalInPlaceUpgrade(unittest.TestCase):
         c=read("native-launcher/MainWindow.xaml.cs")
         self.assertIn('GetReleasesAsync(CancellationToken.None)',c)
         self.assertIn('SelfUpdater.Begin(downloaded,update.Asset.Sha256!)',c)
+        self.assertIn('IsExactNativeUpdateAsset',
+                      read("native-launcher/Services/ReleaseClient.cs"))
         self.assertIn('at its EXISTING Windows path',c)
         self.assertIn('Apollo/Sunshine registrations and services remain unchanged',c)
     def test_real_original_updater_not_fake_copy_or_apollo_reinstall(self):

@@ -82,6 +82,10 @@ public static class LauncherR209RealInPlaceUpgradeProbe
                 releaseAsset.Url,null,"Launcher","Windows");
             var malformed=new ReleaseAsset(assetName,releaseAsset.Size,
                 releaseAsset.Url,new string('X',64),"Launcher","Windows");
+            var badLocation=new ReleaseAsset(assetName,releaseAsset.Size,
+                "https://attacker.example/"+assetName,newHash,"Launcher","Windows");
+            var impossibleSize=new ReleaseAsset(assetName,0,
+                releaseAsset.Url,newHash,"Launcher","Windows");
             var absentRejected=ReleaseClient.FindLatestNativeUpdate(
                 new[]{new ProjectRelease(tag,"Missing hash",true,
                     DateTimeOffset.UtcNow,"",new[]{missing})},
@@ -89,6 +93,14 @@ public static class LauncherR209RealInPlaceUpgradeProbe
                 &&ReleaseClient.FindLatestNativeUpdate(
                     new[]{new ProjectRelease(tag,"Invalid hash",true,
                         DateTimeOffset.UtcNow,"",new[]{malformed})},
+                    "0.3.13-native-preview") is null
+                &&ReleaseClient.FindLatestNativeUpdate(
+                    new[]{new ProjectRelease(tag,"Untrusted URL",true,
+                        DateTimeOffset.UtcNow,"",new[]{badLocation})},
+                    "0.3.13-native-preview") is null
+                &&ReleaseClient.FindLatestNativeUpdate(
+                    new[]{new ProjectRelease(tag,"Impossible file size",true,
+                        DateTimeOffset.UtcNow,"",new[]{impossibleSize})},
                     "0.3.13-native-preview") is null;
             // Purely synthetic Apollo/Sunshine apps.json: unchanged EXE path
             // makes existing entries remain exact without re-registration.

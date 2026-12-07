@@ -51,6 +51,26 @@ public sealed class ReleaseClient
     /// Only recommend a strictly newer, exact-name native Windows executable with GitHub
     /// asset SHA-256 metadata. Source-only, Python and unverified assets never qualify.
     /// </summary>
+    // Before even showing an update, require the same trusted URL and
+    // checksum-backed executable contract that DownloadVerifiedAsync enforces.
+    // A plausible filename alone is not proof of an installable native EXE.
+    public static bool IsExactNativeUpdateAsset(ProjectRelease release,ReleaseAsset asset)
+    {
+        const string filename="WoW-Retail-Singleplayer-Native-win-x64.exe";
+        if(!string.Equals(asset.Name,filename,StringComparison.OrdinalIgnoreCase)
+           ||asset.Platform!="Windows" || asset.Component!="Launcher"
+           ||asset.Size<1_000_000 ||asset.Sha256 is null
+           ||!ShaPattern.IsMatch(asset.Sha256)
+           ||!Uri.TryCreate(asset.Url,UriKind.Absolute,out var url)
+           ||url.Scheme!="https" ||url.Host!="github.com"
+           ||url.Query.Length!=0 ||url.Fragment.Length!=0)
+            return false;
+        return url.AbsolutePath.Equals(
+            "/WillDeVos/wow-retail-singleplayer/releases/download/"
+                +Uri.EscapeDataString(release.Tag)+"/"+filename,
+            StringComparison.OrdinalIgnoreCase);
+    }
+
     public static NativeLauncherUpdate? FindLatestNativeUpdate(
         IEnumerable<ProjectRelease> releases,string installedVersion)
     {
@@ -58,10 +78,7 @@ public sealed class ReleaseClient
             .Where(r=>SelfUpdater.IsNewerNativePreview(r.Tag,installedVersion))
             .OrderByDescending(r=>SelfUpdater.NativePreviewVersion(r.Tag))
             .Select(r=>new NativeLauncherUpdate(r,r.Assets.FirstOrDefault(a=>
-                string.Equals(a.Name,"WoW-Retail-Singleplayer-Native-win-x64.exe",
-                    StringComparison.OrdinalIgnoreCase)
-                && a.Platform=="Windows" && a.Sha256 is not null
-                && ShaPattern.IsMatch(a.Sha256))!))
+                IsExactNativeUpdateAsset(r,a))!))
             .FirstOrDefault(candidate=>candidate.Asset is not null);
     }
 
