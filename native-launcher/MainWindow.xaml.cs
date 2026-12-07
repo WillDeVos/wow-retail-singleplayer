@@ -80,7 +80,7 @@ public partial class MainWindow : Window
             ?LauncherRuntimeChannel.ChannelLabel+" — side-by-side, isolated settings, no self-updates"
             :"Native launcher version: "+LauncherConstants.AppVersion;
         if(LauncherRuntimeChannel.IsRp6PortableQa)
-            Title="WoW Retail Single-Player — R188 RP6 PORTABLE QA (no installation)";
+            Title="WoW Retail Single-Player — R208 RP6 PORTABLE QA (no installation)";
         OriginalPath.Text = _settings.OriginalRetailRoot;
         CopyDestination.Text = _settings.CopiesDirectory;
         ServerHost.Text = _settings.ServerHost;
@@ -100,6 +100,7 @@ public partial class MainWindow : Window
         BackupFolder.Text = string.IsNullOrWhiteSpace(_settings.BackupDirectory)
             ? Path.Combine(LocalSettings.Home, "backups") : _settings.BackupDirectory;
         RefreshPlayerFormReadiness();
+        InitializeRp6OwnerHandoff();
         if (!skipStartup) Loaded += async (_,_) => await FirstLaunchAsync();
         Closing += (_,e) =>
         {
@@ -408,6 +409,7 @@ public partial class MainWindow : Window
             Environment.ProcessPath??string.Empty);
         var plan=StreamingEntryReadiness.Review(result);
         StreamingDiscoveryStatus.Text=StreamingHostStatusText.Describe(result)+"\nReview: "+plan.NextStep;
+        RefreshPortableOwnerHandoff(result);
         Status("Selected streaming app list inspected read-only; no provider changes.");
     }
 
@@ -415,8 +417,45 @@ public partial class MainWindow : Window
     {
         if(RegisterStreamingButton is null || StreamingProvider is null) return;
         var provider=(StreamingProvider.SelectedItem as ComboBoxItem)?.Content?.ToString()??"Apollo";
-        RegisterStreamingButton.Content="Register WoW launcher in "+provider+" (Windows UAC)";
+        RegisterStreamingButton.Content=LauncherRuntimeChannel.IsRp6PortableQa
+            ?"Portable QA: register only manually after owner approval"
+            :"Register WoW launcher in "+provider+" (Windows UAC)";
+        RegisterStreamingButton.IsEnabled=!LauncherRuntimeChannel.IsRp6PortableQa
+            && !_streamingRestartBusy;
+        RefreshPortableOwnerHandoff(null);
         RefreshStreamingRestartAvailability();
+    }
+
+    private void InitializeRp6OwnerHandoff()
+    {
+        if(PortableOwnerGuidance is null || RegisterStreamingButton is null)return;
+        PortableOwnerGuidance.Visibility=LauncherRuntimeChannel.IsRp6PortableQa
+            ?Visibility.Visible:Visibility.Collapsed;
+        RefreshPortableOwnerHandoff(null);
+        if(LauncherRuntimeChannel.IsRp6PortableQa)
+        {
+            RegisterStreamingButton.Content=
+                "Portable QA: register only manually after owner approval";
+            RegisterStreamingButton.IsEnabled=false;
+        }
+    }
+
+    private void RefreshPortableOwnerHandoff(StreamingHostDiscovery.Snapshot? snapshot)
+    {
+        if(PortableOwnerGuidance is null || !LauncherRuntimeChannel.IsRp6PortableQa)
+            return;
+        var provider=(StreamingProvider.SelectedItem as ComboBoxItem)?.Content?.ToString()??"Apollo";
+        var plan=LauncherR208Rp6OwnerPlan.Review(provider,snapshot);
+        PortableOwnerGuidance.Text=plan.Guidance;
+    }
+
+    // Hosted original WPF fixture only. Do not inspect real provider paths.
+    internal void SetSyntheticStreamingOwnerHandoffForQa(
+        StreamingHostDiscovery.Snapshot snapshot)
+    {
+        RefreshPortableOwnerHandoff(snapshot);
+        StreamingDiscoveryStatus.Text=LauncherR208Rp6OwnerPlan.Review(
+            snapshot.Provider,snapshot).Decision;
     }
     private void CheckStreamingEntries(object sender,RoutedEventArgs e)
     {
@@ -425,6 +464,8 @@ public partial class MainWindow : Window
         var programFiles=Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
         var results=StreamingHostDiscovery.ScanDefaults(programFiles,executable);
         StreamingDiscoveryStatus.Text=string.Join("\n\n",results.Select(StreamingHostStatusText.Describe));
+        RefreshPortableOwnerHandoff(results.FirstOrDefault(x=>x.Provider==
+            ((StreamingProvider.SelectedItem as ComboBoxItem)?.Content?.ToString()??"Apollo")));
         RefreshStreamingRestartAvailability();
         Status("Streaming entry check complete (read-only; no provider changes).");
     }
@@ -434,7 +475,8 @@ public partial class MainWindow : Window
         if(LauncherRuntimeChannel.IsRp6PortableQa)
         {
             ShowLauncherNotice("RP6 portable QA cannot install or change streaming registrations. "
-                +"Use a published standard launcher release.",
+                +"After separate approval, add a separate QA app entry manually in Apollo/Sunshine. "
+                +"Preserve the installed launcher and existing apps.",
                 "Portable QA is isolated",MessageBoxButton.OK,MessageBoxImage.Information);
             return;
         }
@@ -492,7 +534,7 @@ public partial class MainWindow : Window
         {
             StreamingDiscoveryStatus.Text=provider+": "+ex.Message;
         }
-        finally { RegisterStreamingButton.IsEnabled=true; }
+        finally { RegisterStreamingButton.IsEnabled=!LauncherRuntimeChannel.IsRp6PortableQa; }
     }
 
     private void RefreshStreamingRestartAvailability()
@@ -566,7 +608,7 @@ public partial class MainWindow : Window
         finally
         {
             _streamingRestartBusy=false;
-            RegisterStreamingButton.IsEnabled=true;
+            RegisterStreamingButton.IsEnabled=!LauncherRuntimeChannel.IsRp6PortableQa;
             // Keep the result visible and update only button readiness.
             var result=StreamingHostRestart.Inspect(provider,Environment.ProcessPath??string.Empty);
             RestartStreamingHostButton.IsEnabled=result.CanRestart;

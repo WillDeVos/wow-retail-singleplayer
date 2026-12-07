@@ -733,6 +733,11 @@
             </TextBlock>
             <TextBlock Margin="0,15,0,7" FontWeight="SemiBold">Streaming application entries</TextBlock>
             <TextBlock Text="Custom Apollo / Sunshine application list" Margin="0,4,0,2"/>
+            <TextBlock Name="PortableOwnerGuidance" Visibility="Collapsed"
+                       Foreground="{StaticResource Gold}" FontSize="13" FontWeight="SemiBold"
+                       TextWrapping="Wrap" Margin="0,5,0,10"
+                       AutomationProperties.LiveSetting="Polite"
+                       AutomationProperties.Name="R208 portable QA isolation, Apollo and Sunshine manual owner review guidance" />
             <ComboBox Name="StreamingProvider" Width="175" HorizontalAlignment="Left" SelectionChanged="StreamingProviderChanged">
               <ComboBoxItem Content="Apollo" IsSelected="True"/><ComboBoxItem Content="Sunshine"/>
             </ComboBox>

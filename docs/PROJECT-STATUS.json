@@ -25,6 +25,7 @@
     "build-release-quality"
   ],
   "latest_handover": null,
+  "r208_owner_candidate": {"source_only": true, "portable_settings_isolated": true, "self_update_allowed": false, "automatic_streaming_host_mutation": false, "physical_rp6_verified": false, "owner_launcher_installed": false, "source_verified_release": false, "client_71240_compatible": false},
   "topology_wizard": {
     "plan_generator_implemented": true,
     "supported_layouts": [

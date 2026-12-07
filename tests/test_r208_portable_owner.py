@@ -1,0 +1,47 @@
+"""R208 actual isolated original WPF candidate and owner-only Apollo handoff."""
+import pathlib
+import unittest
+
+R=pathlib.Path(__file__).resolve().parents[1]
+def read(path):return (R/path).read_text(encoding="utf-8")
+class R208PortableOwner(unittest.TestCase):
+    def test_isolated_compilation_and_explicit_provider_noninterference(self):
+        channel=read("native-launcher/Services/LauncherRuntimeChannel.cs")
+        source=read("native-launcher/MainWindow.xaml.cs")
+        plan=read("native-launcher/Services/LauncherR208Rp6OwnerPlan.cs")
+        self.assertIn("R208 RP6 PORTABLE QA",channel)
+        self.assertIn("if(LauncherRuntimeChannel.IsRp6PortableQa)",source)
+        self.assertIn("RegisterStreamingButton.IsEnabled=false;",source)
+        self.assertIn("RegisterStreamingButton.IsEnabled=!LauncherRuntimeChannel.IsRp6PortableQa",source)
+        self.assertIn("Never",plan)
+        self.assertIn("AutomaticRegistrationAllowed",plan)
+        self.assertIn("OwnerManualOnly",plan)
+        self.assertIn("SEPARATELY NAMED",plan)
+        self.assertNotIn("Process.Start(",plan)
+        self.assertNotIn("File.WriteAll",plan)
+    def test_real_native_wpf_and_source_pinned_bundle(self):
+        app=read("native-launcher/App.xaml.cs")
+        wf=read(".github/workflows/r208-native-rp6-owner-qa-fullhd.yml")
+        probe=read("native-launcher/Services/LauncherR208PortableOwnerWpfProbe.cs")
+        self.assertIn("--r208-portable-owner-report",app)
+        self.assertIn("LauncherR208PortableOwnerWpfProbe.Run()",app)
+        self.assertIn("new MainWindow(skipStartup:true)",probe)
+        self.assertIn("foreach(var dpi in new[]{100,125,150})",probe)
+        self.assertIn("ControllerActionForQa(LauncherPadAction.Back)",probe)
+        self.assertIn("ControllerActionForQa(LauncherPadAction.Activate)",probe)
+        self.assertIn("-p:RP6PortableQa=true",wf)
+        self.assertIn("tests.test_r208_portable_owner",wf)
+        self.assertIn("--r208-portable-owner-report",wf)
+        self.assertIn("tools/r208_verify_portable_candidate.py",wf)
+        self.assertIn("r195_verify_screenshots.py",wf)
+        self.assertIn("r203_verify_orphan_screenshot.py",wf)
+        self.assertIn("sha256",read("tools/r208_verify_portable_candidate.py"))
+        self.assertIn("source_commit",read("tools/r208_verify_portable_candidate.py"))
+    def test_no_extra_quick_action_strips(self):
+        ui=read("native-launcher/MainWindow.xaml")
+        self.assertIn('Name="PortableOwnerGuidance" Visibility="Collapsed"',ui)
+        self.assertIn("AutomationProperties.LiveSetting",ui)
+        self.assertEqual(ui.count("<Button"),94)
+
+if __name__=="__main__":
+    unittest.main()

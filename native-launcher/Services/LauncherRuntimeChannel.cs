@@ -11,7 +11,7 @@ public static class LauncherRuntimeChannel
     public const bool IsRp6PortableQa=true;
     public const bool AllowInPlaceUpdate=false;
     public const string DataDirectoryName="WoW-Retail-Singleplayer-RP6-QA";
-    public const string ChannelLabel="R188 RP6 PORTABLE QA — 1920x1080 stream";
+    public const string ChannelLabel="R208 RP6 PORTABLE QA — 1920x1080 stream";
 #else
     public const bool IsRp6PortableQa=false;
     public const bool AllowInPlaceUpdate=true;
