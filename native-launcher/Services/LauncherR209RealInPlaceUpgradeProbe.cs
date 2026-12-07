@@ -13,7 +13,7 @@ public static class LauncherR209RealInPlaceUpgradeProbe
     public sealed record Report(bool Passed,bool SyntheticOnly,
         bool RealPreviousStandardExe,bool RealNewStandardExe,
         bool SyntheticPublishedReleaseContractSelected,
-        bool MissingAndInvalidDigestRefused,bool SameInstalledPath,
+        bool MissingAndInvalidDigestRefused,bool SizeAndStreamingBoundsRefused,bool SameInstalledPath,
         bool ExactNewExeDigest,bool PreviousExeBackupPreserved,
         bool RealNewExeRelaunched,bool CorruptDigestRefused,
         bool InterruptedUpdateRolledBack,bool OutsideSandboxRejected,
@@ -102,6 +102,20 @@ public static class LauncherR209RealInPlaceUpgradeProbe
                     new[]{new ProjectRelease(tag,"Impossible file size",true,
                         DateTimeOffset.UtcNow,"",new[]{impossibleSize})},
                     "0.3.13-native-preview") is null;
+            // Exercise the real compiled update selection and overflow-safe
+            // streaming rule: a hostile release cannot allocate unbounded disk.
+            var oversized=new ReleaseAsset(assetName,
+                ReleaseClient.MaxNativeLauncherAssetBytes+1,
+                releaseAsset.Url,newHash,"Launcher","Windows");
+            var sizesRefused=ReleaseClient.FindLatestNativeUpdate(
+                    new[]{new ProjectRelease(tag,"Too large",true,
+                        DateTimeOffset.UtcNow,"",new[]{oversized})},
+                    "0.3.13-native-preview") is null
+                &&ReleaseClient.FitsDeclaredDownloadSize(10,4,14)
+                &&!ReleaseClient.FitsDeclaredDownloadSize(10,5,14)
+                &&!ReleaseClient.FitsDeclaredDownloadSize(long.MaxValue-1,4,long.MaxValue)
+                &&!ReleaseClient.FitsDeclaredDownloadSize(-1,1,14)
+                &&!ReleaseClient.FitsDeclaredDownloadSize(0,1,0);
             // Purely synthetic Apollo/Sunshine apps.json: unchanged EXE path
             // makes existing entries remain exact without re-registration.
             var appList=JsonSerializer.Serialize(new
@@ -161,12 +175,12 @@ public static class LauncherR209RealInPlaceUpgradeProbe
                 new[]{"--apply-native-update","2147483000",
                     forbidden,asset,newHash},packages,sandbox);
             var escapeRefused=escaped==9 &&!File.Exists(forbidden);
-            var all=versions&&selectedRight&&absentRejected&&pathKept
+            var all=versions&&selectedRight&&absentRejected&&sizesRefused&&pathKept
                 &&newOk&&oldKept&&acknowledged&&corruptRefused&&rolled
                 &&escapeRefused&&apolloUnmodified&&sunshineUnmodified&&bothCurrent;
             return new(all,true,oldVersion.StartsWith("0.3.13"),
                 newVersion.StartsWith("0.3.14"),selectedRight,
-                absentRejected,pathKept,newOk,oldKept,acknowledged,
+                absentRejected,sizesRefused,pathKept,newOk,oldKept,acknowledged,
                 corruptRefused,rolled,escapeRefused,apolloUnmodified,
                 sunshineUnmodified,bothCurrent,true,false,false,
                 updated,corrupt,interrupted,escaped);
