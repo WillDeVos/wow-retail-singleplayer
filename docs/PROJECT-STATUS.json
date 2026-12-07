@@ -1408,5 +1408,17 @@
     "private_candidate_exe_bytes": 146728464,
     "private_candidate_exe_sha256": "4e6c9b0e18251669bf1e54b96ec8b311a4c19ad63aeb60a203918221463ea12e",
     "verified_immutable_handover_path": "docs/UX-R206-ORIGINAL-WPF-KEYBOARD-CTRL1-CTRL2-FOCUS-ALL-TEN-FULLHD-VERIFIED-HANDOVER.md"
+  },
+  "r209_native_self_update": {
+    "source_only": true,
+    "proposed_version": "0.3.14-native-preview",
+    "update_mode": "built-in custom launcher self-updater only",
+    "candidate_published": false,
+    "owner_update_executed": false,
+    "apollo_sunshine_changed": false,
+    "prior_standard_source": "29279c7e2704757e46c4b90e8a778eff4737b2c0",
+    "github_metadata_preview_only": true,
+    "physical_rp6_accepted": false,
+    "original_71240_login_verified": false
   }
 }
