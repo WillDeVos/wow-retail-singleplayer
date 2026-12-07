@@ -14,7 +14,8 @@ public static class LauncherR196ServerGuidedFocusProbe
         string Stage,int DpiPercent,bool OriginalWpf,
         bool TargetExists,bool TargetFocusMatches,bool CueMatches,
         bool ServerLogUnchanged,bool PlayerLogUnchanged,
-        bool NoVerifiedServerClaim,bool CurrentWorkspacePreserved);
+        bool NoVerifiedServerClaim,bool CurrentWorkspacePreserved,
+        bool FooterRemainsInsideOriginalFullHdViewport);
     public sealed record Report(bool Passed,bool SyntheticOnly,
         bool PhysicalRp6Accepted,bool ServerOrAccountOperationPerformed,
         int OutputWidth,int OutputHeight,IReadOnlyList<Scenario> Scenarios);
@@ -63,7 +64,8 @@ public static class LauncherR196ServerGuidedFocusProbe
         return new Report(cases.Count==24 && cases.All(x=>
             x.OriginalWpf&&x.TargetExists&&x.TargetFocusMatches&&x.CueMatches
             &&x.ServerLogUnchanged&&x.PlayerLogUnchanged
-            &&x.NoVerifiedServerClaim&&x.CurrentWorkspacePreserved),
+            &&x.NoVerifiedServerClaim&&x.CurrentWorkspacePreserved
+            &&x.FooterRemainsInsideOriginalFullHdViewport),
             true,false,false,1920,1080,cases);
     }
 
@@ -80,12 +82,23 @@ public static class LauncherR196ServerGuidedFocusProbe
         owner.Dispatcher.Invoke(new Action(()=>{}),DispatcherPriority.ApplicationIdle);
         var focus=owner.ControllerFocusedControlNameForQa;
         var current=(owner.WizardFocusCurrentButton.Content as string)??"";
+        owner.WorkbenchRoot.UpdateLayout();
+        var footer=owner.WizardFocusCurrentButton;
+        var pos=footer.TransformToAncestor(owner.WorkbenchRoot)
+            .Transform(new Point(0,0));
+        var footerInViewport=owner.ServerWizardLayout.RowDefinitions[2].Height.IsStar
+            && owner.ServerWizardLayout.RowDefinitions[5].Height.Value==0
+            && footer.IsVisible && footer.ActualWidth>=100
+            && footer.ActualHeight>=44
+            && pos.X>=0 && pos.Y>=0
+            && pos.X+footer.ActualWidth<=owner.WorkbenchRoot.RenderSize.Width+2
+            && pos.Y+footer.ActualHeight<=owner.WorkbenchRoot.RenderSize.Height+2;
         var isReal=owner.MainTabs.Items.Count==8 && owner.WorkbenchRoot is not null;
         cases.Add(new(stage,dpi,isReal,!string.IsNullOrEmpty(target),
             focus==target,current==cue.ButtonLabel,
             owner.ServerLog.Text==initialServer,
             owner.AccountsLog.Text==initialAccounts,
             !owner.ServerSshVerifiedForQa,
-            owner.MainTabs.SelectedItem==owner.ServersTab));
+            owner.MainTabs.SelectedItem==owner.ServersTab,footerInViewport));
     }
 }

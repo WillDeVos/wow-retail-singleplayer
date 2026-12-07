@@ -1000,18 +1000,22 @@
     "original_wpf_six_server_stages_guided_focus": true,
     "independent_fingerprint_and_optional_service_focus": true,
     "focus_only_no_stage_advance": true,
-    "controller_a_24_original_wpf_cases": "pending Windows native CI",
-    "genuine_nine_fullhd_source_screenshots": "pending R196 exact-source verification",
+    "controller_a_24_original_wpf_cases": "initial 24 passed; strict footer-in-viewport cases pending",
+    "genuine_nine_fullhd_source_screenshots": "initial nine passed; server screenshot footer clipping found, correction pending",
     "source_version_candidate": "v0.3.5-native-preview",
     "v035_source_only_not_published_or_installed": true,
     "independent_exact_source_sha256_disposable_candidate_checker": true,
-    "hosted_ci_status": "pending",
+    "hosted_ci_status": "initial run 47760515815 green at f782ecf77f598ba1f2c471a92e9386c100e38e42; stricter footer-source CI pending",
     "physical_rp6_acceptance": false,
     "signed_in_lenovo_launcher_not_installed": true,
     "original_wow_clients_unchanged": true,
     "dell_contacted": false,
     "apollo_sunshine_changed": false,
     "soap_ssh_accounts_modified": false,
-    "merge_performed": false
+    "merge_performed": false,
+    "r196_original_server_action_footer_grid_fixed_in_source": true,
+    "r196_original_footer_paint_region_strict_test_pending": true,
+    "first_hosted_source_sha": "f782ecf77f598ba1f2c471a92e9386c100e38e42",
+    "initial_windows_run": 47760515815
   }
 }

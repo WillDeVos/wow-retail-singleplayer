@@ -22,6 +22,10 @@ class R196NativeSource(unittest.TestCase):
         button=next(x for x in tree.iter()
                     if x.attrib.get("Name")=="WizardFocusCurrentButton")
         self.assertEqual(button.attrib["Click"],"FocusCurrentServerStep")
+        wizard=next(x for x in tree.iter() if x.attrib.get("Name")=="ServerWizardLayout")
+        rows=next(x for x in wizard if x.tag.endswith("RowDefinitions"))
+        self.assertEqual([x.attrib.get("Height") for x in rows],
+                         ["Auto","Auto","*","Auto","Auto","0"])
         self.assertIn("without starting an operation",
                       button.attrib["AutomationProperties.Name"])
 
@@ -68,6 +72,9 @@ class R196NativeSource(unittest.TestCase):
         self.assertIn("PlayerLogUnchanged",source)
         self.assertIn("!owner.ServerSshVerifiedForQa",source)
         self.assertIn("cases.Count==24",source)
+        self.assertIn("FooterRemainsInsideOriginalFullHdViewport",source)
+        self.assertIn("footer.TransformToAncestor(owner.WorkbenchRoot)",source)
+        self.assertIn("footer.ActualHeight>=44",source)
         self.assertIn("--r196-server-guided-focus-report",app)
 
     def test_original_update_source_remains_checksum_gated(self):
@@ -130,6 +137,7 @@ class R196NativeSource(unittest.TestCase):
         self.assertIn("tests.test_r196_server_guided_focus",yml)
         self.assertIn("tests/r196-server-focus/R196.Tests.csproj",yml)
         self.assertIn("--r196-server-guided-focus-report",yml)
+        self.assertIn("FooterRemainsInsideOriginalFullHdViewport",yml)
         self.assertIn("--r195-offscreen-original-wpf-screenshots",yml)
         self.assertIn("tools/r195_verify_screenshots.py",yml)
         self.assertIn("WoW-Retail-Singleplayer-Native-win-x64.exe",yml)

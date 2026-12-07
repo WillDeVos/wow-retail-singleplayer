@@ -109,7 +109,8 @@ jobs:
               @($result.Scenarios).Count -ne 24 -or
               @($result.Scenarios | Where-Object { !$_.TargetFocusMatches -or
                 !$_.CueMatches -or !$_.ServerLogUnchanged -or !$_.PlayerLogUnchanged -or
-                !$_.NoVerifiedServerClaim -or !$_.CurrentWorkspacePreserved }).Count -ne 0) {
+                !$_.NoVerifiedServerClaim -or !$_.CurrentWorkspacePreserved -or
+                !$_.FooterRemainsInsideOriginalFullHdViewport }).Count -ne 0) {
             throw 'R196_REAL_WPF_SERVER_TOUCH_GAMEPAD_OR_SAFETY_REFUSED'
           }
       - name: Render nine TRUE original WPF synthetic 1920x1080 PNG screenshots
@@ -171,7 +172,7 @@ jobs:
             sha256=$sha
           } | ConvertTo-Json | Set-Content 'r196-release-candidate/PROVENANCE.json' -Encoding utf8
           @(
-            'Native Windows 11 launcher v0.3.4 candidate. Source pinned and SHA-256 verified.'
+            'Native Windows 11 launcher v0.3.5 candidate. Source pinned and SHA-256 verified.'
             'New navigation-only Overview shortcuts to Server setup and Players.'
             'Players has nonsecret credential readiness, disabled unsafe actions and a single-flight request guard.'
             'Nine original-WPF synthetic 1920x1080 images are separate CI artifacts, not physical RP6 screenshots.'
