@@ -187,10 +187,9 @@ public partial class MainWindow
         // A remembered input or action may have become unavailable while the
         // overlay was open. Keep focus inside the selected workspace instead
         // of leaving it on the now-closed hub button.
-        DependencyObject? root=MainTabs.SelectedContent as DependencyObject
-            ?? MainTabs.SelectedItem as DependencyObject;
-        if(root is null)return;
-        var fallback=WalkInteractiveControls(root)
+        // Walk the realized TabControl tree: SelectedContent may still be null
+        // during deferred WPF layout, while visible/enabled filters exclude hidden tabs.
+        var fallback=WalkInteractiveControls(MainTabs)
             .FirstOrDefault(IsUsableControllerControl);
         if(fallback is not null)FocusAndReveal(fallback);
     }
