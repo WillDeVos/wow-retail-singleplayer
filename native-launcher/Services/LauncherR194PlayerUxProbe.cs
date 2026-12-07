@@ -16,6 +16,7 @@ public static class LauncherR194PlayerUxProbe
         bool AccountTimeoutStaysNonsecret,
         bool AccountRateLimitStaysNonsecret,
         bool AccountServiceUnavailableStaysNonsecret,
+        bool AccountGatewayErrorsStayNonsecret,
         bool MutationRequiresCurrentReadOnlyList,bool ReadOnlyReviewCountdownVisible,
         bool ExpiredListBlocksMutations,
         bool ChangedServerBlocksMutations,
@@ -133,7 +134,7 @@ public static class LauncherR194PlayerUxProbe
                 owner.SoapPassword.Clear();
                 owner.PlayerPassword.Clear();
                 scenarios.Add(new(dpi,server,players,back,missing,listing,
-                    missingPlayer,mutation,busy,remote,safeAccountError,safeTimeout,safeRateLimit,safeUnavailable,
+                    missingPlayer,mutation,busy,remote,safeAccountError,safeTimeout,safeRateLimit,safeUnavailable,safeGateway,
                     mutationBlockedBeforeList,countdown,expiredBlocked,changedServerBlocked,
                     controls,handheldHeader));
             }
@@ -148,6 +149,7 @@ public static class LauncherR194PlayerUxProbe
                 && x.ValidPlayerEnablesMutations && x.BusyBlocksAll
                 && x.AccountErrorsStayNonsecret && x.AccountTimeoutStaysNonsecret
                 && x.AccountRateLimitStaysNonsecret && x.AccountServiceUnavailableStaysNonsecret
+                && x.AccountGatewayErrorsStayNonsecret
                 && x.MutationRequiresCurrentReadOnlyList && x.ReadOnlyReviewCountdownVisible
                 && x.ExpiredListBlocksMutations
                 && x.ChangedServerBlocksMutations
