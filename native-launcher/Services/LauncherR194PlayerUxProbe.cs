@@ -12,6 +12,8 @@ public static class LauncherR194PlayerUxProbe
         bool MissingAdminBlocksActions,bool ReadOnlyListingAfterAdmin,
         bool InvalidPlayerStillBlocksMutations,bool ValidPlayerEnablesMutations,
         bool BusyBlocksAll,bool RemoteModeDescribesPinnedSsh,
+        bool MutationRequiresCurrentReadOnlyList,bool ExpiredListBlocksMutations,
+        bool ChangedServerBlocksMutations,
         bool TouchTargetsAndRealControls, bool HandheldHeaderActionsOnSeparateRow);
     public sealed record Report(bool Passed,bool SyntheticOnly,
         bool ServerContacted,int OutputWidth,int OutputHeight,
@@ -59,7 +61,16 @@ public static class LauncherR194PlayerUxProbe
                 owner.PlayerUsername.Text="syntheticplayer";
                 owner.PlayerPassword.Password="ValidPass123!";
                 owner.RefreshPlayerForQa();
+                var mutationBlockedBeforeList=!owner.PlayerMutationsEnabledForQa
+                    && owner.PlayerActionReadiness.Text.Contains("List accounts");
+                owner.RecordPlayerListForQa(DateTimeOffset.UtcNow);
                 var mutation=owner.PlayerMutationsEnabledForQa;
+                owner.RecordPlayerListForQa(DateTimeOffset.UtcNow.AddMinutes(-3));
+                var expiredBlocked=!owner.PlayerMutationsEnabledForQa;
+                owner.RecordPlayerListForQa(DateTimeOffset.UtcNow);
+                owner.RecordPlayerListForQa(DateTimeOffset.UtcNow,sameServerIdentity:false);
+                var changedServerBlocked=!owner.PlayerMutationsEnabledForQa;
+                owner.RecordPlayerListForQa(DateTimeOffset.UtcNow);
                 owner.SetPlayerBusyForQa(true);
                 var busy=!owner.PlayerListEnabledForQa
                     && !owner.PlayerMutationsEnabledForQa
@@ -89,7 +100,8 @@ public static class LauncherR194PlayerUxProbe
                 owner.SoapPassword.Clear();
                 owner.PlayerPassword.Clear();
                 scenarios.Add(new(dpi,server,players,back,missing,listing,
-                    missingPlayer,mutation,busy,remote,controls,handheldHeader));
+                    missingPlayer,mutation,busy,remote,mutationBlockedBeforeList,
+                    expiredBlocked,changedServerBlocked,controls,handheldHeader));
             }
             finally{owner.Close();}
         }
@@ -100,6 +112,8 @@ public static class LauncherR194PlayerUxProbe
                 && x.ReadOnlyListingAfterAdmin
                 && x.InvalidPlayerStillBlocksMutations
                 && x.ValidPlayerEnablesMutations && x.BusyBlocksAll
+                && x.MutationRequiresCurrentReadOnlyList && x.ExpiredListBlocksMutations
+                && x.ChangedServerBlocksMutations
                 && x.RemoteModeDescribesPinnedSsh
                 && x.TouchTargetsAndRealControls
                 && x.HandheldHeaderActionsOnSeparateRow),

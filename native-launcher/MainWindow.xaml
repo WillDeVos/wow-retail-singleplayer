@@ -580,12 +580,13 @@
             <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,8">
               Use a restricted TrinityCore SOAP administrator on 127.0.0.1:7878.
               For a remote server, the launcher creates a temporary authenticated SSH tunnel.
+              List accounts first to confirm the selected server. This read-only check lasts two minutes; every change still needs its own Yes/No approval.
               Passwords are never saved in launcher settings.
             </TextBlock>
             <TextBlock Text="SOAP administrator username" />
-            <TextBox Name="SoapUsername" HorizontalAlignment="Stretch" TextChanged="PlayerCredentialsChanged" AutomationProperties.Name="Restricted SOAP administrator username" />
+            <TextBox Name="SoapUsername" HorizontalAlignment="Stretch" TextChanged="AdminUsernameChanged" AutomationProperties.Name="Restricted SOAP administrator username" />
             <TextBlock Text="SOAP administrator password" />
-            <PasswordBox Name="SoapPassword" HorizontalAlignment="Stretch" PasswordChanged="PlayerPasswordChanged" AutomationProperties.Name="Restricted SOAP administrator password" Background="{StaticResource Raised}" Foreground="White" Padding="8" Margin="0,5,0,10" />
+            <PasswordBox Name="SoapPassword" HorizontalAlignment="Stretch" PasswordChanged="AdminPasswordChanged" AutomationProperties.Name="Restricted SOAP administrator password" Background="{StaticResource Raised}" Foreground="White" Padding="8" Margin="0,5,0,10" />
             <TextBlock Name="PlayerAdminReadiness" FontSize="13" Foreground="{StaticResource Secondary}"
                        TextWrapping="Wrap" Margin="0,6,0,9"
                        AutomationProperties.LiveSetting="Polite"
@@ -601,11 +602,11 @@
             <TextBlock Name="PlayerActionReadiness" FontSize="13" TextWrapping="Wrap"
                        Foreground="{StaticResource Secondary}" Margin="0,9,0,6"
                        AutomationProperties.LiveSetting="Polite"
-                       Text="Step 2: enter player username and password before creating or resetting."/>
+                       Text="Step 2: enter player username and password, then list accounts before creating or resetting."/>
             <WrapPanel Margin="0,12,0,5">
-              <Button Name="CreatePlayerAccountButton" Content="Create player account" Click="CreateAccount" IsEnabled="False" AutomationProperties.Name="Create player account after validation and approval" />
-              <Button Name="ResetPlayerPasswordButton" Content="Reset player password" Click="ResetAccount" IsEnabled="False" AutomationProperties.Name="Reset player password after validation and approval" />
-              <Button Name="ListPlayerAccountsButton" Content="List accounts" Click="ListAccounts" IsEnabled="False" AutomationProperties.Name="List player accounts with restricted credentials" />
+              <Button Name="ListPlayerAccountsButton" Content="List accounts (read-only)" Click="ListAccounts" IsEnabled="False" AutomationProperties.Name="First, list player accounts without changing them" />
+              <Button Name="CreatePlayerAccountButton" Content="Create player account" Click="CreateAccount" IsEnabled="False" AutomationProperties.Name="Create player account after a current read-only list and Yes or No approval" />
+              <Button Name="ResetPlayerPasswordButton" Content="Reset player password" Click="ResetAccount" IsEnabled="False" AutomationProperties.Name="Reset player password after a current read-only list and Yes or No approval" />
             </WrapPanel>
             <TextBlock Name="AccountsLog" Foreground="{StaticResource Secondary}" TextWrapping="Wrap" Text="Administrator and player passwords remain in memory only." Margin="0,15" />
           </StackPanel></Border></Grid></TabItem>
