@@ -1007,8 +1007,8 @@
     "mutation_yes_no_confirmation_preserved": true,
     "failed_list_enables_mutations": false,
     "busy_blocks_duplicate_operations": true,
-    "synthetic_csharp_assertions": "first run stopped at the no-connection wording assertion; exact-head retest pending",
-    "original_wpf_interaction_probe": "pending hosted validation",
+    "synthetic_csharp_assertions": 29,
+    "original_wpf_interaction_probe": "passed at simulated 100%, 125%, 150% effective density; no SOAP/SSH request",
     "Python_source_regression_tests": "pending hosted validation",
     "physical_rp6_acceptance_passed": false,
     "live_soap_ssh_account_operation_performed": false,
@@ -1016,6 +1016,14 @@
     "installed_launcher_modified": false,
     "dell_or_production_server_modified": false,
     "client_version_compatibility_changed": false,
-    "initial_hosted_failure": "run 47721129784: compiled C# readiness test expected capitalized No connection guidance; policy was corrected to preserve explicit wording"
+    "initial_hosted_failure": "run 47721129784: compiled C# readiness test expected capitalized No connection guidance; policy was corrected to preserve explicit wording",
+    "python_source_regression_tests": "passed",
+    "wpf_probe_case_insensitive_guidance_assertion": true,
+    "latest_tested_source_sha": "173920497cb81757ba75933d43218e17eb7b54f1",
+    "hosted_checks_total": 21,
+    "hosted_checks_passed": 21,
+    "hosted_native_player_workflow_run": 47721902401,
+    "hosted_synthetic_launcher_workflow_run": 47721902288,
+    "second_hosted_failure": "run 47721395755: WPF QA matched List accounts case-sensitively while existing player guidance correctly used lowercase; QA assertion corrected to case-insensitive at the latest tested source SHA"
   }
 }

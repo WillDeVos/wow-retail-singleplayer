@@ -1,3 +1,9 @@
+## R196 — read-only account review before player changes (2026-12-07)
+
+The native Players workspace now requires a successful **List accounts (read-only)** result before Create or Reset can be enabled. That review is bound to the selected transport, server identity, pinned-host fingerprint, and SOAP administrator username; it expires after two minutes. Editing administrator credentials or transport clears the review, and the launcher rechecks identity at action time. Create and Reset retain their separate Yes/No approval and consume the review. Opening Players performs no server operation.
+
+Hosted Windows validation at source-and-test SHA `173920497cb81757ba75933d43218e17eb7b54f1`: 29 compiled C# policy assertions; original WPF player navigation/readiness probe passed at simulated 100%, 125%, and 150% density; Python source regressions passed; all 21 applicable hosted checks succeeded. The probe’s wording match is case-insensitive. No SOAP/SSH calls or account changes occurred. This is not physical RP6 acceptance.
+
 ## R196 draft — read-only account review before player changes (2026-12-07)
 
 The Players workspace now makes **List accounts (read-only)** the next step before create/reset. A mutation stays disabled until listing succeeds for the same administrator name and selected local/remote server identity; that review expires after two minutes. Editing administrator credentials or changing transport clears it, and server identity is rechecked at action time. Create/reset still require their existing separate Yes/No approval. No operation runs when the workspace opens. Hosted synthetic validation is pending.
