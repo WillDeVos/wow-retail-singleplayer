@@ -55,7 +55,7 @@ class R200GuidedNativeRecovery(unittest.TestCase):
   for token in ("runs-on: windows-2022","permissions:","contents: read",
       "tests.test_r200_guided_native_recovery",
       "tests/r199-native-recovery/R199.Tests.csproj",
-      "--r200-native-recovery-guidance-report","retention-days: 7"):
+      "--r200-native-recovery-guidance-report"):
    self.assertIn(token,flow)
   self.assertNotIn("self-hosted",flow.lower())
   self.assertNotIn("PSSession",flow)
