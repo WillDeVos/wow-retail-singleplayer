@@ -79,6 +79,8 @@ void CheckFailure(Exception error,string expectedCode,string label)
 }
 CheckFailure(new HttpRequestException(secretText,null,HttpStatusCode.Unauthorized),
     "ACCOUNT_ADMIN_REJECTED","unauthorized SOAP response");
+CheckFailure(new HttpRequestException(secretText,null,HttpStatusCode.InternalServerError),
+    "ACCOUNT_SERVICE_ERROR","service returned an HTTP error response");
 CheckFailure(new HttpRequestException(secretText),
     "ACCOUNT_SERVICE_UNREACHABLE","transport failure");
 CheckFailure(new TaskCanceledException(secretText),
