@@ -1,4 +1,4 @@
-name: R217 original WPF RP6 controller A read-only recovery recheck and native updater
+name: R218 original WPF RP6 Apollo Sunshine post-approval UAC recheck and native updater
 on:
   push:
     branches:
@@ -11,6 +11,7 @@ on:
       - engineering/r215-wpf-stream-provider-scoped-rp6-20261208
       - engineering/r216-wpf-rp6-updater-recovery-route-20261208
       - engineering/r217-wpf-rp6-readonly-recovery-recheck-20261208
+      - engineering/r218-wpf-apollo-postapproval-recheck-rp6-20261208
   workflow_dispatch:
 permissions:
   contents: read
@@ -30,7 +31,7 @@ jobs:
       - name: Original Python WPF controller regressions and truthful docs
         shell: pwsh
         run: |
-          python -m unittest -q tests.test_r217_recovery_recheck tests.test_r216_updater_recovery_route tests.test_r215_provider_switch tests.test_r214_native_recovery_preflight tests.test_r213_streaming_interlock tests.test_r212_apollo_alias tests.test_r211_native_update_check tests.test_r210_download_bounds tests.test_r209_native_update tests.test_r208_portable_owner tests.test_r207_linux_setup_deadend tests.test_r206_keyboard_controller_focus tests.test_r205_session_revocation tests.test_r204_native_task_guidance tests.test_r203_controller_orphan_visual tests.test_r202_native_focus_orphan tests.test_r201_first_run_journal tests.test_r200_native_task_recovery tests.test_r199_native_crash_recovery tests.test_r198_native_task_recovery tests.test_r197_native_usability tests.test_r196_server_guided_focus tests.test_r195_native_offscreen tests.test_r194_native_usability tests.test_r193_native_rp6_independent tests.test_r192_rp6_readability tests.test_r191_host_restart tests.test_r190_host_discovery_clarity tests.test_r189_streaming_registration tests.test_r188_rp6_portable_qa tests.test_r188_wizard_transitions tests.test_r187_dynamic_resize tests.test_r186_all_workspaces tests.test_r185_fullhd_wpf tests.test_r184_native_scroll tests.test_r183_wpf_workspaces tests.test_r182_native_streaming tests.test_r181_approval_touch tests.test_r180_launcher_controller tests.test_native_launcher tests.test_r68_compact_ui
+          python -m unittest -q tests.test_r218_streaming_approval tests.test_r217_recovery_recheck tests.test_r216_updater_recovery_route tests.test_r215_provider_switch tests.test_r214_native_recovery_preflight tests.test_r213_streaming_interlock tests.test_r212_apollo_alias tests.test_r211_native_update_check tests.test_r210_download_bounds tests.test_r209_native_update tests.test_r208_portable_owner tests.test_r207_linux_setup_deadend tests.test_r206_keyboard_controller_focus tests.test_r205_session_revocation tests.test_r204_native_task_guidance tests.test_r203_controller_orphan_visual tests.test_r202_native_focus_orphan tests.test_r201_first_run_journal tests.test_r200_native_task_recovery tests.test_r199_native_crash_recovery tests.test_r198_native_task_recovery tests.test_r197_native_usability tests.test_r196_server_guided_focus tests.test_r195_native_offscreen tests.test_r194_native_usability tests.test_r193_native_rp6_independent tests.test_r192_rp6_readability tests.test_r191_host_restart tests.test_r190_host_discovery_clarity tests.test_r189_streaming_registration tests.test_r188_rp6_portable_qa tests.test_r188_wizard_transitions tests.test_r187_dynamic_resize tests.test_r186_all_workspaces tests.test_r185_fullhd_wpf tests.test_r184_native_scroll tests.test_r183_wpf_workspaces tests.test_r182_native_streaming tests.test_r181_approval_touch tests.test_r180_launcher_controller tests.test_native_launcher tests.test_r68_compact_ui
           if ($LASTEXITCODE -ne 0) { throw 'R194_ORIGINAL_SOURCE_REGRESSION_FAILED' }
           python tools/check_docs.py
           if ($LASTEXITCODE -ne 0) { throw 'R194_DOCS_CONTRACT_FAILED' }
@@ -313,6 +314,32 @@ jobs:
                  !$_.OriginalTouchTargetsRemain -or
                  !$_.NoExecutableHelperOrServerPlayerChange }).Count -ne 0) {
             throw 'R217_ORIGINAL_NATIVE_RP6_RECOVERY_READONLY_CONTROLLER_A_B_REFUSED'
+          }
+      - name: R218 genuine original WPF RP6 three-DPI Apollo Sunshine post-approval pre-UAC recheck and host isolation
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $exe=Join-Path $env:RUNNER_TEMP 'r204-native-release/WoW-Retail-Singleplayer.exe'
+          $report=Join-Path $env:RUNNER_TEMP 'r218-original-wpf-rp6-approval-recheck.json'
+          $p=Start-Process -FilePath $exe -ArgumentList @('--r218-streaming-approval-recheck-wpf-report',('"'+$report+'"')) -PassThru
+          if (!$p.WaitForExit(90000)) { $p.Kill(); throw 'R218_NATIVE_WPF_APPROVAL_RECHECK_TIMEOUT' }
+          if (!(Test-Path $report)) { throw "R218_NATIVE_WPF_REPORT_MISSING_$($p.ExitCode)" }
+          $r=Get-Content $report -Raw|ConvertFrom-Json
+          Write-Output (Get-Content $report -Raw)
+          if ($p.ExitCode -ne 0 -or !$r.Passed -or !$r.SyntheticOnly -or
+              $r.ProviderConfigurationModified -or $r.LiveProviderContacted -or
+              $r.OwnerLauncherUpdated -or $r.PhysicalRp6Accepted -or
+              @($r.Scenarios).Count -ne 3 -or
+              @($r.Scenarios|Where-Object { !$_.MissingStillAllowed -or
+                  !$_.AlreadyCurrentAvoidsDuplicateUac -or
+                  !$_.StaleAndUnreadableBlocked -or
+                  !$_.ProviderSwitchRefusesOriginalUac -or
+                  !$_.RestartNoLongerReadyBlocksUac -or
+                  !$_.CustomReadOnlyNeverElevates -or
+                  !$_.OriginProviderStatusDoesNotLeak -or
+                  !$_.OriginalTouchAndControllerRemain -or
+                  !$_.NoExecutableOrServerPlayerAction }).Count -ne 0) {
+            throw 'R218_ORIGINAL_NATIVE_WPF_APOLLO_UAC_RECHECK_REFUSED'
           }
       - name: Original WPF handheld player-field two-way jump and nontruncating text
         shell: pwsh
