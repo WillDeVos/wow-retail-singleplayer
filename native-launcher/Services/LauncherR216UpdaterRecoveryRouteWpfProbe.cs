@@ -107,8 +107,14 @@ public static class LauncherR216UpdaterRecoveryRouteWpfProbe
                     var committedUi=committed
                         &&w.MainTabs.SelectedItem==w.ReleasesTab
                         &&w.NativeRecoveryGuidance.Visibility==Visibility.Visible
+                        // A prepared original receipt with NO verified
+                        // original helper MUST say refused, not offer a
+                        // recovery command. Never imply auto-finalization.
+                        &&NativeUpdateRecovery.Inspect(journal).State=="prepared"
                         &&w.NativeRecoveryGuidance.Text.Contains(
-                            "prepared",StringComparison.OrdinalIgnoreCase)
+                            "unverified",StringComparison.OrdinalIgnoreCase)
+                        &&w.NativeRecoveryCopyInstructions.Visibility==Visibility.Collapsed
+                        &&w.NativeOrphanCopyDiagnostic.Visibility==Visibility.Collapsed
                         &&w.OverviewInstallUpdateButton.Content?.ToString()
                             =="Review launcher update recovery"
                         &&w.SelfUpdateButton.Content?.ToString()
