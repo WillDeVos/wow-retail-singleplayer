@@ -7,12 +7,16 @@ public static class StreamingUiSafety
 {
     // An unknown/not found/unavailable/linked file is NOT registration-ready.
     public static bool CanRegister(string? defaultState,bool defaultReviewed,
-        bool registrationBusy,bool restartBusy,bool portableQa)
+        bool registrationBusy,bool restartBusy,bool portableQa,
+        bool launcherUpdateBusy=false)
         => !portableQa && defaultReviewed && !registrationBusy && !restartBusy
+            && !launcherUpdateBusy
             && defaultState=="Missing";
 
     public static bool CanRestart(bool exactServiceReady,bool defaultReviewed,
-        bool registrationBusy,bool restartBusy,bool portableQa)
+        bool registrationBusy,bool restartBusy,bool portableQa,
+        bool launcherUpdateBusy=false)
         => !portableQa && defaultReviewed && !registrationBusy && !restartBusy
+            && !launcherUpdateBusy
             && exactServiceReady;
 }

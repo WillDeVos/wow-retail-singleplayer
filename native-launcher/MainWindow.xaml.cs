@@ -63,6 +63,7 @@ public partial class MainWindow : Window
         _r214QaInstalledExe??Environment.ProcessPath??string.Empty;
     private bool _streamingRestartBusy;
     private bool _streamingRegistrationBusy;
+    private bool StreamingMutationBusy=>_streamingRegistrationBusy||_streamingRestartBusy;
     private readonly Dictionary<string,StreamingHostDiscovery.Snapshot> _streamingSnapshots=
         new(StringComparer.OrdinalIgnoreCase);
     // Last one-time UAC/host-restart result belongs to its ORIGINAL provider,
@@ -430,6 +431,9 @@ public partial class MainWindow : Window
         _streamingRegistrationOutcomes.TryGetValue(provider,out var result);
         StreamingDiscoveryStatus.Text=StreamingProviderPresentation.Describe(
             provider,state,_streamingCustomReviewOnly.Contains(provider),result);
+        if(_launcherUpdateBusy)
+            StreamingDiscoveryStatus.Text="Finish the built-in launcher update check or install before changing streaming entries. "
+                +StreamingDiscoveryStatus.Text;
     }
 
     private void RecordStreamingRegistrationOutcome(string provider,string message)
@@ -494,7 +498,7 @@ public partial class MainWindow : Window
         RegisterStreamingButton.IsEnabled=StreamingUiSafety.CanRegister(
             state?.State, !_streamingCustomReviewOnly.Contains(provider),
             _streamingRegistrationBusy,_streamingRestartBusy,
-            LauncherRuntimeChannel.IsRp6PortableQa);
+            LauncherRuntimeChannel.IsRp6PortableQa,_launcherUpdateBusy);
     }
 
     private void InitializeRp6OwnerHandoff()
@@ -565,7 +569,7 @@ public partial class MainWindow : Window
         RestartStreamingHostButton.IsEnabled=StreamingUiSafety.CanRestart(
             serviceReady,!_streamingCustomReviewOnly.Contains(provider),
             _streamingRegistrationBusy,_streamingRestartBusy,
-            LauncherRuntimeChannel.IsRp6PortableQa);
+            LauncherRuntimeChannel.IsRp6PortableQa,_launcherUpdateBusy);
         RefreshStreamingRegistrationAvailability();
     }
 
@@ -575,6 +579,7 @@ public partial class MainWindow : Window
             throw new InvalidOperationException("R213 busy-state fixture is hosted-only.");
         _streamingRestartBusy=busy;
         RefreshStreamingRegistrationAvailability();
+        RefreshNativeUpdateActionButtons();
         // Production rechecks verified Windows service separately; the
         // fixture caller sets synthetic readiness explicitly, never restarts.
     }
@@ -585,6 +590,26 @@ public partial class MainWindow : Window
             throw new InvalidOperationException("Synthetic streaming busy fixture is hosted-only.");
         _streamingRegistrationBusy=busy;
         RefreshStreamingRegistrationAvailability();
+        RefreshNativeUpdateActionButtons();
+    }
+
+    // Same button/status refresh for the real update and hosted fixture.
+    // The test can supply synthetic service readiness, never start a helper.
+    private void RefreshStreamingDuringNativeUpdate()
+    {
+        RefreshStreamingRegistrationAvailability();
+        PresentSelectedStreamingDiscoveryStatus();
+        RefreshStreamingRestartAvailability();
+    }
+
+    internal void SetSyntheticLauncherUpdateBusyForQa(bool busy)
+    {
+        if(Environment.GetEnvironmentVariable("GITHUB_ACTIONS")!="true"
+            ||Environment.GetEnvironmentVariable("RUNNER_TEMP") is null)
+            throw new InvalidOperationException("R220 hosted WPF only.");
+        _launcherUpdateBusy=busy;
+        RefreshNativeUpdateActionButtons();
+        RefreshStreamingDuringNativeUpdate();
     }
 
     // A changed state after the owner has read a Yes/No approval must be
@@ -659,6 +684,11 @@ public partial class MainWindow : Window
             return;
         }
         if(_streamingRegistrationBusy||_streamingRestartBusy)return;
+        if(_launcherUpdateBusy)
+        {
+            Status("Finish the built-in launcher update before registering a streaming entry.");
+            return;
+        }
         var provider=(StreamingProvider.SelectedItem as ComboBoxItem)?.Content?.ToString()??"Apollo";
         if(_streamingCustomReviewOnly.Contains(provider))
         {
@@ -690,6 +720,12 @@ public partial class MainWindow : Window
         // The default apps.json may have changed while owner approval was
         // visible. The elevated original helper already checks independently,
         // but do not even request UAC for a stale/duplicate/unreadable state.
+        if(_launcherUpdateBusy)
+        {
+            PresentRegistrationApprovalRefusal(provider,
+                "Launcher update in progress. No Windows UAC requested.");
+            return;
+        }
         var afterApproval=StreamingRegistration.Inspect(provider,executable);
         var preUac=StreamingApprovalRecheck.Registration(
             check,afterApproval,!_streamingCustomReviewOnly.Contains(provider),
@@ -700,6 +736,7 @@ public partial class MainWindow : Window
             return;
         }
         _streamingRegistrationBusy=true;
+        RefreshNativeUpdateActionButtons();
         RefreshStreamingRegistrationAvailability();
         RestartStreamingHostButton.IsEnabled=false;
         try
@@ -740,6 +777,7 @@ public partial class MainWindow : Window
         finally
         {
             _streamingRegistrationBusy=false;
+            RefreshNativeUpdateActionButtons();
             // Reinspect the default app lists without claiming the newly
             // selected provider was the target of an older UAC operation.
             CheckStreamingEntries(this,new RoutedEventArgs());
@@ -757,12 +795,14 @@ public partial class MainWindow : Window
         RestartStreamingHostButton.IsEnabled=StreamingUiSafety.CanRestart(
             check.CanRestart,!_streamingCustomReviewOnly.Contains(provider),
             _streamingRegistrationBusy,_streamingRestartBusy,
-            LauncherRuntimeChannel.IsRp6PortableQa);
+            LauncherRuntimeChannel.IsRp6PortableQa,_launcherUpdateBusy);
         _streamingRestartOutcomes.TryGetValue(provider,out var prior);
         // A custom-file read-only review still needs to show the LAST
         // verified host restart result. Never hide prior owner feedback, but
         // the custom file cannot make a new service action eligible.
-        StreamingRestartStatus.Text=(_streamingRegistrationBusy
+        StreamingRestartStatus.Text=(_launcherUpdateBusy
+            ?"Finish the built-in launcher update before restarting a streaming host. "
+            :_streamingRegistrationBusy
             ?"Finish the current registration/UAC request before restarting. "
             :_streamingRestartBusy
                 ?"Streaming host restart already in progress. "
@@ -776,6 +816,11 @@ public partial class MainWindow : Window
     private async void RestartStreamingHost(object sender,RoutedEventArgs e)
     {
         if(_streamingRestartBusy||_streamingRegistrationBusy)return;
+        if(_launcherUpdateBusy)
+        {
+            Status("Finish the built-in launcher update before restarting a streaming host.");
+            return;
+        }
         var provider=(StreamingProvider.SelectedItem as ComboBoxItem)?.Content?.ToString()??"Apollo";
         if(_streamingCustomReviewOnly.Contains(provider))
         {
@@ -801,6 +846,12 @@ public partial class MainWindow : Window
             !=MessageBoxResult.Yes) return;
         // Do not request elevated service restart if the exact Apollo or
         // Sunshine service/launcher identity changed during the modal.
+        if(_launcherUpdateBusy)
+        {
+            PresentRestartApprovalRefusal(provider,
+                "Launcher update in progress. No Windows UAC restart requested.");
+            return;
+        }
         var restartAfterApproval=StreamingHostRestart.Inspect(provider,
             Environment.ProcessPath??string.Empty);
         var preRestartUac=StreamingApprovalRecheck.Restart(
@@ -813,6 +864,7 @@ public partial class MainWindow : Window
         }
 
         _streamingRestartBusy=true;
+        RefreshNativeUpdateActionButtons();
         RefreshStreamingRegistrationAvailability();
         RestartStreamingHostButton.IsEnabled=false;
         try
@@ -854,6 +906,7 @@ public partial class MainWindow : Window
         finally
         {
             _streamingRestartBusy=false;
+            RefreshNativeUpdateActionButtons();
             RefreshStreamingRegistrationAvailability();
             // Re-evaluate the *currently selected* host, not a provider that
             // may have changed during the asynchronous elevated restart.
@@ -1493,9 +1546,12 @@ public partial class MainWindow : Window
         // Both existing owner controls use SelfUpdate: an explicit user action
         // that re-fetches live GitHub release metadata before any approval.
         // Never remove the retry action simply because no update is offered.
+        if(OverviewInstallUpdateButton is null||SelfUpdateButton is null)return;
         var canCheck=LauncherRuntimeChannel.AllowInPlaceUpdate;
         var recovery=NativeUpdateRecovery.ReviewBeforeNewUpdate(NativeUpdateInstalledExe);
-        var title=!recovery.CanBegin
+        var title=StreamingMutationBusy
+            ? "Finish streaming host action first"
+            : !recovery.CanBegin
             ? "Review launcher update recovery"
             : _releaseMetadataFresh && _latestNativeUpdate is not null
                 ? "Install "+_latestNativeUpdate.Release.Tag
@@ -1504,8 +1560,8 @@ public partial class MainWindow : Window
         SelfUpdateButton.Content=title;
         OverviewInstallUpdateButton.Visibility=canCheck?Visibility.Visible:Visibility.Collapsed;
         SelfUpdateButton.Visibility=canCheck?Visibility.Visible:Visibility.Collapsed;
-        OverviewInstallUpdateButton.IsEnabled=canCheck&&!_launcherUpdateBusy;
-        SelfUpdateButton.IsEnabled=canCheck&&!_launcherUpdateBusy;
+        OverviewInstallUpdateButton.IsEnabled=canCheck&&!_launcherUpdateBusy&&!StreamingMutationBusy;
+        SelfUpdateButton.IsEnabled=canCheck&&!_launcherUpdateBusy&&!StreamingMutationBusy;
     }
 
     private void PresentRuntimeUpdates()
@@ -1973,6 +2029,11 @@ public partial class MainWindow : Window
             return;
         }
         if (_launcherUpdateBusy) return;
+        if(StreamingMutationBusy)
+        {
+            Status("Finish the current streaming registration or restart before checking launcher updates.");
+            return;
+        }
         // Do not touch GitHub, prompt for an install, download a candidate or
         // terminate the original process if a recovery receipt is unfinished.
         var starting=NativeUpdateRecovery.ReviewBeforeNewUpdate(
@@ -1992,6 +2053,7 @@ public partial class MainWindow : Window
         OverviewInstallUpdateButton.IsEnabled=false;
         try
         {
+            RefreshStreamingDuringNativeUpdate();
             DownloadsLog.Text="Checking published native Windows versions…";
             // Fetch fresh release metadata on user action even if the startup check already ran.
             var freshReleases=await _releasesClient.GetReleasesAsync(CancellationToken.None);
@@ -2077,6 +2139,7 @@ public partial class MainWindow : Window
         {
             _launcherUpdateBusy=false;
             RefreshNativeUpdateActionButtons();
+            RefreshStreamingDuringNativeUpdate();
         }
     }
 

@@ -1743,5 +1743,22 @@
     "private_candidate_artifact_id": 16214424332,
     "private_candidate_zip_sha256": "5771b62e97143a12fe3a03ead2b903be1c12bc0fbd0564f9b185c8898bc9f1fd",
     "private_candidate_exe_sha256": "e9938f8d4fcc84ccee4bde655a91be810847c188f765d1ed3b0cefeb0e44c768"
+  },
+  "r220_native_wpf_update_streaming_interlock": {
+    "source_only": true,
+    "base_immutable_r219": "ea23f837ef2169eca9717f30d72a614417978c95",
+    "base_final_20_of_20_verified": true,
+    "base_final_native_run": 48159920578,
+    "mutual_streaming_and_native_update_interlock_source": true,
+    "pre_uac_interlock_rechecked_source": true,
+    "both_update_buttons_and_provider_switch_source": true,
+    "three_dpi_original_wpf_hosted_success": false,
+    "protected_20_of_20_ci_success": false,
+    "original_source_pinned_10_fullhd_verified": false,
+    "owner_install_modified": false,
+    "live_provider_contact": false,
+    "physical_rp6_verified": false,
+    "published_release": false,
+    "draft_unmerged": true
   }
 }
