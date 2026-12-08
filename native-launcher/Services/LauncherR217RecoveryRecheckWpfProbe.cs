@@ -14,7 +14,8 @@ public static class LauncherR217RecoveryRecheckWpfProbe
         bool OrphanOwnerReviewFocused,bool ControllerAOnlyReinspects,
         bool ControllerBReturnsToCaller,bool MissingHelperNeverEnablesCommand,
         bool AfterReceiptClearedRecheckHides,bool QueuedFocusDoesNotHijackOtherTab,
-        bool OriginalTouchTargetsRemain,bool NoExecutableHelperOrServerPlayerChange);
+        bool OriginalTouchTargetsRemain,bool NoExecutableHelperOrServerPlayerChange,
+        bool CleanHandoffAllowed,bool LateReceiptRoutesRecovery);
     public sealed record Report(bool Passed,bool SyntheticOnly,
         bool OwnerLauncherUpdated,bool LiveProviderContacted,
         bool ProviderConfigurationModified,bool PhysicalRp6Accepted,
@@ -66,6 +67,26 @@ public static class LauncherR217RecoveryRecheckWpfProbe
                     Idle();
                     var initiallyHidden=w.NativeRecoveryRecheckButton.Visibility
                         ==Visibility.Collapsed;
+                    var cleanHandoff=!w.RouteSyntheticNativeHandoffForQa()
+                        &&w.MainTabs.SelectedItem==w.OverviewTab;
+                    // Simulate a receipt appearing after initial metadata and
+                    // approval, during a download, without touching HTTP.
+                    var lateFragment=journal+".writing-r219-late";
+                    File.WriteAllText(lateFragment,"synthetic late receipt");
+                    var lateBlocked=w.RouteSyntheticNativeHandoffForQa();
+                    Idle();
+                    var lateRecovery=lateBlocked
+                        &&w.MainTabs.SelectedItem==w.ReleasesTab
+                        &&w.DownloadsLog.Text.Contains("Built-in launcher update paused")
+                        &&w.ControllerFocusedControlNameForQa=="NativeRecoveryRecheckButton"
+                        &&File.Exists(lateFragment)
+                        &&File.ReadAllBytes(exe).SequenceEqual(original);
+                    w.ControllerActionForQa(LauncherPadAction.Back);
+                    Idle();
+                    lateRecovery=lateRecovery&&w.MainTabs.SelectedItem==w.OverviewTab;
+                    File.Delete(lateFragment);
+                    w.SetSyntheticNativeUpdateForQa(true);
+                    Idle();
                     var fragment=journal+".writing-r217-probe";
                     File.WriteAllText(fragment,"uncommitted, no recovery permitted");
                     w.SetSyntheticNativeUpdateForQa(true);
@@ -141,7 +162,8 @@ public static class LauncherR217RecoveryRecheckWpfProbe
                         noHijack,touch,
                         File.ReadAllBytes(exe).SequenceEqual(original)
                         &&!File.Exists(helper)&&!File.Exists(backup)
-                        &&w.ServerLog.Text==server&&w.AccountsLog.Text==players));
+                        &&w.ServerLog.Text==server&&w.AccountsLog.Text==players,
+                        cleanHandoff,lateRecovery));
                 }
                 finally{w.Close();}
             }
@@ -154,7 +176,8 @@ public static class LauncherR217RecoveryRecheckWpfProbe
             &&s.AfterReceiptClearedRecheckHides
             &&s.QueuedFocusDoesNotHijackOtherTab
             &&s.OriginalTouchTargetsRemain
-            &&s.NoExecutableHelperOrServerPlayerChange),
+            &&s.NoExecutableHelperOrServerPlayerChange
+            &&s.CleanHandoffAllowed&&s.LateReceiptRoutesRecovery),
             true,false,false,false,false,results);
     }
 }

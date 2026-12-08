@@ -1659,6 +1659,27 @@ public partial class MainWindow : Window
         return true;
     }
 
+    // A verified download may take long enough for a separate updater to
+    // leave a recovery receipt. Keep the current window running and use the
+    // same read-only RP6 recovery route before handing off to the helper.
+    private bool RoutePendingNativeRecoveryBeforeHandoff()
+    {
+        var readiness=NativeUpdateRecovery.ReviewBeforeNewUpdate(NativeUpdateInstalledExe);
+        if(readiness.CanBegin)return false;
+        PresentBlockedNativeRecovery(readiness,false);
+        return true;
+    }
+
+    // Hosted-only fixture path is bounded by the existing R214 preflight.
+    // No HTTP, download, update helper or owner executable is touched.
+    internal bool RouteSyntheticNativeHandoffForQa()
+    {
+        if(Environment.GetEnvironmentVariable("GITHUB_ACTIONS")!="true"
+            ||_r214QaInstalledExe is null)
+            throw new InvalidOperationException("R219 requires the hosted R214 fixture.");
+        return RoutePendingNativeRecoveryBeforeHandoff();
+    }
+
     // Common stale-response gate for startup, explicit refresh and self-update.
     // Only the most recently issued metadata request can mutate release UI.
     private bool AcceptReleaseMetadata(long request,IReadOnlyList<ProjectRelease> releases)
@@ -2033,6 +2054,9 @@ public partial class MainWindow : Window
             var progress=new Progress<double>(p=>DownloadProgressBar.Value=p);
             var downloaded=await _releasesClient.DownloadVerifiedAsync(
                 update.Asset,update.Release.Tag,progress,CancellationToken.None);
+            // The SHA-verified download is not permission to ignore a newly
+            // pending transaction. Reinspect before the first handoff effect.
+            if(RoutePendingNativeRecoveryBeforeHandoff())return;
             _stagedFile=downloaded;
             _stagedAsset=update.Asset;
             DownloadsLog.Text="SHA-256 verified. Updating this existing launcher in place; Apollo/Sunshine registrations unchanged. Preserving the previous EXE and restarting…";
@@ -2042,6 +2066,10 @@ public partial class MainWindow : Window
         {
             _releaseMetadataFresh=false;
             _latestNativeUpdate=null;
+            // The helper has its own final preflight. If that rejects a
+            // newly appeared receipt, retain guided recovery rather than a
+            // generic failure modal. No automatic recovery or retry.
+            if(RoutePendingNativeRecoveryBeforeHandoff())return;
             PresentRuntimeUpdates();
             Fail("Native launcher update refused",ex);
         }
