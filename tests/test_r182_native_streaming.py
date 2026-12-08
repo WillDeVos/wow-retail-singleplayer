@@ -69,7 +69,13 @@ class R182(unittest.TestCase):
             self.assertIn(marker,PROBE)
         self.assertIn("--r182-notice-combo-layout-report",APP)
     def test_registration_plan_is_read_only_and_never_approved_implicitly(self):
-        self.assertIn("StreamingEntryReadiness.Review(",MAIN)
+        # R215 renders the original policy through one pure per-provider
+        # presenter rather than allowing Apollo advice in Sunshine's view.
+        self.assertIn("StreamingProviderPresentation.Describe(",MAIN)
+        presentation=read("native-launcher/Services/StreamingProviderPresentation.cs")
+        self.assertIn("StreamingEntryReadiness.Review(state).NextStep",presentation)
+        self.assertIn("StreamingHostStatusText.Describe(state)",presentation)
+        self.assertIn('state.Provider.Equals(provider,',presentation)
         for f in (PLAN,DISCOVERY):
             for bad in ("File.WriteAll", "File.Move(", "File.Delete(",
                         "Directory.CreateDirectory(", "HttpClient(", "Registry.",

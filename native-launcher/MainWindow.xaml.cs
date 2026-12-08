@@ -65,6 +65,12 @@ public partial class MainWindow : Window
     private bool _streamingRegistrationBusy;
     private readonly Dictionary<string,StreamingHostDiscovery.Snapshot> _streamingSnapshots=
         new(StringComparer.OrdinalIgnoreCase);
+    // Last one-time UAC/host-restart result belongs to its ORIGINAL provider,
+    // never to whichever ComboBox item the owner views when a helper finishes.
+    private readonly Dictionary<string,string> _streamingRegistrationOutcomes=
+        new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string,string> _streamingRestartOutcomes=
+        new(StringComparer.OrdinalIgnoreCase);
     private readonly HashSet<string> _streamingCustomReviewOnly=
         new(StringComparer.OrdinalIgnoreCase);
     private bool _workbenchFullscreen;
@@ -409,6 +415,37 @@ public partial class MainWindow : Window
         return LauncherApprovalDialog.Ask(this,question,heading);
     }
 
+    // RP6 Settings is a one-provider-at-a-time view. Rendering is read-only
+    // and is independent of the last asynchronous UAC helper's origin.
+    private string SelectedStreamingProvider=>
+        (StreamingProvider.SelectedItem as ComboBoxItem)?.Content?.ToString()??"Apollo";
+    private bool IsSelectedStreamingProvider(string provider)=>
+        SelectedStreamingProvider.Equals(provider,StringComparison.OrdinalIgnoreCase);
+
+    private void PresentSelectedStreamingDiscoveryStatus()
+    {
+        if(StreamingDiscoveryStatus is null || StreamingProvider is null)return;
+        var provider=SelectedStreamingProvider;
+        _streamingSnapshots.TryGetValue(provider,out var state);
+        _streamingRegistrationOutcomes.TryGetValue(provider,out var result);
+        StreamingDiscoveryStatus.Text=StreamingProviderPresentation.Describe(
+            provider,state,_streamingCustomReviewOnly.Contains(provider),result);
+    }
+
+    private void RecordStreamingRegistrationOutcome(string provider,string message)
+    {
+        _streamingRegistrationOutcomes[provider]=message;
+        if(IsSelectedStreamingProvider(provider))
+            PresentSelectedStreamingDiscoveryStatus();
+    }
+
+    private void RecordStreamingRestartOutcome(string provider,string message)
+    {
+        _streamingRestartOutcomes[provider]=message;
+        if(IsSelectedStreamingProvider(provider))
+            RefreshStreamingRestartAvailability();
+    }
+
     private void BrowseStreamingAppList(object sender,RoutedEventArgs e)
     {
         var provider=(StreamingProvider.SelectedItem as ComboBoxItem)?.Content?.ToString()
@@ -423,13 +460,11 @@ public partial class MainWindow : Window
         if(dialog.ShowDialog(this)!=true)return;
         var result=StreamingHostDiscovery.ScanSelected(provider,dialog.FileName,
             Environment.ProcessPath??string.Empty);
-        var plan=StreamingEntryReadiness.Review(result);
         // Selecting a non-default apps.json is a read-only inspection, never
         // implicit permission to write an unrelated default provider config.
         _streamingSnapshots[provider]=result;
         _streamingCustomReviewOnly.Add(provider);
-        StreamingDiscoveryStatus.Text=StreamingHostStatusText.Describe(result)+"\nReview: "+plan.NextStep
-            +"\nCustom provider file: read-only. Registration is disabled until a default recheck.";
+        PresentSelectedStreamingDiscoveryStatus();
         RefreshStreamingRegistrationAvailability();
         RefreshPortableOwnerHandoff(result);
         Status("Selected streaming app list inspected read-only; no provider changes.");
@@ -443,6 +478,7 @@ public partial class MainWindow : Window
             ?"Portable QA: register only manually after owner approval"
             :"Register WoW launcher in "+provider+" (Windows UAC)";
         RefreshStreamingRegistrationAvailability();
+        PresentSelectedStreamingDiscoveryStatus();
         RefreshPortableOwnerHandoff(null);
         RefreshStreamingRestartAvailability();
     }
@@ -503,9 +539,22 @@ public partial class MainWindow : Window
         if(custom)_streamingCustomReviewOnly.Add(snapshot.Provider);
         else _streamingCustomReviewOnly.Remove(snapshot.Provider);
         StreamingProvider.SelectedIndex=snapshot.Provider=="Sunshine"?1:0;
-        StreamingDiscoveryStatus.Text=StreamingHostStatusText.Describe(snapshot)
-            +"\nReview: "+StreamingEntryReadiness.Review(snapshot).NextStep;
+        PresentSelectedStreamingDiscoveryStatus();
         RefreshStreamingRegistrationAvailability();
+    }
+
+    // Hosted original WPF fixture only. It simulates ASYNC completion without
+    // launching UAC, touching an apps.json file, or restarting a service.
+    internal void SetSyntheticProviderOutcomesForQa(string provider,
+        string registration,string restart)
+    {
+        if(Environment.GetEnvironmentVariable("GITHUB_ACTIONS")!="true"
+            || provider is not ("Apollo" or "Sunshine"))
+            throw new InvalidOperationException("R215 outcomes are hosted-only.");
+        if(!string.IsNullOrEmpty(registration))
+            RecordStreamingRegistrationOutcome(provider,registration);
+        if(!string.IsNullOrEmpty(restart))
+            RecordStreamingRestartOutcome(provider,restart);
     }
 
     internal void ApplySyntheticStreamingActionStateForQa(bool serviceReady)
@@ -546,7 +595,9 @@ public partial class MainWindow : Window
         var results=StreamingHostDiscovery.ScanDefaults(programFiles,executable);
         _streamingCustomReviewOnly.Clear();
         foreach(var result in results)_streamingSnapshots[result.Provider]=result;
-        StreamingDiscoveryStatus.Text=string.Join("\n\n",results.Select(StreamingHostStatusText.Describe));
+        // Refresh both default snapshots, but render ONLY the selected host.
+        // On RP6, a stale Apollo result beneath Sunshine buttons is unsafe.
+        PresentSelectedStreamingDiscoveryStatus();
         RefreshStreamingRegistrationAvailability();
         RefreshPortableOwnerHandoff(results.FirstOrDefault(x=>x.Provider==
             ((StreamingProvider.SelectedItem as ComboBoxItem)?.Content?.ToString()??"Apollo")));
@@ -598,45 +649,46 @@ public partial class MainWindow : Window
         RestartStreamingHostButton.IsEnabled=false;
         try
         {
-            StreamingDiscoveryStatus.Text="Windows UAC is requesting permission for the selected "+provider
-                +". If the secure desktop is not visible over RP6, approve on LENOVO.";
+            RecordStreamingRegistrationOutcome(provider,
+                "Windows UAC is requesting permission for "+provider
+                +". If the secure desktop is not visible over RP6, approve on LENOVO.");
             using var elevated=StreamingRegistration.StartElevated(provider);
             await elevated.WaitForExitAsync();
             var outcome=elevated.ExitCode;
             var verify=StreamingRegistration.Inspect(provider,executable);
             if((outcome==0 || outcome==10) && verify.Decision=="AlreadyCurrent")
             {
-                StreamingDiscoveryStatus.Text=provider+": registration verified. "
+                RecordStreamingRegistrationOutcome(provider,
+                    provider+": registration verified. "
                     +"The original app list was preserved with a backup. "
-                    +"Use Apply & restart below to refresh the selected host, then reconnect on RP6.";
-                Status(provider+" launcher registration verified; restart can now be applied here.");
+                    +"Use Apply & restart below to refresh the selected host, then reconnect on RP6.");
+                if(IsSelectedStreamingProvider(provider))
+                    Status(provider+" launcher registration verified; restart can now be applied here.");
                 RefreshStreamingRestartAvailability();
             }
             else
-                StreamingDiscoveryStatus.Text=provider+": registration not completed (result "
-                    +outcome+"). "+verify.Detail+" Existing settings were not intentionally overwritten.";
+                RecordStreamingRegistrationOutcome(provider,
+                    provider+": registration not completed (result "
+                    +outcome+"). "+verify.Detail
+                    +" Existing settings were not intentionally overwritten.");
         }
         catch(System.ComponentModel.Win32Exception ex)
         {
-            StreamingDiscoveryStatus.Text=ex.NativeErrorCode==1223
-                ?"UAC cancelled. Apollo/Sunshine settings unchanged."
-                :"Unable to launch the elevated registration helper. "+ex.Message;
+            RecordStreamingRegistrationOutcome(provider,ex.NativeErrorCode==1223
+                ?provider+": UAC cancelled. Existing host settings unchanged."
+                :provider+": unable to launch elevated registration helper. "+ex.Message);
         }
         catch(Exception ex)
         {
-            StreamingDiscoveryStatus.Text=provider+": "+ex.Message;
+            RecordStreamingRegistrationOutcome(provider,provider+": "+ex.Message);
         }
         finally
         {
-            // Previous R212 discarded the owner's success/UAC-cancel result
-            // immediately by overwriting it with an automatic read-only scan.
-            var completedGuidance=StreamingDiscoveryStatus.Text;
             _streamingRegistrationBusy=false;
-            // A provider switch while the elevated helper was running may
-            // never turn a conflicting target back into an active button.
+            // Reinspect the default app lists without claiming the newly
+            // selected provider was the target of an older UAC operation.
             CheckStreamingEntries(this,new RoutedEventArgs());
-            StreamingDiscoveryStatus.Text=completedGuidance
-                +"\n\nCurrent read-only provider state:\n"+StreamingDiscoveryStatus.Text;
+            PresentSelectedStreamingDiscoveryStatus();
         }
     }
 
@@ -651,13 +703,18 @@ public partial class MainWindow : Window
             check.CanRestart,!_streamingCustomReviewOnly.Contains(provider),
             _streamingRegistrationBusy,_streamingRestartBusy,
             LauncherRuntimeChannel.IsRp6PortableQa);
+        _streamingRestartOutcomes.TryGetValue(provider,out var prior);
+        // A custom-file read-only review still needs to show the LAST
+        // verified host restart result. Never hide prior owner feedback, but
+        // the custom file cannot make a new service action eligible.
         StreamingRestartStatus.Text=(_streamingRegistrationBusy
             ?"Finish the current registration/UAC request before restarting. "
             :_streamingRestartBusy
                 ?"Streaming host restart already in progress. "
-                :_streamingCustomReviewOnly.Contains(provider)
+                :(prior is null ?"" :prior+" ")
+                 +(_streamingCustomReviewOnly.Contains(provider)
                     ?"Custom apps.json inspection is read-only. Recheck defaults before restart. "
-                    :check.Guidance+" ")
+                    :check.Guidance+" "))
             +"Restarting this service may disconnect RP6. Reconnect once it is running.";
     }
 
@@ -693,34 +750,39 @@ public partial class MainWindow : Window
         RestartStreamingHostButton.IsEnabled=false;
         try
         {
-            StreamingRestartStatus.Text="Restart requested for "+provider
-                +". UAC approval on LENOVO may be needed. RP6 will disconnect while the host restarts.";
+            RecordStreamingRestartOutcome(provider,
+                "Restart requested for "+provider
+                +". UAC approval on LENOVO may be needed. RP6 will disconnect while the host restarts.");
             using var elevated=StreamingHostRestart.StartElevated(provider);
             await elevated.WaitForExitAsync();
             var code=elevated.ExitCode;
             var checkedHost=StreamingHostRestart.Inspect(provider,Environment.ProcessPath??string.Empty);
             if(code==0 && checkedHost.CanRestart)
             {
-                StreamingRestartStatus.Text=provider
-                    +" restarted and Windows service is running. Reconnect Artemis/Moonlight on RP6.";
-                Status(provider+" service restarted successfully.");
+                RecordStreamingRestartOutcome(provider,provider
+                    +" restarted and Windows service is running. Reconnect Artemis/Moonlight on RP6.");
+                if(IsSelectedStreamingProvider(provider))
+                    Status(provider+" service restarted successfully.");
             }
             else
             {
-                StreamingRestartStatus.Text=provider+" restart did not verify (result "+code+"). "
-                    +checkedHost.Guidance+" Check Windows Services if the host remains stopped.";
-                Status(provider+" restart not confirmed; no other services touched.");
+                RecordStreamingRestartOutcome(provider,
+                    provider+" restart did not verify (result "+code+"). "
+                    +checkedHost.Guidance+" Check Windows Services if the host remains stopped.");
+                if(IsSelectedStreamingProvider(provider))
+                    Status(provider+" restart not confirmed; no other services touched.");
             }
         }
         catch(System.ComponentModel.Win32Exception ex)
         {
-            StreamingRestartStatus.Text=ex.NativeErrorCode==1223
-                ?"Windows UAC was cancelled. No host restart was initiated."
-                :"Cannot launch elevated restart helper: "+ex.Message;
+            RecordStreamingRestartOutcome(provider,ex.NativeErrorCode==1223
+                ?provider+": Windows UAC was cancelled. No host restart was initiated."
+                :provider+": cannot launch elevated restart helper: "+ex.Message);
         }
         catch(Exception ex)
         {
-            StreamingRestartStatus.Text="Host restart could not be completed: "+ex.Message;
+            RecordStreamingRestartOutcome(provider,
+                provider+": host restart could not be completed: "+ex.Message);
         }
         finally
         {

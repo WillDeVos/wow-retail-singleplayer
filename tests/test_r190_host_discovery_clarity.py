@@ -27,7 +27,11 @@ class R190ApolloDetectionClarity(unittest.TestCase):
 
     def test_readonly_detection_at_startup(self):
         code=read("native-launcher/MainWindow.xaml.cs")
-        self.assertIn("results.Select(StreamingHostStatusText.Describe)",code)
+        # R215 still scans both original defaults, but an RP6 selection
+        # presents ONLY its own provider snapshot, never the other host.
+        self.assertIn("StreamingHostDiscovery.ScanDefaults(programFiles,executable)",code)
+        self.assertIn("foreach(var result in results)_streamingSnapshots[result.Provider]=result;",code)
+        self.assertIn("PresentSelectedStreamingDiscoveryStatus();",code)
         self.assertIn("CheckStreamingEntries(this,new RoutedEventArgs());",code)
         self.assertIn("RegisterStreamingButton.Content=",code)
         startup=code.split("private async Task FirstLaunchAsync()",1)[1].split(
