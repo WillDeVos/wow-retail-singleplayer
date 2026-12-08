@@ -11,6 +11,12 @@ class R217ReadOnlyRecheck(unittest.TestCase):
         self.assertIn('Click="RecheckNativeRecovery"',x)
         self.assertIn('MinHeight="44" MinWidth="250"',x)
         self.assertIn("private void RecheckNativeRecovery(",m)
+        # Exact right-column placement preserves the ORIGINAL left-side
+        # orphaned recovery diagnostic's FullHD viewport containment.
+        right=x.index('Grid.Column="1" VerticalAlignment="Top"><StackPanel VerticalAlignment="Top">',x.index('Name="ReleasesWorkspace"'))
+        self.assertGreater(x.index('Name="NativeRecoveryRecheckButton"'),right)
+        self.assertLess(x.index('Name="NativeRecoveryRecheckButton"'),x.index('Name="AssetsList"'))
+        self.assertLess(x.index('Name="NativeOrphanCopyDiagnostic"'),right)
         self.assertIn("NativeRecoveryRecheckButton.Visibility=review.State",m)
         block=m.split("private void RecheckNativeRecovery(",1)[1].split(
             "// Route a blocked in-place update",1)[0]

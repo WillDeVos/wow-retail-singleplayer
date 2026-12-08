@@ -285,13 +285,6 @@
                        TextWrapping="Wrap" Margin="0,4,0,9"
                        AutomationProperties.LiveSetting="Polite"
                        AutomationProperties.Name="Read only interrupted native launcher update recovery guidance" />
-            <Button Name="NativeRecoveryRecheckButton" Visibility="Collapsed"
-                    MinHeight="44" MinWidth="250" HorizontalAlignment="Left"
-                    Content="Recheck recovery status (read-only)"
-                    Style="{StaticResource QuietAction}"
-                    Click="RecheckNativeRecovery"
-                    ToolTip="Recheck only installed launcher and local update receipt; no download, helper or repair."
-                    AutomationProperties.Name="Recheck local launcher update recovery without modifying files" />
             <Button Name="NativeRecoveryCopyInstructions" Visibility="Collapsed"
                     MinHeight="44" MinWidth="250" HorizontalAlignment="Left"
                     Content="Copy verified recovery instructions"
@@ -317,7 +310,15 @@
             <TextBlock Name="LauncherRecoveryStatus" FontSize="11" Margin="0,8,0,0"
                        TextWrapping="Wrap" Foreground="{StaticResource Secondary}"
                        Text="Previous launcher recovery: use More release actions to review local copies. No automatic rollback." />
-            </StackPanel></Border><Border Background="{StaticResource Surface}" CornerRadius="10" BorderBrush="#43556C" BorderThickness="1" Padding="15,10" Margin="4,3,7,3" Grid.Column="1" VerticalAlignment="Top"><StackPanel VerticalAlignment="Top"><ListView Name="AssetsList" AutomationProperties.Name="Published release assets" SizeChanged="AssetsListResized" SelectionChanged="ReviewReleaseAsset" Height="192" SelectionMode="Single" Background="{StaticResource Surface}" Foreground="{StaticResource Foreground}" BorderBrush="#3F5570" ScrollViewer.VerticalScrollBarVisibility="Hidden" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.PanningMode="VerticalOnly">
+            </StackPanel></Border><Border Background="{StaticResource Surface}" CornerRadius="10" BorderBrush="#43556C" BorderThickness="1" Padding="15,10" Margin="4,3,7,3" Grid.Column="1" VerticalAlignment="Top"><StackPanel VerticalAlignment="Top">
+            <Button Name="NativeRecoveryRecheckButton" Visibility="Collapsed"
+                    MinHeight="44" MinWidth="250" HorizontalAlignment="Left"
+                    Content="Recheck recovery status (read-only)"
+                    Style="{StaticResource QuietAction}"
+                    Click="RecheckNativeRecovery"
+                    ToolTip="Recheck only installed launcher and local update receipt; no download, helper or repair."
+                    AutomationProperties.Name="Recheck local launcher update recovery without modifying files" />
+            <ListView Name="AssetsList" AutomationProperties.Name="Published release assets" SizeChanged="AssetsListResized" SelectionChanged="ReviewReleaseAsset" Height="192" SelectionMode="Single" Background="{StaticResource Surface}" Foreground="{StaticResource Foreground}" BorderBrush="#3F5570" ScrollViewer.VerticalScrollBarVisibility="Hidden" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.PanningMode="VerticalOnly">
               <ListView.View><GridView>
                 <GridViewColumn Header="Component" Width="155" DisplayMemberBinding="{Binding Component}" />
                 <GridViewColumn Header="Platform" Width="95" DisplayMemberBinding="{Binding Platform}" />
