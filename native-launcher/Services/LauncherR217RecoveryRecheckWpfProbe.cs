@@ -81,6 +81,13 @@ public static class LauncherR217RecoveryRecheckWpfProbe
                         &&w.ControllerFocusedControlNameForQa=="NativeRecoveryRecheckButton"
                         &&File.Exists(lateFragment)
                         &&File.ReadAllBytes(exe).SequenceEqual(original);
+                    w.ControllerActionForQa(LauncherPadAction.Activate);
+                    Idle();
+                    lateRecovery=lateRecovery
+                        &&w.DownloadsLog.Text.Contains("Read-only recovery check")
+                        &&File.Exists(lateFragment)
+                        &&File.ReadAllBytes(exe).SequenceEqual(original)
+                        &&w.NativeRecoveryCopyInstructions.Visibility==Visibility.Collapsed;
                     w.ControllerActionForQa(LauncherPadAction.Back);
                     Idle();
                     lateRecovery=lateRecovery&&w.MainTabs.SelectedItem==w.OverviewTab;

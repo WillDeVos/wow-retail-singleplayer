@@ -1710,5 +1710,23 @@
     "tenth_fullhd_zip_sha256": "73ebd4d2417d8572d078075bc197ec01a9e6b7b59c98fedb21baa5eafe6fe898",
     "private_candidate_artifact_id": 16203326181,
     "private_candidate_zip_sha256": "9010121713936ef15980b4589359e4972fd80e8b06413021d0d958378ac57c36"
+  },
+  "r219_native_wpf_late_update_recovery": {
+    "source_only": true,
+    "base_immutable_r218": "3c85841fcae5738af1e59a5acbf1b82138a9e132",
+    "draft_pr": 99,
+    "postdownload_readonly_recovery_recheck_source": true,
+    "helper_preflight_refusal_routes_to_existing_recovery_source": true,
+    "three_dpi_late_orphan_a_b_fixture_source": true,
+    "initial_docs_contract_failure_observed": true,
+    "initial_engineering_sha": "16aad4fda23af07bc6390e10911c2139dfe803ef",
+    "three_dpi_original_wpf_hosted_success": false,
+    "original_source_pinned_10_fullhd_verified": false,
+    "protected_20_of_20_ci_success": false,
+    "owner_install_modified": false,
+    "live_provider_contact": false,
+    "physical_rp6_verified": false,
+    "published_release": false,
+    "draft_unmerged": true
   }
 }
