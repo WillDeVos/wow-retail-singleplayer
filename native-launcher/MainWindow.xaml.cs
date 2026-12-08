@@ -587,6 +587,49 @@ public partial class MainWindow : Window
         RefreshStreamingRegistrationAvailability();
     }
 
+    // A changed state after the owner has read a Yes/No approval must be
+    // explained under its ORIGINAL provider, never another selected host.
+    // These are UI observations, not elevated registration/restart operations.
+    private void PresentRegistrationApprovalRefusal(string provider,string guidance)
+    {
+        RecordStreamingRegistrationOutcome(provider,provider+": "+guidance);
+        RefreshStreamingRegistrationAvailability();
+    }
+
+    private void PresentRestartApprovalRefusal(string provider,string guidance)
+    {
+        RecordStreamingRestartOutcome(provider,provider+": "+guidance);
+        RefreshStreamingRegistrationAvailability();
+        RefreshStreamingRestartAvailability();
+    }
+
+    // Hosted original WPF only: exercise the exact real post-modal refusal
+    // presenter without Windows UAC, actual provider services or apps.json.
+    internal bool PresentSyntheticStreamingApprovalRecheckForQa(
+        string provider,bool restart,string firstState,string afterState,
+        bool custom=false,bool sameProvider=true)
+    {
+        if(Environment.GetEnvironmentVariable("GITHUB_ACTIONS")!="true"
+            ||Environment.GetEnvironmentVariable("RUNNER_TEMP") is null
+            ||provider is not ("Apollo" or "Sunshine"))
+            throw new InvalidOperationException("R218 original hosted WPF only.");
+        var result=restart
+            ?StreamingApprovalRecheck.Restart(
+                new StreamingHostRestart.Check(firstState,"Hosted first approval snapshot."),
+                new StreamingHostRestart.Check(afterState,"Hosted recheck."),
+                !custom,sameProvider)
+            :StreamingApprovalRecheck.Registration(
+                new StreamingRegistration.Review(firstState,"Hosted first approval snapshot."),
+                new StreamingRegistration.Review(afterState,"Hosted recheck."),
+                !custom,sameProvider);
+        if(!result.Allowed)
+        {
+            if(restart)PresentRestartApprovalRefusal(provider,result.Guidance);
+            else PresentRegistrationApprovalRefusal(provider,result.Guidance);
+        }
+        return result.Allowed;
+    }
+
     private void CheckStreamingEntries(object sender,RoutedEventArgs e)
     {
         // Detect at launch and refresh; never register without explicit approval.
@@ -644,6 +687,18 @@ public partial class MainWindow : Window
             +"The host may need a manual restart to refresh its app list.",
             "Approve streaming registration",MessageBoxButton.YesNo,MessageBoxImage.Question)
             !=MessageBoxResult.Yes) return;
+        // The default apps.json may have changed while owner approval was
+        // visible. The elevated original helper already checks independently,
+        // but do not even request UAC for a stale/duplicate/unreadable state.
+        var afterApproval=StreamingRegistration.Inspect(provider,executable);
+        var preUac=StreamingApprovalRecheck.Registration(
+            check,afterApproval,!_streamingCustomReviewOnly.Contains(provider),
+            IsSelectedStreamingProvider(provider));
+        if(!preUac.Allowed)
+        {
+            PresentRegistrationApprovalRefusal(provider,preUac.Guidance);
+            return;
+        }
         _streamingRegistrationBusy=true;
         RefreshStreamingRegistrationAvailability();
         RestartStreamingHostButton.IsEnabled=false;
@@ -744,6 +799,18 @@ public partial class MainWindow : Window
             +"Windows UAC approval may require using the LENOVO screen.",
             "Confirm streaming host restart",MessageBoxButton.YesNo,MessageBoxImage.Warning)
             !=MessageBoxResult.Yes) return;
+        // Do not request elevated service restart if the exact Apollo or
+        // Sunshine service/launcher identity changed during the modal.
+        var restartAfterApproval=StreamingHostRestart.Inspect(provider,
+            Environment.ProcessPath??string.Empty);
+        var preRestartUac=StreamingApprovalRecheck.Restart(
+            current,restartAfterApproval,!_streamingCustomReviewOnly.Contains(provider),
+            IsSelectedStreamingProvider(provider));
+        if(!preRestartUac.Allowed)
+        {
+            PresentRestartApprovalRefusal(provider,preRestartUac.Guidance);
+            return;
+        }
 
         _streamingRestartBusy=true;
         RefreshStreamingRegistrationAvailability();

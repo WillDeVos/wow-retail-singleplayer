@@ -1680,5 +1680,21 @@
     "tenth_fullhd_zip_sha256": "944b76e63dfba36d0f8c4d184aafcd0827fcc2142ff674c7fa3edd65fa833be0",
     "private_candidate_artifact_id": 16195280888,
     "private_candidate_zip_sha256": "41dfca8181e01fe9fdf21197eedc3180a01779a88d11300e1bace759556c6843"
+  },
+  "r218_native_wpf_streaming_post_approval": {
+    "source_only": true,
+    "base_immutable_r217": "972cf45cbf305b908be8b7103103e66ac8c2b3d7",
+    "before_uac_registration_rechecked_on_original_host": true,
+    "before_uac_restart_service_rechecked_on_original_host": true,
+    "stale_duplicate_unavailable_provider_state_refused": true,
+    "original_provider_feedback_scoped": true,
+    "three_dpi_original_wpf_hosted_success": false,
+    "original_source_pinned_10_fullhd_verified": false,
+    "protected_20_of_20_ci_success": false,
+    "owner_install_modified": false,
+    "live_provider_contact": false,
+    "physical_rp6_verified": false,
+    "published_release": false,
+    "draft_unmerged": true
   }
 }
