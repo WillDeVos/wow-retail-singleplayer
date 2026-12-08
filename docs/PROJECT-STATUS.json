@@ -1618,5 +1618,20 @@
     "tenth_fullhd_zip_sha256": "39d305b3880aa3b0596b6596333f8cc259d68e0b27a6c05196b99a81fc8dbaf0",
     "private_candidate_artifact_id": 16142048911,
     "private_candidate_zip_sha256": "c4c99d58d2c88741ec26486cfa44af8ad9b9f9348e6f5c49ef0602731572c249"
+  },
+  "r216_native_updater_readonly_recovery_route": {
+    "source_only": true,
+    "base_immutable_r215": "8efac72cb030ce208c4554872f0f1245cb8f4711",
+    "post_feed_does_not_conflate_recovery_with_latest_version": true,
+    "blocked_update_routes_to_existing_release_recovery": true,
+    "no_download_uac_or_helper_when_blocked": true,
+    "three_dpi_original_wpf_hosted_success": false,
+    "original_source_pinned_10_fullhd_verified": false,
+    "protected_20_of_20_ci_success": false,
+    "owner_install_modified": false,
+    "live_provider_contact": false,
+    "physical_rp6_verified": false,
+    "published_release": false,
+    "draft_unmerged": true
   }
 }

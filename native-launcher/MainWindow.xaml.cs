@@ -1493,6 +1493,41 @@ public partial class MainWindow : Window
             :"Native update recovery ("+guide.State+"): "+guide.Guidance;
     }
 
+    // Route a blocked in-place update to the EXISTING read-only WPF recovery
+    // area. Do not fetch a release, request UAC or invoke the update helper.
+    // In particular, a receipt arising DURING a GitHub check is NOT "up to date".
+    private void PresentBlockedNativeRecovery(
+        NativeUpdateRecovery.StartReadiness blocked,bool ownerNotice)
+    {
+        if(blocked.CanBegin)
+            throw new InvalidOperationException("Recovery review requires a blocked transaction.");
+        ResetServerReleaseContext();
+        MainTabs.SelectedItem=ReleasesTab;
+        RefreshNativeRecoveryDiagnostics(_r214QaInstalledExe is null
+            ?null:NativeUpdateRecovery.JournalFor(_r214QaInstalledExe));
+        var message="Built-in launcher update paused: "+blocked.Guidance;
+        DownloadsLog.Text=message;
+        ReleaseUpdateSummary.Text=message;
+        RefreshNativeUpdateActionButtons();
+        // Keep a controller/touch target in the same original window, even
+        // when there is no verified command to copy. Never focus a hidden
+        // recovery action or silently execute copied instructions.
+        var target=NativeRecoveryCopyInstructions.IsVisible
+            ?NativeRecoveryCopyInstructions
+            :NativeOrphanCopyDiagnostic.IsVisible
+                ?NativeOrphanCopyDiagnostic
+                :SelfUpdateButton;
+        Dispatcher.BeginInvoke(new Action(()=>
+        {
+            if(MainTabs.SelectedItem==ReleasesTab && target.IsVisible)
+                FocusAndReveal(target);
+        }),System.Windows.Threading.DispatcherPriority.Loaded);
+        if(ownerNotice)
+            ShowLauncherNotice(blocked.Guidance,
+                "Review native launcher recovery first",
+                MessageBoxButton.OK,MessageBoxImage.Warning);
+    }
+
     // Only the hosted synthetic acceptance can substitute a temporary
     // isolated journal. Never allow this entrypoint on an owner's install.
     internal void RefreshNativeRecoveryForQa(string journal)
@@ -1521,6 +1556,17 @@ public partial class MainWindow : Window
         _r214QaInstalledExe=installed;
         PresentRuntimeUpdates();
         RefreshNativeRecoveryForQa(NativeUpdateRecovery.JournalFor(installed));
+    }
+
+    // Hosted original WPF fixture only. Invoke the SAME routing as the real
+    // owner path, but only with the bounded disposable R214 native EXE.
+    internal bool RouteSyntheticBlockedNativeRecoveryForQa(string installed)
+    {
+        PresentSyntheticNativeRecoveryPreflightForQa(installed);
+        var review=NativeUpdateRecovery.ReviewBeforeNewUpdate(installed);
+        if(review.CanBegin)return false;
+        PresentBlockedNativeRecovery(review,false);
+        return true;
     }
 
     // Common stale-response gate for startup, explicit refresh and self-update.
@@ -1822,12 +1868,7 @@ public partial class MainWindow : Window
             Environment.ProcessPath);
         if(!starting.CanBegin)
         {
-            RefreshNativeRecoveryDiagnostics();
-            DownloadsLog.Text="Built-in launcher update paused: "+starting.Guidance;
-            ShowLauncherNotice(starting.Guidance,
-                "Review native launcher recovery first",
-                MessageBoxButton.OK,MessageBoxImage.Warning);
-            RefreshNativeUpdateActionButtons();
+            PresentBlockedNativeRecovery(starting,true);
             return;
         }
         _launcherUpdateBusy=true;
@@ -1849,6 +1890,16 @@ public partial class MainWindow : Window
                 return;
             }
             PresentRuntimeUpdates();
+            // The receipt can appear while a release request is awaiting
+            // GitHub. Refuse before interpreting a null Install offer as
+            // "latest version": that would conceal a needed recovery.
+            var afterFeed=NativeUpdateRecovery.ReviewBeforeNewUpdate(
+                Environment.ProcessPath);
+            if(!afterFeed.CanBegin)
+            {
+                PresentBlockedNativeRecovery(afterFeed,false);
+                return;
+            }
             var update=_latestNativeUpdate;
             if (update is null)
             {
@@ -1878,9 +1929,7 @@ public partial class MainWindow : Window
                 Environment.ProcessPath);
             if(!recheck.CanBegin)
             {
-                DownloadsLog.Text="Launcher update safely refused before download: "
-                    +recheck.Guidance;
-                RefreshNativeRecoveryDiagnostics();
+                PresentBlockedNativeRecovery(recheck,false);
                 return;
             }
             // A launcher self-update is NOT a staged server component.
