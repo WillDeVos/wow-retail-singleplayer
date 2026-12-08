@@ -90,7 +90,7 @@ jobs:
           printf '{"component":"solo_balance","platform":"ubuntu26.04-x86_64","sourceCommit":"%s","fullWorldserverBuilt":false,"fullBnetserverBuilt":false,"releaseApproved":false}\n' "$GITHUB_SHA" > qa-bundle/qa-manifest.json
       - name: Publish short-lived QA artifact (NOT a server release)
         if: github.event_name != 'pull_request'
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: solo-balance-ubuntu26.04-x86_64-qa
           path: qa-bundle/
@@ -188,7 +188,7 @@ jobs:
           $manifest | ConvertTo-Json -Compress | Set-Content -LiteralPath qa-bundle/qa-manifest.json -Encoding utf8
       - name: Publish short-lived QA artifact (NOT a server release)
         if: github.event_name != 'pull_request'
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: solo-balance-windowsserver2025-x64-qa
           path: qa-bundle/

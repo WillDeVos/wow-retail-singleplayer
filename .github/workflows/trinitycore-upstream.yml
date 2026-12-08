@@ -95,7 +95,7 @@ jobs:
                       "No automatic fork merge, database upgrade or installation.\n")
           PY
       - name: Retain only source status receipt (no executable files)
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: trinitycore-source-status
           path: |
@@ -280,7 +280,7 @@ jobs:
           echo "Actual archived, unpacked pinned Ubuntu binaries verified, launched with --version, and never connected to player databases." >> "$GITHUB_STEP_SUMMARY"
       - name: Store temporary Ubuntu server executable QA package after verified native startup
         if: github.event_name == 'workflow_dispatch' && inputs.package_linux_qa && needs.source-scout.outputs.candidate == 'false'
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: trinitycore-ubuntu26-sourcebuilt-executables-QA-NOT-RELEASE
           path: trinitycore-sourcebuilt-ubuntu26-QA-NOT-RELEASE.tar.gz
@@ -288,7 +288,7 @@ jobs:
           if-no-files-found: error
       - name: Publish only safe build receipt (NO installable binaries)
         if: success()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: trinitycore-ubuntu26-source-build-receipt
           path: |
@@ -459,7 +459,7 @@ jobs:
           'Windows PE --version startup passed without DB; client login and production runtime remain unverified.' >> $env:GITHUB_STEP_SUMMARY
       - name: Publish only Windows source build receipt, never server executables
         if: success()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: trinitycore-windows2022-source-build-receipt
           path: |
