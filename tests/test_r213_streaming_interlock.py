@@ -17,8 +17,11 @@ class R213OriginalStreamingInterlock(unittest.TestCase):
         self.assertIn('_streamingCustomReviewOnly.Contains(provider)',main)
     def test_uac_completion_and_latest_feed_not_discarded(self):
         main=source("native-launcher/MainWindow.xaml.cs")
-        self.assertIn('var completedGuidance=StreamingDiscoveryStatus.Text;',main)
-        self.assertIn('StreamingDiscoveryStatus.Text=completedGuidance',main)
+        # R215 preserves UAC outcome per originating provider, not a global
+        # text box which could display Apollo completion under Sunshine.
+        self.assertIn('_streamingRegistrationOutcomes[provider]=message;',main)
+        self.assertIn('RecordStreamingRegistrationOutcome(provider,',main)
+        self.assertIn('PresentSelectedStreamingDiscoveryStatus();',main)
         self.assertIn('private long _releaseCheckEpoch;',main)
         self.assertIn('if(request!=_releaseCheckEpoch)return false;',main)
         self.assertIn('if(!AcceptReleaseMetadata(request,releases))return;',main)
