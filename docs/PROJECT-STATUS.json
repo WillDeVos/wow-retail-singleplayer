@@ -1759,6 +1759,10 @@
     "live_provider_contact": false,
     "physical_rp6_verified": false,
     "published_release": false,
-    "draft_unmerged": true
+    "draft_unmerged": true,
+    "initial_engineering_sha": "4a8ad8d9939f9a0247fa57bc6bdf4e7f52ddb3bb",
+    "initial_r68_exact_expression_failure_observed": true,
+    "r68_stronger_two_button_assertion_source": true,
+    "draft_pr": 100
   }
 }
