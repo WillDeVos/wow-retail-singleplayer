@@ -46,7 +46,11 @@ class R208PortableOwner(unittest.TestCase):
         ui=read("native-launcher/MainWindow.xaml")
         self.assertIn('Name="PortableOwnerGuidance" Visibility="Collapsed"',ui)
         self.assertIn("AutomationProperties.LiveSetting",ui)
-        self.assertEqual(ui.count("<Button"),94)
+        # R217 adds exactly ONE hidden-until-needed 44-DIP read-only recovery
+        # recheck button inside existing Releases. Not a quick-action strip.
+        self.assertEqual(ui.count("<Button"),95)
+        self.assertIn('Name="NativeRecoveryRecheckButton" Visibility="Collapsed"',ui)
+        self.assertIn('Click="RecheckNativeRecovery"',ui)
 
 if __name__=="__main__":
     unittest.main()

@@ -21,9 +21,13 @@ class R216UpdaterRecoveryRoute(unittest.TestCase):
             "// Only the hosted synthetic acceptance",1)[0]
         self.assertIn("MainTabs.SelectedItem=ReleasesTab;",block)
         self.assertIn("RefreshNativeRecoveryDiagnostics(",block)
-        self.assertIn("NativeRecoveryCopyInstructions.IsVisible",block)
-        self.assertIn("NativeOrphanCopyDiagnostic.IsVisible",block)
-        self.assertIn("FocusAndReveal(target);",block)
+        # R217's read-only recheck is always safe to focus, including when
+        # the previous original helper is absent and no command may be copied.
+        self.assertIn("NativeRecoveryRecheckButton.IsVisible",block)
+        self.assertIn("NativeRecoveryRecheckButton.IsEnabled",block)
+        self.assertIn("FocusAndReveal(NativeRecoveryRecheckButton);",block)
+        self.assertLess(block.index("ShowLauncherNotice(blocked.Guidance,"),
+                        block.index("Dispatcher.BeginInvoke(new Action("))
         self.assertIn("DownloadsLog.Text=message;",block)
         self.assertIn("ReleaseUpdateSummary.Text=message;",block)
         self.assertNotIn("SelfUpdater.Begin(",block)

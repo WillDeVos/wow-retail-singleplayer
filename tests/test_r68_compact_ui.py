@@ -86,7 +86,11 @@ class R68CompactUI(unittest.TestCase):
   # eight workspaces. They are never a ninth page or an always-visible
   # quick-action strip: guided Linux releases and custom SSH discovery start
   # collapsed and require deliberate user navigation.
-  self.assertLessEqual(UI.count("<Button"),94)
+  # R217 adds one hidden read-only action inside existing Releases, not a
+  # ninth workspace, a new quick-action strip or page-level scrollbar.
+  self.assertEqual(UI.count("<Button"),95)
+  self.assertEqual(named("Button","NativeRecoveryRecheckButton").get("Visibility"),"Collapsed")
+  self.assertEqual(named("Button","NativeRecoveryRecheckButton").get("MinHeight"),"44")
   self.assertEqual(named("StackPanel","ServerReleaseContextPanel").get("Visibility"),"Collapsed")
   self.assertEqual(named("StackPanel","WizardCustomInstallPanel").get("Visibility"),"Collapsed")
   for required in ("RegisterStreamingButton","RestartStreamingHostButton","Rp6ReadabilityButton","OverviewServerShortcut","OverviewPlayersShortcut","PlayerJumpToActions","PlayerReturnToAdmin"):

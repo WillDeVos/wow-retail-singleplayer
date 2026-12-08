@@ -17,7 +17,10 @@ class NativeUpdateRetry(unittest.TestCase):
         self.assertIn('MinHeight="44"',ui)
         self.assertIn('Name="SelfUpdateButton"',ui)
         self.assertIn('Name="OverviewInstallUpdateButton"',ui)
-        self.assertEqual(ui.count("<Button"),94)
+        # Exactly one new original 44-DIP recheck button, hidden absent recovery.
+        self.assertEqual(ui.count("<Button"),95)
+        self.assertIn('Name="NativeRecoveryRecheckButton"',ui)
+        self.assertIn('Click="RecheckNativeRecovery"',ui)
     def test_fresh_release_required_before_install_label_and_refresh(self):
         code=src("native-launcher/MainWindow.xaml.cs")
         self.assertIn("_latestNativeUpdate=_releaseMetadataFresh",code)

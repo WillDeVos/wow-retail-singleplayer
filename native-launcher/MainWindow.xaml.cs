@@ -1489,8 +1489,35 @@ public partial class MainWindow : Window
         NativeOrphanCopyDiagnostic.IsEnabled=orphan.CanCopy;
         NativeRecoveryGuidance.Visibility=review.State=="none"
             ?Visibility.Collapsed:Visibility.Visible;
+        // Never send controller A back to an Update/refusal loop merely
+        // because no verified original recovery helper can be copied.
+        NativeRecoveryRecheckButton.Visibility=review.State=="none"
+            ?Visibility.Collapsed:Visibility.Visible;
+        NativeRecoveryRecheckButton.IsEnabled=review.State!="none";
         NativeRecoveryGuidance.Text=guide.State=="none"?""
             :"Native update recovery ("+guide.State+"): "+guide.Guidance;
+    }
+
+    private void RecheckNativeRecovery(object sender,RoutedEventArgs e)
+    {
+        // Explicit local-only review. Does NOT update, download, roll back,
+        // elevate, execute a recovery helper or modify streaming hosts.
+        var readiness=NativeUpdateRecovery.ReviewBeforeNewUpdate(NativeUpdateInstalledExe);
+        PresentRuntimeUpdates();
+        if(readiness.CanBegin)
+        {
+            DownloadsLog.Text="Read-only recovery check: "+readiness.Guidance
+                +" Use the existing built-in launcher update button for a NEW check.";
+            Dispatcher.BeginInvoke(new Action(()=>
+            {
+                if(MainTabs.SelectedItem==ReleasesTab
+                    &&SelfUpdateButton.IsVisible&&SelfUpdateButton.IsEnabled)
+                    FocusAndReveal(SelfUpdateButton);
+            }),System.Windows.Threading.DispatcherPriority.Loaded);
+        }
+        else
+            DownloadsLog.Text="Read-only recovery check: "+readiness.Guidance
+                +" No update, helper or recovery command was executed.";
     }
 
     // Route a blocked in-place update to the EXISTING read-only WPF recovery
@@ -1509,23 +1536,19 @@ public partial class MainWindow : Window
         DownloadsLog.Text=message;
         ReleaseUpdateSummary.Text=message;
         RefreshNativeUpdateActionButtons();
-        // Keep a controller/touch target in the same original window, even
-        // when there is no verified command to copy. Never focus a hidden
-        // recovery action or silently execute copied instructions.
-        var target=NativeRecoveryCopyInstructions.IsVisible
-            ?NativeRecoveryCopyInstructions
-            :NativeOrphanCopyDiagnostic.IsVisible
-                ?NativeOrphanCopyDiagnostic
-                :SelfUpdateButton;
-        Dispatcher.BeginInvoke(new Action(()=>
-        {
-            if(MainTabs.SelectedItem==ReleasesTab && target.IsVisible)
-                FocusAndReveal(target);
-        }),System.Windows.Threading.DispatcherPriority.Loaded);
+        // A modal launcher notice temporarily owns controller focus.
+        // Schedule the safe original WPF recheck target AFTER it closes.
         if(ownerNotice)
             ShowLauncherNotice(blocked.Guidance,
                 "Review native launcher recovery first",
                 MessageBoxButton.OK,MessageBoxImage.Warning);
+        Dispatcher.BeginInvoke(new Action(()=>
+        {
+            if(MainTabs.SelectedItem==ReleasesTab
+                &&NativeRecoveryRecheckButton.IsVisible
+                &&NativeRecoveryRecheckButton.IsEnabled)
+                FocusAndReveal(NativeRecoveryRecheckButton);
+        }),System.Windows.Threading.DispatcherPriority.Loaded);
     }
 
     // Only the hosted synthetic acceptance can substitute a temporary
