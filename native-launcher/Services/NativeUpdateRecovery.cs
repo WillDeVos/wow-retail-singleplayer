@@ -55,6 +55,43 @@ public static class NativeUpdateRecovery
         return receipt;
     }
 
+    // Source of truth for the WPF Install label, explicit owner action and
+    // last pre-shutdown helper launch gate. Never start a second transaction
+    // while ANY committed/orphaned/unreadable receipt needs recovery review.
+    // Read-only: never removes fragments or attempts an automatic rollback.
+    public sealed record StartReadiness(bool CanBegin,string State,string Guidance);
+    public static StartReadiness ReviewBeforeNewUpdate(string? installed)
+    {
+        if(string.IsNullOrWhiteSpace(installed))
+            return new(false,"refused",
+                "Installed launcher path is unknown. No update is permitted.");
+        try
+        {
+            var path=Path.GetFullPath(installed);
+            if(!Path.IsPathFullyQualified(path)
+               ||!path.EndsWith(".exe",StringComparison.OrdinalIgnoreCase)
+               ||!File.Exists(path)
+               ||(File.GetAttributes(path)&FileAttributes.ReparsePoint)!=0)
+                return new(false,"refused",
+                    "Installed native launcher executable cannot be verified. No update is permitted.");
+            var state=Inspect(JournalFor(path));
+            if(state.State!="none")
+                return new(false,state.State,
+                    "An unfinished native launcher update needs read-only recovery review ("
+                    +state.State+"). The installed EXE has not been changed by this check. "
+                    +"Use the existing native recovery guidance before retrying built-in self-update; "
+                    +"do not install a second copy.");
+            return new(true,"ready",
+                "No pending native updater receipt; explicit built-in update may be checked.");
+        }
+        catch(Exception ex) when(ex is IOException or UnauthorizedAccessException
+            or ArgumentException or NotSupportedException)
+        {
+            return new(false,"refused",
+                "Native recovery state cannot be safely inspected. Preserve the existing launcher; no update started.");
+        }
+    }
+
     public static string Prepare(string destination,string backup,
         string originalSha256,string incomingSha256,string helperPath,
         Action<string>? qaAfterFlushedTemporaryReceipt=null)

@@ -1560,5 +1560,21 @@
     "tenth_fullhd_zip_sha256": "eb0a3e46a929ebb30d731b740dba34f05d66ca83343584afe1ad7b78af55d5de",
     "private_candidate_artifact_id": 16139155334,
     "private_candidate_zip_sha256": "c1c7e93fc3a8f5a0df542613cd53d2f57f8bf4145d03fdc6b31f7588821e05a9"
+  },
+  "r214_native_recovery_preflight": {
+    "source_only": true,
+    "base_immutable_r213": "1c54c572ee9185a37a069d673eda7239b1b6c97e",
+    "recovery_review_before_owner_prompt": true,
+    "orphan_and_committed_receipts_block_install_offer": true,
+    "pre_helper_double_gate_before_launcher_shutdown": true,
+    "native_wpf_rp6_3dpi_hosted_pass": false,
+    "original_source_pinned_10_fullhd_verified": false,
+    "protected_20_of_20_ci_success": false,
+    "draft_pr_unmerged": true,
+    "owner_launcher_installed": false,
+    "live_apollo_sunshine_contact": false,
+    "dell_contact": false,
+    "physical_rp6_verified": false,
+    "published_release": false
   }
 }

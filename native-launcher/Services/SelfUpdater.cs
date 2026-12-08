@@ -52,6 +52,13 @@ public static class SelfUpdater
             throw new InvalidOperationException("Only a SHA-256 verified native GitHub release EXE may update the launcher.");
         if (!new FileInfo(downloaded).Name.Contains("Native",StringComparison.OrdinalIgnoreCase))
             throw new InvalidOperationException("Cannot replace native launcher with the older Python preview.");
+        // Inspect BEFORE copying/spawning the private helper and before
+        // Application.Shutdown. A stale committed or orphan *.writing receipt
+        // must never close the owner's still-working RP6 launcher first.
+        var preflight=NativeUpdateRecovery.ReviewBeforeNewUpdate(current);
+        if(!preflight.CanBegin)
+            throw new InvalidOperationException(
+                "Built-in native launcher update refused before shutdown: "+preflight.Guidance);
         var directory=Path.GetDirectoryName(current)!;
         // Test writeability and leave the installed EXE untouched before explicit update.
         var probe=Path.Combine(directory,".wowrs-write-test-"+Guid.NewGuid().ToString("N"));
@@ -66,6 +73,13 @@ public static class SelfUpdater
         Directory.CreateDirectory(staging);
         var helper=Path.Combine(staging,"WoWRS-update-helper.exe");
         File.Copy(current,helper);
+        // Re-evaluate directly before starting the background updater. No
+        // cleanup/recovery is automatic and the installed EXE is untouched.
+        var lastPreflight=NativeUpdateRecovery.ReviewBeforeNewUpdate(current);
+        if(!lastPreflight.CanBegin)
+            throw new InvalidOperationException(
+                "Native recovery state changed during preparation; launcher remains running. "
+                +lastPreflight.Guidance);
         var psi=new ProcessStartInfo(helper)
         {
             UseShellExecute=false,CreateNoWindow=true,WorkingDirectory=staging
