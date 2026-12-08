@@ -1400,7 +1400,10 @@ public partial class MainWindow : Window
         RuntimeUpdatesSummary.Text=native+" "+details;
         ReleaseUpdateSummary.Text=native+" "+details;
         // Native recovery status is always local, independent of GitHub.
-        RefreshNativeRecoveryDiagnostics();
+        // Hosted disposable WPF acceptance follows the same effective EXE
+        // as the eligibility check; production's fixture path is always null.
+        RefreshNativeRecoveryDiagnostics(_r214QaInstalledExe is null
+            ?null:NativeUpdateRecovery.JournalFor(_r214QaInstalledExe));
         RefreshNativeUpdateActionButtons();
     }
 

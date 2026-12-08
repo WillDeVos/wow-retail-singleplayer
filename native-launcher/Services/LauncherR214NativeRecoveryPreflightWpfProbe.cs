@@ -61,6 +61,8 @@ public static class LauncherR214NativeRecoveryPreflightWpfProbe
                     w.WorkbenchRoot.UpdateLayout();
                     void Idle()=>w.Dispatcher.Invoke(new Action(()=>{}),
                         DispatcherPriority.ApplicationIdle);
+                    var beforeServer=w.ServerLog.Text;
+                    var beforePlayers=w.AccountsLog.Text;
                     w.PresentSyntheticNativeRecoveryPreflightForQa(exe);
                     w.SetSyntheticNativeUpdateForQa(true);
                     Idle();
@@ -112,8 +114,8 @@ public static class LauncherR214NativeRecoveryPreflightWpfProbe
                         &&w.SelfUpdateButton.Content?.ToString()
                             =="Install v0.3.15-native-preview";
                     var bytes=File.ReadAllBytes(exe).SequenceEqual(original);
-                    var noActions=w.ServerLog.Text.Length==0
-                        &&w.AccountsLog.Text.Length==0
+                    var noActions=w.ServerLog.Text==beforeServer
+                        &&w.AccountsLog.Text==beforePlayers
                         &&!File.Exists(helper)
                         &&!File.Exists(backup);
                     var touch=w.SelfUpdateButton.MinHeight>=44
