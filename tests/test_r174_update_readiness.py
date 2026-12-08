@@ -34,7 +34,14 @@ class R174UpdateReadiness(unittest.TestCase):
         method=CODE[CODE.index("    private async Task RefreshReleaseListAsync("):
                     CODE.index("    private void FilterReleases(")]
         self.assertIn("_releaseMetadataFresh=false;",method)
-        self.assertIn("_releaseMetadataFresh=true;",method)
+        # R213 moves the true assignment into a shared epoch-gated helper:
+        # only a still-current request can declare the release feed fresh.
+        gate=CODE[CODE.index("    private bool AcceptReleaseMetadata("):
+                  CODE.index("    internal bool VerifySyntheticReleaseOrderForQa()")]
+        self.assertIn("if(request!=_releaseCheckEpoch)return false;",gate)
+        self.assertIn("_releaseMetadataFresh=true;",gate)
+        self.assertIn("if(!AcceptReleaseMetadata(request,releases))return;",method)
+        self.assertIn("if(request!=_releaseCheckEpoch)return;",method)
         self.assertIn("RefreshReleaseStageReview();",method)
 
     def test_real_download_handler_rechecks_before_network(self):

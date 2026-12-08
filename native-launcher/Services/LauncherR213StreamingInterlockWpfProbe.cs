@@ -1,0 +1,132 @@
+using System.Windows;
+using System.Windows.Threading;
+
+namespace WoWRetailLauncher.Services;
+
+/// <summary>Real original native WPF Buttons/ComboBox/Updates at simulated
+/// 1920x1080 100/125/150%-DPI. No registration helper, UAC, actual service
+/// restart, update download, Apollo/Sunshine host, network or SOAP/SSH.</summary>
+public static class LauncherR213StreamingInterlockWpfProbe
+{
+    public sealed record Scenario(int DpiPercent,
+        bool OnlyReadableMissingCanRegister,
+        bool AllUnverifiedAndExistingStatesBlocked,
+        bool CustomReadOnlyStaysBlocked,
+        bool UacBlocksRegistrationAndRestart,
+        bool RestartBlocksRegistrationAndRepeat,
+        bool ReadyServiceOnlyEnablesApprovedRestart,
+        bool ReleaseNewestResponseWins,
+        bool TouchTargetsAndControllerFocus,
+        bool NoServerOrPlayerAction);
+    public sealed record Report(bool Passed,bool SyntheticOnly,
+        bool ProviderConfigurationModified,bool LiveProviderContacted,
+        bool OwnerLauncherUpdated,bool PhysicalRp6Accepted,
+        IReadOnlyList<Scenario> Scenarios);
+
+    public static Report Run()
+    {
+        if(Environment.GetEnvironmentVariable("GITHUB_ACTIONS")!="true"
+           ||LauncherRuntimeChannel.IsRp6PortableQa
+           ||!LauncherRuntimeChannel.AllowInPlaceUpdate)
+            throw new InvalidOperationException("Hosted original standard WPF only.");
+        var cases=new List<Scenario>();
+        foreach(var dpi in new[]{100,125,150})
+        {
+            var win=new MainWindow(skipStartup:true)
+            {
+                Width=910,Height=512,Left=-10000,Top=-10000,
+                ShowInTaskbar=false,ShowActivated=false,
+                WindowState=WindowState.Normal
+            };
+            try
+            {
+                win.Show();
+                win.MainTabs.SelectedItem=win.SettingsTab;
+                var profile=win.SetRp6ReadableForQa(
+                    1920.0*100/dpi,1080.0*100/dpi,dpi/100.0,true);
+                win.WorkbenchRoot.Width=profile.EffectiveWidthDip;
+                win.WorkbenchRoot.Height=profile.EffectiveHeightDip;
+                win.WorkbenchRoot.Measure(new Size(1920,1080));
+                win.WorkbenchRoot.Arrange(new Rect(0,0,1920,1080));
+                win.WorkbenchRoot.UpdateLayout();
+                void Idle()=>win.Dispatcher.Invoke(new Action(()=>{}),
+                    DispatcherPriority.ApplicationIdle);
+                var beforeServer=win.ServerLog.Text;
+                var beforePlayer=win.AccountsLog.Text;
+                StreamingHostDiscovery.Snapshot Snapshot(string status)=>
+                    new("Apollo",status,status=="Current"?1:0,status=="Current",
+                        "Synthetic read-only state.");
+                win.PresentSyntheticStreamingReviewForQa(Snapshot("Missing"));
+                win.ApplySyntheticStreamingActionStateForQa(false);
+                Idle();
+                var missing=win.RegisterStreamingButton.IsEnabled
+                    &&!win.RestartStreamingHostButton.IsEnabled;
+                var blocked=true;
+                foreach(var state in new[]{"Unavailable","NotFound","Stale",
+                    "Duplicates","PathConflict","Current"})
+                {
+                    win.PresentSyntheticStreamingReviewForQa(Snapshot(state));
+                    win.ApplySyntheticStreamingActionStateForQa(false);
+                    Idle();
+                    blocked &= !win.RegisterStreamingButton.IsEnabled
+                        && !win.RestartStreamingHostButton.IsEnabled;
+                }
+                win.PresentSyntheticStreamingReviewForQa(Snapshot("Missing"),custom:true);
+                win.ApplySyntheticStreamingActionStateForQa(true);
+                Idle();
+                var custom=!win.RegisterStreamingButton.IsEnabled
+                    &&!win.RestartStreamingHostButton.IsEnabled;
+                win.PresentSyntheticStreamingReviewForQa(Snapshot("Missing"));
+                win.SetSyntheticStreamingRegistrationBusyForQa(true);
+                win.ApplySyntheticStreamingActionStateForQa(true);
+                Idle();
+                var uac=!win.RegisterStreamingButton.IsEnabled
+                    &&!win.RestartStreamingHostButton.IsEnabled
+                    &&!StreamingUiSafety.CanRegister("Missing",true,true,false,false)
+                    &&!StreamingUiSafety.CanRestart(true,true,true,false,false);
+                win.SetSyntheticStreamingRegistrationBusyForQa(false);
+                win.SetSyntheticStreamingRestartBusyForQa(true);
+                win.ApplySyntheticStreamingActionStateForQa(true);
+                Idle();
+                var restart=!win.RegisterStreamingButton.IsEnabled
+                    &&!win.RestartStreamingHostButton.IsEnabled
+                    &&!StreamingUiSafety.CanRegister("Missing",true,false,true,false);
+                win.SetSyntheticStreamingRestartBusyForQa(false);
+                win.PresentSyntheticStreamingReviewForQa(Snapshot("Current"));
+                win.ApplySyntheticStreamingActionStateForQa(true);
+                Idle();
+                var ready=!win.RegisterStreamingButton.IsEnabled
+                    &&win.RestartStreamingHostButton.IsEnabled
+                    &&!StreamingUiSafety.CanRestart(false,true,false,false,false);
+                win.PresentSyntheticStreamingReviewForQa(Snapshot("Missing"));
+                win.ApplySyntheticStreamingActionStateForQa(false);
+                win.RegisterStreamingButton.Focus();
+                Idle();
+                var touch=win.RegisterStreamingButton.MinHeight>=44
+                    &&win.RestartStreamingHostButton.MinHeight>=44
+                    &&win.RegisterStreamingButton.Focusable
+                    &&win.RestartStreamingHostButton.Focusable;
+                win.MainTabs.SelectedItem=win.ReleasesTab;
+                Idle();
+                var order=win.VerifySyntheticReleaseOrderForQa();
+                Idle();
+                var noActions=beforeServer==win.ServerLog.Text
+                    &&beforePlayer==win.AccountsLog.Text;
+                cases.Add(new(dpi,missing,blocked,custom,uac,restart,ready,
+                    order,touch,noActions));
+            }
+            finally{win.Close();}
+        }
+        return new Report(cases.Count==3 && cases.All(x=>
+            x.OnlyReadableMissingCanRegister
+            &&x.AllUnverifiedAndExistingStatesBlocked
+            &&x.CustomReadOnlyStaysBlocked
+            &&x.UacBlocksRegistrationAndRestart
+            &&x.RestartBlocksRegistrationAndRepeat
+            &&x.ReadyServiceOnlyEnablesApprovedRestart
+            &&x.ReleaseNewestResponseWins
+            &&x.TouchTargetsAndControllerFocus
+            &&x.NoServerOrPlayerAction),
+            true,false,false,false,false,cases);
+    }
+}

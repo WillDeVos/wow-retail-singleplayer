@@ -12,7 +12,12 @@ class R208PortableOwner(unittest.TestCase):
         self.assertIn("R208 RP6 PORTABLE QA",channel)
         self.assertIn("if(LauncherRuntimeChannel.IsRp6PortableQa)",source)
         self.assertIn("RegisterStreamingButton.IsEnabled=false;",source)
-        self.assertIn("RegisterStreamingButton.IsEnabled=!LauncherRuntimeChannel.IsRp6PortableQa",source)
+        # R213's common predicate now explicitly refuses portable QA and
+        # unverified Apollo/Sunshine states rather than a single bool check.
+        policy=read("native-launcher/Services/StreamingUiSafety.cs")
+        self.assertIn("RegisterStreamingButton.IsEnabled=StreamingUiSafety.CanRegister(",source)
+        self.assertIn("!portableQa && defaultReviewed",policy)
+        self.assertIn('defaultState=="Missing"',policy)
         self.assertIn("never creates, replaces, registers or restarts",plan)
         self.assertIn("AutomaticRegistrationAllowed",plan)
         self.assertIn("OwnerManualOnly",plan)
