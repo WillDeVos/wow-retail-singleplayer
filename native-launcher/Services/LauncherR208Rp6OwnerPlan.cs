@@ -21,6 +21,7 @@ public static class LauncherR208Rp6OwnerPlan
         {
             "Current"=>"An existing standard launcher entry points to this test executable; this is not independently verified ownership.",
             "Duplicates"=>"Multiple same-named standard launcher entries: do NOT add or change an entry until manually reconciled.",
+            "PathConflict"=>"This launcher executable already appears under another app title: do NOT register a duplicate or overwrite it.",
             "Stale"=>"The standard launcher entry points elsewhere: preserve it and do not overwrite.",
             "Missing"=>"The standard launcher entry is missing in the inspected list; this does not prove the host is unconfigured.",
             "NotFound"=>"No default application list found. The host may use a custom path.",

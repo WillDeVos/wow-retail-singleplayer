@@ -51,7 +51,9 @@ public static class StreamingHostDiscovery
         return string.Equals(trimmed,launcherExe,StringComparison.OrdinalIgnoreCase);
     }
 
-    private static bool HasExactLauncherCommand(JsonElement entry,string launcherExe)
+    // Shared with the UAC registration review so read-only discovery and
+    // write preflight cannot disagree about the same executable command.
+    public static bool HasExactLauncherCommand(JsonElement entry,string launcherExe)
     {
         var cmd="";
         var detached="";
@@ -113,23 +115,34 @@ public static class StreamingHostDiscovery
                 || !json.RootElement.TryGetProperty("apps",out var apps)
                 || apps.ValueKind!=JsonValueKind.Array)
                 return new Snapshot(provider,"Unavailable",0,false,"Unexpected application-list format.");
-            var count=0;var exact=false;
+            var count=0;var exact=false;var alternatePathEntries=0;
             var matchingUuids=new List<string?>();
             foreach(var entry in apps.EnumerateArray())
             {
-                if(entry.ValueKind!=JsonValueKind.Object
-                    || !entry.TryGetProperty("name",out var name)
-                    || name.ValueKind!=JsonValueKind.String
-                    || !string.Equals(name.GetString(),OwnedAppName,StringComparison.OrdinalIgnoreCase))
+                if(entry.ValueKind!=JsonValueKind.Object)continue;
+                var named=entry.TryGetProperty("name",out var name)
+                    &&name.ValueKind==JsonValueKind.String
+                    &&string.Equals(name.GetString(),OwnedAppName,
+                        StringComparison.OrdinalIgnoreCase);
+                var commandMatches=HasExactLauncherCommand(entry,launcherExe);
+                if(!named)
+                {
+                    if(commandMatches)alternatePathEntries++;
                     continue;
+                }
                 count++;
                 matchingUuids.Add(entry.TryGetProperty("uuid",out var uuid)
                     && uuid.ValueKind==JsonValueKind.String ? uuid.GetString():null);
-                exact|=HasExactLauncherCommand(entry,launcherExe);
+                exact|=commandMatches;
             }
             var identity=StreamingProviderIdentity.Classify(provider,matchingUuids);
             if(count>1) return new Snapshot(provider,"Duplicates",count,false,
                 "Multiple same-named entries: no changes made. Review each entry in the provider UI.",identity);
+            // An exact launcher EXE already registered under another title is
+            // NOT missing. A named entry alongside it also needs reconciliation.
+            if(alternatePathEntries>0)
+                return new Snapshot(provider,"PathConflict",count,false,
+                    "Exact launcher executable is already listed under another app title. Do not create a duplicate; review in the provider UI.",identity);
             if(count==0) return new Snapshot(provider,"Missing",0,false,
                 "Host detected. Its app list is readable, but the WoW launcher is not registered.",identity);
             return exact
