@@ -25,6 +25,8 @@ class R215ProviderSwitch(unittest.TestCase):
         self.assertIn("RecordStreamingRegistrationOutcome(provider,",m)
         self.assertIn("RecordStreamingRestartOutcome(provider,",m)
         self.assertIn("_streamingRestartOutcomes.TryGetValue(provider,out var prior);",m)
+        self.assertIn(':(prior is null ?"" :prior+" ")',m)
+        self.assertIn('+"Custom apps.json inspection is read-only. Recheck defaults before restart. "',m)
         self.assertIn('CheckStreamingEntries(this,new RoutedEventArgs());',m)
         self.assertIn('if(_streamingRegistrationBusy||_streamingRestartBusy)return;',m)
         self.assertIn('if(_streamingRestartBusy||_streamingRegistrationBusy)return;',m)

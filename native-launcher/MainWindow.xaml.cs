@@ -704,13 +704,17 @@ public partial class MainWindow : Window
             _streamingRegistrationBusy,_streamingRestartBusy,
             LauncherRuntimeChannel.IsRp6PortableQa);
         _streamingRestartOutcomes.TryGetValue(provider,out var prior);
+        // A custom-file read-only review still needs to show the LAST
+        // verified host restart result. Never hide prior owner feedback, but
+        // the custom file cannot make a new service action eligible.
         StreamingRestartStatus.Text=(_streamingRegistrationBusy
             ?"Finish the current registration/UAC request before restarting. "
             :_streamingRestartBusy
                 ?"Streaming host restart already in progress. "
-                :_streamingCustomReviewOnly.Contains(provider)
+                :(prior is null ?"" :prior+" ")
+                 +(_streamingCustomReviewOnly.Contains(provider)
                     ?"Custom apps.json inspection is read-only. Recheck defaults before restart. "
-                    :(prior is null ?"" :prior+" ")+check.Guidance+" ")
+                    :check.Guidance+" "))
             +"Restarting this service may disconnect RP6. Reconnect once it is running.";
     }
 
