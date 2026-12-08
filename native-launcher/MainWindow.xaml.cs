@@ -53,6 +53,9 @@ public partial class MainWindow : Window
     private bool _fingerprintPanelOpen;
     private bool _hostKeyChanged;
     private bool _launcherUpdateBusy;
+    // The latest explicit/startup feed request alone may update live UI.
+    // A delayed startup response cannot overwrite a newer owner check.
+    private long _releaseCheckEpoch;
     private bool _streamingRestartBusy;
     private bool _streamingRegistrationBusy;
     private readonly Dictionary<string,StreamingHostDiscovery.Snapshot> _streamingSnapshots=
@@ -444,12 +447,13 @@ public partial class MainWindow : Window
         if(RegisterStreamingButton is null || StreamingProvider is null)return;
         var provider=(StreamingProvider.SelectedItem as ComboBoxItem)?.Content?.ToString()??"Apollo";
         _streamingSnapshots.TryGetValue(provider,out var state);
-        var alreadyRegisteredOrAmbiguous=state?.State is
-            "PathConflict" or "Duplicates" or "Current" or "Stale";
-        RegisterStreamingButton.IsEnabled=!LauncherRuntimeChannel.IsRp6PortableQa
-            && !_streamingRestartBusy && !_streamingRegistrationBusy
-            && !_streamingCustomReviewOnly.Contains(provider)
-            && !alreadyRegisteredOrAmbiguous;
+        // A missing and readable default app list is the ONLY state where
+        // asking for one new UAC registration makes sense. NotFound, invalid,
+        // uninspected, stale and alternate-title entries are never actionable.
+        RegisterStreamingButton.IsEnabled=StreamingUiSafety.CanRegister(
+            state?.State, !_streamingCustomReviewOnly.Contains(provider),
+            _streamingRegistrationBusy,_streamingRestartBusy,
+            LauncherRuntimeChannel.IsRp6PortableQa);
     }
 
     private void InitializeRp6OwnerHandoff()
@@ -499,6 +503,28 @@ public partial class MainWindow : Window
         RefreshStreamingRegistrationAvailability();
     }
 
+    internal void ApplySyntheticStreamingActionStateForQa(bool serviceReady)
+    {
+        if(Environment.GetEnvironmentVariable("GITHUB_ACTIONS")!="true")
+            throw new InvalidOperationException("R213 original WPF fixture is hosted-only.");
+        var provider=(StreamingProvider.SelectedItem as ComboBoxItem)?.Content?.ToString()??"Apollo";
+        RestartStreamingHostButton.IsEnabled=StreamingUiSafety.CanRestart(
+            serviceReady,!_streamingCustomReviewOnly.Contains(provider),
+            _streamingRegistrationBusy,_streamingRestartBusy,
+            LauncherRuntimeChannel.IsRp6PortableQa);
+        RefreshStreamingRegistrationAvailability();
+    }
+
+    internal void SetSyntheticStreamingRestartBusyForQa(bool busy)
+    {
+        if(Environment.GetEnvironmentVariable("GITHUB_ACTIONS")!="true")
+            throw new InvalidOperationException("R213 busy-state fixture is hosted-only.");
+        _streamingRestartBusy=busy;
+        RefreshStreamingRegistrationAvailability();
+        // Production rechecks verified Windows service separately; the
+        // fixture caller sets synthetic readiness explicitly, never restarts.
+    }
+
     internal void SetSyntheticStreamingRegistrationBusyForQa(bool busy)
     {
         if(Environment.GetEnvironmentVariable("GITHUB_ACTIONS")!="true")
@@ -533,7 +559,7 @@ public partial class MainWindow : Window
                 "Portable QA is isolated",MessageBoxButton.OK,MessageBoxImage.Information);
             return;
         }
-        if(_streamingRegistrationBusy)return;
+        if(_streamingRegistrationBusy||_streamingRestartBusy)return;
         var provider=(StreamingProvider.SelectedItem as ComboBoxItem)?.Content?.ToString()??"Apollo";
         if(_streamingCustomReviewOnly.Contains(provider))
         {
@@ -563,7 +589,8 @@ public partial class MainWindow : Window
             "Approve streaming registration",MessageBoxButton.YesNo,MessageBoxImage.Question)
             !=MessageBoxResult.Yes) return;
         _streamingRegistrationBusy=true;
-        RegisterStreamingButton.IsEnabled=false;
+        RefreshStreamingRegistrationAvailability();
+        RestartStreamingHostButton.IsEnabled=false;
         try
         {
             StreamingDiscoveryStatus.Text="Windows UAC is requesting permission for the selected "+provider
@@ -596,10 +623,15 @@ public partial class MainWindow : Window
         }
         finally
         {
+            // Previous R212 discarded the owner's success/UAC-cancel result
+            // immediately by overwriting it with an automatic read-only scan.
+            var completedGuidance=StreamingDiscoveryStatus.Text;
             _streamingRegistrationBusy=false;
             // A provider switch while the elevated helper was running may
             // never turn a conflicting target back into an active button.
             CheckStreamingEntries(this,new RoutedEventArgs());
+            StreamingDiscoveryStatus.Text=completedGuidance
+                +"\n\nCurrent read-only provider state:\n"+StreamingDiscoveryStatus.Text;
         }
     }
 
@@ -610,15 +642,29 @@ public partial class MainWindow : Window
         var provider=(StreamingProvider.SelectedItem as ComboBoxItem)?.Content?.ToString()??"Apollo";
         var check=StreamingHostRestart.Inspect(provider,Environment.ProcessPath??string.Empty);
         RestartStreamingHostButton.Content="Apply & restart "+provider+" (Windows UAC)";
-        RestartStreamingHostButton.IsEnabled=check.CanRestart && !_streamingRestartBusy;
-        StreamingRestartStatus.Text=check.Guidance
-            +" Restarting this service may disconnect RP6. Reconnect once it is running.";
+        RestartStreamingHostButton.IsEnabled=StreamingUiSafety.CanRestart(
+            check.CanRestart,!_streamingCustomReviewOnly.Contains(provider),
+            _streamingRegistrationBusy,_streamingRestartBusy,
+            LauncherRuntimeChannel.IsRp6PortableQa);
+        StreamingRestartStatus.Text=(_streamingRegistrationBusy
+            ?"Finish the current registration/UAC request before restarting. "
+            :_streamingRestartBusy
+                ?"Streaming host restart already in progress. "
+                :_streamingCustomReviewOnly.Contains(provider)
+                    ?"Custom apps.json inspection is read-only. Recheck defaults before restart. "
+                    :check.Guidance+" ")
+            +"Restarting this service may disconnect RP6. Reconnect once it is running.";
     }
 
     private async void RestartStreamingHost(object sender,RoutedEventArgs e)
     {
-        if(_streamingRestartBusy)return;
+        if(_streamingRestartBusy||_streamingRegistrationBusy)return;
         var provider=(StreamingProvider.SelectedItem as ComboBoxItem)?.Content?.ToString()??"Apollo";
+        if(_streamingCustomReviewOnly.Contains(provider))
+        {
+            StreamingRestartStatus.Text="Custom provider inspection is read-only. Recheck default host entries before a separately approved restart.";
+            return;
+        }
         var current=StreamingHostRestart.Inspect(provider,Environment.ProcessPath??string.Empty);
         if(!current.CanRestart)
         {
@@ -638,8 +684,8 @@ public partial class MainWindow : Window
             !=MessageBoxResult.Yes) return;
 
         _streamingRestartBusy=true;
+        RefreshStreamingRegistrationAvailability();
         RestartStreamingHostButton.IsEnabled=false;
-        RegisterStreamingButton.IsEnabled=false;
         try
         {
             StreamingRestartStatus.Text="Restart requested for "+provider
@@ -675,9 +721,9 @@ public partial class MainWindow : Window
         {
             _streamingRestartBusy=false;
             RefreshStreamingRegistrationAvailability();
-            // Keep the result visible and update only button readiness.
-            var result=StreamingHostRestart.Inspect(provider,Environment.ProcessPath??string.Empty);
-            RestartStreamingHostButton.IsEnabled=result.CanRestart;
+            // Re-evaluate the *currently selected* host, not a provider that
+            // may have changed during the asynchronous elevated restart.
+            RefreshStreamingRestartAvailability();
         }
     }
     private void SaveSettings()
@@ -1385,18 +1431,54 @@ public partial class MainWindow : Window
         RefreshNativeRecoveryDiagnostics(journal);
     }
 
+    // Common stale-response gate for startup, explicit refresh and self-update.
+    // Only the most recently issued metadata request can mutate release UI.
+    private bool AcceptReleaseMetadata(long request,IReadOnlyList<ProjectRelease> releases)
+    {
+        if(request!=_releaseCheckEpoch)return false;
+        _releases=releases;
+        _releaseMetadataFresh=true;
+        return true;
+    }
+
+    internal bool VerifySyntheticReleaseOrderForQa()
+    {
+        if(Environment.GetEnvironmentVariable("GITHUB_ACTIONS")!="true")
+            throw new InvalidOperationException("Synthetic feed order is hosted-only.");
+        const string tag="v0.3.15-native-preview";
+        const string name="WoW-Retail-Singleplayer-Native-win-x64.exe";
+        var asset=new ReleaseAsset(name,2_000_000,
+            "https://github.com/WillDeVos/wow-retail-singleplayer/releases/download/"
+                +tag+"/"+name,new string('b',64),"Launcher","Windows");
+        var freshReleases=new[]{new ProjectRelease(tag,"Synthetic current feed",
+            true,DateTimeOffset.UtcNow,"",new[]{asset})};
+        var older=++_releaseCheckEpoch;
+        var latest=++_releaseCheckEpoch;
+        var accepted=AcceptReleaseMetadata(latest,freshReleases);
+        var rejected=!AcceptReleaseMetadata(older,Array.Empty<ProjectRelease>());
+        PresentRuntimeUpdates();
+        return accepted&&rejected&&_releaseMetadataFresh
+            &&_latestNativeUpdate?.Release.Tag==tag
+            &&SelfUpdateButton.Content?.ToString()=="Install "+tag
+            &&OverviewInstallUpdateButton.Content?.ToString()=="Install "+tag;
+    }
+
     private async Task RefreshReleaseListAsync(bool showError)
     {
+        // An update already in progress owns its explicit metadata operation.
+        if(_launcherUpdateBusy)return;
+        var request=++_releaseCheckEpoch;
         ReleasesStatus.Text="Checking official GitHub releases…";
         RuntimeUpdatesSummary.Text="Checking all published components and launcher updates…";
         ReleaseUpdateSummary.Text="Checking release versions and checksum availability…";
         _releaseMetadataFresh=false;
+        _latestNativeUpdate=null;
+        RefreshNativeUpdateActionButtons();
         RefreshReleaseStageReview();
         try
         {
             var releases=await _releasesClient.GetReleasesAsync(CancellationToken.None);
-            _releases=releases;
-            _releaseMetadataFresh=true;
+            if(!AcceptReleaseMetadata(request,releases))return;
             var previouslySelected=(ReleaseSelector.SelectedItem as ProjectRelease)?.Tag;
             ReleaseSelector.ItemsSource=releases;
             var selected=releases.ToList().FindIndex(r=>r.Tag==previouslySelected);
@@ -1410,6 +1492,9 @@ public partial class MainWindow : Window
         }
         catch(Exception ex)
         {
+            // A superseded response/error cannot turn a newer verified feed
+            // into a false offline state or replace the current RP6 button.
+            if(request!=_releaseCheckEpoch)return;
             _releaseMetadataFresh=false;
             // Do not keep a stale Install label after the live feed fails.
             _latestNativeUpdate=null;
@@ -1640,14 +1725,23 @@ public partial class MainWindow : Window
         }
         if (_launcherUpdateBusy) return;
         _launcherUpdateBusy=true;
+        // Supersede any slow startup/background GitHub feed. The fresh
+        // explicit owner request alone decides whether an update is offered.
+        var request=++_releaseCheckEpoch;
+        _releaseMetadataFresh=false;
+        _latestNativeUpdate=null;
         SelfUpdateButton.IsEnabled=false;
         OverviewInstallUpdateButton.IsEnabled=false;
         try
         {
             DownloadsLog.Text="Checking published native Windows versions…";
             // Fetch fresh release metadata on user action even if the startup check already ran.
-            _releases=await _releasesClient.GetReleasesAsync(CancellationToken.None);
-            _releaseMetadataFresh=true;
+            var freshReleases=await _releasesClient.GetReleasesAsync(CancellationToken.None);
+            if(!AcceptReleaseMetadata(request,freshReleases))
+            {
+                DownloadsLog.Text="A newer launcher metadata check superseded this request; no installation attempted.";
+                return;
+            }
             PresentRuntimeUpdates();
             var update=_latestNativeUpdate;
             if (update is null)

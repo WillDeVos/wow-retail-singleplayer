@@ -1529,5 +1529,20 @@
     "tenth_original_wpf_artifact_zip_sha256": "3e42e21e75200adc40ded0ab478534f7886241db4bfd6e2f8997ed27d36f006c",
     "private_candidate_artifact_id": 16110445730,
     "private_candidate_artifact_zip_sha256": "9a97792d0e022909a0bd5e0742f6511bd900a5fcd3de79f14b971b5518c32ffe"
+  },
+  "r213_rp6_apollo_ui_interlock_update_epoch": {
+    "source_only": true,
+    "base_immutable_r212": "3e055f6f624b6dbf1b3b8b72d10752ecffb45edb",
+    "draft_unmerged": true,
+    "only_readable_missing_default_can_offer_uac_registration": true,
+    "prevent_overlapping_uac_registration_and_restart": true,
+    "preserve_registration_completion_message": true,
+    "reject_stale_release_feed_out_of_order": true,
+    "source_built_real_wpf_windows_ci_success": false,
+    "original_source_pinned_fullhd_screenshots_verified": 0,
+    "owner_install_modified": false,
+    "live_provider_contact": false,
+    "physical_rp6_verified": false,
+    "published_release": false
   }
 }
