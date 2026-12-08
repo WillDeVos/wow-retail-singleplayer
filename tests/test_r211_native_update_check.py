@@ -22,7 +22,11 @@ class NativeUpdateRetry(unittest.TestCase):
         code=src("native-launcher/MainWindow.xaml.cs")
         self.assertIn("_latestNativeUpdate=_releaseMetadataFresh",code)
         self.assertIn("RefreshNativeUpdateActionButtons();",code)
-        self.assertIn('_releaseMetadataFresh=true;\n            PresentRuntimeUpdates();',code)
+        # R213 accepts only the latest authoritative async feed before
+        # setting fresh metadata; a delayed response must not re-enable Install.
+        self.assertIn('if(!AcceptReleaseMetadata(request,freshReleases))',code)
+        self.assertIn('if(request!=_releaseCheckEpoch)return false;',code)
+        self.assertIn('_releaseMetadataFresh=true;',code)
         self.assertIn('_latestNativeUpdate=null;\n            PresentRuntimeUpdates();',code)
         self.assertIn("GetReleasesAsync(CancellationToken.None)",code)
         self.assertIn("SelfUpdater.Begin(downloaded,update.Asset.Sha256!)",code)

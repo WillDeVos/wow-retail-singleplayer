@@ -59,7 +59,11 @@ class R191RestartHost(unittest.TestCase):
         self.assertIn("Apollo",button.attrib["Content"])
         self.assertEqual(len([e for e in tree.iter() if e.attrib.get("Name")=="StreamingRestartStatus"]),1)
         ui=read("native-launcher/MainWindow.xaml.cs")
-        self.assertIn('RestartStreamingHostButton.IsEnabled=check.CanRestart',ui)
+        # R213 retains exact-service readiness but also requires no pending
+        # Apollo registration, restart or custom-file-only inspection.
+        self.assertIn('RestartStreamingHostButton.IsEnabled=StreamingUiSafety.CanRestart(',ui)
+        self.assertIn('check.CanRestart,!_streamingCustomReviewOnly.Contains(provider)',ui)
+        self.assertIn('if(_streamingRestartBusy||_streamingRegistrationBusy)return;',ui)
         self.assertIn('StreamingHostRestart.Inspect(provider',ui)
         self.assertIn('StreamingRestartStatus.Text=',ui)
 

@@ -22,8 +22,13 @@ class R212ApolloAlias(unittest.TestCase):
         src=read("native-launcher/MainWindow.xaml.cs")
         self.assertIn("_streamingCustomReviewOnly.Add(provider)",src)
         self.assertIn("_streamingSnapshots.TryGetValue(provider,out var state)",src)
-        self.assertIn('state?.State is\n            "PathConflict" or "Duplicates" or "Current" or "Stale"',src)
-        self.assertIn('if(_streamingRegistrationBusy)return;',src)
+        # R213 replaces the permissive state-based UI gate with a stronger
+        # shared policy: only an inspected readable Missing default may UAC.
+        self.assertIn('RegisterStreamingButton.IsEnabled=StreamingUiSafety.CanRegister(',src)
+        policy=read("native-launcher/Services/StreamingUiSafety.cs")
+        self.assertIn('defaultState=="Missing"',policy)
+        self.assertIn('&& !registrationBusy && !restartBusy',policy)
+        self.assertIn('if(_streamingRegistrationBusy||_streamingRestartBusy)return;',src)
         self.assertIn('_streamingRegistrationBusy=true;',src)
         self.assertIn('_streamingRegistrationBusy=false;',src)
         self.assertIn('RefreshStreamingRegistrationAvailability();',src)
