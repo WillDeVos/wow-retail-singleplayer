@@ -22,7 +22,11 @@ NS="{http://schemas.microsoft.com/winfx/2006/xaml/presentation}"
 class R182(unittest.TestCase):
     def test_real_five_information_dialogs_now_first_party(self):
         self.assertNotIn("MessageBox.Show(this,",MAIN)
-        self.assertEqual(MAIN.count("ShowLauncherNotice("),9) # 5 legacy, 2 wrappers, portable QA and UAC-registration notices
+        # R214 adds exactly one read-only pending-recovery warning before
+        # any GitHub download, helper launch or native process shutdown.
+        self.assertEqual(MAIN.count("ShowLauncherNotice("),10)
+        self.assertIn("Review native launcher recovery first",MAIN)
+        self.assertIn("if(!starting.CanBegin)",MAIN)
         self.assertIn("if(!LauncherRuntimeChannel.AllowInPlaceUpdate)",MAIN)
         self.assertIn("RP6 portable QA: updates disabled",MAIN)
         self.assertIn("LauncherNoticeDialog.Show(this,message,heading)",MAIN)

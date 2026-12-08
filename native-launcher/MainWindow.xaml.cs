@@ -56,6 +56,11 @@ public partial class MainWindow : Window
     // The latest explicit/startup feed request alone may update live UI.
     // A delayed startup response cannot overwrite a newer owner check.
     private long _releaseCheckEpoch;
+    // Hosted original WPF fixture only; production always inspects its
+    // exact current installed EXE. Never substitute an owner machine path.
+    private string? _r214QaInstalledExe;
+    private string NativeUpdateInstalledExe=>
+        _r214QaInstalledExe??Environment.ProcessPath??string.Empty;
     private bool _streamingRestartBusy;
     private bool _streamingRegistrationBusy;
     private readonly Dictionary<string,StreamingHostDiscovery.Snapshot> _streamingSnapshots=
@@ -1360,9 +1365,12 @@ public partial class MainWindow : Window
         // that re-fetches live GitHub release metadata before any approval.
         // Never remove the retry action simply because no update is offered.
         var canCheck=LauncherRuntimeChannel.AllowInPlaceUpdate;
-        var title=_releaseMetadataFresh && _latestNativeUpdate is not null
-            ? "Install "+_latestNativeUpdate.Release.Tag
-            : "Check for launcher updates";
+        var recovery=NativeUpdateRecovery.ReviewBeforeNewUpdate(NativeUpdateInstalledExe);
+        var title=!recovery.CanBegin
+            ? "Review launcher update recovery"
+            : _releaseMetadataFresh && _latestNativeUpdate is not null
+                ? "Install "+_latestNativeUpdate.Release.Tag
+                : "Check for launcher updates";
         OverviewInstallUpdateButton.Content=title;
         SelfUpdateButton.Content=title;
         OverviewInstallUpdateButton.Visibility=canCheck?Visibility.Visible:Visibility.Collapsed;
@@ -1375,11 +1383,14 @@ public partial class MainWindow : Window
     {
         // A stale or failed feed must never claim the owner is up to date, nor
         // present an old update as still eligible for installation.
-        _latestNativeUpdate=_releaseMetadataFresh
+        var recovery=NativeUpdateRecovery.ReviewBeforeNewUpdate(NativeUpdateInstalledExe);
+        _latestNativeUpdate=_releaseMetadataFresh && recovery.CanBegin
             ?ReleaseClient.FindLatestNativeUpdate(_releases,LauncherConstants.AppVersion)
             :null;
-        var native=!_releaseMetadataFresh
-            ?"Launcher updates have not been verified. Use Check for launcher updates to retry."
+        var native=!recovery.CanBegin
+            ?"Launcher update paused: "+recovery.Guidance
+            :!_releaseMetadataFresh
+                ?"Launcher updates have not been verified. Use Check for launcher updates to retry."
             :_latestNativeUpdate is null
                 ?"No newer checksum-backed native launcher is published than "+LauncherConstants.AppVersion+"."
                 :"New launcher "+_latestNativeUpdate.Release.Tag+" available (GitHub SHA-256 metadata present; download not yet verified).";
@@ -1389,7 +1400,10 @@ public partial class MainWindow : Window
         RuntimeUpdatesSummary.Text=native+" "+details;
         ReleaseUpdateSummary.Text=native+" "+details;
         // Native recovery status is always local, independent of GitHub.
-        RefreshNativeRecoveryDiagnostics();
+        // Hosted disposable WPF acceptance follows the same effective EXE
+        // as the eligibility check; production's fixture path is always null.
+        RefreshNativeRecoveryDiagnostics(_r214QaInstalledExe is null
+            ?null:NativeUpdateRecovery.JournalFor(_r214QaInstalledExe));
         RefreshNativeUpdateActionButtons();
     }
 
@@ -1429,6 +1443,22 @@ public partial class MainWindow : Window
                 +Path.DirectorySeparatorChar,StringComparison.OrdinalIgnoreCase))
             throw new InvalidOperationException("Not a hosted isolated journal.");
         RefreshNativeRecoveryDiagnostics(journal);
+    }
+
+    // Hosted CI only: display the same real WPF update controls against a
+    // bounded disposable executable and receipt; never run any updater helper.
+    internal void PresentSyntheticNativeRecoveryPreflightForQa(string installed)
+    {
+        var temp=Environment.GetEnvironmentVariable("RUNNER_TEMP");
+        if(Environment.GetEnvironmentVariable("GITHUB_ACTIONS")!="true"
+            ||string.IsNullOrWhiteSpace(temp)
+            ||!Path.GetFullPath(installed).Equals(Path.GetFullPath(Path.Combine(
+                temp,"r214-native-recovery-disposable","installed",
+                "WoW-Retail-Singleplayer.exe")),StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException("R214 requires exact hosted disposable fixture.");
+        _r214QaInstalledExe=installed;
+        PresentRuntimeUpdates();
+        RefreshNativeRecoveryForQa(NativeUpdateRecovery.JournalFor(installed));
     }
 
     // Common stale-response gate for startup, explicit refresh and self-update.
@@ -1724,6 +1754,20 @@ public partial class MainWindow : Window
             return;
         }
         if (_launcherUpdateBusy) return;
+        // Do not touch GitHub, prompt for an install, download a candidate or
+        // terminate the original process if a recovery receipt is unfinished.
+        var starting=NativeUpdateRecovery.ReviewBeforeNewUpdate(
+            Environment.ProcessPath);
+        if(!starting.CanBegin)
+        {
+            RefreshNativeRecoveryDiagnostics();
+            DownloadsLog.Text="Built-in launcher update paused: "+starting.Guidance;
+            ShowLauncherNotice(starting.Guidance,
+                "Review native launcher recovery first",
+                MessageBoxButton.OK,MessageBoxImage.Warning);
+            RefreshNativeUpdateActionButtons();
+            return;
+        }
         _launcherUpdateBusy=true;
         // Supersede any slow startup/background GitHub feed. The fresh
         // explicit owner request alone decides whether an update is offered.
@@ -1765,6 +1809,17 @@ public partial class MainWindow : Window
             if(answer!=MessageBoxResult.Yes)
             {
                 DownloadsLog.Text="Launcher update cancelled; no files changed.";return;
+            }
+            // Revalidate after the modal owner approval. A second updater
+            // could have left a receipt while the confirmation was visible.
+            var recheck=NativeUpdateRecovery.ReviewBeforeNewUpdate(
+                Environment.ProcessPath);
+            if(!recheck.CanBegin)
+            {
+                DownloadsLog.Text="Launcher update safely refused before download: "
+                    +recheck.Guidance;
+                RefreshNativeRecoveryDiagnostics();
+                return;
             }
             // A launcher self-update is NOT a staged server component.
             _stagedVerifiedThisSession=false;
