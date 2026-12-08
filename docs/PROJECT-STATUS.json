@@ -1648,5 +1648,21 @@
     "tenth_fullhd_zip_sha256": "1c326409febeb039e8b7c44f3303dfc5c9f2e3b39992168e76dc02ae3b24e2ac",
     "private_candidate_artifact_id": 16188418074,
     "private_candidate_zip_sha256": "90a6b49748e09a91cfe6b14f0c55b3a6819777496523cf35081c3106653c022b"
+  },
+  "r217_native_wpf_rp6_readonly_recheck": {
+    "source_only": true,
+    "base_immutable_r216": "067e881f4046de153ff893dbc747da30749c86b2",
+    "controller_A_rechecks_local_native_recovery_without_execution": true,
+    "controller_B_returns_to_origin": true,
+    "warning_modal_finishes_before_recovery_focus": true,
+    "no_verified_helper_exposes_command": false,
+    "actual_three_dpi_native_ci_success": false,
+    "original_source_pinned_10_fullhd_verified": false,
+    "protected_20_of_20_ci_success": false,
+    "owner_install_modified": false,
+    "live_provider_contact": false,
+    "physical_rp6_verified": false,
+    "published_release": false,
+    "draft_unmerged": true
   }
 }

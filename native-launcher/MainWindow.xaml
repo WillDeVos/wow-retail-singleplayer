@@ -285,6 +285,13 @@
                        TextWrapping="Wrap" Margin="0,4,0,9"
                        AutomationProperties.LiveSetting="Polite"
                        AutomationProperties.Name="Read only interrupted native launcher update recovery guidance" />
+            <Button Name="NativeRecoveryRecheckButton" Visibility="Collapsed"
+                    MinHeight="44" MinWidth="250" HorizontalAlignment="Left"
+                    Content="Recheck recovery status (read-only)"
+                    Style="{StaticResource QuietAction}"
+                    Click="RecheckNativeRecovery"
+                    ToolTip="Recheck only installed launcher and local update receipt; no download, helper or repair."
+                    AutomationProperties.Name="Recheck local launcher update recovery without modifying files" />
             <Button Name="NativeRecoveryCopyInstructions" Visibility="Collapsed"
                     MinHeight="44" MinWidth="250" HorizontalAlignment="Left"
                     Content="Copy verified recovery instructions"
