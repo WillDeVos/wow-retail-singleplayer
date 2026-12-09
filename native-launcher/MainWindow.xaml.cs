@@ -1776,9 +1776,61 @@ public partial class MainWindow : Window
     private bool AcceptReleaseMetadata(long request,IReadOnlyList<ProjectRelease> releases)
     {
         if(request!=_releaseCheckEpoch)return false;
+        // Both explicit native checks and ordinary refreshes own the same
+        // accepted release objects. Selection events during rebinding must
+        // not temporarily authorize a stale component.
+        var previouslySelected=(ReleaseSelector.SelectedItem as ProjectRelease)?.Tag;
+        _releaseMetadataFresh=false;
         _releases=releases;
+        ReleaseSelector.ItemsSource=releases;
+        var selected=releases.ToList().FindIndex(r=>r.Tag==previouslySelected);
+        if(selected<0 && releases.Count>0)selected=0;
+        ReleaseSelector.SelectedIndex=selected;
+        FilterReleaseAssets();
+        AssetsList.SelectedIndex=-1;
         _releaseMetadataFresh=true;
+        RefreshReleaseStageReview();
         return true;
+    }
+
+    private bool IsCurrentReleaseSelection(ProjectRelease? release)
+        =>_releaseMetadataFresh && release is not null
+            && _releases.Any(item=>ReferenceEquals(item,release));
+
+    // Hosted original WPF only: exercise the exact accepted-feed rebinding
+    // and real component readiness without HTTP or any package download.
+    internal bool VerifySyntheticComponentFeedReplacementForQa()
+    {
+        if(Environment.GetEnvironmentVariable("GITHUB_ACTIONS")!="true"
+            ||Environment.GetEnvironmentVariable("RUNNER_TEMP") is null)
+            throw new InvalidOperationException("R222 hosted WPF only.");
+        SetSyntheticReleaseForQa(true);
+        var old=(ProjectRelease)ReleaseSelector.SelectedItem;
+        var oldAsset=(ReleaseAsset)AssetsList.SelectedItem;
+        var ready=DownloadVerifiedAssetButton.IsEnabled;
+        var changed=new ReleaseAsset(oldAsset.Name,oldAsset.Size,oldAsset.Url,
+            null,oldAsset.Component,oldAsset.Platform);
+        var replacement=new ProjectRelease(old.Tag,"Synthetic replacement",
+            false,DateTimeOffset.UtcNow,"",new[]{changed});
+        var request=++_releaseCheckEpoch;
+        var accepted=AcceptReleaseMetadata(request,new[]{replacement});
+        var rebound=ReferenceEquals(ReleaseSelector.SelectedItem,replacement)
+            && !IsCurrentReleaseSelection(old)
+            && AssetsList.SelectedIndex==-1
+            && !DownloadVerifiedAssetButton.IsEnabled;
+        AssetsList.SelectedIndex=0;
+        var invalid=ReferenceEquals(AssetsList.SelectedItem,changed)
+            && !DownloadVerifiedAssetButton.IsEnabled;
+        var staleRejected=!AcceptReleaseMetadata(request-1,new[]{old})
+            && ReferenceEquals(ReleaseSelector.SelectedItem,replacement)
+            && !DownloadVerifiedAssetButton.IsEnabled;
+        var empty=AcceptReleaseMetadata(++_releaseCheckEpoch,Array.Empty<ProjectRelease>())
+            && ReleaseSelector.SelectedItem is null
+            && AssetsList.SelectedItem is null
+            && !DownloadVerifiedAssetButton.IsEnabled;
+        SetSyntheticReleaseForQa(true);
+        return ready&&accepted&&rebound&&invalid&&staleRejected&&empty
+            &&DownloadVerifiedAssetButton.IsEnabled;
     }
 
     internal bool VerifySyntheticReleaseOrderForQa()
@@ -1805,8 +1857,13 @@ public partial class MainWindow : Window
 
     private async Task RefreshReleaseListAsync(bool showError)
     {
-        // An update already in progress owns its explicit metadata operation.
+        // A transfer already in progress owns its selected metadata.
         if(_launcherUpdateBusy)return;
+        if(ComponentTransferBusy)
+        {
+            Status("Finish the current component transfer before refreshing releases.");
+            return;
+        }
         var request=++_releaseCheckEpoch;
         ReleasesStatus.Text="Checking official GitHub releases…";
         RuntimeUpdatesSummary.Text="Checking all published components and launcher updates…";
@@ -1819,14 +1876,8 @@ public partial class MainWindow : Window
         {
             var releases=await _releasesClient.GetReleasesAsync(CancellationToken.None);
             if(!AcceptReleaseMetadata(request,releases))return;
-            var previouslySelected=(ReleaseSelector.SelectedItem as ProjectRelease)?.Tag;
-            ReleaseSelector.ItemsSource=releases;
-            var selected=releases.ToList().FindIndex(r=>r.Tag==previouslySelected);
-            if (selected<0 && releases.Count>0) selected=0;
-            ReleaseSelector.SelectedIndex=selected;
             ReleasesStatus.Text=$"{releases.Count} public release(s) checked at runtime; downloads require a valid SHA-256.";
             OverviewRelease.Text=releases.Count>0?releases[0].Tag:"No releases available";
-            FilterReleaseAssets();
             PresentRuntimeUpdates();
             RefreshSetupGuide();
         }
@@ -1969,10 +2020,10 @@ public partial class MainWindow : Window
             DownloadVerifiedAssetButton.IsEnabled=false;
             return;
         }
+        var selectedRelease=ReleaseSelector.SelectedItem as ProjectRelease;
         var plan=ReleaseStagePolicy.Inspect(
-            ReleaseSelector.SelectedItem as ProjectRelease,
-            AssetsList.SelectedItem as ReleaseAsset,
-            Platform(DownloadPlatform),_releaseMetadataFresh);
+            selectedRelease,AssetsList.SelectedItem as ReleaseAsset,
+            Platform(DownloadPlatform),IsCurrentReleaseSelection(selectedRelease));
         ReleaseStageReadinessText.Text=plan.Heading+". "+plan.NextAction;
         ReleaseStageReadinessText.ToolTip=plan.Explanation;
         DownloadVerifiedAssetButton.IsEnabled=plan.CanStage && !_launcherUpdateBusy
@@ -2013,7 +2064,7 @@ public partial class MainWindow : Window
         var release=ReleaseSelector.SelectedItem as ProjectRelease;
         var asset=AssetsList.SelectedItem as ReleaseAsset;
         var review=ReleaseStagePolicy.Inspect(release,asset,Platform(DownloadPlatform),
-            _releaseMetadataFresh);
+            IsCurrentReleaseSelection(release)&&!_serverReleaseContext);
         RefreshReleaseStageReview();
         if (!review.CanStage || release is null || asset is null)
         {
@@ -2121,6 +2172,8 @@ public partial class MainWindow : Window
                 DownloadsLog.Text="A newer launcher metadata check superseded this request; no installation attempted.";
                 return;
             }
+            ReleasesStatus.Text=$"{freshReleases.Count} public release(s) checked at runtime; downloads require a valid SHA-256.";
+            OverviewRelease.Text=freshReleases.Count>0?freshReleases[0].Tag:"No releases available";
             PresentRuntimeUpdates();
             // The receipt can appear while a release request is awaiting
             // GitHub. Refuse before interpreting a null Install offer as
