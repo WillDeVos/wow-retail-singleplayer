@@ -6,8 +6,8 @@ def src(p):return (BASE/p).read_text(encoding="utf-8")
 class R220UpdateStreamingInterlock(unittest.TestCase):
     def test_both_update_controls_and_real_handler_block_streaming_mutation(self):
         m=src("native-launcher/MainWindow.xaml.cs")
-        for marker in ("OverviewInstallUpdateButton.IsEnabled=canCheck&&!_launcherUpdateBusy&&!StreamingMutationBusy&&!ComponentTransferBusy;",
-                       "SelfUpdateButton.IsEnabled=canCheck&&!_launcherUpdateBusy&&!StreamingMutationBusy&&!ComponentTransferBusy;",
+        for marker in ("OverviewInstallUpdateButton.IsEnabled=canCheck&&!_launcherUpdateBusy&&!StreamingMutationBusy&&!ComponentTransferBusy&&!ManagementActionBusy;",
+                       "SelfUpdateButton.IsEnabled=canCheck&&!_launcherUpdateBusy&&!StreamingMutationBusy&&!ComponentTransferBusy&&!ManagementActionBusy;",
                        "Finish streaming host action first"):
             self.assertIn(marker,m)
         update=m.split("private async void SelfUpdate(",1)[1]

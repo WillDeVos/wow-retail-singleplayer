@@ -143,6 +143,9 @@ public partial class MainWindow
     }
     private LauncherR198PlayerNextFieldPolicy.Cue CurrentPlayerNextCue()
     {
+        if(ManagementLifecycleBlocked||_serviceActionBusy)
+            return new(nameof(ListPlayerAccountsButton),"Finish current operation first",
+                "Player requests paused until the launcher, streaming host or server request completes.",false);
         var cue=LauncherR198PlayerNextFieldPolicy.Evaluate(SoapUsername.Text,
             !string.IsNullOrEmpty(SoapPassword.Password),PlayerUsername.Text,
             System.Text.RegularExpressions.Regex.IsMatch(PlayerPassword.Password,
@@ -224,7 +227,8 @@ public partial class MainWindow
 
         return LauncherPlayerReadinessPolicy.Evaluate(
             SoapUsername.Text, !string.IsNullOrEmpty(SoapPassword.Password),
-            validPlayer, UseRemoteAccounts.IsChecked==true, _playerActionBusy);
+            validPlayer, UseRemoteAccounts.IsChecked==true,
+            _playerActionBusy||_serviceActionBusy||ManagementLifecycleBlocked);
     }
 
     private void RefreshPlayerFormReadiness()
@@ -239,6 +243,11 @@ public partial class MainWindow
         var result=CurrentPlayerFormReview();
         PlayerAdminReadiness.Text=result.AdminGuidance;
         PlayerActionReadiness.Text=result.PlayerGuidance;
+        if(ManagementLifecycleBlocked||_serviceActionBusy)
+        {
+            PlayerAdminReadiness.Text="Player requests paused.";
+            PlayerActionReadiness.Text="Finish the current launcher update, streaming host action or server request first.";
+        }
         PlayerTransportReadiness.Text=UseRemoteAccounts.IsChecked==true
             && !CurrentServerMatchesVerifiedSession()
             ? "Remote mode: SSH has not been verified this session. Review server setup before a separately approved remote account request. No connection has been made."
@@ -259,6 +268,6 @@ public partial class MainWindow
     internal void SetPlayerBusyForQa(bool busy)
     {
         _playerActionBusy=busy;
-        RefreshPlayerFormReadiness();
+        RefreshManagementLifecycleControls();
     }
 }
