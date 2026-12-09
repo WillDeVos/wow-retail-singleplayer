@@ -1948,5 +1948,27 @@
     "r224_internal_candidate_artifact_id": 16277304025,
     "r224_internal_candidate_zip_sha256": "dd19229ac85bf94236f547c8b5a5a6e57c9eb475d651cb72f6896e343b7ee27a",
     "r224_internal_candidate_exe_sha256": "f8b082ca29e1784bd89d22de44d7c6f946ac95d43c5e5beb641822547b3d318b"
+  },
+  "r225_native_wpf_player_context_ownership": {
+    "source_only": true,
+    "base_immutable_r224": "02ec834dddbd9203b3a453d8a6ed611e3ca10236",
+    "base_final_20_of_20_verified": true,
+    "base_final_native_run": 48294797642,
+    "published_r223_tag": "v0.3.14-native-preview",
+    "published_r223_source": "89a32e2ee7875d3384e02bc831b29e9f42635d05",
+    "published_r223_release_id": 475086017,
+    "published_r223_asset_sha256": "4de3702136c4816dd210f7082cfda9fdd254b75e8a50624694934d21d37619fb",
+    "player_context_epoch_source": true,
+    "post_approval_recheck_source": true,
+    "late_response_ownership_source": true,
+    "three_dpi_original_wpf_hosted_success": false,
+    "protected_20_of_20_ci_success": false,
+    "original_source_pinned_10_fullhd_verified": false,
+    "physical_rp6_required_for_engineering": false,
+    "physical_rp6_verified": false,
+    "new_release_published": false,
+    "owner_install_modified": false,
+    "live_owner_host_contact": false,
+    "draft_unmerged": true
   }
 }

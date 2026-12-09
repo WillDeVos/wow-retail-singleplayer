@@ -21,7 +21,8 @@ public static class LauncherR213StreamingInterlockWpfProbe
         bool StreamingActionsBlockBothUpdateButtons,
         bool UpdateBlocksBothProvidersAndRestores,
         bool ManagementRequestsBlockUpdateAndStreaming,
-        bool LifecycleBlocksEligibleManagementAndRestores);
+        bool LifecycleBlocksEligibleManagementAndRestores,
+        bool PlayerApprovalAndLateResponseBoundToContext);
     public sealed record Report(bool Passed,bool SyntheticOnly,
         bool ProviderConfigurationModified,bool LiveProviderContacted,
         bool OwnerLauncherUpdated,bool PhysicalRp6Accepted,
@@ -206,12 +207,13 @@ public static class LauncherR213StreamingInterlockWpfProbe
                 lifecycle=lifecycle&&ManagementBlocked();
                 win.SetSyntheticStreamingRestartBusyForQa(false);
                 lifecycle=lifecycle&&ManagementReady();
+                var context=win.VerifySyntheticPlayerContextOwnershipForQa();
                 win.SoapPassword.Clear();
                 win.PlayerPassword.Clear();
                 var noActions=beforeServer==win.ServerLog.Text
                     &&beforePlayer==win.AccountsLog.Text;
                 cases.Add(new(dpi,missing,blocked,custom,uac,restart,ready,
-                    order,touch,noActions,streamBlocks,updateBlocks,management,lifecycle));
+                    order,touch,noActions,streamBlocks,updateBlocks,management,lifecycle,context));
             }
             finally{win.Close();}
         }
@@ -228,7 +230,8 @@ public static class LauncherR213StreamingInterlockWpfProbe
             &&x.StreamingActionsBlockBothUpdateButtons
             &&x.UpdateBlocksBothProvidersAndRestores
             &&x.ManagementRequestsBlockUpdateAndStreaming
-            &&x.LifecycleBlocksEligibleManagementAndRestores),
+            &&x.LifecycleBlocksEligibleManagementAndRestores
+            &&x.PlayerApprovalAndLateResponseBoundToContext),
             true,false,false,false,false,cases);
     }
 }

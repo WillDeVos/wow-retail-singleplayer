@@ -3708,22 +3708,30 @@ public partial class MainWindow : Window
             RefreshPlayerFormReadiness();
             return;
         }
+        var approved=CapturePlayerRequestContext();
         if (ConfirmApproval(
             "Create player "+PlayerUsername.Text+" using your restricted SOAP administrator?\n"
             +"The player password is sent only to server loopback (or inside verified SSH), "
             +"and is never written to disk.",
             "Create player account",MessageBoxButton.YesNo,
             MessageBoxImage.Question)!=MessageBoxResult.Yes) return;
+        if(!RecheckPlayerApproval(approved))return;
         if(!BeginPlayerAction(requiresPlayer:true))return;
         try
         {
             AccountsLog.Text="Sending one authorized player creation request.";
             var result=await _accounts.CreateAsync(PlayerUsername.Text,PlayerPassword.Password,
                 SoapUsername.Text,SoapPassword.Password,AccountConnection(),CancellationToken.None);
-            AccountsLog.Text=result;
-            PlayerPassword.Clear();
+            if(OwnsPlayerResponse(approved))
+            {
+                AccountsLog.Text=result;
+                PlayerPassword.Clear();
+            }
         }
-        catch(Exception ex) { Fail("Account creation refused",ex); }
+        catch(Exception ex)
+        {
+            if(OwnsPlayerResponse(approved))Fail("Account creation refused",ex);
+        }
         finally { FinishPlayerAction(); }
     }
 
@@ -3735,35 +3743,47 @@ public partial class MainWindow : Window
             RefreshPlayerFormReadiness();
             return;
         }
+        var approved=CapturePlayerRequestContext();
         if (ConfirmApproval(
             "Reset password for player "+PlayerUsername.Text+"?\n"
             +"This action changes that player's server account and cannot be undone without another reset.",
             "Confirm player password reset",MessageBoxButton.YesNo,
             MessageBoxImage.Warning)!=MessageBoxResult.Yes) return;
+        if(!RecheckPlayerApproval(approved))return;
         if(!BeginPlayerAction(requiresPlayer:true))return;
         try
         {
             AccountsLog.Text="Sending one approved player password reset.";
             var result=await _accounts.ResetPasswordAsync(PlayerUsername.Text,PlayerPassword.Password,
                 SoapUsername.Text,SoapPassword.Password,AccountConnection(),CancellationToken.None);
-            AccountsLog.Text=result;
-            PlayerPassword.Clear();
+            if(OwnsPlayerResponse(approved))
+            {
+                AccountsLog.Text=result;
+                PlayerPassword.Clear();
+            }
         }
-        catch(Exception ex) { Fail("Password reset refused",ex); }
+        catch(Exception ex)
+        {
+            if(OwnsPlayerResponse(approved))Fail("Password reset refused",ex);
+        }
         finally { FinishPlayerAction(); }
     }
 
     private async void ListAccounts(object sender,RoutedEventArgs e)
     {
+        var request=CapturePlayerRequestContext();
         if(!BeginPlayerAction(requiresPlayer:false))return;
         try
         {
             AccountsLog.Text="Querying restricted owner SOAP account service.";
             var result=await _accounts.ListAsync(SoapUsername.Text,SoapPassword.Password,
                 AccountConnection(),CancellationToken.None);
-            AccountsLog.Text=result;
+            if(OwnsPlayerResponse(request))AccountsLog.Text=result;
         }
-        catch(Exception ex) { Fail("Account listing refused",ex); }
+        catch(Exception ex)
+        {
+            if(OwnsPlayerResponse(request))Fail("Account listing refused",ex);
+        }
         finally { FinishPlayerAction(); }
     }
     private void OpenRepository(object sender,RoutedEventArgs e) =>

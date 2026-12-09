@@ -8,6 +8,83 @@ namespace WoWRetailLauncher;
 public partial class MainWindow
 {
     private bool _playerActionBusy;
+    private long _playerFormEpoch;
+
+    // In-memory ownership token: no usernames, passwords, paths or hostnames
+    // are stored here. Editing away and back still invalidates approval.
+    private readonly record struct PlayerRequestContext(long FormEpoch,
+        bool Remote,long ServerEpoch);
+
+    private PlayerRequestContext CapturePlayerRequestContext() =>
+        new(_playerFormEpoch,UseRemoteAccounts.IsChecked==true,
+            UseRemoteAccounts.IsChecked==true?_serverVerificationEpoch:0);
+
+    private bool PlayerRequestContextCurrent(PlayerRequestContext context) =>
+        context==CapturePlayerRequestContext() && PlayerTransportVerifiedForAction();
+
+    private bool RecheckPlayerApproval(PlayerRequestContext approved)
+    {
+        if(PlayerRequestContextCurrent(approved))return true;
+        AccountsLog.Text="Player form or verified server changed. Review the current fields and approve again. No request was sent.";
+        RefreshPlayerFormReadiness();
+        return false;
+    }
+
+    private bool OwnsPlayerResponse(PlayerRequestContext request)
+    {
+        if(PlayerRequestContextCurrent(request))return true;
+        AccountsLog.Text="A previous player request finished after the form or server changed. Its response is not applied here. Verify the original target before retrying.";
+        return false;
+    }
+
+    // Hosted original WPF only: exercise the exact context checks with
+    // actual TextChanged/PasswordChanged/Checked events. No SOAP or SSH.
+    internal bool VerifySyntheticPlayerContextOwnershipForQa()
+    {
+        if(Environment.GetEnvironmentVariable("GITHUB_ACTIONS")!="true"
+            ||Environment.GetEnvironmentVariable("RUNNER_TEMP") is null)
+            throw new InvalidOperationException("R225 hosted WPF only.");
+        var log=AccountsLog.Text;
+        UseRemoteAccounts.IsChecked=false;
+        var start=CapturePlayerRequestContext();
+        var passed=PlayerRequestContextCurrent(start)&&RecheckPlayerApproval(start);
+        var original=PlayerUsername.Text;
+        PlayerUsername.Text="synthetic_other";
+        passed=passed&&!RecheckPlayerApproval(start)
+            &&AccountsLog.Text.Contains("No request was sent");
+        PlayerUsername.Text=original;
+        passed=passed&&!PlayerRequestContextCurrent(start);
+        var passwordContext=CapturePlayerRequestContext();
+        var originalPassword=PlayerPassword.Password;
+        PlayerPassword.Password="SyntheticReplacement123";
+        passed=passed&&!OwnsPlayerResponse(passwordContext)
+            &&PlayerPassword.Password=="SyntheticReplacement123"
+            &&AccountsLog.Text.Contains("Verify the original target");
+        PlayerPassword.Password=originalPassword;
+        var adminContext=CapturePlayerRequestContext();
+        var admin=SoapUsername.Text;
+        SoapUsername.Text="synthetic_other_admin";
+        SoapUsername.Text=admin;
+        passed=passed&&!PlayerRequestContextCurrent(adminContext);
+        var transport=CapturePlayerRequestContext();
+        UseRemoteAccounts.IsChecked=true;
+        UseRemoteAccounts.IsChecked=false;
+        passed=passed&&!PlayerRequestContextCurrent(transport);
+        // Positive remote identity, then edit away and restore. The old
+        // epoch must remain refused, even after an independent new proof.
+        SetSyntheticServerStageForQa(true,true);
+        UseRemoteAccounts.IsChecked=true;
+        var remote=CapturePlayerRequestContext();
+        passed=passed&&PlayerRequestContextCurrent(remote);
+        ServerHost.Text="different.example.invalid";
+        SetSyntheticServerStageForQa(true,true);
+        passed=passed&&!PlayerRequestContextCurrent(remote)
+            &&PlayerRequestContextCurrent(CapturePlayerRequestContext());
+        UseRemoteAccounts.IsChecked=false;
+        passed=passed&&OwnsPlayerResponse(CapturePlayerRequestContext());
+        AccountsLog.Text=log;
+        return passed;
+    }
     // Only a user click/button-A can copy. Never executes recovery, never
     // starts a helper and never changes installed files.
     private void CopyNativeRecoveryInstructions(object sender,RoutedEventArgs e)
@@ -198,14 +275,23 @@ public partial class MainWindow
     }
 
     internal string PlayerNextCueTargetForQa=>CurrentPlayerNextCue().TargetName;
-    private void PlayerCredentialsChanged(object sender, TextChangedEventArgs e)=>
+    private void PlayerCredentialsChanged(object sender, TextChangedEventArgs e)
+    {
+        ++_playerFormEpoch;
         RefreshPlayerFormReadiness();
+    }
 
-    private void PlayerPasswordChanged(object sender, RoutedEventArgs e)=>
+    private void PlayerPasswordChanged(object sender, RoutedEventArgs e)
+    {
+        ++_playerFormEpoch;
         RefreshPlayerFormReadiness();
+    }
 
-    private void PlayerTransportChanged(object sender, RoutedEventArgs e)=>
+    private void PlayerTransportChanged(object sender, RoutedEventArgs e)
+    {
+        ++_playerFormEpoch;
         RefreshPlayerFormReadiness();
+    }
 
     // Transport is an independent security prerequisite, not a local
     // credential-format check. Never claim remote admin action readiness
