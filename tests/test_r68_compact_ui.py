@@ -40,8 +40,8 @@ class R68CompactUI(unittest.TestCase):
   # extra quick-action strip. Its Check control must remain reachable even
   # while up to date or when the network is unavailable.
   self.assertIn("OverviewInstallUpdateButton.Visibility=canCheck?Visibility.Visible:Visibility.Collapsed;",CODE)
-  self.assertIn("OverviewInstallUpdateButton.IsEnabled=canCheck&&!_launcherUpdateBusy&&!StreamingMutationBusy&&!ComponentTransferBusy;",CODE)
-  self.assertIn("SelfUpdateButton.IsEnabled=canCheck&&!_launcherUpdateBusy&&!StreamingMutationBusy&&!ComponentTransferBusy;",CODE)
+  self.assertIn("OverviewInstallUpdateButton.IsEnabled=canCheck&&!_launcherUpdateBusy&&!StreamingMutationBusy&&!ComponentTransferBusy&&!ManagementActionBusy;",CODE)
+  self.assertIn("SelfUpdateButton.IsEnabled=canCheck&&!_launcherUpdateBusy&&!StreamingMutationBusy&&!ComponentTransferBusy&&!ManagementActionBusy;",CODE)
   self.assertIn("RefreshNativeUpdateActionButtons();",CODE)
   self.assertIn("LauncherRuntimeChannel.AllowInPlaceUpdate",CODE)
  def test_connected_server_one_step_at_a_time_not_dropdown(self):

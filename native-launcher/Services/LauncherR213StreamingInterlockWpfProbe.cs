@@ -19,7 +19,9 @@ public static class LauncherR213StreamingInterlockWpfProbe
         bool TouchTargetsAndControllerFocus,
         bool NoServerOrPlayerAction,
         bool StreamingActionsBlockBothUpdateButtons,
-        bool UpdateBlocksBothProvidersAndRestores);
+        bool UpdateBlocksBothProvidersAndRestores,
+        bool ManagementRequestsBlockUpdateAndStreaming,
+        bool LifecycleBlocksEligibleManagementAndRestores);
     public sealed record Report(bool Passed,bool SyntheticOnly,
         bool ProviderConfigurationModified,bool LiveProviderContacted,
         bool OwnerLauncherUpdated,bool PhysicalRp6Accepted,
@@ -148,10 +150,68 @@ public static class LauncherR213StreamingInterlockWpfProbe
                     &&win.SelfUpdateButton.IsEnabled&&win.OverviewInstallUpdateButton.IsEnabled
                     &&!win.StreamingDiscoveryStatus.Text.Contains("Finish the built-in launcher update")
                     &&!win.StreamingRestartStatus.Text.Contains("Finish the built-in launcher update");
+                // Positive original controls; actual handlers are never activated.
+                win.SetSyntheticServerStageForQa(true,true);
+                win.SetSyntheticServiceObservationForQa("running");
+                win.UseRemoteAccounts.IsChecked=false;
+                win.SoapUsername.Text="synthetic_admin";
+                win.SoapPassword.Password="SyntheticAdmin123";
+                win.PlayerUsername.Text="synthetic_hero";
+                win.PlayerPassword.Password="SyntheticPlayer123";
+                Idle();
+                bool ManagementReady()=>win.ServiceStatusButton.IsEnabled
+                    &&win.ServiceRestartButton.IsEnabled
+                    &&win.ListPlayerAccountsButton.IsEnabled
+                    &&win.CreatePlayerAccountButton.IsEnabled&&win.ResetPlayerPasswordButton.IsEnabled;
+                bool ManagementBlocked()=>!win.ServiceStatusButton.IsEnabled
+                    &&!win.ServiceStartButton.IsEnabled&&!win.ServiceStopButton.IsEnabled
+                    &&!win.ServiceRestartButton.IsEnabled
+                    &&!win.ListPlayerAccountsButton.IsEnabled
+                    &&!win.CreatePlayerAccountButton.IsEnabled&&!win.ResetPlayerPasswordButton.IsEnabled;
+                var management=ManagementReady();
+                foreach(var provider in new[]{"Apollo","Sunshine"})
+                {
+                    win.PresentSyntheticStreamingReviewForQa(
+                        new(provider,"Missing",0,false,"Synthetic read-only state."));
+                    win.ApplySyntheticStreamingActionStateForQa(true);
+                    management=management&&win.RegisterStreamingButton.IsEnabled
+                        &&win.RestartStreamingHostButton.IsEnabled;
+                    foreach(var busy in new[]{(true,false),(false,true)})
+                    {
+                        win.SetSyntheticManagementBusyForQa(busy.Item1,busy.Item2);
+                        win.ApplySyntheticStreamingActionStateForQa(true);
+                        Idle();
+                        management=management&&ManagementBlocked()
+                            &&!win.SelfUpdateButton.IsEnabled&&!win.OverviewInstallUpdateButton.IsEnabled
+                            &&!win.RegisterStreamingButton.IsEnabled&&!win.RestartStreamingHostButton.IsEnabled
+                            &&win.SelfUpdateButton.Content?.ToString()=="Finish server or player request first";
+                        win.SetSyntheticManagementBusyForQa(false,false);
+                        win.ApplySyntheticStreamingActionStateForQa(true);
+                        management=management&&ManagementReady()
+                            &&win.SelfUpdateButton.IsEnabled&&win.OverviewInstallUpdateButton.IsEnabled
+                            &&win.RegisterStreamingButton.IsEnabled&&win.RestartStreamingHostButton.IsEnabled;
+                    }
+                }
+                var lifecycle=ManagementReady();
+                win.SetSyntheticLauncherUpdateBusyForQa(true);
+                lifecycle=lifecycle&&ManagementBlocked()
+                    &&win.PlayerActionReadiness.Text.Contains("Finish the current launcher update");
+                win.SetSyntheticLauncherUpdateBusyForQa(false);
+                lifecycle=lifecycle&&ManagementReady();
+                win.SetSyntheticStreamingRegistrationBusyForQa(true);
+                lifecycle=lifecycle&&ManagementBlocked();
+                win.SetSyntheticStreamingRegistrationBusyForQa(false);
+                lifecycle=lifecycle&&ManagementReady();
+                win.SetSyntheticStreamingRestartBusyForQa(true);
+                lifecycle=lifecycle&&ManagementBlocked();
+                win.SetSyntheticStreamingRestartBusyForQa(false);
+                lifecycle=lifecycle&&ManagementReady();
+                win.SoapPassword.Clear();
+                win.PlayerPassword.Clear();
                 var noActions=beforeServer==win.ServerLog.Text
                     &&beforePlayer==win.AccountsLog.Text;
                 cases.Add(new(dpi,missing,blocked,custom,uac,restart,ready,
-                    order,touch,noActions,streamBlocks,updateBlocks));
+                    order,touch,noActions,streamBlocks,updateBlocks,management,lifecycle));
             }
             finally{win.Close();}
         }
@@ -166,7 +226,9 @@ public static class LauncherR213StreamingInterlockWpfProbe
             &&x.TouchTargetsAndControllerFocus
             &&x.NoServerOrPlayerAction
             &&x.StreamingActionsBlockBothUpdateButtons
-            &&x.UpdateBlocksBothProvidersAndRestores),
+            &&x.UpdateBlocksBothProvidersAndRestores
+            &&x.ManagementRequestsBlockUpdateAndStreaming
+            &&x.LifecycleBlocksEligibleManagementAndRestores),
             true,false,false,false,false,cases);
     }
 }

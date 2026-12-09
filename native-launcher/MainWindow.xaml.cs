@@ -67,6 +67,8 @@ public partial class MainWindow : Window
     private bool _streamingRestartBusy;
     private bool _streamingRegistrationBusy;
     private bool StreamingMutationBusy=>_streamingRegistrationBusy||_streamingRestartBusy;
+    private bool ManagementActionBusy=>_serviceActionBusy||_playerActionBusy;
+    private bool ManagementLifecycleBlocked=>_launcherUpdateBusy||StreamingMutationBusy;
     private readonly Dictionary<string,StreamingHostDiscovery.Snapshot> _streamingSnapshots=
         new(StringComparer.OrdinalIgnoreCase);
     // Last one-time UAC/host-restart result belongs to its ORIGINAL provider,
@@ -437,6 +439,9 @@ public partial class MainWindow : Window
         if(_launcherUpdateBusy)
             StreamingDiscoveryStatus.Text="Finish the built-in launcher update check or install before changing streaming entries. "
                 +StreamingDiscoveryStatus.Text;
+        else if(ManagementActionBusy)
+            StreamingDiscoveryStatus.Text="Finish the current server or player request before changing streaming entries. "
+                +StreamingDiscoveryStatus.Text;
     }
 
     private void RecordStreamingRegistrationOutcome(string provider,string message)
@@ -501,7 +506,8 @@ public partial class MainWindow : Window
         RegisterStreamingButton.IsEnabled=StreamingUiSafety.CanRegister(
             state?.State, !_streamingCustomReviewOnly.Contains(provider),
             _streamingRegistrationBusy,_streamingRestartBusy,
-            LauncherRuntimeChannel.IsRp6PortableQa,_launcherUpdateBusy);
+            LauncherRuntimeChannel.IsRp6PortableQa,_launcherUpdateBusy)
+            && !ManagementActionBusy;
     }
 
     private void InitializeRp6OwnerHandoff()
@@ -572,7 +578,8 @@ public partial class MainWindow : Window
         RestartStreamingHostButton.IsEnabled=StreamingUiSafety.CanRestart(
             serviceReady,!_streamingCustomReviewOnly.Contains(provider),
             _streamingRegistrationBusy,_streamingRestartBusy,
-            LauncherRuntimeChannel.IsRp6PortableQa,_launcherUpdateBusy);
+            LauncherRuntimeChannel.IsRp6PortableQa,_launcherUpdateBusy)
+            && !ManagementActionBusy;
         RefreshStreamingRegistrationAvailability();
     }
 
@@ -583,6 +590,7 @@ public partial class MainWindow : Window
         _streamingRestartBusy=busy;
         RefreshStreamingRegistrationAvailability();
         RefreshNativeUpdateActionButtons();
+        RefreshManagementReadiness();
         // Production rechecks verified Windows service separately; the
         // fixture caller sets synthetic readiness explicitly, never restarts.
     }
@@ -594,6 +602,7 @@ public partial class MainWindow : Window
         _streamingRegistrationBusy=busy;
         RefreshStreamingRegistrationAvailability();
         RefreshNativeUpdateActionButtons();
+        RefreshManagementReadiness();
     }
 
     // Same button/status refresh for the real update and hosted fixture.
@@ -612,6 +621,7 @@ public partial class MainWindow : Window
             throw new InvalidOperationException("R220 hosted WPF only.");
         _launcherUpdateBusy=busy;
         RefreshNativeUpdateActionButtons();
+        RefreshManagementReadiness();
         RefreshStreamingDuringNativeUpdate();
     }
 
@@ -692,6 +702,11 @@ public partial class MainWindow : Window
             Status("Finish the built-in launcher update before registering a streaming entry.");
             return;
         }
+        if(ManagementActionBusy)
+        {
+            Status("Finish the current server or player request before registering a streaming entry.");
+            return;
+        }
         var provider=(StreamingProvider.SelectedItem as ComboBoxItem)?.Content?.ToString()??"Apollo";
         if(_streamingCustomReviewOnly.Contains(provider))
         {
@@ -729,6 +744,12 @@ public partial class MainWindow : Window
                 "Launcher update in progress. No Windows UAC requested.");
             return;
         }
+        if(ManagementActionBusy)
+        {
+            PresentRegistrationApprovalRefusal(provider,
+                "Server or player request in progress. No Windows UAC requested.");
+            return;
+        }
         var afterApproval=StreamingRegistration.Inspect(provider,executable);
         var preUac=StreamingApprovalRecheck.Registration(
             check,afterApproval,!_streamingCustomReviewOnly.Contains(provider),
@@ -740,6 +761,7 @@ public partial class MainWindow : Window
         }
         _streamingRegistrationBusy=true;
         RefreshNativeUpdateActionButtons();
+        RefreshManagementReadiness();
         RefreshStreamingRegistrationAvailability();
         RestartStreamingHostButton.IsEnabled=false;
         try
@@ -781,6 +803,7 @@ public partial class MainWindow : Window
         {
             _streamingRegistrationBusy=false;
             RefreshNativeUpdateActionButtons();
+            RefreshManagementReadiness();
             // Reinspect the default app lists without claiming the newly
             // selected provider was the target of an older UAC operation.
             CheckStreamingEntries(this,new RoutedEventArgs());
@@ -798,13 +821,16 @@ public partial class MainWindow : Window
         RestartStreamingHostButton.IsEnabled=StreamingUiSafety.CanRestart(
             check.CanRestart,!_streamingCustomReviewOnly.Contains(provider),
             _streamingRegistrationBusy,_streamingRestartBusy,
-            LauncherRuntimeChannel.IsRp6PortableQa,_launcherUpdateBusy);
+            LauncherRuntimeChannel.IsRp6PortableQa,_launcherUpdateBusy)
+            && !ManagementActionBusy;
         _streamingRestartOutcomes.TryGetValue(provider,out var prior);
         // A custom-file read-only review still needs to show the LAST
         // verified host restart result. Never hide prior owner feedback, but
         // the custom file cannot make a new service action eligible.
         StreamingRestartStatus.Text=(_launcherUpdateBusy
             ?"Finish the built-in launcher update before restarting a streaming host. "
+            :ManagementActionBusy
+            ?"Finish the current server or player request before restarting a streaming host. "
             :_streamingRegistrationBusy
             ?"Finish the current registration/UAC request before restarting. "
             :_streamingRestartBusy
@@ -822,6 +848,11 @@ public partial class MainWindow : Window
         if(_launcherUpdateBusy)
         {
             Status("Finish the built-in launcher update before restarting a streaming host.");
+            return;
+        }
+        if(ManagementActionBusy)
+        {
+            Status("Finish the current server or player request before restarting a streaming host.");
             return;
         }
         var provider=(StreamingProvider.SelectedItem as ComboBoxItem)?.Content?.ToString()??"Apollo";
@@ -855,6 +886,12 @@ public partial class MainWindow : Window
                 "Launcher update in progress. No Windows UAC restart requested.");
             return;
         }
+        if(ManagementActionBusy)
+        {
+            PresentRestartApprovalRefusal(provider,
+                "Server or player request in progress. No Windows UAC restart requested.");
+            return;
+        }
         var restartAfterApproval=StreamingHostRestart.Inspect(provider,
             Environment.ProcessPath??string.Empty);
         var preRestartUac=StreamingApprovalRecheck.Restart(
@@ -868,6 +905,7 @@ public partial class MainWindow : Window
 
         _streamingRestartBusy=true;
         RefreshNativeUpdateActionButtons();
+        RefreshManagementReadiness();
         RefreshStreamingRegistrationAvailability();
         RestartStreamingHostButton.IsEnabled=false;
         try
@@ -910,6 +948,7 @@ public partial class MainWindow : Window
         {
             _streamingRestartBusy=false;
             RefreshNativeUpdateActionButtons();
+            RefreshManagementReadiness();
             RefreshStreamingRegistrationAvailability();
             // Re-evaluate the *currently selected* host, not a provider that
             // may have changed during the asynchronous elevated restart.
@@ -1558,6 +1597,8 @@ public partial class MainWindow : Window
                 ? "Finish component transfer first"
                 : StreamingMutationBusy
             ? "Finish streaming host action first"
+            : ManagementActionBusy
+            ? "Finish server or player request first"
             : !recovery.CanBegin
             ? "Review launcher update recovery"
             : _releaseMetadataFresh && _latestNativeUpdate is not null
@@ -1567,8 +1608,8 @@ public partial class MainWindow : Window
         SelfUpdateButton.Content=title;
         OverviewInstallUpdateButton.Visibility=canCheck?Visibility.Visible:Visibility.Collapsed;
         SelfUpdateButton.Visibility=canCheck?Visibility.Visible:Visibility.Collapsed;
-        OverviewInstallUpdateButton.IsEnabled=canCheck&&!_launcherUpdateBusy&&!StreamingMutationBusy&&!ComponentTransferBusy;
-        SelfUpdateButton.IsEnabled=canCheck&&!_launcherUpdateBusy&&!StreamingMutationBusy&&!ComponentTransferBusy;
+        OverviewInstallUpdateButton.IsEnabled=canCheck&&!_launcherUpdateBusy&&!StreamingMutationBusy&&!ComponentTransferBusy&&!ManagementActionBusy;
+        SelfUpdateButton.IsEnabled=canCheck&&!_launcherUpdateBusy&&!StreamingMutationBusy&&!ComponentTransferBusy&&!ManagementActionBusy;
     }
 
     private void SetNativeUpdatePhase(string phase)
@@ -1582,6 +1623,32 @@ public partial class MainWindow : Window
         RefreshNativeUpdateActionButtons();
         RefreshReleaseStageReview();
         RefreshStagePackageReadiness();
+        RefreshManagementReadiness();
+    }
+
+    private void RefreshManagementReadiness()
+    {
+        RefreshServiceActionReadiness();
+        RefreshPlayerFormReadiness();
+    }
+
+    private void RefreshManagementLifecycleControls()
+    {
+        RefreshNativeUpdateActionButtons();
+        RefreshManagementReadiness();
+        RefreshStreamingDuringNativeUpdate();
+    }
+
+    // Hosted original WPF controls only. Never invoke a remote command,
+    // SOAP request, elevated helper or real updater.
+    internal void SetSyntheticManagementBusyForQa(bool service,bool player)
+    {
+        if(Environment.GetEnvironmentVariable("GITHUB_ACTIONS")!="true"
+            ||Environment.GetEnvironmentVariable("RUNNER_TEMP") is null)
+            throw new InvalidOperationException("R224 hosted WPF only.");
+        _serviceActionBusy=service;
+        _playerActionBusy=player;
+        RefreshManagementLifecycleControls();
     }
 
     // Hosted original WPF only: render the real busy policy without a
@@ -2140,6 +2207,11 @@ public partial class MainWindow : Window
         if(ComponentTransferBusy)
         {
             Status("Finish the current component download or private staging transfer before checking launcher updates.");
+            return;
+        }
+        if(ManagementActionBusy)
+        {
+            Status("Finish the current server service or player request before checking launcher updates.");
             return;
         }
         // Do not touch GitHub, prompt for an install, download a candidate or
@@ -3310,7 +3382,10 @@ public partial class MainWindow : Window
         => InvalidateServiceObservation();
 
     private ServiceActionReadiness CurrentServiceActionReadiness() =>
-        ServerServiceActionPolicy.Review(_serverSessionVerified,
+        ManagementLifecycleBlocked||_playerActionBusy
+            ?new(false,false,false,false,"Server request paused",
+                "Finish the current launcher update, streaming host action or player request first.")
+            :ServerServiceActionPolicy.Review(_serverSessionVerified,
             CurrentServerMatchesVerifiedSession(),_serviceActionBusy,
             SelectedService(),Platform(ServerPlatform),UseSystemSudo.IsChecked==true,
             _serviceObservation);
@@ -3396,7 +3471,7 @@ public partial class MainWindow : Window
 
         _serviceActionBusy=true;
         _serviceObservation=null; // Never reuse state after an operation starts.
-        RefreshServiceActionReadiness();
+        RefreshManagementLifecycleControls();
         try
         {
             var profile=ReadRemoteProfile();
@@ -3448,7 +3523,7 @@ public partial class MainWindow : Window
         {
             ServerSudoPassword.Clear();
             _serviceActionBusy=false;
-            RefreshServiceActionReadiness();
+            RefreshManagementLifecycleControls();
         }
     }
 
@@ -3599,7 +3674,8 @@ public partial class MainWindow : Window
     // No action is started by merely opening the Players workspace.
     private bool BeginPlayerAction(bool requiresPlayer)
     {
-        if(_playerActionBusy || !PlayerTransportVerifiedForAction())
+        if(_playerActionBusy || !PlayerTransportVerifiedForAction()
+            || ManagementLifecycleBlocked || _serviceActionBusy)
         {
             RefreshPlayerFormReadiness();
             return false;
@@ -3614,14 +3690,14 @@ public partial class MainWindow : Window
             return false;
         }
         _playerActionBusy=true;
-        RefreshPlayerFormReadiness();
+        RefreshManagementLifecycleControls();
         return true;
     }
 
     private void FinishPlayerAction()
     {
         _playerActionBusy=false;
-        RefreshPlayerFormReadiness();
+        RefreshManagementLifecycleControls();
     }
 
     private async void CreateAccount(object sender,RoutedEventArgs e)
