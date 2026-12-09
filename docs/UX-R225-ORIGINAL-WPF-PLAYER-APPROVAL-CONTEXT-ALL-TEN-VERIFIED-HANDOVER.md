@@ -1,0 +1,36 @@
+# R225 — original WPF player approval and late response context, all ten FullHD verified
+
+9 December 2026. Source engineering only. No release, installation, deployment, live owner host contact or merge. Physical RP6 is not required for engineering. Public repository and CI artifacts are not privacy boundaries.
+
+## Baseline and publication preservation
+
+- [Immutable final R224 handover](https://github.com/WillDeVos/wow-retail-singleplayer/blob/02ec834dddbd9203b3a453d8a6ed611e3ca10236/docs/UX-R224-APPROVED-R223-NATIVE-RELEASE-PUBLISHED-MANAGEMENT-INTERLOCK-ALL-TEN-VERIFIED-HANDOVER.md), commit `02ec834dddbd9203b3a453d8a6ed611e3ca10236`, exact final 20/20 Actions independently verified, including native run 48294797642, job 148271256258, 49 successful steps and four exact-source artifacts (nine screenshots 16278074060, independent tenth 16277254638, historical selector 16277499476, internal candidate 16277284614). Draft #104 remains exact and unmerged.
+- Published R223 [v0.3.14-native-preview](https://github.com/WillDeVos/wow-retail-singleplayer/releases/tag/v0.3.14-native-preview) tag independently resolves to approved `89a32e2ee7875d3384e02bc831b29e9f42635d05`. Release ID 475086017 and previously independently verified exact public native asset SHA-256 `4de3702136c4816dd210f7082cfda9fdd254b75e8a50624694934d21d37619fb`, 146912784 bytes, from R224 read-only publication run 48292841577. No release/asset writes performed in R225; no new public byte download or feed verification claimed in this stage. Existing launcher built-in updater only; do not replace the released tag or manually install a CI artifact.
+
+## Exact engineering source
+
+[Source `b08f8cc174583bb9e51f5bf8921a1571a7305485`](https://github.com/WillDeVos/wow-retail-singleplayer/commit/b08f8cc174583bb9e51f5bf8921a1571a7305485), [draft PR #105](https://github.com/WillDeVos/wow-retail-singleplayer/pull/105), stacked on unchanged draft #104. Branch `engineering/r225-wpf-player-approval-context-20261209`. Eight changed files, 188 additions and 16 deletions. The first R225 candidate passed all gates; no reproduced failures or corrective product changes required in verification follow-up.
+
+## Substantive original WPF improvement
+
+MainWindow.PlayerUsability.cs introduces an in-memory revision token containing only player-form epoch, local/remote mode and remote verification epoch (no credential, hostname or path). Actual player text/password/transport field events increment the form epoch. Create and reset handlers capture it before their existing confirmation and recheck context and authoritative transport before their original single-flight BeginPlayerAction. Changed/reverted fields require another review; remote identity edits/reverification invalidate the old context. List/create/reset completion and failure handlers check ownership before applying a result; a late response from an old form displays a generic previous-request warning instead of applying stale result data or clearing the newly edited password. This does not cancel already issued operations, promise their outcome, or store secrets in the token. Users must verify the original target before retrying. Existing service/player lifecycle interlocks, SOAP validation, pinned SSH and provider approval remain.
+
+Hosted WPF fixture uses actual TextChanged, PasswordChanged and Checked/Unchecked pathways and positive current local/remote context; tests username edit/revert, replacement password retention on obsolete context, administrator edit/revert, transport edit/revert and remote host edit followed by restored synthetic proof. It exercises original context/approval/response helper decisions, not real modal interaction, a live delayed SOAP response or an actual remote account change. Existing controller navigation remains covered by prior gates. No separate new screenshot dedicated to changed context is claimed.
+
+## Exact engineering verification
+
+20/20 Actions successful: 19 protected PR runs and [native Windows .NET 10/WPF run 48348155030](https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/48348155030), job 148460920375. Independently fetched logs: 252 Python tests, DOCS_CONTRACT_PASS, 49 successful native steps.
+At EACH of 100%,125%,150% DPI: 13/13 R211 update/transfer flags, 14/14 R213 streaming/management/context flags including PlayerApprovalAndLateResponseBoundToContext, 10/10 R217 late recovery flags. Combined 111/111 reported assertions including historical flags, not 111 new tests. SyntheticOnly=true; live provider contact/owner update/physical RP6 false.
+Real original source-built v0.3.13→v0.3.14 disposable same-path upgrade passed: both real EXEs, exact candidate SHA, backup, relaunch, rollback, invalid digest/size bounds refusal, outside sandbox refusal, Apollo/Sunshine fixture bytes and paths preserved. ApplyCode=0, CorruptCode=6, InterruptedCode=7, EscapeCode=9. Actual historical compiled v0.3.3 release selector accepted exact internal candidate and refused missing/invalid digest and same version; old helper not executed.
+
+## Source-pinned artifacts
+
+- Nine original WPF 1920×1080 screenshots artifact 16306542359, archive SHA-256 `73173bb80d93a3f1edc387a4bfaee927039f5bb8bd5654407929188668adffb2`; independent tenth orphan screenshot artifact 16305392990, archive SHA-256 `e42d271420d2a728a7818e0f7422357a6032e8daa78a65f9bb9199879242120c`, PNG SHA-256 `497a999a3b04b9803c64361edee60cd0550104650dad2e8bbb9940f32857f364`. Hosted gate log confirms exact SourceCommit, ScreenshotsAccepted=9+1, original WPF and independent tenth. Artifact metadata exact engineering head. No manual visual inspection of ZIPs; archive digests provider-reported.
+- Actual historical selector receipt artifact 16306966622, archive SHA-256 `ee2aa4186af05a5e7b4d87bc8635bf9996bbe201ce9bb5990b01b0b4bbe6ee57`.
+- INTERNAL, UNPUBLISHED R225 same-version regression candidate artifact 16306667070, archive SHA-256 `0356e1e1e6640377b7c5ea1e1c15bc15327bf8a6352732889a51209aa61b15b3`, EXE SHA-256 `6314ca0791738f0777dbef57afc4aaa4e1dc5269cef1a725c10c8ee22e64940b`, 146920976 bytes. Published=false, Installed=false. Not the published R223 asset; do not publish or install. Future release must increment version and receive separate owner approval.
+
+## Preservation / next
+
+No owner host contact, changes to LENOVO installed launcher, live Apollo/Sunshine entries/services, C:/F retail clients or DELL. No new release or merge. Physical RP6, owner upgrade, live service/player/SSH/SOAP transactions and retail gameplay remain untested. Original-client compatibility deferred to TrinityCore. R225 context is per-window in-process ownership, not a cross-process mutex or automatic cancellation/rollback of a server request.
+
+R226: verify final documentation-only commit CI separately; prioritize actual server service approval identity and late response epoch checks (current service handler checks current verified identity/service/platform/scope but not captured verification epoch), practical controller/Apollo and server/player usability. Continue without RP6, incorporate actual owner test findings when available. No release, installation, deployment, live owner host contact or merge without separate permission. Built-in updater only, version must increase for future release.
