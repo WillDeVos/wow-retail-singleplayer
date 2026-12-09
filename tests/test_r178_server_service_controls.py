@@ -72,12 +72,16 @@ class R178OriginalServiceControls(unittest.TestCase):
         self.assertIn("_serviceObservation=null;",body)
         self.assertLess(body.index("MessageBoxButton.YesNo"),body.index(
             "_remote.ManageSystemServiceAsync("))
-        self.assertIn("ServerServiceActionPolicy.ReadServiceState(",body)
+        self.assertIn("AcceptServiceStatus(request,name,platform,systemScope,result)",body)
+        accept=MAIN.split("private void AcceptServiceStatus(",1)[1].split("private void ClearServicePasswordIfOwned(",1)[0]
+        self.assertLess(accept.index("if(!OwnsServiceResponse(request))return;"),accept.index("ServerServiceActionPolicy.ReadServiceState("))
         self.assertIn("SshFailureSummary.Describe(ex)",body)
         self.assertNotIn("Fail(\"Remote service action refused\",ex)",body)
         self.assertNotIn("ex.Message",body)
         self.assertIn("NOT verified",body)
-        self.assertIn("ServerSudoPassword.Clear();",body)
+        self.assertIn("ClearServicePasswordIfOwned(request);",body)
+        clear=MAIN.split("private void ClearServicePasswordIfOwned(",1)[1].split("internal bool VerifySyntheticServiceContextOwnershipForQa(",1)[0]
+        self.assertIn("if(ServiceRequestContextCurrent(request))ServerSudoPassword.Clear();",clear)
         self.assertIn("RefreshServiceActionReadiness();",body)
 
     def test_status_not_conflated_with_installation_or_game_client(self):

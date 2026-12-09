@@ -33,6 +33,9 @@ public partial class MainWindow : Window
     private bool _stagedVerifiedThisSession;
     private bool _stagePackageBusy;
     private ServiceObservation? _serviceObservation;
+    private long _serviceSelectionEpoch;
+    private long _servicePasswordEpoch;
+    private long _serviceObservationServerEpoch;
     private bool _serviceActionBusy;
     private ClientCopyReceipt? _selectedCopy;
     private bool _serverSessionVerified;
@@ -2385,6 +2388,7 @@ public partial class MainWindow : Window
         _serviceObservation=state is "running" or "stopped"
             ?new ServiceObservation(SelectedService(),Platform(ServerPlatform),
                 UseSystemSudo.IsChecked==true,state,DateTimeOffset.UtcNow):null;
+        _serviceObservationServerEpoch=_serverVerificationEpoch;
         RefreshServiceActionReadiness();
     }
 
@@ -3156,6 +3160,10 @@ public partial class MainWindow : Window
         // First-use key installation may take longer than controller edits.
         // Never bind its eventual success to a different SSH identity.
         var attempt=++_serverVerificationEpoch;
+        _serverSessionVerified=false; // Previous proof cannot authorize requests during re-verification.
+        InvalidateServiceObservation();
+        RefreshPlayerFormReadiness();
+        RefreshStagePackageReadiness();
         try
         {
             var target=ReadRemoteProfile(requireKey:false);
@@ -3264,6 +3272,10 @@ public partial class MainWindow : Window
         // Only the newest check of the unchanged local identity can establish
         // SSH session readiness. No response contents are stored in the epoch.
         var attempt=++_serverVerificationEpoch;
+        _serverSessionVerified=false; // Previous proof cannot authorize requests during re-verification.
+        InvalidateServiceObservation();
+        RefreshPlayerFormReadiness();
+        RefreshStagePackageReadiness();
         try
         {
             var profile=ReadRemoteProfile();
@@ -3371,6 +3383,7 @@ public partial class MainWindow : Window
 
     private void InvalidateServiceObservation()
     {
+        ++_serviceSelectionEpoch;
         _serviceObservation=null;
         RefreshServiceActionReadiness();
     }
@@ -3381,6 +3394,104 @@ public partial class MainWindow : Window
     private void ServiceScopeChanged(object sender,RoutedEventArgs e)
         => InvalidateServiceObservation();
 
+    private void ServicePasswordChanged(object sender,RoutedEventArgs e)
+        => ++_servicePasswordEpoch;
+
+    // Revision-only ownership: no identity strings or credentials retained.
+    private readonly record struct ServiceRequestContext(long ServerEpoch,
+        long SelectionEpoch,long PasswordEpoch);
+
+    private ServiceRequestContext CaptureServiceRequestContext() =>
+        new(_serverVerificationEpoch,_serviceSelectionEpoch,_servicePasswordEpoch);
+
+    private bool ServiceRequestContextCurrent(ServiceRequestContext request) =>
+        request==CaptureServiceRequestContext() && CurrentServerMatchesVerifiedSession();
+
+    private bool OwnsServiceResponse(ServiceRequestContext request)
+    {
+        if(ServiceRequestContextCurrent(request))return true;
+        WizardFeedback.Text="A previous service request finished after the server or service fields changed. Its response was discarded. Verify the original target before retrying.";
+        return false;
+    }
+
+    private void AcceptServiceStatus(ServiceRequestContext request,string name,
+        string platform,bool systemScope,string result)
+    {
+        if(!OwnsServiceResponse(request))return;
+        var state=ServerServiceActionPolicy.ReadServiceState(result,platform);
+        if(state is null)
+        {
+            _serviceObservation=null;
+            WizardFeedback.Text="The service returned an unrecognized or missing installed-service state. No change controls are available.";
+        }
+        else
+        {
+            _serviceObservation=new ServiceObservation(name,platform,systemScope,state,
+                DateTimeOffset.UtcNow);
+            _serviceObservationServerEpoch=request.ServerEpoch;
+            WizardFeedback.Text=name+" reported "+state+
+                ". You can review the enabled next action above.";
+        }
+        RefreshServiceActionReadiness();
+    }
+
+    // Only the request that still owns the original password field may clear it.
+    private void ClearServicePasswordIfOwned(ServiceRequestContext request)
+    {
+        if(ServiceRequestContextCurrent(request))ServerSudoPassword.Clear();
+    }
+
+    internal bool VerifySyntheticServiceContextOwnershipForQa()
+    {
+        if(Environment.GetEnvironmentVariable("GITHUB_ACTIONS")!="true"
+            ||Environment.GetEnvironmentVariable("RUNNER_TEMP") is null)
+            throw new InvalidOperationException("R226 hosted WPF only.");
+        var log=WizardFeedback.Text;
+        SetSyntheticServerStageForQa(true,true);
+        ServerService.SelectedIndex=0;
+        UseSystemSudo.IsChecked=false;
+        InvalidateServiceObservation();
+        var original=CaptureServiceRequestContext();
+        const string running="LoadState=loaded\nActiveState=active";
+        AcceptServiceStatus(original,"worldserver","Linux",false,running);
+        var passed=ServiceRequestContextCurrent(original)&&ServiceRestartButton.IsEnabled;
+        ServerService.SelectedIndex=1;
+        ServerService.SelectedIndex=0;
+        AcceptServiceStatus(original,"worldserver","Linux",false,running);
+        passed=passed&&!ServiceRequestContextCurrent(original)
+            &&!ServiceRestartButton.IsEnabled&&ServiceStatusButton.IsEnabled;
+        var scope=CaptureServiceRequestContext();
+        UseSystemSudo.IsChecked=true;
+        UseSystemSudo.IsChecked=false;
+        passed=passed&&!ServiceRequestContextCurrent(scope);
+        var host=CaptureServiceRequestContext();
+        ServerHost.Text="different.example.invalid";
+        SetSyntheticServerStageForQa(true,true);
+        AcceptServiceStatus(host,"worldserver","Linux",false,running);
+        passed=passed&&!ServiceRequestContextCurrent(host)&&!ServiceRestartButton.IsEnabled;
+        var current=CaptureServiceRequestContext();
+        AcceptServiceStatus(current,"worldserver","Linux",false,running);
+        passed=passed&&ServiceRestartButton.IsEnabled;
+        // A new proof, even for the same endpoint, needs fresh status.
+        ++_serverVerificationEpoch;
+        RefreshServiceActionReadiness();
+        passed=passed&&!ServiceRequestContextCurrent(current)&&!ServiceRestartButton.IsEnabled
+            &&ServiceStatusButton.IsEnabled;
+        var renewed=CaptureServiceRequestContext();
+        AcceptServiceStatus(renewed,"worldserver","Linux",false,running);
+        passed=passed&&ServiceRestartButton.IsEnabled;
+        ServerSudoPassword.Password="SyntheticOld123";
+        var password=CaptureServiceRequestContext();
+        ServerSudoPassword.Password="SyntheticNew123";
+        ClearServicePasswordIfOwned(password);
+        passed=passed&&!OwnsServiceResponse(password)
+            &&ServerSudoPassword.Password=="SyntheticNew123";
+        ClearServicePasswordIfOwned(CaptureServiceRequestContext());
+        passed=passed&&ServerSudoPassword.Password.Length==0;
+        WizardFeedback.Text=log;
+        return passed;
+    }
+
     private ServiceActionReadiness CurrentServiceActionReadiness() =>
         ManagementLifecycleBlocked||_playerActionBusy
             ?new(false,false,false,false,"Server request paused",
@@ -3388,7 +3499,8 @@ public partial class MainWindow : Window
             :ServerServiceActionPolicy.Review(_serverSessionVerified,
             CurrentServerMatchesVerifiedSession(),_serviceActionBusy,
             SelectedService(),Platform(ServerPlatform),UseSystemSudo.IsChecked==true,
-            _serviceObservation);
+            _serviceObservationServerEpoch==_serverVerificationEpoch
+                ?_serviceObservation:null);
 
     private void RefreshServiceActionReadiness()
     {
@@ -3439,6 +3551,7 @@ public partial class MainWindow : Window
         var name=SelectedService();
         var platform=Platform(ServerPlatform);
         var systemScope=UseSystemSudo.IsChecked==true;
+        var request=CaptureServiceRequestContext();
         if(action!="status" && ConfirmApproval(
             "Request "+action.ToUpperInvariant()+" for "+name+
             " on the currently verified "+platform+" SSH server?\n"+
@@ -3459,7 +3572,7 @@ public partial class MainWindow : Window
             "restart"=>review.CanRestart,
             _=>false
         };
-        if(!permitted || SelectedService()!=name
+        if(!permitted || !ServiceRequestContextCurrent(request) || SelectedService()!=name
             || Platform(ServerPlatform)!=platform
             || (UseSystemSudo.IsChecked==true)!=systemScope)
         {
@@ -3481,31 +3594,9 @@ public partial class MainWindow : Window
                 :(action=="status"
                     ?await _remote.StatusAsync(profile,name,CancellationToken.None)
                     :await _remote.ManageAsync(profile,name,action,CancellationToken.None));
-            if(!CurrentServerMatchesVerifiedSession()
-                || SelectedService()!=name
-                || Platform(ServerPlatform)!=platform
-                || (UseSystemSudo.IsChecked==true)!=systemScope)
-            {
-                WizardFeedback.Text="The server selection changed during the request. "+
-                    "Its response was discarded. Recheck Status.";
-                return;
-            }
+            if(!OwnsServiceResponse(request))return;
             if(action=="status")
-            {
-                var state=ServerServiceActionPolicy.ReadServiceState(result,platform);
-                if(state is null)
-                {
-                    WizardFeedback.Text="The service returned an unrecognized or missing "+
-                        "installed-service state. No change controls are available.";
-                }
-                else
-                {
-                    _serviceObservation=new ServiceObservation(name,platform,systemScope,state,
-                        DateTimeOffset.UtcNow);
-                    WizardFeedback.Text=name+" reported "+state+
-                        ". You can review the enabled next action above.";
-                }
-            }
+                AcceptServiceStatus(request,name,platform,systemScope,result);
             else
             {
                 WizardFeedback.Text=name+" "+action+" request returned. "+
@@ -3514,14 +3605,17 @@ public partial class MainWindow : Window
         }
         catch(Exception ex)
         {
-            _serviceObservation=null;
-            var failure=SshFailureSummary.Describe(ex);
-            WizardFeedback.Text="Service request refused ("+failure.Code+"). "+
-                failure.Guidance+" No resulting service state is assumed.";
+            if(OwnsServiceResponse(request))
+            {
+                _serviceObservation=null;
+                var failure=SshFailureSummary.Describe(ex);
+                WizardFeedback.Text="Service request refused ("+failure.Code+"). "+
+                    failure.Guidance+" No resulting service state is assumed.";
+            }
         }
         finally
         {
-            ServerSudoPassword.Clear();
+            ClearServicePasswordIfOwned(request);
             _serviceActionBusy=false;
             RefreshManagementLifecycleControls();
         }
