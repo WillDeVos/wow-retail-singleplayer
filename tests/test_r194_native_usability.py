@@ -57,7 +57,7 @@ class R194NativeUsability(unittest.TestCase):
     def test_all_async_soap_actions_are_single_flight_and_approval_preserved(self):
         src=read("native-launcher/MainWindow.xaml.cs")
         self.assertIn("private bool BeginPlayerAction(bool requiresPlayer)",src)
-        self.assertIn("if(_playerActionBusy || !PlayerTransportVerifiedForAction())",src)
+        self.assertIn("if(_playerActionBusy || !PlayerTransportVerifiedForAction()\n            || ManagementLifecycleBlocked || _serviceActionBusy)",src)
         self.assertIn("private void FinishPlayerAction()",src)
         self.assertIn("if(!BeginPlayerAction(requiresPlayer:true))return;",src)
         self.assertIn("if(!BeginPlayerAction(requiresPlayer:false))return;",src)

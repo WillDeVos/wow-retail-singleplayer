@@ -1923,6 +1923,10 @@
     "physical_rp6_verified": false,
     "owner_install_modified": false,
     "live_owner_host_contact": false,
-    "draft_unmerged": true
+    "draft_unmerged": true,
+    "initial_engineering_sha": "1e644b269a769af58c06373b0d097803c7241069",
+    "initial_native_run": 48293578016,
+    "initial_historical_source_assertion_failure": "test_r194_native_usability.test_all_async_soap_actions_are_single_flight_and_approval_preserved",
+    "historical_player_assertion_strengthened": true
   }
 }
