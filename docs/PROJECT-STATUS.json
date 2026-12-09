@@ -1871,6 +1871,9 @@
     "owner_install_modified": false,
     "live_provider_contact": false,
     "published_release": false,
-    "draft_unmerged": true
+    "draft_unmerged": true,
+    "initial_engineering_sha": "104d0ccedbc9659a9801a680768182ce430f58dd",
+    "initial_native_legacy_harness_failure": "NETSDK1151",
+    "legacy_harness_self_contained_runtime_alignment_source": true
   }
 }

@@ -855,7 +855,7 @@ jobs:
           $legacy=(git -C r223-legacy-source rev-parse HEAD).Trim()
           if ($legacy -ne '6b44fa35c7c07570c1f3f6f7de143b90ff1b5877') { throw 'R223_LEGACY_SOURCE_MISMATCH' }
           $receipt=Join-Path $env:RUNNER_TEMP 'r223-legacy-update-contract.json'
-          dotnet run --project tools/r223-legacy-update-contract/R223LegacyUpdateContract.csproj --configuration Release --no-launch-profile -p:PublishSingleFile=false -p:SelfContained=false -p:RuntimeIdentifier=win-x64 -- (Resolve-Path 'r209-release-candidate').Path $env:GITHUB_SHA $legacy $receipt
+          dotnet run --project tools/r223-legacy-update-contract/R223LegacyUpdateContract.csproj --configuration Release --no-launch-profile -p:PublishSingleFile=false -p:SelfContained=true -p:RuntimeIdentifier=win-x64 -- (Resolve-Path 'r209-release-candidate').Path $env:GITHUB_SHA $legacy $receipt
           if ($LASTEXITCODE -ne 0 -or !(Test-Path $receipt)) { throw 'R223_LEGACY_SELECTION_CONTRACT_FAILED' }
           $report=Get-Content $receipt -Raw|ConvertFrom-Json
           Write-Output (Get-Content $receipt -Raw)

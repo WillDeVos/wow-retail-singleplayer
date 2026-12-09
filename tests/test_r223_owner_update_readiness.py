@@ -19,6 +19,8 @@ class R223OwnerUpdateReadiness(unittest.TestCase):
         proj=src("tools/r223-legacy-update-contract/R223LegacyUpdateContract.csproj")
         self.assertIn("ref: 6b44fa35c7c07570c1f3f6f7de143b90ff1b5877",w)
         self.assertIn("r223-legacy-source/native-launcher/WoWRetailLauncher.csproj",proj)
+        self.assertIn("<SelfContained>true</SelfContained>",proj)
+        self.assertIn("SelfContained=true;PublishSingleFile=false;RuntimeIdentifier=win-x64",proj)
         self.assertIn("ReleaseClient.FindLatestNativeUpdate(",p)
         self.assertIn("SHA256.HashData(file)",p)
         self.assertIn("LegacyUpdaterExecuted=false",p)
