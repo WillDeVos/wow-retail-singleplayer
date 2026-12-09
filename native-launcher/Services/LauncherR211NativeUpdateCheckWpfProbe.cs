@@ -13,7 +13,9 @@ public static class LauncherR211NativeUpdateCheckWpfProbe
         bool CheckInitiallyVisible,bool CheckWhenUpToDate,
         bool InstallOnlyWhenChecksumBacked,bool InvalidDigestRefusesInstall,
         bool FailedFeedRetainsCheck,bool HonestOfflineGuidance,
-        bool TouchHeightAndControllerFocusable,bool NoServerOrPlayerAction);
+        bool TouchHeightAndControllerFocusable,bool NoServerOrPlayerAction,
+        bool ComponentTransfersBlockBothUpdateControls,
+        bool NativeUpdatePhasesAndTransferControlsRestore);
     public sealed record Report(bool Passed,bool SyntheticOnly,
         bool NetworkContacted,bool OwnerLauncherUpdated,
         bool PhysicalRp6Accepted,IReadOnlyList<Scenario> Scenarios);
@@ -96,10 +98,42 @@ public static class LauncherR211NativeUpdateCheckWpfProbe
                 owner.SetControllerFocusForQa(owner.SelfUpdateButton);
                 Idle();
                 touch=touch&&owner.SelfUpdateButton.Focusable;
+                owner.SetSyntheticReleaseForQa(true);
+                Idle();
+                var ready=owner.DownloadVerifiedAssetButton.IsEnabled;
+                owner.SetSyntheticTransferStateForQa(true,false,false);
+                var transfer=ready&&!owner.DownloadVerifiedAssetButton.IsEnabled
+                    &&!owner.SelfUpdateButton.IsEnabled&&!owner.OverviewInstallUpdateButton.IsEnabled
+                    &&Label(owner.SelfUpdateButton,"Finish component transfer first")
+                    &&!owner.StagePackageButton.IsEnabled;
+                owner.SetSyntheticTransferStateForQa(false,true,false);
+                transfer=transfer&&!owner.DownloadVerifiedAssetButton.IsEnabled
+                    &&!owner.SelfUpdateButton.IsEnabled&&!owner.OverviewInstallUpdateButton.IsEnabled;
+                owner.SetSyntheticTransferStateForQa(false,false,false);
+                transfer=transfer&&owner.DownloadVerifiedAssetButton.IsEnabled
+                    &&owner.SelfUpdateButton.IsEnabled&&owner.OverviewInstallUpdateButton.IsEnabled;
+                var phases=true;
+                foreach(var phase in new[]{"Checking launcher update…",
+                    "Waiting for update approval…","Downloading and verifying…",
+                    "Verified — restarting launcher…"})
+                {
+                    owner.SetSyntheticTransferStateForQa(false,false,true,phase);
+                    Idle();
+                    phases=phases&&Label(owner.SelfUpdateButton,phase)
+                        &&Label(owner.OverviewInstallUpdateButton,phase)
+                        &&!owner.DownloadVerifiedAssetButton.IsEnabled
+                        &&!owner.StagePackageButton.IsEnabled
+                        &&!owner.SelfUpdateButton.IsEnabled
+                        &&!owner.OverviewInstallUpdateButton.IsEnabled;
+                }
+                owner.SetSyntheticTransferStateForQa(false,false,false);
+                phases=phases&&owner.DownloadVerifiedAssetButton.IsEnabled
+                    &&Shown(owner.SelfUpdateButton)&&Shown(owner.OverviewInstallUpdateButton)
+                    &&Label(owner.SelfUpdateButton,"Check for launcher updates");
                 var noActions=beforeServer==owner.ServerLog.Text
                     &&beforePlayers==owner.AccountsLog.Text;
                 scenarios.Add(new(dpi,initial,noUpdate,install,refused,
-                    offline,honest,touch,noActions));
+                    offline,honest,touch,noActions,transfer,phases));
             }
             finally{owner.Close();}
         }
@@ -108,6 +142,8 @@ public static class LauncherR211NativeUpdateCheckWpfProbe
             &&s.InstallOnlyWhenChecksumBacked&&s.InvalidDigestRefusesInstall
             &&s.FailedFeedRetainsCheck&&s.HonestOfflineGuidance
             &&s.TouchHeightAndControllerFocusable
-            &&s.NoServerOrPlayerAction),true,false,false,false,scenarios);
+            &&s.NoServerOrPlayerAction
+            &&s.ComponentTransfersBlockBothUpdateControls
+            &&s.NativeUpdatePhasesAndTransferControlsRestore),true,false,false,false,scenarios);
     }
 }
