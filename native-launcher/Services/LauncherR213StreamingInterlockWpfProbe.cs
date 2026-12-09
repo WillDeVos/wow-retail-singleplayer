@@ -17,7 +17,9 @@ public static class LauncherR213StreamingInterlockWpfProbe
         bool ReadyServiceOnlyEnablesApprovedRestart,
         bool ReleaseNewestResponseWins,
         bool TouchTargetsAndControllerFocus,
-        bool NoServerOrPlayerAction);
+        bool NoServerOrPlayerAction,
+        bool StreamingActionsBlockBothUpdateButtons,
+        bool UpdateBlocksBothProvidersAndRestores);
     public sealed record Report(bool Passed,bool SyntheticOnly,
         bool ProviderConfigurationModified,bool LiveProviderContacted,
         bool OwnerLauncherUpdated,bool PhysicalRp6Accepted,
@@ -110,10 +112,46 @@ public static class LauncherR213StreamingInterlockWpfProbe
                 Idle();
                 var order=win.VerifySyntheticReleaseOrderForQa();
                 Idle();
+                // Original Overview and Downloads buttons must share the
+                // same interlock, even when the owner changes workspace.
+                win.SetSyntheticStreamingRegistrationBusyForQa(true);
+                var streamBlocks=!win.SelfUpdateButton.IsEnabled
+                    &&!win.OverviewInstallUpdateButton.IsEnabled
+                    &&win.SelfUpdateButton.Content?.ToString()=="Finish streaming host action first";
+                win.SetSyntheticStreamingRegistrationBusyForQa(false);
+                win.SetSyntheticStreamingRestartBusyForQa(true);
+                streamBlocks=streamBlocks&&!win.SelfUpdateButton.IsEnabled
+                    &&!win.OverviewInstallUpdateButton.IsEnabled;
+                win.SetSyntheticStreamingRestartBusyForQa(false);
+                streamBlocks=streamBlocks&&win.SelfUpdateButton.IsEnabled
+                    &&win.OverviewInstallUpdateButton.IsEnabled;
+                win.MainTabs.SelectedItem=win.SettingsTab;
+                win.SetSyntheticLauncherUpdateBusyForQa(true);
+                var updateBlocks=true;
+                foreach(var provider in new[]{"Apollo","Sunshine"})
+                {
+                    win.PresentSyntheticStreamingReviewForQa(
+                        new(provider,"Missing",0,false,"Synthetic read-only state."));
+                    win.ApplySyntheticStreamingActionStateForQa(true);
+                    Idle();
+                    updateBlocks=updateBlocks&&!win.RegisterStreamingButton.IsEnabled
+                        &&!win.RestartStreamingHostButton.IsEnabled
+                        &&win.StreamingDiscoveryStatus.Text.Contains("Finish the built-in launcher update")
+                        &&win.StreamingRestartStatus.Text.Contains("Finish the built-in launcher update");
+                }
+                win.SetSyntheticLauncherUpdateBusyForQa(false);
+                win.PresentSyntheticStreamingReviewForQa(Snapshot("Missing"));
+                win.ApplySyntheticStreamingActionStateForQa(true);
+                Idle();
+                updateBlocks=updateBlocks&&win.RegisterStreamingButton.IsEnabled
+                    &&win.RestartStreamingHostButton.IsEnabled
+                    &&win.SelfUpdateButton.IsEnabled&&win.OverviewInstallUpdateButton.IsEnabled
+                    &&!win.StreamingDiscoveryStatus.Text.Contains("Finish the built-in launcher update")
+                    &&!win.StreamingRestartStatus.Text.Contains("Finish the built-in launcher update");
                 var noActions=beforeServer==win.ServerLog.Text
                     &&beforePlayer==win.AccountsLog.Text;
                 cases.Add(new(dpi,missing,blocked,custom,uac,restart,ready,
-                    order,touch,noActions));
+                    order,touch,noActions,streamBlocks,updateBlocks));
             }
             finally{win.Close();}
         }
@@ -126,7 +164,9 @@ public static class LauncherR213StreamingInterlockWpfProbe
             &&x.ReadyServiceOnlyEnablesApprovedRestart
             &&x.ReleaseNewestResponseWins
             &&x.TouchTargetsAndControllerFocus
-            &&x.NoServerOrPlayerAction),
+            &&x.NoServerOrPlayerAction
+            &&x.StreamingActionsBlockBothUpdateButtons
+            &&x.UpdateBlocksBothProvidersAndRestores),
             true,false,false,false,false,cases);
     }
 }
