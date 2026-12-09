@@ -1,3 +1,5 @@
 # R224 release-only authorization scope
 
 9 December 2026: owner explicitly approved the native launcher release. This one-shot branch publishes ONLY the exact final R223 source `89a32e2ee7875d3384e02bc831b29e9f42635d05`, already 20/20 verified, via standard updater tag v0.3.14-native-preview. Native run 48254016305, artifact 16260540930, EXE SHA-256 4de3702136c4816dd210f7082cfda9fdd254b75e8a50624694934d21d37619fb, 146912784 bytes. No merge, installation, owner host contact or new release of any other version. No existing release/tag is replaced. If preflight fails, stop; if draft upload fails, leave draft unpublished. If publication succeeds but public verification fails, report that distinction. Repository public; no secrets or owner data. R224 engineering remains separate.
+
+Initial publication run 48292339881 passed source CI, tag absence and both archive/EXE digests, created an unpublished draft, then returned HTTP 404 on tag-based draft lookup. Resume only the single exact prior draft by its authenticated release ID, verify existing assets and upload only missing assets, no clobber or second draft. All original gates retained.

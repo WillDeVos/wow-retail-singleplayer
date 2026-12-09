@@ -39,26 +39,32 @@ jobs:
           gh api "repos/$GH_REPO/actions/artifacts/$ARTIFACT" > artifact.json
           jq -e --arg sha "$SOURCE" --arg digest "sha256:$ARCHIVE_SHA" --argjson run "$RUN" '.expired==false and .digest==$digest and .workflow_run.head_sha==$sha and .workflow_run.id==$run' artifact.json >/dev/null
           gh api "repos/$GH_REPO" --jq '.visibility' | grep -Fx public
-      - name: Refuse existing release or tag and any newer native release
+      - name: Reconcile only the prior authorized unpublished draft and refuse existing tag or newer release
         shell: bash
         run: |
           set -euo pipefail
           gh api --paginate "repos/$GH_REPO/releases?per_page=100" --slurp > releases.json
           python - <<'PY'
           import json,os,re
-          tag=os.environ['TAG']
+          tag=os.environ['TAG']; source=os.environ['SOURCE']
+          title='Native Windows launcher 0.3.14 preview'
+          notes=f"Standard native Windows x64 WPF launcher. Source: {source}. Use the existing custom launcher's built-in updater only. Original retail client compatibility remains TrinityCore-owned. Physical RP6 and live owner systems have not been tested or modified."
           def version(t):
               m=re.fullmatch(r'v(\d{1,3})\.(\d{1,3})\.(\d{1,3})-native-preview',t)
               return tuple(map(int,m.groups())) if m else None
+          matches=[]
           for page in json.load(open('releases.json')):
               for r in page:
-                  if r['tag_name']==tag or (version(r['tag_name']) and version(r['tag_name'])>=version(tag)):
-                      raise SystemExit('Existing equal/newer native release: refuse replacement')
+                  if r['tag_name']==tag:
+                      if not r['draft'] or not r['prerelease'] or r['target_commitish']!=source or r['name']!=title or (r['body'] or '').strip()!=notes: raise SystemExit('Existing release is not the exact authorized draft')
+                      matches.append(r)
+                  elif version(r['tag_name']) and version(r['tag_name'])>=version(tag):
+                      raise SystemExit('Newer native release: refuse')
+          if len(matches)!=1: raise SystemExit('Expected exactly one prior authorized draft; do not create another')
+          with open('existing-draft-id','w') as f:f.write(str(matches[0]['id']))
+          print('Reconciled exact unpublished draft ID',matches[0]['id'])
           PY
-          # A non-404 error (including permissions/rate-limit) is not absence.
           code=$(curl -sS -o tag-check.json -w '%{http_code}' -H "Authorization: Bearer $GH_TOKEN" -H 'Accept: application/vnd.github+json' "https://api.github.com/repos/$GH_REPO/git/ref/tags/$TAG")
-          test "$code" = 404
-          code=$(curl -sS -o release-check.json -w '%{http_code}' -H "Authorization: Bearer $GH_TOKEN" -H 'Accept: application/vnd.github+json' "https://api.github.com/repos/$GH_REPO/releases/tags/$TAG")
           test "$code" = 404
       - name: Download exact prior candidate archive and verify SHA256 and contents
         shell: bash
@@ -86,14 +92,25 @@ jobs:
               if h.hexdigest()!=sha: raise SystemExit('Candidate EXE digest refused')
               pathlib.Path('SHA256SUMS').write_text(sha+'  '+name+'\n',encoding='ascii')
           PY
-      - name: Create new draft, upload only approved native EXE and checksum, verify GitHub asset metadata
+      - name: Verify existing draft by ID and upload only missing exact assets
         shell: bash
         run: |
           set -euo pipefail
-          gh release create "$TAG" --repo "$GH_REPO" --target "$SOURCE" --draft --prerelease --title "Native Windows launcher 0.3.14 preview" --notes "Standard native Windows x64 WPF launcher. Source: $SOURCE. Use the existing custom launcher's built-in updater only. Original retail client compatibility remains TrinityCore-owned. Physical RP6 and live owner systems have not been tested or modified."
-          gh release upload "$TAG" "$ASSET" SHA256SUMS --repo "$GH_REPO"
-          gh api "repos/$GH_REPO/releases/tags/$TAG" > draft.json
-          jq -e --arg tag "$TAG" --arg source "$SOURCE" --arg name "$ASSET" --arg hash "sha256:$EXE_SHA" --argjson bytes "$EXE_BYTES" '.draft==true and .prerelease==true and .tag_name==$tag and .target_commitish==$source and (.assets|length)==2 and any(.assets[]; .name==$name and .digest==$hash and .size==$bytes and .state=="uploaded") and any(.assets[]; .name=="SHA256SUMS" and .state=="uploaded")' draft.json >/dev/null
+          id=$(cat existing-draft-id)
+          gh api "repos/$GH_REPO/releases/$id" > draft.json
+          jq -e --arg tag "$TAG" --arg source "$SOURCE" '.draft==true and .prerelease==true and .tag_name==$tag and .target_commitish==$source' draft.json >/dev/null
+          checksum_sha=$(sha256sum SHA256SUMS | cut -d' ' -f1)
+          checksum_bytes=$(stat -c '%s' SHA256SUMS)
+          # Reject unknown, incomplete or mismatched assets. Never clobber.
+          jq -e --arg name "$ASSET" --arg hash "sha256:$EXE_SHA" --argjson bytes "$EXE_BYTES" --arg cs "sha256:$checksum_sha" --argjson cb "$checksum_bytes" '(.assets|length)<=2 and ([.assets[].name]|unique|length)==(.assets|length) and all(.assets[]; .state=="uploaded" and ((.name==$name and .digest==$hash and .size==$bytes) or (.name=="SHA256SUMS" and .digest==$cs and .size==$cb)))' draft.json >/dev/null
+          for name in "$ASSET" SHA256SUMS; do
+            if ! jq -e --arg name "$name" 'any(.assets[]; .name==$name)' draft.json >/dev/null; then
+              curl -fsS -X POST -H "Authorization: Bearer $GH_TOKEN" -H 'Content-Type: application/octet-stream' --data-binary "@$name" "https://uploads.github.com/repos/$GH_REPO/releases/$id/assets?name=$name" > upload.json
+              jq -e --arg name "$name" '.name==$name and .state=="uploaded"' upload.json >/dev/null
+            fi
+          done
+          gh api "repos/$GH_REPO/releases/$id" > draft.json
+          jq -e --arg tag "$TAG" --arg source "$SOURCE" --arg name "$ASSET" --arg hash "sha256:$EXE_SHA" --argjson bytes "$EXE_BYTES" --arg cs "sha256:$checksum_sha" --argjson cb "$checksum_bytes" '.draft==true and .prerelease==true and .tag_name==$tag and .target_commitish==$source and (.assets|length)==2 and any(.assets[]; .name==$name and .digest==$hash and .size==$bytes and .state=="uploaded") and any(.assets[]; .name=="SHA256SUMS" and .digest==$cs and .size==$cb and .state=="uploaded")' draft.json >/dev/null
       - name: Publish only this verified draft and verify anonymous updater feed
         shell: bash
         run: |
