@@ -53,6 +53,9 @@ public partial class MainWindow : Window
     private bool _fingerprintPanelOpen;
     private bool _hostKeyChanged;
     private bool _launcherUpdateBusy;
+    private string _nativeUpdatePhase="Checking launcher update…";
+    private bool _componentDownloadBusy;
+    private bool ComponentTransferBusy=>_componentDownloadBusy||_stagePackageBusy;
     // The latest explicit/startup feed request alone may update live UI.
     // A delayed startup response cannot overwrite a newer owner check.
     private long _releaseCheckEpoch;
@@ -1549,7 +1552,11 @@ public partial class MainWindow : Window
         if(OverviewInstallUpdateButton is null||SelfUpdateButton is null)return;
         var canCheck=LauncherRuntimeChannel.AllowInPlaceUpdate;
         var recovery=NativeUpdateRecovery.ReviewBeforeNewUpdate(NativeUpdateInstalledExe);
-        var title=StreamingMutationBusy
+        var title=_launcherUpdateBusy
+            ? _nativeUpdatePhase
+            : ComponentTransferBusy
+                ? "Finish component transfer first"
+                : StreamingMutationBusy
             ? "Finish streaming host action first"
             : !recovery.CanBegin
             ? "Review launcher update recovery"
@@ -1560,8 +1567,36 @@ public partial class MainWindow : Window
         SelfUpdateButton.Content=title;
         OverviewInstallUpdateButton.Visibility=canCheck?Visibility.Visible:Visibility.Collapsed;
         SelfUpdateButton.Visibility=canCheck?Visibility.Visible:Visibility.Collapsed;
-        OverviewInstallUpdateButton.IsEnabled=canCheck&&!_launcherUpdateBusy&&!StreamingMutationBusy;
-        SelfUpdateButton.IsEnabled=canCheck&&!_launcherUpdateBusy&&!StreamingMutationBusy;
+        OverviewInstallUpdateButton.IsEnabled=canCheck&&!_launcherUpdateBusy&&!StreamingMutationBusy&&!ComponentTransferBusy;
+        SelfUpdateButton.IsEnabled=canCheck&&!_launcherUpdateBusy&&!StreamingMutationBusy&&!ComponentTransferBusy;
+    }
+
+    private void SetNativeUpdatePhase(string phase)
+    {
+        _nativeUpdatePhase=phase;
+        RefreshNativeUpdateActionButtons();
+    }
+
+    private void RefreshTransferControls()
+    {
+        RefreshNativeUpdateActionButtons();
+        RefreshReleaseStageReview();
+        RefreshStagePackageReadiness();
+    }
+
+    // Hosted original WPF only: render the real busy policy without a
+    // download, upload, update helper, network connection or owner action.
+    internal void SetSyntheticTransferStateForQa(bool download,bool upload,
+        bool nativeUpdate,string phase="Checking launcher update…")
+    {
+        if(Environment.GetEnvironmentVariable("GITHUB_ACTIONS")!="true"
+            ||Environment.GetEnvironmentVariable("RUNNER_TEMP") is null)
+            throw new InvalidOperationException("R221 hosted WPF only.");
+        _componentDownloadBusy=download;
+        _stagePackageBusy=upload;
+        _launcherUpdateBusy=nativeUpdate;
+        _nativeUpdatePhase=phase;
+        RefreshTransferControls();
     }
 
     private void PresentRuntimeUpdates()
@@ -1845,7 +1880,8 @@ public partial class MainWindow : Window
         StagePackageReadinessText.Text=decision.Heading+". "+
             (decision.CanStage?_stagedAsset?.Name+" · ":"")+decision.NextAction;
         StagePackageReadinessText.ToolTip=decision.Explanation;
-        StagePackageButton.IsEnabled=decision.CanStage && !_stagePackageBusy;
+        StagePackageButton.IsEnabled=decision.CanStage && !_stagePackageBusy
+            && !_componentDownloadBusy && !_launcherUpdateBusy;
     }
 
     private void RevokeServerVerificationAfterIdentityEdit()
@@ -1939,7 +1975,10 @@ public partial class MainWindow : Window
             Platform(DownloadPlatform),_releaseMetadataFresh);
         ReleaseStageReadinessText.Text=plan.Heading+". "+plan.NextAction;
         ReleaseStageReadinessText.ToolTip=plan.Explanation;
-        DownloadVerifiedAssetButton.IsEnabled=plan.CanStage && !_launcherUpdateBusy;
+        DownloadVerifiedAssetButton.IsEnabled=plan.CanStage && !_launcherUpdateBusy
+            && !ComponentTransferBusy;
+        if(_launcherUpdateBusy||ComponentTransferBusy)
+            ReleaseStageReadinessText.Text="Finish the current launcher update or component transfer first. "+plan.Heading;
     }
 
     private void InspectLauncherRollback(object sender,RoutedEventArgs e)
@@ -1966,6 +2005,11 @@ public partial class MainWindow : Window
 
     private async void DownloadAsset(object sender,RoutedEventArgs e)
     {
+        if(_launcherUpdateBusy||ComponentTransferBusy)
+        {
+            Status("Finish the current launcher update or component transfer first.");
+            return;
+        }
         var release=ReleaseSelector.SelectedItem as ProjectRelease;
         var asset=AssetsList.SelectedItem as ReleaseAsset;
         var review=ReleaseStagePolicy.Inspect(release,asset,Platform(DownloadPlatform),
@@ -1976,6 +2020,8 @@ public partial class MainWindow : Window
             DownloadsLog.Text=review.Heading+": "+review.Explanation;
             return;
         }
+        // Own the shared release transfer controls until this await finishes.
+        _componentDownloadBusy=true;
         // A newly requested download invalidates the previously staged
         // asset. A failed download never leaves an old package selectable.
         _stagedVerifiedThisSession=false;
@@ -1986,6 +2032,7 @@ public partial class MainWindow : Window
         // The downloader independently verifies the full byte digest/length.
         try
         {
+            RefreshTransferControls();
             DownloadsLog.Text="Downloading and checking SHA-256: "+asset.Name;
             var progress=new Progress<double>(p=>DownloadProgressBar.Value=p);
             _stagedFile=await _releasesClient.DownloadVerifiedAsync(asset,release.Tag,
@@ -2002,6 +2049,11 @@ public partial class MainWindow : Window
         {
             RefreshStagePackageReadiness();
             Fail("Release download refused",ex);
+        }
+        finally
+        {
+            _componentDownloadBusy=false;
+            RefreshTransferControls();
         }
     }
 
@@ -2034,6 +2086,11 @@ public partial class MainWindow : Window
             Status("Finish the current streaming registration or restart before checking launcher updates.");
             return;
         }
+        if(ComponentTransferBusy)
+        {
+            Status("Finish the current component download or private staging transfer before checking launcher updates.");
+            return;
+        }
         // Do not touch GitHub, prompt for an install, download a candidate or
         // terminate the original process if a recovery receipt is unfinished.
         var starting=NativeUpdateRecovery.ReviewBeforeNewUpdate(
@@ -2053,6 +2110,8 @@ public partial class MainWindow : Window
         OverviewInstallUpdateButton.IsEnabled=false;
         try
         {
+            SetNativeUpdatePhase("Checking launcher update…");
+            RefreshTransferControls();
             RefreshStreamingDuringNativeUpdate();
             DownloadsLog.Text="Checking published native Windows versions…";
             // Fetch fresh release metadata on user action even if the startup check already ran.
@@ -2082,6 +2141,7 @@ public partial class MainWindow : Window
                     MessageBoxButton.OK,MessageBoxImage.Information);
                 return;
             }
+            SetNativeUpdatePhase("Waiting for update approval…");
             var answer=ConfirmApproval(
                 $"Installed launcher: {LauncherConstants.AppVersion}\n"
                 +$"Available verified update: {update.Release.Tag}\n\n"
@@ -2111,6 +2171,7 @@ public partial class MainWindow : Window
             _stagedFile=null;
             _stagedAsset=null;
             RefreshStagePackageReadiness();
+            SetNativeUpdatePhase("Downloading and verifying…");
             DownloadsLog.Text="Downloading and checking SHA-256: "+update.Release.Tag;
             DownloadProgressBar.Value=0;
             var progress=new Progress<double>(p=>DownloadProgressBar.Value=p);
@@ -2121,6 +2182,7 @@ public partial class MainWindow : Window
             if(RoutePendingNativeRecoveryBeforeHandoff())return;
             _stagedFile=downloaded;
             _stagedAsset=update.Asset;
+            SetNativeUpdatePhase("Verified — restarting launcher…");
             DownloadsLog.Text="SHA-256 verified. Updating this existing launcher in place; Apollo/Sunshine registrations unchanged. Preserving the previous EXE and restarting…";
             SelfUpdater.Begin(downloaded,update.Asset.Sha256!);
         }
@@ -2139,6 +2201,7 @@ public partial class MainWindow : Window
         {
             _launcherUpdateBusy=false;
             RefreshNativeUpdateActionButtons();
+            RefreshTransferControls();
             RefreshStreamingDuringNativeUpdate();
         }
     }
@@ -3103,6 +3166,11 @@ public partial class MainWindow : Window
     private async void UploadServerPackage(object sender,RoutedEventArgs e)
     {
         if (_stagePackageBusy) return;
+        if(_componentDownloadBusy||_launcherUpdateBusy)
+        {
+            Status("Finish the current launcher update or component download before private staging.");
+            return;
+        }
         var decision=CurrentStageDecision();
         RefreshStagePackageReadiness();
         if (!decision.CanStage || _stagedFile is null ||
@@ -3123,7 +3191,12 @@ public partial class MainWindow : Window
             MessageBoxImage.Question)!=MessageBoxResult.Yes)
             return;
 
-        // Recheck identity and package choice after the confirmation.
+        // Recheck identity, transfer ownership and package choice after confirmation.
+        if(ComponentTransferBusy||_launcherUpdateBusy)
+        {
+            Status("Private staging paused: another transfer is in progress.");
+            return;
+        }
         decision=CurrentStageDecision();
         if (!decision.CanStage || _stagedFile is null ||
             _stagedAsset?.Sha256 is null)
@@ -3133,7 +3206,7 @@ public partial class MainWindow : Window
             return;
         }
         _stagePackageBusy=true;
-        RefreshStagePackageReadiness();
+        RefreshTransferControls();
         try
         {
             ServerLog.Text="Uploading approved verified component to private staging only…";
@@ -3153,7 +3226,7 @@ public partial class MainWindow : Window
         finally
         {
             _stagePackageBusy=false;
-            RefreshStagePackageReadiness();
+            RefreshTransferControls();
         }
     }
 
