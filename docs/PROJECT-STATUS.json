@@ -1852,5 +1852,25 @@
     "private_candidate_artifact_id": 16254251642,
     "private_candidate_zip_sha256": "35599521b51d5339b89a6ffd3ea4c0937184513d56a2ee6d9b0592177d98dd02",
     "private_candidate_exe_sha256": "6983de4ebbb07d1d85eb1980b90f224bdc3ef39452c5ebdca88a2e5de561aff9"
+  },
+  "r223_native_wpf_owner_update_readiness": {
+    "source_only": true,
+    "base_immutable_r222": "c0946142b371b7205261ad19a5ccdee7ae37054d",
+    "base_final_20_of_20_verified": true,
+    "base_final_native_run": 48240773458,
+    "repository_visibility_verified_public": true,
+    "legacy_v003_source": "6b44fa35c7c07570c1f3f6f7de143b90ff1b5877",
+    "actual_legacy_selector_candidate_gate_source": true,
+    "unavailable_update_truthful_guidance_source": true,
+    "legacy_compiled_eligibility_pass": false,
+    "three_dpi_original_wpf_hosted_success": false,
+    "protected_20_of_20_ci_success": false,
+    "original_source_pinned_10_fullhd_verified": false,
+    "physical_rp6_required_for_engineering": false,
+    "physical_rp6_verified": false,
+    "owner_install_modified": false,
+    "live_provider_contact": false,
+    "published_release": false,
+    "draft_unmerged": true
   }
 }

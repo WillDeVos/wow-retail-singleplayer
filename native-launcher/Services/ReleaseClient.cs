@@ -102,6 +102,23 @@ public sealed class ReleaseClient
             .FirstOrDefault(candidate=>candidate.Asset is not null);
     }
 
+    // A successful HTTP response with no eligible update is not proof
+    // that the installed launcher is current. Explain the checked feed only.
+    public static string DescribeUnavailableNativeUpdate(
+        IReadOnlyList<ProjectRelease> releases,string installedVersion)
+    {
+        if(releases.Count==0)
+            return "The checked GitHub release feed is empty. No launcher update can be verified; retry later.";
+        var newer=releases.Where(r=>SelfUpdater.IsNewerNativePreview(r.Tag,installedVersion))
+            .OrderByDescending(r=>SelfUpdater.NativePreviewVersion(r.Tag)).FirstOrDefault();
+        if(newer is not null)
+            return "No newer checksum-backed native launcher is published than "+installedVersion+". "
+                +"A newer native release "+newer.Tag+" is visible but its Windows executable or SHA-256 metadata is missing or invalid. "
+                +"No installation is permitted. Retry after the publisher corrects the release.";
+        return "No newer checksum-backed native launcher is published than "+installedVersion
+            +" in the checked release feed. This does not verify the installed executable.";
+    }
+
     public static string DescribePublishedComponents(IEnumerable<ProjectRelease> releases)
     {
         var components=new [] { "Server", "Extractors", "Addons", "Database", "Configuration" };

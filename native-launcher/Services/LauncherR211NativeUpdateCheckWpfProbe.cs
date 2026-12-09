@@ -17,7 +17,8 @@ public static class LauncherR211NativeUpdateCheckWpfProbe
         bool ComponentTransfersBlockBothUpdateControls,
         bool NativeUpdatePhasesAndTransferControlsRestore,
         bool AcceptedFeedReplacesStaleComponentSelection,
-        bool PositivePrivateStageReadinessRestored);
+        bool PositivePrivateStageReadinessRestored,
+        bool MissingMetadataAndEmptyFeedNotCurrent);
     public sealed record Report(bool Passed,bool SyntheticOnly,
         bool NetworkContacted,bool OwnerLauncherUpdated,
         bool PhysicalRp6Accepted,IReadOnlyList<Scenario> Scenarios);
@@ -79,6 +80,15 @@ public static class LauncherR211NativeUpdateCheckWpfProbe
                 owner.SetSyntheticNativeUpdateForQa(false);
                 Idle();
                 var refused=Label(owner.SelfUpdateButton,"Check for launcher updates");
+                var unavailable=refused&&owner.RuntimeUpdatesSummary.Text.Contains("A newer native release")
+                    &&owner.ReleaseUpdateSummary.Text.Contains("No installation is permitted")
+                    &&Shown(owner.SelfUpdateButton)&&Shown(owner.OverviewInstallUpdateButton);
+                owner.SetSyntheticEmptyNativeFeedForQa();
+                Idle();
+                unavailable=unavailable&&owner.RuntimeUpdatesSummary.Text.Contains("release feed is empty")
+                    &&owner.ReleaseUpdateSummary.Text.Contains("No launcher update can be verified")
+                    &&Label(owner.SelfUpdateButton,"Check for launcher updates")
+                    &&Shown(owner.SelfUpdateButton)&&Shown(owner.OverviewInstallUpdateButton);
                 owner.SetSyntheticNativeUpdateForQa(true,fresh:false);
                 Idle();
                 var offline=Shown(owner.OverviewInstallUpdateButton)
@@ -147,7 +157,7 @@ public static class LauncherR211NativeUpdateCheckWpfProbe
                 var noActions=beforeServer==owner.ServerLog.Text
                     &&beforePlayers==owner.AccountsLog.Text;
                 scenarios.Add(new(dpi,initial,noUpdate,install,refused,
-                    offline,honest,touch,noActions,transfer,phases,feed,stage));
+                    offline,honest,touch,noActions,transfer,phases,feed,stage,unavailable));
             }
             finally{owner.Close();}
         }
@@ -160,6 +170,7 @@ public static class LauncherR211NativeUpdateCheckWpfProbe
             &&s.ComponentTransfersBlockBothUpdateControls
             &&s.NativeUpdatePhasesAndTransferControlsRestore
             &&s.AcceptedFeedReplacesStaleComponentSelection
-            &&s.PositivePrivateStageReadinessRestored),true,false,false,false,scenarios);
+            &&s.PositivePrivateStageReadinessRestored
+            &&s.MissingMetadataAndEmptyFeedNotCurrent),true,false,false,false,scenarios);
     }
 }
