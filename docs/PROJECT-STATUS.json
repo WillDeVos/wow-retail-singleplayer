@@ -1992,5 +1992,27 @@
     "r225_internal_candidate_exe_sha256": "6314ca0791738f0777dbef57afc4aaa4e1dc5269cef1a725c10c8ee22e64940b",
     "r225_internal_candidate_exe_bytes": 146920976,
     "published_tag_source_reconfirmed": true
+  },
+  "r226_native_wpf_service_context_ownership": {
+    "source_only": true,
+    "base_immutable_r225": "b6df7b2ffd6914193f76f51b3dc003bfdd63ece5",
+    "base_final_20_of_20_verified": true,
+    "base_final_native_run": 48365079845,
+    "published_r223_tag": "v0.3.14-native-preview",
+    "published_r223_source": "89a32e2ee7875d3384e02bc831b29e9f42635d05",
+    "published_r223_release_id": 475086017,
+    "published_r223_asset_sha256": "4de3702136c4816dd210f7082cfda9fdd254b75e8a50624694934d21d37619fb",
+    "service_context_epoch_source": true,
+    "service_status_proof_epoch_source": true,
+    "late_response_ownership_source": true,
+    "three_dpi_original_wpf_hosted_success": false,
+    "protected_20_of_20_ci_success": false,
+    "original_source_pinned_10_fullhd_verified": false,
+    "physical_rp6_required_for_engineering": false,
+    "physical_rp6_verified": false,
+    "new_release_published": false,
+    "owner_install_modified": false,
+    "live_owner_host_contact": false,
+    "draft_unmerged": true
   }
 }
