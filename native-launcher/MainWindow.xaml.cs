@@ -1612,7 +1612,7 @@ public partial class MainWindow : Window
             :!_releaseMetadataFresh
                 ?"Launcher updates have not been verified. Use Check for launcher updates to retry."
             :_latestNativeUpdate is null
-                ?"No newer checksum-backed native launcher is published than "+LauncherConstants.AppVersion+"."
+                ?ReleaseClient.DescribeUnavailableNativeUpdate(_releases,LauncherConstants.AppVersion)
                 :"New launcher "+_latestNativeUpdate.Release.Tag+" available (GitHub SHA-256 metadata present; download not yet verified).";
         var details=_releaseMetadataFresh
             ?ReleaseClient.DescribePublishedComponents(_releases)
@@ -2188,9 +2188,10 @@ public partial class MainWindow : Window
             var update=_latestNativeUpdate;
             if (update is null)
             {
-                DownloadsLog.Text="No newer checksum-backed native Windows launcher is available.";
-                ShowLauncherNotice("You're using the latest available verified native launcher ("
-                    +LauncherConstants.AppVersion+").","Launcher is up to date",
+                var unavailable=ReleaseClient.DescribeUnavailableNativeUpdate(
+                    _releases,LauncherConstants.AppVersion);
+                DownloadsLog.Text=unavailable;
+                ShowLauncherNotice(unavailable,"No verified launcher update available",
                     MessageBoxButton.OK,MessageBoxImage.Information);
                 return;
             }
@@ -2271,6 +2272,16 @@ public partial class MainWindow : Window
         _releases=new[]{new ProjectRelease(tag,"Synthetic published-release model",
             true,DateTimeOffset.UtcNow,"",new[]{asset})};
         _releaseMetadataFresh=fresh;
+        PresentRuntimeUpdates();
+    }
+
+    // Hosted-only accepted feed with no releases, not a failed HTTP request.
+    internal void SetSyntheticEmptyNativeFeedForQa()
+    {
+        if(Environment.GetEnvironmentVariable("GITHUB_ACTIONS")!="true"
+            ||Environment.GetEnvironmentVariable("RUNNER_TEMP") is null)
+            throw new InvalidOperationException("R223 hosted WPF only.");
+        AcceptReleaseMetadata(++_releaseCheckEpoch,Array.Empty<ProjectRelease>());
         PresentRuntimeUpdates();
     }
 
