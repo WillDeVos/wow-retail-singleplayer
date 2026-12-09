@@ -15,7 +15,9 @@ public static class LauncherR211NativeUpdateCheckWpfProbe
         bool FailedFeedRetainsCheck,bool HonestOfflineGuidance,
         bool TouchHeightAndControllerFocusable,bool NoServerOrPlayerAction,
         bool ComponentTransfersBlockBothUpdateControls,
-        bool NativeUpdatePhasesAndTransferControlsRestore);
+        bool NativeUpdatePhasesAndTransferControlsRestore,
+        bool AcceptedFeedReplacesStaleComponentSelection,
+        bool PositivePrivateStageReadinessRestored);
     public sealed record Report(bool Passed,bool SyntheticOnly,
         bool NetworkContacted,bool OwnerLauncherUpdated,
         bool PhysicalRp6Accepted,IReadOnlyList<Scenario> Scenarios);
@@ -101,17 +103,26 @@ public static class LauncherR211NativeUpdateCheckWpfProbe
                 owner.SetSyntheticReleaseForQa(true);
                 Idle();
                 var ready=owner.DownloadVerifiedAssetButton.IsEnabled;
+                var feed=owner.VerifySyntheticComponentFeedReplacementForQa();
+                owner.SetSyntheticServerStageForQa(true,true);
+                Idle();
+                var stage=owner.StagePackageButton.IsEnabled;
                 owner.SetSyntheticTransferStateForQa(true,false,false);
+                stage=stage&&!owner.StagePackageButton.IsEnabled;
                 var transfer=ready&&!owner.DownloadVerifiedAssetButton.IsEnabled
                     &&!owner.SelfUpdateButton.IsEnabled&&!owner.OverviewInstallUpdateButton.IsEnabled
                     &&Label(owner.SelfUpdateButton,"Finish component transfer first")
                     &&!owner.StagePackageButton.IsEnabled;
+                owner.SetSyntheticTransferStateForQa(false,false,false);
+                stage=stage&&owner.StagePackageButton.IsEnabled;
                 owner.SetSyntheticTransferStateForQa(false,true,false);
+                stage=stage&&!owner.StagePackageButton.IsEnabled;
                 transfer=transfer&&!owner.DownloadVerifiedAssetButton.IsEnabled
                     &&!owner.SelfUpdateButton.IsEnabled&&!owner.OverviewInstallUpdateButton.IsEnabled;
                 owner.SetSyntheticTransferStateForQa(false,false,false);
                 transfer=transfer&&owner.DownloadVerifiedAssetButton.IsEnabled
                     &&owner.SelfUpdateButton.IsEnabled&&owner.OverviewInstallUpdateButton.IsEnabled;
+                stage=stage&&owner.StagePackageButton.IsEnabled;
                 var phases=true;
                 foreach(var phase in new[]{"Checking launcher update…",
                     "Waiting for update approval…","Downloading and verifying…",
@@ -130,10 +141,13 @@ public static class LauncherR211NativeUpdateCheckWpfProbe
                 phases=phases&&owner.DownloadVerifiedAssetButton.IsEnabled
                     &&Shown(owner.SelfUpdateButton)&&Shown(owner.OverviewInstallUpdateButton)
                     &&Label(owner.SelfUpdateButton,"Check for launcher updates");
+                stage=stage&&owner.StagePackageButton.IsEnabled;
+                owner.SetSyntheticServerStageForQa(true,false);
+                stage=stage&&!owner.StagePackageButton.IsEnabled;
                 var noActions=beforeServer==owner.ServerLog.Text
                     &&beforePlayers==owner.AccountsLog.Text;
                 scenarios.Add(new(dpi,initial,noUpdate,install,refused,
-                    offline,honest,touch,noActions,transfer,phases));
+                    offline,honest,touch,noActions,transfer,phases,feed,stage));
             }
             finally{owner.Close();}
         }
@@ -144,6 +158,8 @@ public static class LauncherR211NativeUpdateCheckWpfProbe
             &&s.TouchHeightAndControllerFocusable
             &&s.NoServerOrPlayerAction
             &&s.ComponentTransfersBlockBothUpdateControls
-            &&s.NativeUpdatePhasesAndTransferControlsRestore),true,false,false,false,scenarios);
+            &&s.NativeUpdatePhasesAndTransferControlsRestore
+            &&s.AcceptedFeedReplacesStaleComponentSelection
+            &&s.PositivePrivateStageReadinessRestored),true,false,false,false,scenarios);
     }
 }
