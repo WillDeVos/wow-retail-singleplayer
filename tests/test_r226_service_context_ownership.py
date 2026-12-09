@@ -18,6 +18,10 @@ class R226ServiceContextOwnership(unittest.TestCase):
         self.assertIn("request==CaptureServiceRequestContext() && CurrentServerMatchesVerifiedSession()",m)
         self.assertIn("++_serviceSelectionEpoch;",m)
         self.assertIn("++_servicePasswordEpoch;",m)
+        self.assertEqual(m.count("_serverSessionVerified=false; // Previous proof cannot authorize requests during re-verification."),2)
+        for handler in ("BootstrapSshKey","TestRemote"):
+            block=m.split("private async void "+handler+"(",1)[1]
+            self.assertLess(block.index("_serverSessionVerified=false;"),block.index("try"))
         self.assertIn("_serviceObservationServerEpoch==_serverVerificationEpoch",m)
         self.assertIn("_serviceObservationServerEpoch=request.ServerEpoch;",m)
         self.assertIn("if(ServiceRequestContextCurrent(request))ServerSudoPassword.Clear();",m)

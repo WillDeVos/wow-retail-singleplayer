@@ -3160,6 +3160,10 @@ public partial class MainWindow : Window
         // First-use key installation may take longer than controller edits.
         // Never bind its eventual success to a different SSH identity.
         var attempt=++_serverVerificationEpoch;
+        _serverSessionVerified=false; // Previous proof cannot authorize requests during re-verification.
+        InvalidateServiceObservation();
+        RefreshPlayerFormReadiness();
+        RefreshStagePackageReadiness();
         try
         {
             var target=ReadRemoteProfile(requireKey:false);
@@ -3268,6 +3272,10 @@ public partial class MainWindow : Window
         // Only the newest check of the unchanged local identity can establish
         // SSH session readiness. No response contents are stored in the epoch.
         var attempt=++_serverVerificationEpoch;
+        _serverSessionVerified=false; // Previous proof cannot authorize requests during re-verification.
+        InvalidateServiceObservation();
+        RefreshPlayerFormReadiness();
+        RefreshStagePackageReadiness();
         try
         {
             var profile=ReadRemoteProfile();

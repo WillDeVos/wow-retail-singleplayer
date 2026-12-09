@@ -2013,6 +2013,11 @@
     "new_release_published": false,
     "owner_install_modified": false,
     "live_owner_host_contact": false,
-    "draft_unmerged": true
+    "draft_unmerged": true,
+    "initial_engineering_sha": "f91493613b8484fed51e3f2c515cfe0025c506bc",
+    "initial_native_run": 48401202523,
+    "initial_reproduced_historical_assertion_failure": "R178 test_remote_mutation_remains_explicitly_approved_and_rechecked",
+    "historical_assertion_strengthened": true,
+    "previous_proof_revoked_at_verification_start_source": true
   }
 }
