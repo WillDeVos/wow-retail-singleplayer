@@ -28,7 +28,7 @@
     "candidate_artifact_id": 16101241972,
     "candidate_artifact_zip_sha256": "d523104f8726bb858d9a7f9431a2e3ea504bc55210bd0e855853814ee8418968"
   },
-  "as_of_date": "2026-12-07",
+  "as_of_date": "2026-12-10",
   "r207_linux_setup": {
     "source_only": true,
     "custom_directory_discovery": "read-only opt-in, no live contact",
@@ -2173,5 +2173,18 @@
     "r229_internal_candidate_zip_sha256": "81abb8b3e710289ff5f2193c0b187bcdbf01c0ab25ffe25e9c3a2235d6873ab3",
     "r229_internal_candidate_exe_sha256": "b731ddd5f0038dc77427d3b46002e2bebd01d72ae9ca713493abfc4db087626b",
     "r229_internal_candidate_exe_bytes": 146937360
+  },
+  "r230_candidate": {
+    "source_only": true,
+    "explicit_unsupported_pairing_status_implemented": true,
+    "equal_build_still_requires_upstream_support": true,
+    "safe_server_preparation_preserved": true,
+    "compatibility_verified": false,
+    "owner_client_or_server_changed": false,
+    "owner_launcher_installed": false,
+    "native_synthetic_policy_tests_passed": true,
+    "native_wpf_hosted_run": "https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/48530033800",
+    "public_draft_pr": 110,
+    "exact_head_verification_pending": true
   }
 }

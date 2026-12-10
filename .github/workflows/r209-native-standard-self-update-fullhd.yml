@@ -1,4 +1,4 @@
-name: R229 original WPF list-only account and service next-step navigation
+name: R230 original WPF explicit unsupported compatibility status
 on:
   push:
     branches:
@@ -23,6 +23,7 @@ on:
       - engineering/r227-wpf-streaming-guided-setup-20261210
       - engineering/r228-wpf-actionable-management-navigation-20261210
       - engineering/r229-wpf-list-only-service-guidance-20261210
+      - engineering/r230-explicit-unsupported-compatibility-status-20261210
   workflow_dispatch:
 permissions:
   contents: read

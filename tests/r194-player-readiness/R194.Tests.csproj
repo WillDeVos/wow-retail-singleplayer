@@ -8,5 +8,9 @@
   <ItemGroup>
     <Compile Include="../../native-launcher/Services/LauncherPlayerReadinessPolicy.cs"
              Link="LauncherPlayerReadinessPolicy.cs"/>
+    <Compile Include="../../native-launcher/Services/LauncherCompatibilityStatus.cs"
+             Link="LauncherCompatibilityStatus.cs"/>
+    <Compile Include="../../native-launcher/Services/SetupNextStepPolicy.cs"
+             Link="SetupNextStepPolicy.cs"/>
   </ItemGroup>
 </Project>
