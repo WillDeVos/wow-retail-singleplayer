@@ -402,6 +402,17 @@ public static class LauncherR213StreamingInterlockWpfProbe
                 win.ControllerActionForQa(LauncherPadAction.Activate);
                 Idle();
                 ownerFlow &=win.WizardAdvancedPanel.IsVisible&&win.WizardToolsReturnButton.IsVisible;
+                // The original service surface stays compact without a verified package.
+                var installAction=win.PrepareInstallBundleButton.IsVisible
+                    &&win.PrepareInstallBundleButton.IsEnabled;
+                win.SetSyntheticServerStageForQa(false,true);
+                Idle();
+                installAction &=!win.PrepareInstallBundleButton.IsVisible
+                    &&!win.PrepareInstallBundleButton.IsEnabled;
+                win.SetSyntheticServerStageForQa(true,true);
+                Idle();
+                installAction &=win.PrepareInstallBundleButton.IsVisible
+                    &&win.PrepareInstallBundleButton.IsEnabled;
                 win.SetControllerFocusForQa(win.WizardToolsReturnButton);
                 win.ControllerActionForQa(LauncherPadAction.Activate);
                 Idle();
@@ -439,7 +450,7 @@ public static class LauncherR213StreamingInterlockWpfProbe
                 win.PlayerPassword.Clear();
                 var noActions=beforeServer==win.ServerLog.Text
                     &&beforePlayer==win.AccountsLog.Text;
-                var installBundle=ServerInstallBundleSelfTest.Run();
+                var installBundle=installAction&&ServerInstallBundleSelfTest.Run();
                 cases.Add(new(dpi,missing,blocked,custom,uac,restart,ready,
                     order,touch,noActions,streamBlocks,updateBlocks,management,lifecycle,context,serviceContext,guided,hub,taskCompletion,ownerFlow,nativeEntry,installBundle));
             }

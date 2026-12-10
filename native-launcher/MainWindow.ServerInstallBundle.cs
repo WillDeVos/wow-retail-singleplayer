@@ -6,10 +6,13 @@ namespace WoWRetailLauncher;
 
 public partial class MainWindow
 {
+    private bool HasEligibleInstallBundle() =>
+        CurrentStageDecision().CanStage&&_stagedAsset is {Component:"Server",Platform:"Linux"}
+        &&ServerInstallBundle.Supported(_stagedFile);
+
     private bool CanPrepareInstallBundle() =>
         !ComponentTransferBusy&&!_launcherUpdateBusy&&!StreamingMutationBusy&&!ManagementActionBusy
-        &&CurrentStageDecision().CanStage&&_stagedAsset is {Component:"Server",Platform:"Linux"}
-        &&ServerInstallBundle.Supported(_stagedFile);
+        &&HasEligibleInstallBundle();
 
     private async void PrepareInstallBundle(object sender,RoutedEventArgs e)
     {

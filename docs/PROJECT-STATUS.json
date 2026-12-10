@@ -2277,6 +2277,17 @@
     "live_owner_host_contact": false,
     "ci_pending": true,
     "exact_schema_grant_source": true,
-    "disposable_mariadb_actual_sql_ci_pending": true
+    "disposable_mariadb_actual_sql_ci_pending": true,
+    "initial_source": "c2d5170a9e2a6aba1d9b9c865760fe87d85a4a88",
+    "initial_native_run": 48565535397,
+    "initial_disposable_mariadb_job": 149219150137,
+    "initial_disposable_mariadb_passed": true,
+    "initial_r178_run": 48565549057,
+    "initial_r178_job": 149219189223,
+    "initial_r178_clipping_at_dpi": [
+      100,
+      150
+    ],
+    "bundle_action_layout_correction_source": true
   }
 }
