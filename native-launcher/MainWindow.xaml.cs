@@ -306,7 +306,7 @@ public partial class MainWindow : Window
                 ||AllTasksOverlay.Visibility==Visibility.Visible)return;
             var target=StreamingSetupFocusTarget();
             if(target.IsVisible&&target.IsEnabled)FocusAndReveal(target);
-        }),DispatcherPriority.Loaded);
+        }),System.Windows.Threading.DispatcherPriority.Loaded);
     }
 
     private Control StreamingSetupFocusTarget()
