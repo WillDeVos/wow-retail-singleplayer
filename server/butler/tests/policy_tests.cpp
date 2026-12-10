@@ -30,7 +30,7 @@ int main() {
         REQUIRE(!mayOffer(service, c).allowed);
     REQUIRE(std::string_view(mayOffer(static_cast<Service>(99), c).reason) == "unknown-service");
 
-    const bool Context::* summonUnsafeStates[] = {
+    bool Context::* summonUnsafeStates[] = {
         &Context::inCombat, &Context::inInstance, &Context::inBattleground,
         &Context::onTaxi, &Context::inCinematic
     };
@@ -41,7 +41,7 @@ int main() {
         REQUIRE(!maySummon(blockedContext, Request::Whistle).allowed);
     }
 
-    const bool Context::* interactionUnsafeStates[] = {
+    bool Context::* interactionUnsafeStates[] = {
         &Context::inCombat, &Context::inBattleground, &Context::onTaxi,
         &Context::inCinematic
     };
