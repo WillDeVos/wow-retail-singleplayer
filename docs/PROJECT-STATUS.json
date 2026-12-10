@@ -2236,9 +2236,13 @@
     "test_only": true,
     "utf8_source_reads_deterministic": true,
     "posix_socket_fixtures_host_independent": true,
+    "windows_and_ubuntu_source_test_jobs_passed": true,
+    "documentation_contract_passed": true,
+    "source_commit": "ef8b0ed83d62af7cc3b5cc29c356f5dfd8c34d64",
+    "source_validation_run": "https://github.com/WillDeVos/wow-retail-singleplayer/actions/runs/48540714859",
+    "final_docs_head_validation_pending": true,
     "live_server_contact": false,
     "game_or_client_touched": false,
-    "ci_pending": true,
     "public_draft_pr": 113
   }
 }
