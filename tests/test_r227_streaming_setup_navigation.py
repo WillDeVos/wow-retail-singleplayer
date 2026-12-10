@@ -32,6 +32,14 @@ class R227StreamingSetupNavigation(unittest.TestCase):
         self.assertIn("return BrowseStreamingAppListButton;",focus)
         self.assertIn("_streamingCustomReviewOnly.Contains(provider)",focus)
         self.assertIn("ManagementActionBusy",focus)
+    def test_workspace_shortcuts_yield_to_editable_fields(self):
+        m=src("native-launcher/MainWindow.xaml.cs")
+        for key in ("D1 or Key.NumPad1","D2 or Key.NumPad2","D3 or Key.NumPad3"):
+            self.assertIn(f"if(!editingText && modifiers==ModifierKeys.Control && key is Key.{key})",m)
+        probe=src("native-launcher/Services/LauncherR213StreamingInterlockWpfProbe.cs")
+        self.assertIn("var editShortcutsPreserveOverview=true",probe)
+        self.assertIn("ModifierKeys.Control,editingText:true",probe)
+        self.assertIn("guided &= editShortcutsPreserveOverview",probe)
     def test_navigation_dispatcher_priority_is_fully_qualified(self):
         m=src("native-launcher/MainWindow.xaml.cs")
         nav=m.split("private void OpenQuickStreaming(",1)[1].split("private Control StreamingSetupFocusTarget(",1)[0]
