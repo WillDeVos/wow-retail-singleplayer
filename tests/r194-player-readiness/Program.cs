@@ -41,4 +41,25 @@ foreach(var token in new[]{"synthetic-secret-abcd","adminpassword","123456789"})
     Check(!status.AdminGuidance.Contains(token) && !status.PlayerGuidance.Contains(token)
         && !status.TransportGuidance.Contains(token),"never echo secret");
 }
+var noCopyCompatibility=LauncherCompatibilityStatus.Describe(null,"70961");
+Check(noCopyCompatibility.Contains("Client/server version unsupported")
+    &&noCopyCompatibility.Contains("no upstream-verified supported pairing"),
+    "no-copy state plainly identifies unsupported client/server version");
+Check(noCopyCompatibility.Contains("Safe server preparation remains available")
+    &&noCopyCompatibility.Contains("gameplay is not verified"),
+    "unsupported state preserves safe setup and makes no gameplay claim");
+var mismatchCompatibility=LauncherCompatibilityStatus.Describe("12.1.7.71240","70961");
+Check(mismatchCompatibility.Contains("12.1.7.71240")
+    &&mismatchCompatibility.Contains("70961")
+    &&mismatchCompatibility.Contains("Client/server version unsupported"),
+    "reported synthetic observed versions remain diagnostic only");
+var equalCompatibility=LauncherCompatibilityStatus.Describe("70961","70961");
+Check(equalCompatibility.Contains("Client/server version unsupported")
+    &&!equalCompatibility.Contains("build number matches"),
+    "equal build numbers alone never imply upstream support");
+var noClientServerSetup=SetupNextStepPolicy.Resolve(
+    false,true,false,false,false,false);
+Check(noClientServerSetup.Destination==SetupDestination.Servers
+    &&noClientServerSetup.Explanation.Contains("Prepare your private server independently"),
+    "safe server setup remains available without a verified client");
 Console.WriteLine("R194_COMPILED_ORIGINAL_PLAYER_READINESS_POLICY_PASS assertions="+count);
