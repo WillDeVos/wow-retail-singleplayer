@@ -2062,6 +2062,10 @@
     "new_release_published": false,
     "owner_install_modified": false,
     "live_owner_host_contact": false,
-    "draft_unmerged": true
+    "draft_unmerged": true,
+    "initial_engineering_sha": "2d7192ec10b641443fd9d31e5999459f488cad89",
+    "initial_native_run": 48483993149,
+    "initial_failure": "R208 and R211 historical exact button count 95 versus new 96",
+    "historical_count_gates_strengthened_for_named_overview_control": true
   }
 }

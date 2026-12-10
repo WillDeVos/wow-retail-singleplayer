@@ -18,7 +18,17 @@ class NativeUpdateRetry(unittest.TestCase):
         self.assertIn('Name="SelfUpdateButton"',ui)
         self.assertIn('Name="OverviewInstallUpdateButton"',ui)
         # Exactly one new original 44-DIP recheck button, hidden absent recovery.
-        self.assertEqual(ui.count("<Button"),95)
+        self.assertEqual(ui.count("<Button"),96)
+        self.assertIn('Name="OverviewStreamingShortcut"',ui)
+        self.assertIn('Click="OpenQuickStreaming"',ui)
+        import xml.etree.ElementTree as ET
+        tree=ET.fromstring(ui)
+        ns="{http://schemas.microsoft.com/winfx/2006/xaml/presentation}"
+        overview=next(e for e in tree.iter(ns+"TabItem") if e.get("Name")=="OverviewTab")
+        matches=[e for e in overview.iter(ns+"Button") if e.get("Name")=="OverviewStreamingShortcut"]
+        self.assertEqual(len(matches),1)
+        self.assertEqual(matches[0].get("Click"),"OpenQuickStreaming")
+        self.assertGreaterEqual(int(matches[0].get("MinHeight")),44)
         self.assertIn('Name="NativeRecoveryRecheckButton"',ui)
         self.assertIn('Click="RecheckNativeRecovery"',ui)
     def test_fresh_release_required_before_install_label_and_refresh(self):
