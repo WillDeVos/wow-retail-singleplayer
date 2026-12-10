@@ -416,8 +416,9 @@ public partial class MainWindow : Window
         }
         // Never navigate behind an open task hub. Esc/Control+K closes it.
         if(AllTasksOverlay.Visibility==Visibility.Visible)return false;
-        if(key==Key.Left && modifiers==ModifierKeys.Alt
-           || key==Key.Escape && modifiers==ModifierKeys.None && !editingText)
+        if((key==Key.Left && modifiers==ModifierKeys.Alt
+            || key==Key.Escape && modifiers==ModifierKeys.None)
+           && !editingText)
         {
             ApplyControllerAction(LauncherPadAction.Back);
             return true;
