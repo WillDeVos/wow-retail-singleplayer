@@ -35,7 +35,7 @@ Free gold, items, gear, consumables, levels, XP, reputation, loot, quests, achie
 
 ## Source and next integration
 
-server/butler/include/butler/policy.hpp and server/butler/src/policy.cpp implement maySummon and mayOffer, blocking unsafe contexts and all privileged/game-spoiling operations. server/butler/tests/policy_tests.cpp runs the standalone unit-policy acceptance.
+server/butler/include/butler/policy.hpp and server/butler/src/policy.cpp implement maySummon and mayOffer, blocking unsafe contexts and all privileged/game-spoiling operations. Unknown request or service values fail closed with an explicit rejection reason; they never fall through to an allowed option. server/butler/tests/policy_tests.cpp runs the standalone unit-policy acceptance, including synthetic unknown-enum and unsafe-state cases.
 
 Actual integration will need a compatible pinned TrinityCore PlayerScript OnLogin hook, world-safe owner/phasing NPC spawn, Gossip actions on server, explicit allowed per-character settings, persistent cool-down/prefs, and correctly licensed original whistle implementation. The complete worldserver must first compile, boot and accept a real client. Extensive tests will cover relog, logout, combat, death, instances, races/classes, cross-character leakage, spam, whistle repeated use, controller input, and no player progression bypass.
 

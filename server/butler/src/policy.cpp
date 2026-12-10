@@ -5,8 +5,16 @@ Decision maySummon(const Context& c, Request request) noexcept {
     if (!c.inWorld || !c.alive) return {false, "not-ready"};
     if (c.inCombat || c.inInstance || c.inBattleground || c.onTaxi || c.inCinematic)
         return {false, "unsafe-state"};
-    if (request == Request::Whistle && c.secondsSinceLastSummon < 90)
-        return {false, "whistle-cooldown"};
+    switch (request) {
+        case Request::Login:
+            break;
+        case Request::Whistle:
+            if (c.secondsSinceLastSummon < 90)
+                return {false, "whistle-cooldown"};
+            break;
+        default:
+            return {false, "unknown-request"};
+    }
     return {true, "safe"};
 }
 Decision mayOffer(Service s, const Context& c) noexcept {
