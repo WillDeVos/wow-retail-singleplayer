@@ -186,7 +186,8 @@ public partial class MainWindow
         RefreshPlayerFormReadiness();
         Dispatcher.BeginInvoke(new Action(() =>
         {
-            if(MainTabs.SelectedItem!=AccountsTab||_playerActionBusy)return;
+            if(MainTabs.SelectedItem!=AccountsTab||_playerActionBusy
+                ||AllTasksOverlay.Visibility==Visibility.Visible)return;
             // Re-evaluate the authoritative existing single-flight input cue
             // after navigation. Focus-only; never activate a SOAP button.
             var cue=CurrentPlayerNextCue();
@@ -268,8 +269,11 @@ public partial class MainWindow
         if(MainTabs.SelectedItem!=AccountsTab)MainTabs.SelectedItem=AccountsTab;
         Dispatcher.BeginInvoke(new Action(()=>
         {
-            if(MainTabs.SelectedItem!=AccountsTab)return;
-            var target=PlayerNextControl(CurrentPlayerNextCue().TargetName);
+            if(MainTabs.SelectedItem!=AccountsTab
+                ||AllTasksOverlay.Visibility==Visibility.Visible)return;
+            var current=CurrentPlayerNextCue();
+            if(!current.Enabled)return;
+            var target=PlayerNextControl(current.TargetName);
             if(target.IsVisible && target.IsEnabled)FocusAndReveal(target);
         }), DispatcherPriority.Loaded);
     }

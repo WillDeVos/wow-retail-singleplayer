@@ -281,6 +281,21 @@ public partial class MainWindow : Window
             OpenSshConsole(this,new RoutedEventArgs());
             return;
         }
+        if(task.Id=="services")
+        {
+            OpenServerManagement(this,new RoutedEventArgs());
+            return;
+        }
+        if(task.Id=="accounts")
+        {
+            OpenPlayers(this,new RoutedEventArgs());
+            return;
+        }
+        if(task.Id=="server")
+        {
+            OpenQuickServer(this,new RoutedEventArgs());
+            return;
+        }
         MainTabs.SelectedIndex=task.PageIndex;
         Status("Opened "+task.Title+". Choose the next action in this workspace.");
     }
@@ -288,6 +303,21 @@ public partial class MainWindow : Window
     internal void OpenTaskHubForQa() => OpenTaskHub(this,new RoutedEventArgs());
     internal void SearchTaskHubForQa(string term) => HubSearchBox.Text=term;
     internal void CloseTaskHubForQa() => CloseTaskHub(this,new RoutedEventArgs());
+
+    // Hosted fixture activates the actual generated hub Button using the
+    // normal controller path, not a synthetic service or account operation.
+    internal bool ActivateHubTaskForQa(string id)
+    {
+        if(Environment.GetEnvironmentVariable("GITHUB_ACTIONS")!="true"
+            ||Environment.GetEnvironmentVariable("RUNNER_TEMP") is null)
+            throw new InvalidOperationException("R228 hosted WPF only.");
+        var button=WalkInteractiveControls(AllTasksOverlay).OfType<Button>()
+            .FirstOrDefault(b=>b.Tag as string==id&&IsUsableControllerButton(b));
+        if(button is null)return false;
+        FocusAndReveal(button);
+        ApplyControllerAction(LauncherPadAction.Activate);
+        return AllTasksOverlay.Visibility==Visibility.Collapsed;
+    }
 
     private void OpenContextActionMenu(object sender,RoutedEventArgs e)
     {
@@ -372,7 +402,15 @@ public partial class MainWindow : Window
     }
 
     private void OpenBackups(object sender,RoutedEventArgs e)=>MainTabs.SelectedItem=BackupsTab;
-    private void OpenPlayers(object sender,RoutedEventArgs e)=>MainTabs.SelectedItem=AccountsTab;
+    private void OpenPlayers(object sender,RoutedEventArgs e)
+    {
+        if(_playerActionBusy)
+        {
+            Status("Finish the current player request before reviewing another account.");
+            return;
+        }
+        OpenQuickPlayers(sender,e);
+    }
 
     private void ToggleFullScreen(object sender,RoutedEventArgs e)
     {
@@ -3204,14 +3242,32 @@ public partial class MainWindow : Window
 
     private void OpenServerManagement(object sender,RoutedEventArgs e)
     {
-        if(!_serverSessionVerified)
+        // Navigation only: never sign in or request a service action.
+        if(!CurrentServerMatchesVerifiedSession())
         {
-            WizardFeedback.Text="Test SSH first. Server service management requires a verified connection.";
-            SetWizardStep(3);
+            OpenQuickServer(sender,e);
+            WizardFeedback.Text="Review server identity and verify SSH first. No service request was sent.";
             return;
         }
-        SetWizardStep(3);
-        ToggleServerAdvanced(sender,e);
+        MainTabs.SelectedItem=ServersTab;
+        if(!_advancedServerOpen)
+        {
+            SetWizardStep(3);
+            ToggleServerAdvanced(sender,e);
+        }
+        ServerAdvancedExpander.IsExpanded=true;
+        RefreshServiceActionReadiness();
+        Dispatcher.BeginInvoke(new Action(()=>
+        {
+            if(MainTabs.SelectedItem!=ServersTab||!_advancedServerOpen
+                ||AllTasksOverlay.Visibility==Visibility.Visible)return;
+            // Do not focus a stale action after an identity edit or new request.
+            RefreshServiceActionReadiness();
+            Control target=CurrentServerMatchesVerifiedSession()&&ServiceStatusButton.IsEnabled
+                ?ServiceStatusButton:ServerService;
+            if(target.IsVisible&&target.IsEnabled)FocusAndReveal(target);
+        }),System.Windows.Threading.DispatcherPriority.Loaded);
+        Status("Server service controls opened. Choose Check status separately.");
     }
 
     private async void BootstrapSshKey(object sender,RoutedEventArgs e)

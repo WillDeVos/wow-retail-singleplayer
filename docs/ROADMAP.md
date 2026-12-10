@@ -1,3 +1,4 @@
+**R228 source candidate:** Practical original server/player task hub and controller navigation; reconciled R227 source 73db36c17bab798f087c58447f81e5a8cc74a59c fully green, no overwriting PR #107. R228 CI pending. No new release.
 **R227 second correction:** Missing default list remains read-only and cannot authorize registration; independent modification approval retained. Corrected CI pending.
 **R227 gate correction:** Historical R208/R211 exact count updated for the one deliberate existing-Overview streaming shortcut; assert its unique placement and click binding. Corrected CI pending.
 **R227 source candidate:** Practical native streaming setup navigation and truthful missing-default guidance; preserve existing server/player quick routes and approvals. R226 final 20/20 verified. R227 CI pending. No new publication.
