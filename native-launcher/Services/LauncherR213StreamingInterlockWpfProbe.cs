@@ -239,6 +239,16 @@ public static class LauncherR213StreamingInterlockWpfProbe
                         Idle();
                         guided=guided&&win.MainTabs.SelectedItem==win.OverviewTab
                             &&win.ControllerBackHistoryDepthForQa==0;
+                    var editShortcutsPreserveOverview=true;
+                    foreach(var key in new[]{System.Windows.Input.Key.D1,System.Windows.Input.Key.NumPad1,
+                        System.Windows.Input.Key.D2,System.Windows.Input.Key.NumPad2,
+                        System.Windows.Input.Key.D3,System.Windows.Input.Key.NumPad3})
+                    {
+                        editShortcutsPreserveOverview &= !win.WorkbenchShortcutForQa(key,
+                            System.Windows.Input.ModifierKeys.Control,editingText:true)
+                            &&win.MainTabs.SelectedItem==win.OverviewTab;
+                    }
+                    guided &= editShortcutsPreserveOverview;
                     }
                     win.PresentSyntheticStreamingReviewForQa(
                         new(provider,"Missing",0,false,"Synthetic custom list."),custom:true);
