@@ -1107,7 +1107,6 @@ public partial class MainWindow : Window
         var hasCopy=_selectedCopy?.FullSha256Verified==true;
         var configured=HasConfiguredSshServer();
         var hasKey=configured && File.Exists(ServerKeyPath.Text.Trim());
-        var compatible=hasCopy && _selectedCopy!.Version==LauncherConstants.PinnedServerClientBuild;
         var savedCopyUnavailable=!hasCopy && !string.IsNullOrWhiteSpace(_settings.SelectedClientCopy);
         CopyRecoveryPanel.Visibility=savedCopyUnavailable
             ? Visibility.Visible : Visibility.Collapsed;
@@ -1130,12 +1129,9 @@ public partial class MainWindow : Window
             : hasKey ? "○ Server: saved details found; test SSH sign-in"
             : configured ? "○ Server: finish secure SSH sign-in"
             : "○ Server: choose a Windows or Linux server";
-        SetupCompatibilityStatus.Text=compatible
-            ? "○ Compatibility: build number matches; a real game login is still required"
-            : hasCopy
-                ? "⚠ Compatibility: saved client "+_selectedCopy!.Version+
-                    " differs from the current TrinityCore build "+LauncherConstants.PinnedServerClientBuild
-                : "○ Compatibility: will check after selecting your saved client";
+        SetupCompatibilityStatus.Text=LauncherCompatibilityStatus.Describe(
+            hasCopy ? _selectedCopy!.Version : null,
+            LauncherConstants.PinnedServerClientBuild);
         var guidance=ResolveSetupNextAction();
         NextStepTitle.Text=guidance.Title;
         NextStepExplanation.Text=guidance.Explanation;
