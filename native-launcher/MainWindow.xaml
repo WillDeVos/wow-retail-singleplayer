@@ -599,6 +599,10 @@
                                 Foreground="{StaticResource Foreground}" VerticalAlignment="Center"
                                 Checked="ServiceScopeChanged" Unchecked="ServiceScopeChanged" />
                     </WrapPanel>
+                    <Button Name="PrepareInstallBundleButton" Content="Prepare local installation bundle"
+                            Click="PrepareInstallBundle" IsEnabled="False" Visibility="Collapsed" MinHeight="44"
+                            HorizontalAlignment="Left" Margin="0,6,0,6" Style="{StaticResource QuietAction}"
+                            ToolTip="Extract a verified Linux server package locally, generate review configuration and SQL; no remote install." />
                   </StackPanel>
                 </Expander>
               </StackPanel>

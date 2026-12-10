@@ -2129,6 +2129,14 @@ public partial class MainWindow : Window
         StagePackageReadinessText.ToolTip=decision.Explanation;
         StagePackageButton.IsEnabled=decision.CanStage && !_stagePackageBusy
             && !_componentDownloadBusy && !_launcherUpdateBusy;
+        if(PrepareInstallBundleButton is not null)
+        {
+            // Keep the existing status-first controls in their original viewport.
+            // No package means no installation action; busy alone only disables it.
+            PrepareInstallBundleButton.Visibility=HasEligibleInstallBundle()
+                ?Visibility.Visible:Visibility.Collapsed;
+            PrepareInstallBundleButton.IsEnabled=CanPrepareInstallBundle();
+        }
     }
 
     private void RevokeServerVerificationAfterIdentityEdit()
