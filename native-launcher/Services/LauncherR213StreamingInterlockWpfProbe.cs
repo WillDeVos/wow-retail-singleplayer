@@ -24,7 +24,8 @@ public static class LauncherR213StreamingInterlockWpfProbe
         bool LifecycleBlocksEligibleManagementAndRestores,
         bool PlayerApprovalAndLateResponseBoundToContext,
         bool ServiceApprovalAndLateResponseBoundToContext,
-        bool StreamingShortcutFocusesSafeNextStepAndReturns);
+        bool StreamingShortcutFocusesSafeNextStepAndReturns,
+        bool HubManagementNavigationFocusOnly);
     public sealed record Report(bool Passed,bool SyntheticOnly,
         bool ProviderConfigurationModified,bool LiveProviderContacted,
         bool OwnerLauncherUpdated,bool PhysicalRp6Accepted,
@@ -269,12 +270,64 @@ public static class LauncherR213StreamingInterlockWpfProbe
                     &&StreamingEntryReadiness.Review(Snapshot("NotFound")).Decision=="NeedsAppListDiscovery"
                     &&StreamingEntryReadiness.Review(Snapshot("NotFound")).RequiresSeparateApproval
                     &&!StreamingEntryReadiness.Review(Snapshot("NotFound")).CanWriteProviderConfiguration;
+                // Use actual generated task buttons with controller A.
+                // No second A on a service/account action is ever sent.
+                win.MainTabs.SelectedItem=win.OverviewTab;
+                Idle();
+                win.ResetControllerHistoryForQa();
+                win.SetSyntheticServerStageForQa(false,false);
+                win.ServerUser.Text="";
+                bool OpenHub(string search,string id)
+                {
+                    win.OpenTaskHubForQa();
+                    win.SearchTaskHubForQa(search);
+                    Idle();
+                    var opened=win.ActivateHubTaskForQa(id);
+                    Idle();
+                    return opened;
+                }
+                var hub=OpenHub("manage server services","services")
+                    &&win.MainTabs.SelectedItem==win.ServersTab
+                    &&win.ControllerFocusedControlNameForQa==nameof(win.ServerUser)
+                    &&!win.ServiceStatusButton.IsEnabled;
+                win.ControllerActionForQa(LauncherPadAction.Back);
+                Idle();
+                hub &=win.MainTabs.SelectedItem==win.OverviewTab;
+                win.SetSyntheticServerStageForQa(true,true);
+                hub &=OpenHub("manage server services","services")
+                    &&win.MainTabs.SelectedItem==win.ServersTab
+                    &&win.WizardAdvancedPanel.IsVisible
+                    &&win.ControllerFocusedControlNameForQa==nameof(win.ServiceStatusButton)
+                    &&win.ServiceStatusButton.IsEnabled;
+                hub &=OpenHub("manage server services","services")
+                    &&win.WizardAdvancedPanel.IsVisible
+                    &&win.ControllerFocusedControlNameForQa==nameof(win.ServiceStatusButton);
+                win.MainTabs.SelectedItem=win.OverviewTab;
+                Idle();
+                win.ResetControllerHistoryForQa();
+                win.UseRemoteAccounts.IsChecked=false;
+                win.SoapUsername.Text="";
+                hub &=OpenHub("player accounts","accounts")
+                    &&win.MainTabs.SelectedItem==win.AccountsTab
+                    &&win.ControllerFocusedControlNameForQa==nameof(win.SoapUsername);
+                win.ControllerActionForQa(LauncherPadAction.Back);
+                Idle();
+                hub &=win.MainTabs.SelectedItem==win.OverviewTab;
+                win.UseRemoteAccounts.IsChecked=true;
+                win.SetSyntheticServerStageForQa(false,false);
+                hub &=OpenHub("player accounts","accounts")
+                    &&win.MainTabs.SelectedItem==win.AccountsTab
+                    &&win.ControllerFocusedControlNameForQa==nameof(win.PlayerReviewServer)
+                    &&!win.ListPlayerAccountsButton.IsEnabled;
+                win.ControllerActionForQa(LauncherPadAction.Back);
+                Idle();
+                hub &=win.MainTabs.SelectedItem==win.OverviewTab;
                 win.SoapPassword.Clear();
                 win.PlayerPassword.Clear();
                 var noActions=beforeServer==win.ServerLog.Text
                     &&beforePlayer==win.AccountsLog.Text;
                 cases.Add(new(dpi,missing,blocked,custom,uac,restart,ready,
-                    order,touch,noActions,streamBlocks,updateBlocks,management,lifecycle,context,serviceContext,guided));
+                    order,touch,noActions,streamBlocks,updateBlocks,management,lifecycle,context,serviceContext,guided,hub));
             }
             finally{win.Close();}
         }
@@ -294,7 +347,8 @@ public static class LauncherR213StreamingInterlockWpfProbe
             &&x.LifecycleBlocksEligibleManagementAndRestores
             &&x.PlayerApprovalAndLateResponseBoundToContext
             &&x.ServiceApprovalAndLateResponseBoundToContext
-            &&x.StreamingShortcutFocusesSafeNextStepAndReturns),
+            &&x.StreamingShortcutFocusesSafeNextStepAndReturns
+            &&x.HubManagementNavigationFocusOnly),
             true,false,false,false,false,cases);
     }
 }
