@@ -249,6 +249,13 @@ public static class LauncherR213StreamingInterlockWpfProbe
                             &&win.MainTabs.SelectedItem==win.OverviewTab;
                     }
                     guided &= editShortcutsPreserveOverview;
+                    win.MainTabs.SelectedItem=win.SettingsTab;
+                    Idle();
+                    var altLeftPreservesEditor= !win.WorkbenchShortcutForQa(
+                        System.Windows.Input.Key.Left,
+                        System.Windows.Input.ModifierKeys.Alt,editingText:true)
+                        &&win.MainTabs.SelectedItem==win.SettingsTab;
+                    guided &= altLeftPreservesEditor;
                     }
                     win.PresentSyntheticStreamingReviewForQa(
                         new(provider,"Missing",0,false,"Synthetic custom list."),custom:true);
