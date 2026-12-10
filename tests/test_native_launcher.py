@@ -1,4 +1,5 @@
 """Public native WPF launcher source contract. Real PE execution is Actions-only."""
+import ast
 import re
 import unittest
 from pathlib import Path
@@ -107,6 +108,39 @@ class NativeLauncherSourceSafetyTests(unittest.TestCase):
         self.assertIn('publish-native-prerelease',BUILD)
         self.assertIn("github.actor == 'WillDeVos'",BUILD)
         self.assertNotIn('Blizzard World of Warcraft.exe',BUILD)
+
+    def test_windows_test_harness_portability_is_regression_guarded(self):
+        # Keep repository source reads deterministic on Windows' non-UTF-8 locale.
+        test_files = (ROOT / "tests/test_native_launcher.py",
+                      ROOT / "tests/test_worldserver_db_only.py")
+        for path in test_files:
+            tree = ast.parse(path.read_text(encoding="utf-8"))
+            readers = [node for node in ast.walk(tree)
+                       if isinstance(node, ast.Call)
+                       and isinstance(node.func, ast.Attribute)
+                       and node.func.attr == "read_text"]
+            self.assertTrue(readers, str(path))
+            for call in readers:
+                encoding = next((kw.value for kw in call.keywords
+                                 if kw.arg == "encoding"), None)
+                self.assertIsInstance(encoding, ast.Constant, str(path))
+                self.assertEqual(encoding.value.lower(), "utf-8", str(path))
+
+        # Linux socket fixtures are POSIX text values, never Windows-normalized Paths.
+        db_tree = ast.parse(test_files[1].read_text(encoding="utf-8"))
+        socket_args = [
+            node.args[6]
+            for node in ast.walk(db_tree)
+            if isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Attribute)
+            and node.func.attr == "config_from_original"
+            and len(node.args) >= 7
+        ]
+        self.assertTrue(socket_args)
+        for arg in socket_args:
+            self.assertIsInstance(arg, ast.Constant)
+            self.assertIsInstance(arg.value, str)
+            self.assertTrue(arg.value.startswith("/var/lib/mysql/"))
 
 if __name__=="__main__":
     unittest.main()
