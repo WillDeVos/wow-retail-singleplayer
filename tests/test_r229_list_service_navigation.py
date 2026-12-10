@@ -4,6 +4,22 @@ import unittest
 BASE=Path(__file__).resolve().parents[1]
 def src(p):return (BASE/p).read_text(encoding="utf-8")
 class R229ListServiceNavigation(unittest.TestCase):
+    def test_overview_plainly_reports_unverified_compatibility_and_keeps_server_setup(self):
+        main=src("native-launcher/MainWindow.xaml.cs")
+        refresh=main.split("private void RefreshSetupGuide()",1)[1].split(
+            "private void RefreshFirstRunTaskGuidance()",1)[0]
+        self.assertIn("SetupCompatibilityStatus.Text=LauncherCompatibilityStatus.Describe(",refresh)
+        self.assertNotIn("var compatible=hasCopy",refresh)
+        xaml=src("native-launcher/MainWindow.xaml")
+        self.assertIn('Name="SetupCompatibilityStatus"',xaml)
+        self.assertIn('Name="OverviewReadinessDetails"',xaml)
+        status=src("native-launcher/Services/LauncherCompatibilityStatus.cs")
+        self.assertIn("Client/server version unsupported",status)
+        self.assertIn("Safe server preparation remains available",status)
+        self.assertIn("gameplay is not verified",status)
+        step=src("native-launcher/Services/SetupNextStepPolicy.cs")
+        self.assertIn("bool hasVerifiedClientCopy",step)
+        self.assertIn("Prepare your private server independently",step)
     def test_existing_list_action_independent_of_player_fields(self):
         p=src("native-launcher/MainWindow.PlayerUsability.cs")
         cue=p.split("private LauncherR198PlayerNextFieldPolicy.Cue CurrentPlayerListCue()",1)[1].split("private void OpenPlayerListReview()",1)[0]
