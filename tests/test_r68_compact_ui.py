@@ -89,12 +89,12 @@ class R68CompactUI(unittest.TestCase):
   # collapsed and require deliberate user navigation.
   # R217 adds one hidden read-only action inside existing Releases, not a
   # ninth workspace, a new quick-action strip or page-level scrollbar.
-  self.assertEqual(UI.count("<Button"),95)
+  self.assertEqual(UI.count("<Button"),96)
   self.assertEqual(named("Button","NativeRecoveryRecheckButton").get("Visibility"),"Collapsed")
   self.assertEqual(named("Button","NativeRecoveryRecheckButton").get("MinHeight"),"44")
   self.assertEqual(named("StackPanel","ServerReleaseContextPanel").get("Visibility"),"Collapsed")
   self.assertEqual(named("StackPanel","WizardCustomInstallPanel").get("Visibility"),"Collapsed")
-  for required in ("RegisterStreamingButton","RestartStreamingHostButton","Rp6ReadabilityButton","OverviewServerShortcut","OverviewPlayersShortcut","PlayerJumpToActions","PlayerReturnToAdmin"):
+  for required in ("RegisterStreamingButton","RestartStreamingHostButton","Rp6ReadabilityButton","OverviewServerShortcut","OverviewPlayersShortcut","OverviewStreamingShortcut","PlayerJumpToActions","PlayerReturnToAdmin"):
    self.assertIsNotNone(named("Button",required))
   self.assertIn('Name="TouchKeyboardButton"',UI)
   self.assertIn('Click="BrowseStreamingAppList"',UI)

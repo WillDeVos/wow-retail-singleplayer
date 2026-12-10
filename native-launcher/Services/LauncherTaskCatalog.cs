@@ -35,7 +35,7 @@ internal static class LauncherTaskCatalog
             new LauncherTask("accounts","Player accounts","Manage authorized private-server players",
                 "Players",6,"player password create reset account"),
             new LauncherTask("settings","Settings and source","Paths, source code and launcher preferences",
-                "Help",7,"preferences config about documentation version"),
+                "Help",7,"preferences config about documentation version Apollo Sunshine Artemis Moonlight RP6 streaming registration apps.json"),
         });
 
     internal static IReadOnlyList<LauncherTask> All => Tasks;

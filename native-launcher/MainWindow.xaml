@@ -84,6 +84,7 @@
        <MenuItem Header="Advanced server controls" Click="OpenServerManagement" />
        <MenuItem Header="Backups and restore" Click="OpenBackups" />
        <MenuItem Header="Player accounts" Click="OpenPlayers" />
+       <MenuItem Header="Apollo / Sunshine setup" Click="OpenQuickStreaming" />
        <MenuItem Header="Settings and source" Click="OpenSettings" />
        <Separator />
        <MenuItem Header="Rescan saved game and setup" Click="RescanSetup" />
@@ -154,6 +155,9 @@
                           MinHeight="44" MinWidth="190"
                           Style="{StaticResource QuietAction}"
                           AutomationProperties.Name="Review player account management without contacting any server"/>
+                  <Button Name="OverviewStreamingShortcut" Content="Set up Apollo" Click="OpenQuickStreaming"
+                          MinHeight="44" MinWidth="190" Style="{StaticResource QuietAction}"
+                          AutomationProperties.Name="Open streaming setup and focus the next safe control without executing it"/>
                 </WrapPanel>
                 <TextBlock Name="FirstRunTaskSummary" TextWrapping="Wrap" FontSize="13"
                            Foreground="{StaticResource Foreground}" Margin="0,6,0,3"
@@ -770,9 +774,9 @@
                        Foreground="{StaticResource Secondary}" Margin="0,0,0,6"
                        Text="Host restart is available after registration is verified and the service is running. Restarting may disconnect RP6."/>
             <WrapPanel>
-              <Button Content="Recheck host entries (read-only)" Click="CheckStreamingEntries"
+              <Button Name="RecheckStreamingEntriesButton" MinHeight="44" Content="Recheck host entries (read-only)" Click="CheckStreamingEntries"
                       AutomationProperties.Name="Inspect default Apollo and Sunshine entries without changes"/>
-              <Button Content="Choose custom apps.json (read-only)" Click="BrowseStreamingAppList"
+              <Button Name="BrowseStreamingAppListButton" MinHeight="44" Content="Choose custom apps.json (read-only)" Click="BrowseStreamingAppList"
                       AutomationProperties.Name="Choose a streaming app list for read-only inspection"/>
             </WrapPanel>
             <TextBlock Name="StreamingDiscoveryStatus" Foreground="{StaticResource Secondary}"

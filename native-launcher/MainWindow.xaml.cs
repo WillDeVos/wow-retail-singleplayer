@@ -294,6 +294,59 @@ public partial class MainWindow : Window
         if(sender is Button button) ShowMenu(button);
     }
     private void OpenSettings(object sender,RoutedEventArgs e)=>MainTabs.SelectedItem=SettingsTab;
+
+    // Read-only navigation. The second explicit A/tap is required to
+    // invoke any existing registration, recheck or file-picker handler.
+    private void OpenQuickStreaming(object sender,RoutedEventArgs e)
+    {
+        MainTabs.SelectedItem=SettingsTab;
+        Dispatcher.BeginInvoke(new Action(()=>
+        {
+            if(MainTabs.SelectedItem!=SettingsTab
+                ||AllTasksOverlay.Visibility==Visibility.Visible)return;
+            var target=StreamingSetupFocusTarget();
+            if(target.IsVisible&&target.IsEnabled)FocusAndReveal(target);
+        }),DispatcherPriority.Loaded);
+    }
+
+    private Control StreamingSetupFocusTarget()
+    {
+        var provider=SelectedStreamingProvider;
+        _streamingSnapshots.TryGetValue(provider,out var state);
+        if(LauncherRuntimeChannel.IsRp6PortableQa||_launcherUpdateBusy
+            ||StreamingMutationBusy||ManagementActionBusy
+            ||_streamingCustomReviewOnly.Contains(provider)
+            ||state is null||state.Provider!=provider)
+            return RecheckStreamingEntriesButton;
+        if(state.State=="Missing"&&RegisterStreamingButton.IsEnabled)
+            return RegisterStreamingButton;
+        if(state.State=="NotFound"||state.State=="Unavailable")
+            return BrowseStreamingAppListButton;
+        return RecheckStreamingEntriesButton;
+    }
+
+    private void RefreshOverviewStreamingShortcut()
+    {
+        if(OverviewStreamingShortcut is null||StreamingProvider is null)return;
+        var provider=SelectedStreamingProvider;
+        _streamingSnapshots.TryGetValue(provider,out var state);
+        var custom=_streamingCustomReviewOnly.Contains(provider);
+        OverviewStreamingShortcut.Content=custom
+            ?"Review "+provider+" defaults"
+            :state?.State switch
+            {
+                "Missing"=>"Register "+provider+" entry",
+                "Current"=>"Review "+provider+" entry",
+                "NotFound" or "Unavailable"=>"Find "+provider+" app list",
+                "Stale" or "Duplicates" or "PathConflict"=>"Review "+provider+" conflict",
+                _=>"Set up "+provider
+            };
+        OverviewStreamingShortcut.ToolTip="Open "+provider+
+            " setup. Focus the next safe control only; no provider action starts.";
+        if(LauncherRuntimeChannel.IsRp6PortableQa||_launcherUpdateBusy
+            ||StreamingMutationBusy||ManagementActionBusy)
+            OverviewStreamingShortcut.Content="Review "+provider+" setup";
+    }
     private void OpenConnectionSettings(object sender,RoutedEventArgs e)
     {
         SetWizardStep(0);
@@ -377,6 +430,11 @@ public partial class MainWindow : Window
         if(modifiers==ModifierKeys.Control && key is Key.D2 or Key.NumPad2)
         {
             OpenQuickPlayers(this,new RoutedEventArgs()); // focus-only
+            return true;
+        }
+        if(modifiers==ModifierKeys.Control && key is Key.D3 or Key.NumPad3)
+        {
+            OpenQuickStreaming(this,new RoutedEventArgs()); // focus-only
             return true;
         }
         return false;
@@ -511,6 +569,7 @@ public partial class MainWindow : Window
             _streamingRegistrationBusy,_streamingRestartBusy,
             LauncherRuntimeChannel.IsRp6PortableQa,_launcherUpdateBusy)
             && !ManagementActionBusy;
+        RefreshOverviewStreamingShortcut();
     }
 
     private void InitializeRp6OwnerHandoff()

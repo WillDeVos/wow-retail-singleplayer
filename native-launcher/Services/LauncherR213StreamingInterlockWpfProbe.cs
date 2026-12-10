@@ -23,7 +23,8 @@ public static class LauncherR213StreamingInterlockWpfProbe
         bool ManagementRequestsBlockUpdateAndStreaming,
         bool LifecycleBlocksEligibleManagementAndRestores,
         bool PlayerApprovalAndLateResponseBoundToContext,
-        bool ServiceApprovalAndLateResponseBoundToContext);
+        bool ServiceApprovalAndLateResponseBoundToContext,
+        bool StreamingShortcutFocusesSafeNextStepAndReturns);
     public sealed record Report(bool Passed,bool SyntheticOnly,
         bool ProviderConfigurationModified,bool LiveProviderContacted,
         bool OwnerLauncherUpdated,bool PhysicalRp6Accepted,
@@ -210,12 +211,59 @@ public static class LauncherR213StreamingInterlockWpfProbe
                 lifecycle=lifecycle&&ManagementReady();
                 var context=win.VerifySyntheticPlayerContextOwnershipForQa();
                 var serviceContext=win.VerifySyntheticServiceContextOwnershipForQa();
+                // Original Overview button A and B navigation; no second A
+                // on a registration or file-picker target is ever sent.
+                var guided=true;
+                foreach(var provider in new[]{"Apollo","Sunshine"})
+                {
+                    foreach(var state in new[]{"Missing","NotFound","Unavailable","Current","Stale"})
+                    {
+                        win.PresentSyntheticStreamingReviewForQa(
+                            new(provider,state,state=="Current"?1:0,state=="Current",
+                                "Synthetic read-only state."));
+                        win.ApplySyntheticStreamingActionStateForQa(false);
+                        win.MainTabs.SelectedItem=win.OverviewTab;
+                        Idle();
+                        win.ResetControllerHistoryForQa();
+                        win.SetControllerFocusForQa(win.OverviewStreamingShortcut);
+                        var expected=state=="Missing"?nameof(win.RegisterStreamingButton):
+                            state is "NotFound" or "Unavailable"?nameof(win.BrowseStreamingAppListButton):
+                            nameof(win.RecheckStreamingEntriesButton);
+                        guided=guided&&win.OverviewStreamingShortcut.Content?.ToString()?.Contains(provider)==true
+                            &&win.OverviewStreamingShortcut.MinHeight>=44;
+                        win.ControllerActionForQa(LauncherPadAction.Activate);
+                        Idle();
+                        guided=guided&&win.MainTabs.SelectedItem==win.SettingsTab
+                            &&win.ControllerFocusedControlNameForQa==expected;
+                        win.ControllerActionForQa(LauncherPadAction.Back);
+                        Idle();
+                        guided=guided&&win.MainTabs.SelectedItem==win.OverviewTab
+                            &&win.ControllerBackHistoryDepthForQa==0;
+                    }
+                    win.PresentSyntheticStreamingReviewForQa(
+                        new(provider,"Missing",0,false,"Synthetic custom list."),custom:true);
+                    win.MainTabs.SelectedItem=win.OverviewTab;
+                    Idle();
+                    win.ResetControllerHistoryForQa();
+                    guided=guided&&win.WorkbenchShortcutForQa(System.Windows.Input.Key.D3,
+                        System.Windows.Input.ModifierKeys.Control);
+                    Idle();
+                    guided=guided&&win.MainTabs.SelectedItem==win.SettingsTab
+                        &&win.ControllerFocusedControlNameForQa==nameof(win.RecheckStreamingEntriesButton)
+                        &&!win.RegisterStreamingButton.IsEnabled;
+                    win.ControllerActionForQa(LauncherPadAction.Back);
+                    Idle();
+                    guided=guided&&win.MainTabs.SelectedItem==win.OverviewTab;
+                }
+                guided=guided&&LauncherTaskCatalog.Search("Apollo").Any(t=>t.Id=="settings")
+                    &&StreamingEntryReadiness.Review(Snapshot("NotFound")).Decision=="NeedsAppListDiscovery"
+                    &&!StreamingEntryReadiness.Review(Snapshot("NotFound")).RequiresSeparateApproval;
                 win.SoapPassword.Clear();
                 win.PlayerPassword.Clear();
                 var noActions=beforeServer==win.ServerLog.Text
                     &&beforePlayer==win.AccountsLog.Text;
                 cases.Add(new(dpi,missing,blocked,custom,uac,restart,ready,
-                    order,touch,noActions,streamBlocks,updateBlocks,management,lifecycle,context,serviceContext));
+                    order,touch,noActions,streamBlocks,updateBlocks,management,lifecycle,context,serviceContext,guided));
             }
             finally{win.Close();}
         }
@@ -234,7 +282,8 @@ public static class LauncherR213StreamingInterlockWpfProbe
             &&x.ManagementRequestsBlockUpdateAndStreaming
             &&x.LifecycleBlocksEligibleManagementAndRestores
             &&x.PlayerApprovalAndLateResponseBoundToContext
-            &&x.ServiceApprovalAndLateResponseBoundToContext),
+            &&x.ServiceApprovalAndLateResponseBoundToContext
+            &&x.StreamingShortcutFocusesSafeNextStepAndReturns),
             true,false,false,false,false,cases);
     }
 }
