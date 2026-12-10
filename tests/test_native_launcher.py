@@ -10,15 +10,15 @@ except ModuleNotFoundError:
 
 ROOT=Path(__file__).resolve().parents[1]
 N=ROOT/"native-launcher"
-UI=(N/"MainWindow.xaml").read_text()
-CODE=(N/"MainWindow.xaml.cs").read_text()
+UI=(N/"MainWindow.xaml").read_text(encoding="utf-8")
+CODE=(N/"MainWindow.xaml.cs").read_text(encoding="utf-8")
 # All first-party MainWindow partial class implementations can handle original XAML.
-WPF_HANDLERS=CODE+"\n"+"\n".join(p.read_text() for p in sorted(N.glob("MainWindow.*.cs")) if p.name != "MainWindow.xaml.cs")
-BUILD=(ROOT/".github/workflows/native-launcher-windows.yml").read_text()
+WPF_HANDLERS=CODE+"\n"+"\n".join(p.read_text(encoding="utf-8") for p in sorted(N.glob("MainWindow.*.cs")) if p.name != "MainWindow.xaml.cs")
+BUILD=(ROOT/".github/workflows/native-launcher-windows.yml").read_text(encoding="utf-8")
 
 class NativeLauncherSourceSafetyTests(unittest.TestCase):
     def test_native_dotnet10_self_contained_compiled_wpf_and_bundled_ssh(self):
-        proj=(N/"WoWRetailLauncher.csproj").read_text()
+        proj=(N/"WoWRetailLauncher.csproj").read_text(encoding="utf-8")
         for x in ('net10.0-windows','<UseWPF>true</UseWPF>','<SelfContained>true</SelfContained>',
                   '<PublishSingleFile>true</PublishSingleFile>','win-x64',
                   'SSH.NET" Version="2026.0.1"','<ApplicationManifest>app.manifest</ApplicationManifest>'):
@@ -37,14 +37,14 @@ class NativeLauncherSourceSafetyTests(unittest.TestCase):
             self.assertIn(feature,UI)
 
     def test_no_external_runtime_scheduler_for_game_management(self):
-        source="\n".join(x.read_text() for x in N.rglob('*.cs'))
+        source="\n".join(x.read_text(encoding="utf-8") for x in N.rglob('*.cs'))
         for bad in ('Register-ScheduledTask','Start-ScheduledTask','schtasks.exe',
                     'PowerShell.Create(', 'pyinstaller','Process.Start("cmd.exe"'):
             self.assertNotIn(bad,source)
-        self.assertIn('FileShare.None', (N/"Services/ClientManager.cs").read_text())
+        self.assertIn('FileShare.None', (N/"Services/ClientManager.cs").read_text(encoding="utf-8"))
 
     def test_safe_first_launch_copy_and_versioned_immutable_preservation(self):
-        s=(N/"Services/ClientManager.cs").read_text()
+        s=(N/"Services/ClientManager.cs").read_text(encoding="utf-8")
         for marker in ('DiscoverOriginals','InspectOriginal','SuggestDestinations',
                        'CheckSpace','CapacityReserve','CopyAsync','SHA256',
                        'FullSha256Verified','FileShare.None','File.Move(partial,dest)',
@@ -55,40 +55,40 @@ class NativeLauncherSourceSafetyTests(unittest.TestCase):
         self.assertIn('MainTabs.SelectedItem=ClientTab',CODE)
 
     def test_official_release_sha256_and_self_updater_rollback(self):
-        s=(N/"Services/ReleaseClient.cs").read_text()
+        s=(N/"Services/ReleaseClient.cs").read_text(encoding="utf-8")
         self.assertIn('api.github.com/repos/WillDeVos/wow-retail-singleplayer',s)
         self.assertIn('asset.Sha256',s)
         self.assertIn('HashAlgorithmName.SHA256',s)
         self.assertIn('github.com',s)
-        u=(N/"Services/SelfUpdater.cs").read_text()
+        u=(N/"Services/SelfUpdater.cs").read_text(encoding="utf-8")
         self.assertIn('--apply-native-update',u)
         self.assertIn('previous-',u)
         self.assertIn('File.Move(backup,dest)',u)
         self.assertIn('Process.Start',u)
 
     def test_ssh_host_fingerprint_pinned_no_remote_password_storage(self):
-        s=(N/"Services/RemoteServer.cs").read_text()
+        s=(N/"Services/RemoteServer.cs").read_text(encoding="utf-8")
         for marker in ('HostKeyReceived','SHA256:','e.CanTrust=','PrivateKeyFile',
                        'SftpClient','UploadFile','Remote SFTP package checksum mismatch',
                        'systemctl --user','Get-Service','BackupLinuxDatabasesAsync'):
             self.assertIn(marker,s)
-        settings=(N/"Models/LauncherModels.cs").read_text()
+        settings=(N/"Models/LauncherModels.cs").read_text(encoding="utf-8")
         self.assertNotIn('public string ServerSshPassword',settings)
         self.assertNotIn('public string SoapPassword',settings)
 
     def test_server_backup_and_soap_private_loopback_only(self):
-        s=(N/"Services/ServerBackups.cs").read_text()
+        s=(N/"Services/ServerBackups.cs").read_text(encoding="utf-8")
         for marker in ('ZipArchive','BackupAsync','RestoreToNewFolderAsync',
                        'SHA256','NEW empty destination','BACKUP-MANIFEST.json'):
             self.assertIn(marker,s)
-        a=(N/"Services/PlayerAccounts.cs").read_text()
+        a=(N/"Services/PlayerAccounts.cs").read_text(encoding="utf-8")
         self.assertIn('http://127.0.0.1:',a)
         self.assertIn('ForwardedPortLocal',a)
         self.assertIn('account create',a)
         self.assertIn('account set password',a)
 
     def test_wpf_startup_selftest_runs_on_worker_without_dispatcher_deadlock(self):
-        s=(N/'App.xaml.cs').read_text()
+        s=(N/'App.xaml.cs').read_text(encoding="utf-8")
         self.assertIn('Task.Run(SelfTest.RunAsync).GetAwaiter().GetResult()',s)
         self.assertNotIn('SelfTest.RunAsync().GetAwaiter().GetResult()',s)
         self.assertIn('REFUSE_HUNG_NATIVE_WPF_FROZEN_SELFTEST_90SEC_TIMEOUT',BUILD)
