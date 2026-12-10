@@ -11,6 +11,13 @@ public sealed record ServerInventory(
     string UserBnetService, string SystemWorldService, string SystemBnetService,
     string DatabaseService, string DatabaseTools, string WorldBinary, string BnetBinary)
 {
+    public string ArchiveTool {get;init;}="unknown";
+    public string BuildTools {get;init;}="unknown";
+
+    public string InstallPreparationSummary() =>
+        $"Preflight: tar {ArchiveTool}; source-build tools {BuildTools}; database tools {DatabaseTools}, service {DatabaseService}. "+
+        "Database authentication, schema, package dependencies and installation are not verified.";
+
     public bool ManagedServiceDetected =>
         UserWorldService is "active" or "inactive" or "failed" ||
         UserBnetService is "active" or "inactive" or "failed" ||
@@ -51,6 +58,8 @@ public static class ServerInventoryProbe
         printf "system_bnet="; if systemctl list-unit-files wowrs-bnetserver.service --no-legend --no-pager 2>/dev/null | grep -q wowrs-bnetserver.service; then systemctl is-active wowrs-bnetserver.service 2>/dev/null || true; else echo not-found; fi
         printf "db_service="; systemctl is-active mariadb.service 2>/dev/null || systemctl is-active mysql.service 2>/dev/null || echo unknown
         printf "db_tools="; if command -v mariadb >/dev/null 2>&1 || command -v mysql >/dev/null 2>&1; then echo found; else echo unknown; fi
+        printf "archive_tool="; if command -v tar >/dev/null 2>&1; then echo found; else echo not-seen; fi
+        printf "build_tools="; if command -v git >/dev/null 2>&1 && command -v cmake >/dev/null 2>&1 && command -v c++ >/dev/null 2>&1 && command -v pkg-config >/dev/null 2>&1; then echo found; else echo incomplete; fi
         printf "world_binary="; if command -v worldserver >/dev/null 2>&1 || test -x "$HOME/wowrs/worldserver" || test -x "$HOME/server/bin/worldserver"; then echo found; else echo not-seen; fi
         printf "bnet_binary="; if command -v bnetserver >/dev/null 2>&1 || test -x "$HOME/wowrs/bnetserver" || test -x "$HOME/server/bin/bnetserver"; then echo found; else echo not-seen; fi'
         """;
@@ -81,7 +90,7 @@ public static class ServerInventoryProbe
         {
             "os","arch","cpus","free","world_process","bnet_process",
             "user_world","user_bnet","system_world","system_bnet",
-            "db_service","db_tools","world_binary","bnet_binary"
+            "db_service","db_tools","world_binary","bnet_binary","archive_tool","build_tools"
         };
         var data=new Dictionary<string,string>(StringComparer.Ordinal);
         foreach(var line in result.Split('\n',StringSplitOptions.RemoveEmptyEntries))
@@ -98,7 +107,11 @@ public static class ServerInventoryProbe
         return new ServerInventory("Linux",Get("os"),Get("arch"),Get("cpus"),Get("free"),
             Get("world_process"),Get("bnet_process"),Get("user_world"),Get("user_bnet"),
             Get("system_world"),Get("system_bnet"),Get("db_service"),Get("db_tools"),
-            Get("world_binary"),Get("bnet_binary"));
+            Get("world_binary"),Get("bnet_binary"))
+        {
+            ArchiveTool=Get("archive_tool") is "found" or "not-seen" ? Get("archive_tool"):"unknown",
+            BuildTools=Get("build_tools") is "found" or "incomplete" ? Get("build_tools"):"unknown"
+        };
     }
 
     private static string Safe(string value)

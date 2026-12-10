@@ -244,6 +244,7 @@ public partial class MainWindow
 
     private void ApplyControllerAction(LauncherPadAction action)
     {
+        if(ApplyNativeEntryAction(action))return;
         if(ApplyControllerMenu(action))return;
         if(action==LauncherPadAction.Back)
         {
@@ -288,7 +289,7 @@ public partial class MainWindow
                 combo.IsDropDownOpen=opening;
             }
             else if(selected is TextBox or PasswordBox)
-                OpenTouchKeyboard(this,new RoutedEventArgs());
+                OpenNativeEntry(selected);
             return;
         }
         if(action is not (LauncherPadAction.Up or LauncherPadAction.Down

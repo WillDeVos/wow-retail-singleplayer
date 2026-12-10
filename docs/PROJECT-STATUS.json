@@ -2213,6 +2213,22 @@
     "internal_candidate_artifact_id": 16400013316,
     "internal_candidate_exe_sha256": "298d067fa61e30d9090445137494bb721dfa0d452b29d7820877b36850846d7b",
     "internal_candidate_exe_bytes": 146941456,
-    "final_handover_commit_ci_pending": true
+    "final_handover_commit_ci_pending": false,
+    "final_handover_commit": "2d488c127405b3383a6f5082c252e9110744e227",
+    "final_handover_native_run": 48535716033
+  },
+  "r231_native_keyboard_server_preflight": {
+    "source_only": true,
+    "base_verified_r230": "2d488c127405b3383a6f5082c252e9110744e227",
+    "base_final_20_of_20_verified": true,
+    "controller_native_entry_source": true,
+    "server_dependency_probe_source": true,
+    "complete_server_installation_verified": false,
+    "database_configuration_verified": false,
+    "physical_rp6_verified": false,
+    "new_release_published": false,
+    "owner_install_modified": false,
+    "live_owner_host_contact": false,
+    "ci_pending": true
   }
 }
