@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Threading;
 
 namespace WoWRetailLauncher.Services;
@@ -373,8 +374,23 @@ public static class LauncherR213StreamingInterlockWpfProbe
                 win.SetSyntheticManagementBusyForQa(false,false);
                 taskCompletion &=win.ServerStepCueTargetForQa==nameof(win.ServiceStatusButton);
                 win.MainTabs.SelectedItem=win.ClientTab;
+                win.SetThreeClientCopiesForQa();
                 Idle();
-                var ownerFlow=win.SavedCopiesList.Height==144;
+                win.UpdateLayout();
+                var list=win.SavedCopiesList;
+                var ownerFlow=list.Items.Count==3&&list.SelectedIndex==2
+                    &&win.ClientCopyPageLabel.Text.Contains("3 copies")
+                    &&!win.NextCopyPageButton.IsVisible&&!win.PreviousCopyPageButton.IsVisible;
+                for(var row=0;row<3;row++)
+                {
+                    var item=list.ItemContainerGenerator.ContainerFromIndex(row) as ListBoxItem;
+                    if(item is null){ownerFlow=false;continue;}
+                    var top=item.TranslatePoint(new Point(0,0),list).Y;
+                    var bottom=item.TranslatePoint(new Point(0,item.ActualHeight),list).Y;
+                    var workspaceBottom=item.TranslatePoint(new Point(0,item.ActualHeight),win.ClientWorkspace).Y;
+                    ownerFlow &=item.IsVisible&&item.ActualHeight>=44&&top>=0
+                        &&bottom<=list.ActualHeight+1&&workspaceBottom<=win.ClientWorkspace.ActualHeight+1;
+                }
                 win.MainTabs.SelectedItem=win.ServersTab;
                 win.SetSyntheticServerStageForQa(true,true);
                 win.SetWizardForQa(5);

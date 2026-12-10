@@ -7,7 +7,7 @@ class OwnerClientServerAccess(unittest.TestCase):
     def test_three_rows_and_selected_copy(self):
         x=src("native-launcher/MainWindow.xaml")
         c=src("native-launcher/MainWindow.xaml.cs")
-        self.assertIn('Name="SavedCopiesList" Height="144"',x)
+        self.assertIn('Name="SavedCopiesList" MaxHeight="144"',x)
         self.assertIn('Property="Height" Value="44"',x)
         self.assertIn("SavedCopyPageSize = 3",c)
         self.assertIn("selectedIndex/SavedCopyPageSize",c)
@@ -23,6 +23,10 @@ class OwnerClientServerAccess(unittest.TestCase):
         self.assertNotIn("UploadServerPackage(",nav)
         self.assertIn("ServerStagePolicy.Review",c)
     def test_native_gate(self):
-        self.assertIn("OwnerClientRowsAndServerTools",src("native-launcher/Services/LauncherR213StreamingInterlockWpfProbe.cs"))
+        probe=src("native-launcher/Services/LauncherR213StreamingInterlockWpfProbe.cs")
+        self.assertIn("OwnerClientRowsAndServerTools",probe)
+        self.assertIn("list.Items.Count==3&&list.SelectedIndex==2",probe)
+        self.assertIn("bottom<=list.ActualHeight+1",probe)
+        self.assertIn("workspaceBottom<=win.ClientWorkspace.ActualHeight+1",probe)
         self.assertIn("OwnerClientRowsAndServerTools",src(".github/workflows/r209-native-standard-self-update-fullhd.yml"))
 if __name__=="__main__":unittest.main()

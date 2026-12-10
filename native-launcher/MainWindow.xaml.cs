@@ -1395,6 +1395,20 @@ public partial class MainWindow : Window
         }
         RefreshSetupGuide();
     }
+    // Synthetic receipts only: no discovery, verification, persistence or game IO.
+    internal void SetThreeClientCopiesForQa()
+    {
+        _savedCopyChoices=new[]{"12.1.7.71240","12.1.7.71319","12.1.7.71400"}
+            .Select((version,index)=>new CopyChoice(new ClientCopyReceipt
+            {
+                Version=version,CopyRoot=@"C:\synthetic\copy-"+index,
+                FullSha256Verified=true,TotalFiles=3,VerifiedFiles=3,Phase="Verified"
+            })).ToArray();
+        _selectedCopy=_savedCopyChoices[2].Receipt;
+        _settings.SelectedClientCopy=_selectedCopy.CopyRoot;
+        _savedCopyPage=0;
+        DisplayCopyPage();
+    }
     private void DisplayCopyPage()
     {
         if(SavedCopiesList==null || ClientCopyPageLabel==null)return;
@@ -1409,7 +1423,7 @@ public partial class MainWindow : Window
             ? Visibility.Visible:Visibility.Collapsed;
         NextCopyPageButton.Visibility=pages>1 && _savedCopyPage<pages-1
             ? Visibility.Visible:Visibility.Collapsed;
-        ClientCopyPageLabel.Visibility=Visibility.Visible;
+        ClientCopyPageLabel.Visibility=_savedCopyChoices.Length>0?Visibility.Visible:Visibility.Collapsed;
         ClientCopyPageLabel.Text=_savedCopyChoices.Length==0?"No preserved copies":$"Page {_savedCopyPage+1}/{pages} · {_savedCopyChoices.Length} copies";
     }
     private void PreviousCopyPage(object sender,RoutedEventArgs e){_savedCopyPage--;DisplayCopyPage();}

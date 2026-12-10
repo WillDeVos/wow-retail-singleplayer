@@ -51,12 +51,12 @@ class R66UnifiedWorkbench(unittest.TestCase):
  def test_bounded_asset_and_client_page_controls(self):
   for name in ("AssetPageLabel","ClientCopyPageLabel","DestinationPageLabel"):
    self.assertIn('Name="'+name+'"',UI)
-  for marker in ("AssetPageSize = 4","SavedCopyPageSize = 2","DestinationPageSize = 1",
+  for marker in ("AssetPageSize = 4","SavedCopyPageSize = 3","DestinationPageSize = 1",
                  "_assetFiltered.Skip(","_savedCopyChoices.Skip(","_destinationChoices.Skip("):
    self.assertIn(marker,CODE)
   self.assertIn("AssetsListResized",CODE)
   self.assertIn('Name="ClientInspectionLabel" Foreground="{StaticResource Secondary}" Text="No original retail installation selected." Margin="0,2,0,5"',UI)
-  self.assertIn('Name="SavedCopiesList" Height="82"',UI)
+  self.assertIn('Name="SavedCopiesList" MaxHeight="144"',UI)
   assets=next(x for x in XML.iter(N+"ListView") if x.get("Name")=="AssetsList")
   self.assertEqual(assets.get("Height"),"192")
   self.assertEqual(assets.get("SizeChanged"),"AssetsListResized")

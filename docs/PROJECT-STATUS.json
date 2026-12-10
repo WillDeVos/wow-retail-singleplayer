@@ -2173,5 +2173,23 @@
     "r229_internal_candidate_zip_sha256": "81abb8b3e710289ff5f2193c0b187bcdbf01c0ab25ffe25e9c3a2235d6873ab3",
     "r229_internal_candidate_exe_sha256": "b731ddd5f0038dc77427d3b46002e2bebd01d72ae9ca713493abfc4db087626b",
     "r229_internal_candidate_exe_bytes": 146937360
+  },
+  "r230_owner_client_server_access": {
+    "source_only": true,
+    "base_r229": "56a00c5ef80acba677b59ddac62335eb832357c5",
+    "initial_source": "d365ff27240d8aaf9531b63899bd60e3ead4bc5d",
+    "initial_native_run": 48532965009,
+    "initial_ci_success": 2,
+    "initial_ci_failure": 18,
+    "correction_pending_ci": true,
+    "three_client_row_geometry_gate": true,
+    "real_recovery_gate_retained": true,
+    "independent_server_tools_source": true,
+    "complete_server_installation_verified": false,
+    "physical_rp6_verified": false,
+    "new_release_published": false,
+    "owner_install_modified": false,
+    "live_owner_host_contact": false,
+    "draft_unmerged": true
   }
 }
