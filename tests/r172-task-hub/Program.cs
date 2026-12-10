@@ -9,7 +9,14 @@ void Check(bool ok,string description)
     checks++;
 }
 var all=LauncherTaskCatalog.All;
-Check(all.Count==10,"all currently implemented launcher workflows enumerated");
+Check(all.Count==11,"ten original workflows plus independent list-only account task");
+Check(all.Select(x=>x.Id).Order(StringComparer.Ordinal).SequenceEqual(
+    new[]{"overview","client","copy","updates","server","services","console","backups","accounts","settings","account-list"}.Order(StringComparer.Ordinal)),
+    "all original task IDs and exact new list task preserved");
+Check(LauncherTaskCatalog.Search("list player accounts").Single().Id=="account-list",
+    "list-only search routes to existing player workspace");
+Check(LauncherTaskCatalog.Find("account-list")?.PageIndex==6,
+    "list-only account route uses original player workspace");
 Check(all.Select(x=>x.Id).Distinct(StringComparer.Ordinal).Count()==all.Count,
     "one stable ID per task");
 Check(all.Select(x=>x.PageIndex).Distinct().Order().SequenceEqual(Enumerable.Range(0,8)),

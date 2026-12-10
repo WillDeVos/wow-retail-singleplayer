@@ -2146,6 +2146,10 @@
     "new_release_published": false,
     "owner_install_modified": false,
     "live_owner_host_contact": false,
-    "draft_unmerged": true
+    "draft_unmerged": true,
+    "initial_engineering_sha": "1146fdc8d526105f77970e4018dd3cf429b4c594",
+    "initial_native_run": 48525560580,
+    "reproduced_initial_failure": "R172 compiled task catalog expects ten tasks; R229 intentionally adds one",
+    "historical_catalog_count_and_ids_strengthened": true
   }
 }
