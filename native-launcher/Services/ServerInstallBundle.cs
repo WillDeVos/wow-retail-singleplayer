@@ -119,6 +119,7 @@ internal static class ServerInstallBundle
             }
             var review=Directory.CreateDirectory(Path.Combine(pending,"review")).FullName;
             WriteReview(payload,review,instance,actual);
+            ExportProvisioner(review);
             ct.ThrowIfCancellationRequested();
             Directory.Move(pending,final); // atomic same-volume promotion; no overwrite.
             return new(final,instance,actual,files,total);
@@ -151,6 +152,14 @@ internal static class ServerInstallBundle
         if(!dest.StartsWith(payload+Path.DirectorySeparatorChar,StringComparison.OrdinalIgnoreCase))
             throw new InvalidDataException("Archive path escaped payload.");
         return dest;
+    }
+
+    private static void ExportProvisioner(string review)
+    {
+        using var source=typeof(ServerInstallBundle).Assembly.GetManifestResourceStream("WoWRS.ProvisionPrivateTrinityCore.py")
+            ??throw new InvalidDataException("Bundled provisioner missing.");
+        using var output=new FileStream(Path.Combine(review,"ProvisionPrivateTrinityCore.py"),FileMode.CreateNew,FileAccess.Write);
+        source.CopyTo(output);
     }
 
     private static void WriteReview(string payload,string review,string instance,string digest)

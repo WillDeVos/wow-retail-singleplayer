@@ -2319,6 +2319,28 @@
     "internal_candidate_artifact_id": 16415202064,
     "internal_candidate_exe_sha256": "16308e43d743fed94aefdb309965227dc8af84aeac6a60763941f2dd8d143b2a",
     "internal_candidate_exe_bytes": 146970128,
-    "final_handover_commit_ci_pending": true
+    "final_handover_commit_ci_pending": false,
+    "final_handover_commit": "3e61c2d9656081aeb06160c6338ca37a1041000a",
+    "final_handover_native_run": 48578175324,
+    "final_handover_20_of_20_verified": true
+  },
+  "r233_pinned_schema_provisioning": {
+    "source_only": true,
+    "base_verified_r232": "3e61c2d9656081aeb06160c6338ca37a1041000a",
+    "base_final_20_of_20_verified": true,
+    "official_source_pin": "2ce3ec2216f642850f1aa6c9a7a93c99f07666e9",
+    "official_tdb_sha256": "fc5513334d7534a19f533124a95910193c8150379e5ed8d0db3e547ac2c5a3f5",
+    "guarded_provisioner_export_source": true,
+    "actual_official_four_schema_ci_pending": true,
+    "remote_launcher_execution_implemented": false,
+    "service_activation_verified": false,
+    "physical_rp6_verified": false,
+    "new_release_published": false,
+    "owner_install_modified": false,
+    "live_owner_host_contact": false,
+    "ci_pending": true,
+    "ownership_journal_source": true,
+    "private_payload_mode_normalization_source": true,
+    "embedded_provisioner_fixture_source": true
   }
 }

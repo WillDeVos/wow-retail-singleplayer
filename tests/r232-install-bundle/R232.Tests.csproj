@@ -7,6 +7,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../native-launcher/Services/ServerInstallBundle.cs" Link="ServerInstallBundle.cs" />
+    <EmbeddedResource Include="../../native-launcher/Assets/ProvisionPrivateTrinityCore.py" LogicalName="WoWRS.ProvisionPrivateTrinityCore.py" />
     <Compile Include="../../native-launcher/Services/ServerInstallBundleSelfTest.cs" Link="ServerInstallBundleSelfTest.cs" />
   </ItemGroup>
 </Project>
