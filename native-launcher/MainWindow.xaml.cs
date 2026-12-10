@@ -89,7 +89,7 @@ public partial class MainWindow : Window
     private const int AssetPageSize = 4;
     private CopyChoice[] _savedCopyChoices = Array.Empty<CopyChoice>();
     private int _savedCopyPage;
-    private const int SavedCopyPageSize = 2;
+    private const int SavedCopyPageSize = 3;
     private StorageChoice[] _destinationChoices = Array.Empty<StorageChoice>();
     private int _destinationPage;
     private const int DestinationPageSize = 1;
@@ -1134,7 +1134,7 @@ public partial class MainWindow : Window
             ? "○ Compatibility: build number matches; a real game login is still required"
             : hasCopy
                 ? "⚠ Compatibility: saved client "+_selectedCopy!.Version+
-                    " differs from the current TrinityCore build "+LauncherConstants.PinnedServerClientBuild
+                    " differs from the current TrinityCore build "+LauncherConstants.PinnedServerClientBuild+". Server setup remains available; gameplay is not verified."
                 : "○ Compatibility: will check after selecting your saved client";
         var guidance=ResolveSetupNextAction();
         NextStepTitle.Text=guidance.Title;
@@ -1367,7 +1367,9 @@ public partial class MainWindow : Window
     {
         var entries=_client.DiscoverPreservedCopies(CopyDestination.Text,_settings.SelectedClientCopy);
         _savedCopyChoices=entries.Select(x=>new CopyChoice(x)).ToArray();
-        _savedCopyPage=0;
+        var selectedIndex=Array.FindIndex(_savedCopyChoices, choice=>string.Equals(choice.Receipt.CopyRoot,
+            _settings.SelectedClientCopy,StringComparison.OrdinalIgnoreCase));
+        if(selectedIndex>=0)_savedCopyPage=selectedIndex/SavedCopyPageSize;
         DisplayCopyPage();
         ResumeCopyButton.Visibility=entries.Any(x=>!x.FullSha256Verified)
             ? Visibility.Visible:Visibility.Collapsed;
@@ -1400,12 +1402,15 @@ public partial class MainWindow : Window
         _savedCopyPage=Math.Clamp(_savedCopyPage,0,pages-1);
         SavedCopiesList.ItemsSource=_savedCopyChoices.Skip(_savedCopyPage*SavedCopyPageSize)
             .Take(SavedCopyPageSize).ToArray();
+        SavedCopiesList.SelectedItem=_savedCopyChoices.Skip(_savedCopyPage*SavedCopyPageSize)
+            .Take(SavedCopyPageSize).FirstOrDefault(choice=>string.Equals(choice.Receipt.CopyRoot,
+                _settings.SelectedClientCopy,StringComparison.OrdinalIgnoreCase));
         PreviousCopyPageButton.Visibility=pages>1 && _savedCopyPage>0
             ? Visibility.Visible:Visibility.Collapsed;
         NextCopyPageButton.Visibility=pages>1 && _savedCopyPage<pages-1
             ? Visibility.Visible:Visibility.Collapsed;
-        ClientCopyPageLabel.Visibility=pages>1?Visibility.Visible:Visibility.Collapsed;
-        ClientCopyPageLabel.Text=$"Page {_savedCopyPage+1}/{pages} · {_savedCopyChoices.Length} copies";
+        ClientCopyPageLabel.Visibility=Visibility.Visible;
+        ClientCopyPageLabel.Text=_savedCopyChoices.Length==0?"No preserved copies":$"Page {_savedCopyPage+1}/{pages} · {_savedCopyChoices.Length} copies";
     }
     private void PreviousCopyPage(object sender,RoutedEventArgs e){_savedCopyPage--;DisplayCopyPage();}
     private void NextCopyPage(object sender,RoutedEventArgs e){_savedCopyPage++;DisplayCopyPage();}
@@ -2678,6 +2683,7 @@ public partial class MainWindow : Window
         else if(_wizardStep==5)
         {
             WizardNextButton.Content="Save SSH connection and finish";
+            WizardReadyToolsButton.IsEnabled=CurrentServerMatchesVerifiedSession();
             WizardReadyHost.Text="SSH: authenticated server connection saved";
             WizardReadyScan.Text=_serverInspected
                 ? _serverInventory?.ManagedServiceDetected==true
@@ -2700,7 +2706,7 @@ public partial class MainWindow : Window
                 ?Visibility.Visible:Visibility.Collapsed;
             WizardReadyNext.Text=_serverInventory?.ManagedServiceDetected==true
                 ?"SSH connection saved. Existing managed services were detected, but their build and login compatibility require independent verification. You may finish setup without downloading anything."
-                :"SSH connection saved. TrinityCore server software is NOT confirmed installed. You can finish now, inspect a custom folder read-only, or revisit later. No verified compatible 71240 Linux package is available.";
+                :"SSH connection saved. TrinityCore server software is NOT confirmed installed. You can finish now, inspect a custom folder read-only, or open server management independently of client compatibility. No verified compatible 71240 Linux package is available; automatic installation is not available.";
         }
         else
             WizardNextButton.Content=_wizardStep switch{
@@ -2772,6 +2778,19 @@ public partial class MainWindow : Window
     private void CloseFingerprintVerification(object sender,RoutedEventArgs e)
         => SetWizardStep(1);
 
+    private void OpenReadyServerTools(object sender,RoutedEventArgs e)
+    {
+        if(_wizardStep!=5||_advancedServerOpen||!CurrentServerMatchesVerifiedSession())return;
+        ToggleServerAdvanced(sender,e);
+        ServerAdvancedExpander.IsExpanded=true;
+        RefreshServiceActionReadiness();
+        Dispatcher.BeginInvoke(new Action(()=>
+        {
+            if(MainTabs.SelectedItem==ServersTab&&_advancedServerOpen&&AllTasksOverlay.Visibility!=Visibility.Visible)
+                FocusAndReveal(WizardToolsReturnButton);
+        }),System.Windows.Threading.DispatcherPriority.Loaded);
+    }
+
     private void ToggleServerAdvanced(object sender,RoutedEventArgs e)
     {
         _advancedServerOpen=!_advancedServerOpen;
@@ -2790,6 +2809,7 @@ public partial class MainWindow : Window
         WizardStepLabel.Text=_advancedServerOpen?"Optional server tools":WizardTitles[_wizardStep];
         WizardStepDescription.Text=_advancedServerOpen?"Optional server operations":WizardDescriptions[_wizardStep];
         if(!_advancedServerOpen)SetWizardStep(_wizardStep);
+        else WizardPanelViewport.ScrollToVerticalOffset(0);
         RefreshServerStepFocusCue();
         ScheduleWizardFocusRecovery();
     }

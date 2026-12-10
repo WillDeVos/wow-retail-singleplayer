@@ -202,7 +202,7 @@
                       Style="{StaticResource QuietAction}" />
               </WrapPanel></StackPanel><TextBlock TextWrapping="Wrap" Name="ClientInspectionLabel" Foreground="{StaticResource Secondary}" Text="No original retail installation selected." Margin="0,2,0,5" />
             <TextBlock Style="{StaticResource SectionTitle}" Margin="0,0,0,8">My preserved client versions</TextBlock>
-            <ListBox Name="SavedCopiesList" Height="82" Background="{StaticResource Surface}" Foreground="{StaticResource Foreground}" BorderThickness="0" ScrollViewer.VerticalScrollBarVisibility="Hidden" /><WrapPanel Margin="0,3,0,6"><Button Name="PreviousCopyPageButton" Content="Previous" Style="{StaticResource QuietAction}"
+            <ListBox Name="SavedCopiesList" Height="144" Background="{StaticResource Surface}" Foreground="{StaticResource Foreground}" BorderThickness="0" ScrollViewer.VerticalScrollBarVisibility="Auto" ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="Preserved client versions"><ListBox.ItemContainerStyle><Style TargetType="ListBoxItem"><Setter Property="Height" Value="44" /><Setter Property="HorizontalContentAlignment" Value="Stretch" /></Style></ListBox.ItemContainerStyle><ListBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding}" TextTrimming="CharacterEllipsis" ToolTip="{Binding}" VerticalAlignment="Center" /></DataTemplate></ListBox.ItemTemplate></ListBox><WrapPanel Margin="0,3,0,6"><Button Name="PreviousCopyPageButton" Content="Previous" Style="{StaticResource QuietAction}"
                              Click="PreviousCopyPage" /><TextBlock Name="ClientCopyPageLabel" Text="Page 1 of 1" Foreground="{StaticResource Secondary}" Margin="5,0,8,0" VerticalAlignment="Center" /><Button Name="NextCopyPageButton" Content="Next" Style="{StaticResource QuietAction}"
                              Click="NextCopyPage" /></WrapPanel>
             <WrapPanel Margin="0,8,0,0">
@@ -557,11 +557,14 @@
                 <Button Name="WizardReadyCustomButton" Content="Inspect existing Linux installation"
                         Click="OpenCustomDiscoveryFromReady" MinHeight="44"
                         Style="{StaticResource QuietAction}" HorizontalAlignment="Left" Margin="0,8,0,0" />
+                <Button Name="WizardReadyToolsButton" Content="Open server management (no matching client required)"
+                        Click="OpenReadyServerTools" MinHeight="44" Style="{StaticResource QuietAction}" HorizontalAlignment="Left" Margin="0,8,0,0" />
                 <Button Name="WizardViewReleasesButton" Content="Check compatible Linux server packages" Click="OpenLinuxServerReleases"
                         MinHeight="44" Style="{StaticResource QuietAction}" HorizontalAlignment="Left" Margin="0,9,0,0" />
               </StackPanel>
               <StackPanel Name="WizardAdvancedPanel" Visibility="Collapsed">
                 <TextBlock Foreground="{StaticResource Gold}" FontSize="16" FontWeight="SemiBold" Text="Advanced server tools" />
+                <Button Name="WizardToolsReturnButton" Content="Back to server preparation" Click="ToggleServerAdvanced" MinHeight="44" Style="{StaticResource QuietAction}" HorizontalAlignment="Left" Margin="0,6,0,6" />
                 <Expander Name="ServerAdvancedExpander" IsExpanded="True" Foreground="{StaticResource Foreground}" Background="{StaticResource Surface}">
                   <StackPanel Margin="8">
                     <TextBlock Style="{StaticResource Hint}"
@@ -575,7 +578,7 @@
                       <Button Name="StagePackageButton" Content="Stage selected verified package"
                               Click="UploadServerPackage" HorizontalAlignment="Left" IsEnabled="False"
                               AutomationProperties.Name="Stage verified server package to private SSH folder with approval" />
-                      <Button Content="Find server packages" Click="OpenReleases" Margin="6,0,0,0"
+                      <Button Content="Check Linux server packages" Click="OpenLinuxServerReleases" Margin="6,0,0,0"
                               Style="{StaticResource QuietAction}" />
                     </WrapPanel>
                     <TextBlock Style="{StaticResource FormLabel}" Text="Manage an installed service" />
