@@ -28,7 +28,8 @@ public static class LauncherR213StreamingInterlockWpfProbe
         bool StreamingShortcutFocusesSafeNextStepAndReturns,
         bool HubManagementNavigationFocusOnly,
         bool ListOnlyAndServiceNextStepFocus,
-        bool OwnerClientRowsAndServerTools);
+        bool OwnerClientRowsAndServerTools,
+        bool NativeEntryAndServerPreflight);
     public sealed record Report(bool Passed,bool SyntheticOnly,
         bool ProviderConfigurationModified,bool LiveProviderContacted,
         bool OwnerLauncherUpdated,bool PhysicalRp6Accepted,
@@ -404,12 +405,41 @@ public static class LauncherR213StreamingInterlockWpfProbe
                 win.ControllerActionForQa(LauncherPadAction.Activate);
                 Idle();
                 ownerFlow &=win.WizardReadyPanel.IsVisible&&!win.WizardAdvancedPanel.IsVisible;
+                var preflight=ServerInventoryProbe.ParseLinux("os=Linux\narchive_tool=found\nbuild_tools=incomplete\ndb_service=active\ndb_tools=found\n");
+                var nativeEntry=preflight.ArchiveTool=="found"&&preflight.BuildTools=="incomplete"
+                    &&preflight.InstallPreparationSummary().Contains("Database authentication, schema")
+                    &&ServerInventoryProbe.ParseLinux("os=Linux\narchive_tool=untrusted\n").ArchiveTool=="unknown";
+                win.MainTabs.SelectedItem=win.AccountsTab;
+                win.SoapUsername.Text="synthetic_admin";
+                win.SoapPassword.Password="SyntheticOriginal123";
+                Idle();
+                win.SetControllerFocusForQa(win.SoapUsername);
+                win.ControllerActionForQa(LauncherPadAction.Activate);
+                Idle();
+                nativeEntry &=win.NativeEntryOpenForQa;
+                win.NativeEntryKeyForQa("Clear");win.ControllerActionForQa(LauncherPadAction.Activate);
+                win.NativeEntryKeyForQa("1");win.ControllerActionForQa(LauncherPadAction.Right);
+                win.ControllerActionForQa(LauncherPadAction.Activate);
+                win.NativeEntryKeyForQa("Done");win.ControllerActionForQa(LauncherPadAction.Activate);
+                nativeEntry &=!win.NativeEntryOpenForQa&&win.SoapUsername.Text=="2";
+                win.SetControllerFocusForQa(win.SoapPassword);
+                win.ControllerActionForQa(LauncherPadAction.Activate);
+                nativeEntry &=win.NativeEntryOpenForQa&&win.NativeEntryMaskedForQa;
+                win.NativeEntryKeyForQa("a");win.ControllerActionForQa(LauncherPadAction.Activate);
+                nativeEntry &=win.NativeEntryMaskedForQa;
+                win.ControllerActionForQa(LauncherPadAction.Back);
+                nativeEntry &=!win.NativeEntryOpenForQa&&win.SoapPassword.Password=="SyntheticOriginal123";
+                win.SetControllerFocusForQa(win.SoapPassword);
+                win.ControllerActionForQa(LauncherPadAction.Activate);
+                win.NativeEntryKeyForQa("b");win.ControllerActionForQa(LauncherPadAction.Activate);
+                win.NativeEntryKeyForQa("Done");win.ControllerActionForQa(LauncherPadAction.Activate);
+                nativeEntry &=!win.NativeEntryOpenForQa&&win.SoapPassword.Password=="b";
                 win.SoapPassword.Clear();
                 win.PlayerPassword.Clear();
                 var noActions=beforeServer==win.ServerLog.Text
                     &&beforePlayer==win.AccountsLog.Text;
                 cases.Add(new(dpi,missing,blocked,custom,uac,restart,ready,
-                    order,touch,noActions,streamBlocks,updateBlocks,management,lifecycle,context,serviceContext,guided,hub,taskCompletion,ownerFlow));
+                    order,touch,noActions,streamBlocks,updateBlocks,management,lifecycle,context,serviceContext,guided,hub,taskCompletion,ownerFlow,nativeEntry));
             }
             finally{win.Close();}
         }
@@ -432,7 +462,8 @@ public static class LauncherR213StreamingInterlockWpfProbe
             &&x.StreamingShortcutFocusesSafeNextStepAndReturns
             &&x.HubManagementNavigationFocusOnly
             &&x.ListOnlyAndServiceNextStepFocus
-            &&x.OwnerClientRowsAndServerTools),
+            &&x.OwnerClientRowsAndServerTools
+            &&x.NativeEntryAndServerPreflight),
             true,false,false,false,false,cases);
     }
 }

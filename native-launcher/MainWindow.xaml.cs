@@ -440,6 +440,11 @@ public partial class MainWindow : Window
     // and hosted WPF QA. A shortcut never sends SSH, SOAP or a service command.
     private bool ProcessWorkbenchShortcut(Key key, ModifierKeys modifiers,bool editingText)
     {
+        if(_nativeEntryOverlay is not null)
+        {
+            if(key==Key.Escape)CloseNativeEntry(false);
+            return true; // Never navigate or submit behind the entry overlay.
+        }
         if(key==Key.K && modifiers==ModifierKeys.Control)
         {
             if(AllTasksOverlay.Visibility==Visibility.Visible)
@@ -2721,6 +2726,8 @@ public partial class MainWindow : Window
             WizardReadyNext.Text=_serverInventory?.ManagedServiceDetected==true
                 ?"SSH connection saved. Existing managed services were detected, but their build and login compatibility require independent verification. You may finish setup without downloading anything."
                 :"SSH connection saved. TrinityCore server software is NOT confirmed installed. You can finish now, inspect a custom folder read-only, or open server management independently of client compatibility. No verified compatible 71240 Linux package is available; automatic installation is not available.";
+            if(CurrentServerMatchesVerifiedSession()&&_serverInspected&&_serverInventory is {Platform:"Linux"} inventory)
+                WizardReadyNext.Text+="\n"+inventory.InstallPreparationSummary();
         }
         else
             WizardNextButton.Content=_wizardStep switch{
