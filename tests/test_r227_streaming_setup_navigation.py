@@ -32,6 +32,11 @@ class R227StreamingSetupNavigation(unittest.TestCase):
         self.assertIn("return BrowseStreamingAppListButton;",focus)
         self.assertIn("_streamingCustomReviewOnly.Contains(provider)",focus)
         self.assertIn("ManagementActionBusy",focus)
+    def test_navigation_dispatcher_priority_is_fully_qualified(self):
+        m=src("native-launcher/MainWindow.xaml.cs")
+        nav=m.split("private void OpenQuickStreaming(",1)[1].split("private Control StreamingSetupFocusTarget(",1)[0]
+        self.assertIn("System.Windows.Threading.DispatcherPriority.Loaded",nav)
+        self.assertNotIn("}),DispatcherPriority.Loaded);",nav)
     def test_original_controller_acceptance_and_ten_screenshot_gates(self):
         p=src("native-launcher/Services/LauncherR213StreamingInterlockWpfProbe.cs")
         w=src(".github/workflows/r209-native-standard-self-update-fullhd.yml")
