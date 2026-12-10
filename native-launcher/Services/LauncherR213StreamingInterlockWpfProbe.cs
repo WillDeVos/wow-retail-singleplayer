@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Threading;
 
 namespace WoWRetailLauncher.Services;
@@ -26,7 +27,8 @@ public static class LauncherR213StreamingInterlockWpfProbe
         bool ServiceApprovalAndLateResponseBoundToContext,
         bool StreamingShortcutFocusesSafeNextStepAndReturns,
         bool HubManagementNavigationFocusOnly,
-        bool ListOnlyAndServiceNextStepFocus);
+        bool ListOnlyAndServiceNextStepFocus,
+        bool OwnerClientRowsAndServerTools);
     public sealed record Report(bool Passed,bool SyntheticOnly,
         bool ProviderConfigurationModified,bool LiveProviderContacted,
         bool OwnerLauncherUpdated,bool PhysicalRp6Accepted,
@@ -371,12 +373,43 @@ public static class LauncherR213StreamingInterlockWpfProbe
                     &&!win.ServiceStatusButton.IsEnabled;
                 win.SetSyntheticManagementBusyForQa(false,false);
                 taskCompletion &=win.ServerStepCueTargetForQa==nameof(win.ServiceStatusButton);
+                win.MainTabs.SelectedItem=win.ClientTab;
+                win.SetThreeClientCopiesForQa();
+                Idle();
+                win.UpdateLayout();
+                var list=win.SavedCopiesList;
+                var ownerFlow=list.Items.Count==3&&list.SelectedIndex==2
+                    &&win.ClientCopyPageLabel.Text.Contains("3 copies")
+                    &&!win.NextCopyPageButton.IsVisible&&!win.PreviousCopyPageButton.IsVisible;
+                for(var row=0;row<3;row++)
+                {
+                    var item=list.ItemContainerGenerator.ContainerFromIndex(row) as ListBoxItem;
+                    if(item is null){ownerFlow=false;continue;}
+                    var top=item.TranslatePoint(new Point(0,0),list).Y;
+                    var bottom=item.TranslatePoint(new Point(0,item.ActualHeight),list).Y;
+                    var workspaceBottom=item.TranslatePoint(new Point(0,item.ActualHeight),win.ClientWorkspace).Y;
+                    ownerFlow &=item.IsVisible&&item.ActualHeight>=44&&top>=0
+                        &&bottom<=list.ActualHeight+1&&workspaceBottom<=win.ClientWorkspace.ActualHeight+1;
+                }
+                win.MainTabs.SelectedItem=win.ServersTab;
+                win.SetSyntheticServerStageForQa(true,true);
+                win.SetWizardForQa(5);
+                Idle();
+                ownerFlow &=win.WizardReadyToolsButton.IsVisible&&win.WizardReadyToolsButton.IsEnabled;
+                win.SetControllerFocusForQa(win.WizardReadyToolsButton);
+                win.ControllerActionForQa(LauncherPadAction.Activate);
+                Idle();
+                ownerFlow &=win.WizardAdvancedPanel.IsVisible&&win.WizardToolsReturnButton.IsVisible;
+                win.SetControllerFocusForQa(win.WizardToolsReturnButton);
+                win.ControllerActionForQa(LauncherPadAction.Activate);
+                Idle();
+                ownerFlow &=win.WizardReadyPanel.IsVisible&&!win.WizardAdvancedPanel.IsVisible;
                 win.SoapPassword.Clear();
                 win.PlayerPassword.Clear();
                 var noActions=beforeServer==win.ServerLog.Text
                     &&beforePlayer==win.AccountsLog.Text;
                 cases.Add(new(dpi,missing,blocked,custom,uac,restart,ready,
-                    order,touch,noActions,streamBlocks,updateBlocks,management,lifecycle,context,serviceContext,guided,hub,taskCompletion));
+                    order,touch,noActions,streamBlocks,updateBlocks,management,lifecycle,context,serviceContext,guided,hub,taskCompletion,ownerFlow));
             }
             finally{win.Close();}
         }
@@ -398,7 +431,8 @@ public static class LauncherR213StreamingInterlockWpfProbe
             &&x.ServiceApprovalAndLateResponseBoundToContext
             &&x.StreamingShortcutFocusesSafeNextStepAndReturns
             &&x.HubManagementNavigationFocusOnly
-            &&x.ListOnlyAndServiceNextStepFocus),
+            &&x.ListOnlyAndServiceNextStepFocus
+            &&x.OwnerClientRowsAndServerTools),
             true,false,false,false,false,cases);
     }
 }
