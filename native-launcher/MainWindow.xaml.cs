@@ -422,17 +422,17 @@ public partial class MainWindow : Window
             ApplyControllerAction(LauncherPadAction.Back);
             return true;
         }
-        if(modifiers==ModifierKeys.Control && key is Key.D1 or Key.NumPad1)
+        if(!editingText && modifiers==ModifierKeys.Control && key is Key.D1 or Key.NumPad1)
         {
             OpenQuickServer(this,new RoutedEventArgs()); // focus-only
             return true;
         }
-        if(modifiers==ModifierKeys.Control && key is Key.D2 or Key.NumPad2)
+        if(!editingText && modifiers==ModifierKeys.Control && key is Key.D2 or Key.NumPad2)
         {
             OpenQuickPlayers(this,new RoutedEventArgs()); // focus-only
             return true;
         }
-        if(modifiers==ModifierKeys.Control && key is Key.D3 or Key.NumPad3)
+        if(!editingText && modifiers==ModifierKeys.Control && key is Key.D3 or Key.NumPad3)
         {
             OpenQuickStreaming(this,new RoutedEventArgs()); // focus-only
             return true;
