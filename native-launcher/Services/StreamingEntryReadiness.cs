@@ -28,7 +28,7 @@ public static class StreamingEntryReadiness
                     "Readable default app list; use the registration button only after review and Windows approval.",false,true),
             "NotFound" =>
                 new(snapshot.Provider,"NeedsAppListDiscovery",
-                    "Default app list was not found. Host installation is not confirmed. Choose its existing custom apps.json for read-only inspection; registration stays disabled.",false,false),
+                    "Default app list was not found. Host installation is not confirmed. Choose its existing custom apps.json for read-only inspection; registration stays disabled.",false,true),
             "PathConflict" =>
                 new(snapshot.Provider,"Ambiguous",
                     "This launcher EXE already has another app title. No duplicate registration or automatic rename. Review the existing tile in the provider UI.",false,true),

@@ -2066,6 +2066,10 @@
     "initial_engineering_sha": "2d7192ec10b641443fd9d31e5999459f488cad89",
     "initial_native_run": 48483993149,
     "initial_failure": "R208 and R211 historical exact button count 95 versus new 96",
-    "historical_count_gates_strengthened_for_named_overview_control": true
+    "historical_count_gates_strengthened_for_named_overview_control": true,
+    "second_engineering_sha": "54580061e3caad62631d2fa7637aae04620dd0e2",
+    "second_native_run": 48484166435,
+    "second_reproduced_failure": "R182 native policy requires independent approval for eventual modifications in NotFound",
+    "not_found_mutation_approval_invariant_restored": true
   }
 }

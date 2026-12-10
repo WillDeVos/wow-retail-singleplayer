@@ -257,7 +257,8 @@ public static class LauncherR213StreamingInterlockWpfProbe
                 }
                 guided=guided&&LauncherTaskCatalog.Search("Apollo").Any(t=>t.Id=="settings")
                     &&StreamingEntryReadiness.Review(Snapshot("NotFound")).Decision=="NeedsAppListDiscovery"
-                    &&!StreamingEntryReadiness.Review(Snapshot("NotFound")).RequiresSeparateApproval;
+                    &&StreamingEntryReadiness.Review(Snapshot("NotFound")).RequiresSeparateApproval
+                    &&!StreamingEntryReadiness.Review(Snapshot("NotFound")).CanWriteProviderConfiguration;
                 win.SoapPassword.Clear();
                 win.PlayerPassword.Clear();
                 var noActions=beforeServer==win.ServerLog.Text

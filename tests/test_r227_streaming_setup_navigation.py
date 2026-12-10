@@ -23,6 +23,8 @@ class R227StreamingSetupNavigation(unittest.TestCase):
         self.assertIn('"NotFound" =>',ready)
         self.assertIn('"NeedsAppListDiscovery"',ready)
         self.assertIn("Host installation is not confirmed",ready)
+        not_found=ready.split('"NotFound" =>',1)[1].split('"PathConflict" =>',1)[0]
+        self.assertIn("false,true",not_found)
         m=src("native-launcher/MainWindow.xaml.cs")
         focus=m.split("private Control StreamingSetupFocusTarget()",1)[1].split("private void RefreshOverviewStreamingShortcut()",1)[0]
         self.assertIn('state.State=="Missing"&&RegisterStreamingButton.IsEnabled',focus)
