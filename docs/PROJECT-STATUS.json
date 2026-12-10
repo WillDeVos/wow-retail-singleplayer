@@ -2342,5 +2342,14 @@
     "ownership_journal_source": true,
     "private_payload_mode_normalization_source": true,
     "embedded_provisioner_fixture_source": true
+  },
+  "butler_policy_r237": {
+    "updated_on": "2026-12-10",
+    "public_draft_pr": 118,
+    "unknown_request_values_fail_closed": true,
+    "synthetic_policy_coverage_expanded": true,
+    "hosted_policy_qa_passed": false,
+    "trinitycore_npc_integration": false,
+    "gameplay_acceptance": false
   }
 }
