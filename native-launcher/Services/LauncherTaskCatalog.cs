@@ -34,6 +34,8 @@ internal static class LauncherTaskCatalog
                 "Safety",5,"restore snapshot archive database roll back"),
             new LauncherTask("accounts","Player accounts","Manage authorized private-server players",
                 "Players",6,"player password create reset account"),
+            new LauncherTask("account-list","List player accounts","Review existing accounts using administrator credentials only",
+                "Players",6,"list roster read-only SOAP administrator accounts"),
             new LauncherTask("settings","Settings and source","Paths, source code and launcher preferences",
                 "Help",7,"preferences config about documentation version Apollo Sunshine Artemis Moonlight RP6 streaming registration apps.json"),
         });

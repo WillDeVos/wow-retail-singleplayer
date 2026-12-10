@@ -11,6 +11,13 @@ public partial class MainWindow
     {
         var cue=LauncherServerStepFocusPolicy.Evaluate(
             _wizardStep,_fingerprintPanelOpen,_advancedServerOpen);
+        // In the existing advanced panel the next explicit action is
+        // read-only status, not a mutation. Keep the selector available
+        // when identity is unverified or a request is busy.
+        if(_advancedServerOpen&&ServiceStatusButton is {IsEnabled:true}
+            &&ServerAdvancedExpander is {IsExpanded:true})
+            return new(nameof(ServiceStatusButton),"Focus Check status",
+                "Focus the read-only status control. Press separately to query the selected service.");
         if(_wizardStep!=0||_fingerprintPanelOpen||_advancedServerOpen
             ||ServerHost is null||ServerUser is null)return cue;
         // Step 0 already asks for BOTH hostname and server username.
@@ -37,6 +44,7 @@ public partial class MainWindow
             nameof(ServerStaging)=>ServerStaging,
             nameof(WizardViewReleasesButton)=>WizardViewReleasesButton,
             nameof(ServerService)=>ServerService,
+            nameof(ServiceStatusButton)=>ServiceStatusButton,
             _=>throw new InvalidOperationException("Unknown guided focus target.")
         };
     }
@@ -55,7 +63,8 @@ public partial class MainWindow
         RefreshServerStepFocusCue();
         Dispatcher.BeginInvoke(new Action(()=>
         {
-            if(MainTabs.SelectedItem!=ServersTab)return;
+            if(MainTabs.SelectedItem!=ServersTab
+                ||AllTasksOverlay.Visibility==Visibility.Visible)return;
             var target=ServerStepFocusControl();
             if(target.IsVisible && target.IsEnabled)
                 FocusAndReveal(target);
