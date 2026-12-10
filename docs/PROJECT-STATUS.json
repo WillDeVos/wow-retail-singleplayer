@@ -2342,5 +2342,14 @@
     "ownership_journal_source": true,
     "private_payload_mode_normalization_source": true,
     "embedded_provisioner_fixture_source": true
+  },
+  "r236_checkout_pin_followup": {
+    "updated_on": "2026-12-10",
+    "public_draft_pr": 117,
+    "source_sha": "219f6564a9f725e0b5ccae0137e65b6541845d61",
+    "hosted_push_qa_run": 48598254982,
+    "pull_request_docs_gate_followup": true,
+    "provisioner_behavior_changed": false,
+    "live_server_or_database_contacted": false
   }
 }
