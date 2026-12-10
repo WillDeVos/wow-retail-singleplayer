@@ -23,9 +23,12 @@ public static class StreamingEntryReadiness
                         ?"An Apollo app UUID is present but is NOT proof that this launcher owns it. "
                         :"No verified launcher-owned identifier is available. ")+
                     "Verify ownership and test launch in the provider UI.",false,false),
-            "Missing" or "NotFound" =>
+            "Missing" =>
                 new(snapshot.Provider,"NeedsRegistrationReview",
-                    "Host detected. One-time launcher registration can be initiated by the UAC button.",false,true),
+                    "Readable default app list; use the registration button only after review and Windows approval.",false,true),
+            "NotFound" =>
+                new(snapshot.Provider,"NeedsAppListDiscovery",
+                    "Default app list was not found. Host installation is not confirmed. Choose its existing custom apps.json for read-only inspection; registration stays disabled.",false,true),
             "PathConflict" =>
                 new(snapshot.Provider,"Ambiguous",
                     "This launcher EXE already has another app title. No duplicate registration or automatic rename. Review the existing tile in the provider UI.",false,true),
