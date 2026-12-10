@@ -2258,6 +2258,25 @@
     "internal_candidate_artifact_id": 16413172287,
     "internal_candidate_exe_sha256": "405ed0b77d493eb557b624843302801ecf4eb6c4d68dbbd7fda06ebf1e471184",
     "internal_candidate_exe_bytes": 146953744,
-    "final_handover_commit_ci_pending": true
+    "final_handover_commit_ci_pending": false,
+    "final_handover_commit": "346987bb9d5bb771f327855e2838d21ff2f9224b",
+    "final_handover_native_run": 48563307450
+  },
+  "r232_private_install_bundle": {
+    "source_only": true,
+    "base_verified_r231": "346987bb9d5bb771f327855e2838d21ff2f9224b",
+    "base_final_20_of_20_verified": true,
+    "private_local_package_extraction_source": true,
+    "fresh_schema_sql_generation_source": true,
+    "configuration_and_service_review_source": true,
+    "live_database_provisioning_verified": false,
+    "remote_server_installation_verified": false,
+    "physical_rp6_verified": false,
+    "new_release_published": false,
+    "owner_install_modified": false,
+    "live_owner_host_contact": false,
+    "ci_pending": true,
+    "exact_schema_grant_source": true,
+    "disposable_mariadb_actual_sql_ci_pending": true
   }
 }

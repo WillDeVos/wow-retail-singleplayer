@@ -29,7 +29,8 @@ public static class LauncherR213StreamingInterlockWpfProbe
         bool HubManagementNavigationFocusOnly,
         bool ListOnlyAndServiceNextStepFocus,
         bool OwnerClientRowsAndServerTools,
-        bool NativeEntryAndServerPreflight);
+        bool NativeEntryAndServerPreflight,
+        bool IsolatedServerInstallBundle);
     public sealed record Report(bool Passed,bool SyntheticOnly,
         bool ProviderConfigurationModified,bool LiveProviderContacted,
         bool OwnerLauncherUpdated,bool PhysicalRp6Accepted,
@@ -438,8 +439,9 @@ public static class LauncherR213StreamingInterlockWpfProbe
                 win.PlayerPassword.Clear();
                 var noActions=beforeServer==win.ServerLog.Text
                     &&beforePlayer==win.AccountsLog.Text;
+                var installBundle=ServerInstallBundleSelfTest.Run();
                 cases.Add(new(dpi,missing,blocked,custom,uac,restart,ready,
-                    order,touch,noActions,streamBlocks,updateBlocks,management,lifecycle,context,serviceContext,guided,hub,taskCompletion,ownerFlow,nativeEntry));
+                    order,touch,noActions,streamBlocks,updateBlocks,management,lifecycle,context,serviceContext,guided,hub,taskCompletion,ownerFlow,nativeEntry,installBundle));
             }
             finally{win.Close();}
         }
@@ -463,7 +465,8 @@ public static class LauncherR213StreamingInterlockWpfProbe
             &&x.HubManagementNavigationFocusOnly
             &&x.ListOnlyAndServiceNextStepFocus
             &&x.OwnerClientRowsAndServerTools
-            &&x.NativeEntryAndServerPreflight),
+            &&x.NativeEntryAndServerPreflight
+            &&x.IsolatedServerInstallBundle),
             true,false,false,false,false,cases);
     }
 }

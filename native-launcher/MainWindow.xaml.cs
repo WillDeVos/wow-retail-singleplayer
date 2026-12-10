@@ -2129,6 +2129,8 @@ public partial class MainWindow : Window
         StagePackageReadinessText.ToolTip=decision.Explanation;
         StagePackageButton.IsEnabled=decision.CanStage && !_stagePackageBusy
             && !_componentDownloadBusy && !_launcherUpdateBusy;
+        if(PrepareInstallBundleButton is not null)
+            PrepareInstallBundleButton.IsEnabled=CanPrepareInstallBundle();
     }
 
     private void RevokeServerVerificationAfterIdentityEdit()
