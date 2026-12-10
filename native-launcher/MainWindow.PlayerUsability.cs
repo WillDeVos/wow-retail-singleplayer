@@ -197,6 +197,44 @@ public partial class MainWindow
         }), DispatcherPriority.Loaded);
     }
 
+    // Listing needs only valid administrator credentials and verified
+    // transport. Do not send an account request from this navigation.
+    private LauncherR198PlayerNextFieldPolicy.Cue CurrentPlayerListCue()
+    {
+        if(ManagementLifecycleBlocked||ManagementActionBusy)
+            return new(nameof(ListPlayerAccountsButton),"Wait for current request",
+                "Account listing is paused until the current operation finishes.",false);
+        if(!PlayerTransportVerifiedForAction())
+            return new(nameof(PlayerReviewServer),"Review server SSH",
+                "Verify the remote server identity before requesting accounts.",true);
+        if(!LauncherPlayerReadinessPolicy.Evaluate(SoapUsername.Text,true,false,false,false).AdminReady)
+            return new(nameof(SoapUsername),"Enter SOAP administrator",
+                "No account request is sent.",true);
+        if(string.IsNullOrEmpty(SoapPassword.Password))
+            return new(nameof(SoapPassword),"Enter SOAP password",
+                "No account request is sent.",true);
+        return new(nameof(ListPlayerAccountsButton),"Review account list",
+            "Press A or tap separately to request the list. Player fields are not required.",
+            CurrentPlayerFormReview().CanList);
+    }
+
+    private void OpenPlayerListReview()
+    {
+        MainTabs.SelectedItem=AccountsTab;
+        RefreshPlayerFormReadiness();
+        var cue=CurrentPlayerListCue();
+        Status(cue.Guidance);
+        Dispatcher.BeginInvoke(new Action(()=>
+        {
+            if(MainTabs.SelectedItem!=AccountsTab||AllTasksOverlay.Visibility==Visibility.Visible)return;
+            RefreshPlayerFormReadiness();
+            var current=CurrentPlayerListCue();
+            if(!current.Enabled)return;
+            var target=PlayerNextControl(current.TargetName);
+            if(target.IsVisible&&target.IsEnabled)FocusAndReveal(target);
+        }),DispatcherPriority.Loaded);
+    }
+
     // Pure WPF navigation. Touch and gamepad A both use the same path.
     // BringIntoView + the existing compact ScrollViewer reveal logic ensure
     // the second original WPF player panel is reachable on a 5.5-inch screen.

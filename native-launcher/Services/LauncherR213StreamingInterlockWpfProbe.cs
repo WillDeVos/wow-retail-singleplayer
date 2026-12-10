@@ -25,7 +25,8 @@ public static class LauncherR213StreamingInterlockWpfProbe
         bool PlayerApprovalAndLateResponseBoundToContext,
         bool ServiceApprovalAndLateResponseBoundToContext,
         bool StreamingShortcutFocusesSafeNextStepAndReturns,
-        bool HubManagementNavigationFocusOnly);
+        bool HubManagementNavigationFocusOnly,
+        bool ListOnlyAndServiceNextStepFocus);
     public sealed record Report(bool Passed,bool SyntheticOnly,
         bool ProviderConfigurationModified,bool LiveProviderContacted,
         bool OwnerLauncherUpdated,bool PhysicalRp6Accepted,
@@ -322,12 +323,60 @@ public static class LauncherR213StreamingInterlockWpfProbe
                 win.ControllerActionForQa(LauncherPadAction.Back);
                 Idle();
                 hub &=win.MainTabs.SelectedItem==win.OverviewTab;
+                // Explicit read-only listing is independently reachable
+                // without a player username/password, via real hub A.
+                win.UseRemoteAccounts.IsChecked=false;
+                win.SoapUsername.Text="synthetic_admin";
+                win.SoapPassword.Clear();
+                win.PlayerUsername.Text="";
+                win.PlayerPassword.Clear();
+                var taskCompletion=OpenHub("list player accounts","account-list")
+                    &&win.ControllerFocusedControlNameForQa==nameof(win.SoapPassword)
+                    &&!win.ListPlayerAccountsButton.IsEnabled;
+                win.ControllerActionForQa(LauncherPadAction.Back);
+                Idle();
+                taskCompletion &=win.MainTabs.SelectedItem==win.OverviewTab;
+                win.SoapPassword.Password="SyntheticAdmin123";
+                taskCompletion &=OpenHub("list player accounts","account-list")
+                    &&win.ControllerFocusedControlNameForQa==nameof(win.ListPlayerAccountsButton)
+                    &&win.ListPlayerAccountsButton.IsEnabled
+                    &&!win.CreatePlayerAccountButton.IsEnabled
+                    &&!win.ResetPlayerPasswordButton.IsEnabled;
+                win.ControllerActionForQa(LauncherPadAction.Back);
+                Idle();
+                taskCompletion &=win.MainTabs.SelectedItem==win.OverviewTab;
+                win.UseRemoteAccounts.IsChecked=true;
+                taskCompletion &=OpenHub("list player accounts","account-list")
+                    &&win.ControllerFocusedControlNameForQa==nameof(win.PlayerReviewServer)
+                    &&!win.ListPlayerAccountsButton.IsEnabled;
+                win.ControllerActionForQa(LauncherPadAction.Back);
+                Idle();
+                taskCompletion &=win.MainTabs.SelectedItem==win.OverviewTab;
+                win.SetSyntheticServerStageForQa(true,true);
+                taskCompletion &=OpenHub("list player accounts","account-list")
+                    &&win.ControllerFocusedControlNameForQa==nameof(win.ListPlayerAccountsButton)
+                    &&win.ListPlayerAccountsButton.IsEnabled
+                    &&!win.CreatePlayerAccountButton.IsEnabled;
+                win.ControllerActionForQa(LauncherPadAction.Back);
+                Idle();
+                taskCompletion &=win.MainTabs.SelectedItem==win.OverviewTab;
+                taskCompletion &=OpenHub("manage server services","services")
+                    &&win.ServerStepCueTargetForQa==nameof(win.ServiceStatusButton);
+                win.SetControllerFocusForQa(win.WizardFocusCurrentButton);
+                win.ControllerActionForQa(LauncherPadAction.Activate);
+                Idle();
+                taskCompletion &=win.ControllerFocusedControlNameForQa==nameof(win.ServiceStatusButton);
+                win.SetSyntheticManagementBusyForQa(true,false);
+                taskCompletion &=win.ServerStepCueTargetForQa==nameof(win.ServerService)
+                    &&!win.ServiceStatusButton.IsEnabled;
+                win.SetSyntheticManagementBusyForQa(false,false);
+                taskCompletion &=win.ServerStepCueTargetForQa==nameof(win.ServiceStatusButton);
                 win.SoapPassword.Clear();
                 win.PlayerPassword.Clear();
                 var noActions=beforeServer==win.ServerLog.Text
                     &&beforePlayer==win.AccountsLog.Text;
                 cases.Add(new(dpi,missing,blocked,custom,uac,restart,ready,
-                    order,touch,noActions,streamBlocks,updateBlocks,management,lifecycle,context,serviceContext,guided,hub));
+                    order,touch,noActions,streamBlocks,updateBlocks,management,lifecycle,context,serviceContext,guided,hub,taskCompletion));
             }
             finally{win.Close();}
         }
@@ -348,7 +397,8 @@ public static class LauncherR213StreamingInterlockWpfProbe
             &&x.PlayerApprovalAndLateResponseBoundToContext
             &&x.ServiceApprovalAndLateResponseBoundToContext
             &&x.StreamingShortcutFocusesSafeNextStepAndReturns
-            &&x.HubManagementNavigationFocusOnly),
+            &&x.HubManagementNavigationFocusOnly
+            &&x.ListOnlyAndServiceNextStepFocus),
             true,false,false,false,false,cases);
     }
 }

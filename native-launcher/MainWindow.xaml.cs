@@ -291,6 +291,11 @@ public partial class MainWindow : Window
             OpenPlayers(this,new RoutedEventArgs());
             return;
         }
+        if(task.Id=="account-list")
+        {
+            OpenPlayerListReview();
+            return;
+        }
         if(task.Id=="server")
         {
             OpenQuickServer(this,new RoutedEventArgs());
@@ -3633,6 +3638,7 @@ public partial class MainWindow : Window
         ServiceStartButton.IsEnabled=review.CanStart;
         ServiceStopButton.IsEnabled=review.CanStop;
         ServiceRestartButton.IsEnabled=review.CanRestart;
+        RefreshServerStepFocusCue();
     }
 
     private async void ServerStatus(object sender,RoutedEventArgs e)
