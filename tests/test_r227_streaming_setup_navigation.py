@@ -32,6 +32,13 @@ class R227StreamingSetupNavigation(unittest.TestCase):
         self.assertIn("return BrowseStreamingAppListButton;",focus)
         self.assertIn("_streamingCustomReviewOnly.Contains(provider)",focus)
         self.assertIn("ManagementActionBusy",focus)
+    def test_alt_left_back_does_not_interrupt_editors(self):
+        m=src("native-launcher/MainWindow.xaml.cs")
+        back=m.split("// Never navigate behind an open task hub.",1)[1].split("if(!editingText && modifiers==ModifierKeys.Control",1)[0]
+        self.assertIn("&& !editingText",back)
+        probe=src("native-launcher/Services/LauncherR213StreamingInterlockWpfProbe.cs")
+        self.assertIn("altLeftPreservesEditor",probe)
+        self.assertIn("ModifierKeys.Alt,editingText:true",probe)
     def test_workspace_shortcuts_yield_to_editable_fields(self):
         m=src("native-launcher/MainWindow.xaml.cs")
         for key in ("D1 or Key.NumPad1","D2 or Key.NumPad2","D3 or Key.NumPad3"):
