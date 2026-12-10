@@ -22,7 +22,7 @@ public partial class MainWindow
     private int _nativeEntryIndex;
     private bool _nativeEntryUpper,_nativeEntrySymbols;
     private const string EntryLetters="1234567890abcdefghijklmnopqrstuvwxyz.-_@";
-    private const string EntrySymbols="!@#$%^&*()[]{}<>/\\|:;?+=~`'\",._-012345678";
+    private const string EntrySymbols="!@#$%^&*()[]{}<>/\\|:;?+=~`'\",._-01234567";
 
     private void OpenNativeEntry(Control target)
     {
@@ -40,7 +40,7 @@ public partial class MainWindow
         var panel=new StackPanel{Margin=new Thickness(10),MaxWidth=760,
             HorizontalAlignment=HorizontalAlignment.Center,VerticalAlignment=VerticalAlignment.Center};
         panel.Children.Add(new TextBlock{Text=target is PasswordBox
-            ?"Replace password · original unchanged until Done":"Edit field · Done applies; B cancels",
+            ?"Replace password - original unchanged until Done":"Edit field - Done applies; B cancels",
             Foreground=Brushes.White,FontSize=16,TextWrapping=TextWrapping.Wrap});
         _nativeEntryPreview=new TextBlock{Foreground=Brushes.White,FontSize=15,
             TextTrimming=TextTrimming.CharacterEllipsis,Margin=new Thickness(0,4,0,6)};
@@ -61,7 +61,9 @@ public partial class MainWindow
         _nativeEntryOverlay=overlay;
         WorkbenchRoot.Children.Add(overlay);
         Closed+=NativeEntryOwnerClosed;
+        PreviewKeyDown+=NativeEntryPreviewKeyDown;
         RefreshNativeEntry();
+        WorkbenchRoot.UpdateLayout();
         overlay.UpdateLayout();
         FocusNativeEntryKey(0);
     }
@@ -71,6 +73,7 @@ public partial class MainWindow
         var index=_nativeEntryKeys.Count;
         var button=new Button{Content=title,MinHeight=44,MinWidth=44,
             Margin=new Thickness(2),Padding=new Thickness(2),FontSize=12};
+        button.GotKeyboardFocus+=(_,_)=>{_nativeEntryIndex=index;HighlightNativeEntryKey(index);};
         button.Click+=(_,_)=>{_nativeEntryIndex=index;action();};
         _nativeEntryKeys.Add(button);
         panel.Children.Add(button);
@@ -103,15 +106,20 @@ public partial class MainWindow
         for(var i=0;i<40;i++)_nativeEntryKeys[i].Content=chars[i].ToString();
         if(_nativeEntryPreview is not null)
             _nativeEntryPreview.Text=_nativeEntrySecret is {} secret
-                ?new string('●',secret.Length):_nativeEntryText;
+                ?new string('\u25CF',secret.Length):_nativeEntryText;
     }
     private void FocusNativeEntryKey(int index)
     {
         _nativeEntryIndex=index;
-        foreach(var button in _nativeEntryKeys)
-            button.BorderBrush=ReferenceEquals(button,_nativeEntryKeys[index])?Brushes.Gold:Brushes.SlateGray;
+        HighlightNativeEntryKey(index);
         _nativeEntryKeys[index].Focus();
         Keyboard.Focus(_nativeEntryKeys[index]);
+    }
+    private void HighlightNativeEntryKey(int index)
+    {
+        if(index<0||index>=_nativeEntryKeys.Count)return;
+        foreach(var button in _nativeEntryKeys)
+            button.BorderBrush=ReferenceEquals(button,_nativeEntryKeys[index])?Brushes.Gold:Brushes.SlateGray;
     }
     private bool ApplyNativeEntryAction(LauncherPadAction action)
     {
@@ -131,6 +139,19 @@ public partial class MainWindow
         var next=LauncherPadPolicy.ChooseNext(points,_nativeEntryIndex,action);
         if(next>=0)FocusNativeEntryKey(next);
         return true;
+    }
+    private void NativeEntryPreviewKeyDown(object sender,KeyEventArgs e)
+    {
+        if(_nativeEntryOverlay is null)return;
+        var action=e.Key switch
+        {
+            Key.Left=>LauncherPadAction.Left,Key.Right=>LauncherPadAction.Right,
+            Key.Up=>LauncherPadAction.Up,Key.Down=>LauncherPadAction.Down,
+            Key.Enter or Key.Space=>LauncherPadAction.Activate,
+            Key.Escape=>LauncherPadAction.Back,_=>LauncherPadAction.None
+        };
+        e.Handled=true;
+        if(action!=LauncherPadAction.None)ApplyNativeEntryAction(action);
     }
     private void NativeEntryOwnerClosed(object? sender,EventArgs e)=>CloseNativeEntry(false,false);
     private void CloseNativeEntry(bool apply,bool restoreFocus=true)
@@ -159,12 +180,13 @@ public partial class MainWindow
             _nativeEntryKeys.Clear();_nativeEntryOverlay=null;
             WorkbenchRoot.Children.Remove(overlay);
             Closed-=NativeEntryOwnerClosed;
+            PreviewKeyDown-=NativeEntryPreviewKeyDown;
             if(restoreFocus&&target is not null&&IsUsableControllerControl(target))FocusAndReveal(target);
         }
     }
     internal bool NativeEntryOpenForQa=>_nativeEntryOverlay is not null;
     internal bool NativeEntryMaskedForQa=>_nativeEntrySecret is not null&&
-        _nativeEntryPreview?.Text.All(c=>c=='●')==true;
+        _nativeEntryPreview?.Text.All(c=>c=='\u25CF')==true;
     internal void NativeEntryKeyForQa(string key)
     {
         var i=_nativeEntryKeys.FindIndex(b=>Equals(b.Content,key));

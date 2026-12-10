@@ -10,7 +10,10 @@ class R231(unittest.TestCase):
         self.assertIn("SecureString",k)
         self.assertIn("Marshal.ZeroFreeBSTR",k)
         self.assertIn("_nativeEntrySecret?.Dispose()",k)
-        self.assertIn("new string('●',secret.Length)",k)
+        self.assertIn(r"new string('\u25CF',secret.Length)",k)
+        self.assertTrue(k.isascii())
+        self.assertIn("PreviewKeyDown+=NativeEntryPreviewKeyDown",k)
+        self.assertIn("PreviewKeyDown-=NativeEntryPreviewKeyDown",k)
         for forbidden in ("Process.Start","Clipboard.","SaveSettings(","RemoteServer.","Status("):
             self.assertNotIn(forbidden,k)
     def test_preflight_has_no_client_or_mutation_dependency(self):

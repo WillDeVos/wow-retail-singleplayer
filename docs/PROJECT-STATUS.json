@@ -2229,6 +2229,13 @@
     "new_release_published": false,
     "owner_install_modified": false,
     "live_owner_host_contact": false,
-    "ci_pending": true
+    "ci_pending": true,
+    "initial_source": "bf69b3df5f87d4188c17920f6946221ed96e33fd",
+    "initial_native_run": 48537957239,
+    "initial_ci_pass": 2,
+    "initial_ci_fail": 18,
+    "initial_windows_source_decode_failure": true,
+    "ascii_source_correction": true,
+    "keyboard_focus_isolation_source": true
   }
 }
