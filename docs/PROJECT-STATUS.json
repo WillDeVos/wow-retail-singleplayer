@@ -28,7 +28,7 @@
     "candidate_artifact_id": 16101241972,
     "candidate_artifact_zip_sha256": "d523104f8726bb858d9a7f9431a2e3ea504bc55210bd0e855853814ee8418968"
   },
-  "as_of_date": "2026-12-07",
+  "as_of_date": "2026-12-10",
   "r207_linux_setup": {
     "source_only": true,
     "custom_directory_discovery": "read-only opt-in, no live contact",
@@ -2230,5 +2230,15 @@
     "owner_install_modified": false,
     "live_owner_host_contact": false,
     "ci_pending": true
+  },
+  "r232_windows_ci_portability": {
+    "source_only": true,
+    "test_only": true,
+    "utf8_source_reads_deterministic": true,
+    "posix_socket_fixtures_host_independent": true,
+    "live_server_contact": false,
+    "game_or_client_touched": false,
+    "ci_pending": true,
+    "public_draft_pr": 113
   }
 }
