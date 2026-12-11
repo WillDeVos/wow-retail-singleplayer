@@ -48,6 +48,7 @@ public partial class MainWindow
         WizardToolsReturnButton.Content="Back to server tools";
         InstanceReadinessButton.Visibility=Visibility.Collapsed;
         WizardPanelViewport.ScrollToVerticalOffset(0);
+        RefreshServerStepFocusCue();
         FocusAndReveal(InstanceReadinessRefreshButton);
     }
 
@@ -55,6 +56,7 @@ public partial class MainWindow
     {
         ResetInstanceReadinessView();
         RefreshInstanceReadinessView();
+        RefreshServerStepFocusCue();
         if(InstanceReadinessButton.IsVisible)FocusAndReveal(InstanceReadinessButton);
         else if(WizardToolsReturnButton.IsVisible)FocusAndReveal(WizardToolsReturnButton);
     }

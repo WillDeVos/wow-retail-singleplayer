@@ -11,6 +11,15 @@ public partial class MainWindow
     {
         var cue=LauncherServerStepFocusPolicy.Evaluate(
             _wizardStep,_fingerprintPanelOpen,_advancedServerOpen);
+        if(_advancedServerOpen&&InstanceReadinessPanel is {Visibility:Visibility.Visible})
+            return new(nameof(InstanceReadinessRefreshButton),"Focus local readiness review",
+                "Recheck the local instance record without contacting the server.");
+        if(_advancedServerOpen&&InstanceReadinessButton is {Visibility:Visibility.Visible})
+            return new(nameof(InstanceReadinessButton),"Focus private instance readiness",
+                "Review the local instance record before choosing a service.");
+        if(!_advancedServerOpen&&_wizardStep==5&&NeedsExistingServerDiscovery())
+            return new(nameof(WizardReadyCustomButton),"Focus existing installation discovery",
+                "Find server software before trying to manage services.");
         // In the existing advanced panel the next explicit action is
         // read-only status, not a mutation. Keep the selector available
         // when identity is unverified or a request is busy.
@@ -45,6 +54,9 @@ public partial class MainWindow
             nameof(WizardViewReleasesButton)=>WizardViewReleasesButton,
             nameof(ServerService)=>ServerService,
             nameof(ServiceStatusButton)=>ServiceStatusButton,
+            nameof(WizardReadyCustomButton)=>WizardReadyCustomButton,
+            nameof(InstanceReadinessButton)=>InstanceReadinessButton,
+            nameof(InstanceReadinessRefreshButton)=>InstanceReadinessRefreshButton,
             _=>throw new InvalidOperationException("Unknown guided focus target.")
         };
     }

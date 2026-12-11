@@ -20,6 +20,30 @@ class R207LinuxSetupDeadEnd(unittest.TestCase):
         self.assertIn('ReturnFromServerReleases(this,new RoutedEventArgs())',
                       read("native-launcher/MainWindow.Controller.cs"))
 
+    def test_owner_advanced_package_route_and_contextual_empty_state(self):
+        import xml.etree.ElementTree as ET
+        tree=ET.fromstring(read("native-launcher/MainWindow.xaml"))
+        named=lambda name: next(e for e in tree.iter() if e.get("Name")==name)
+        route=named("FindServerPackagesButton")
+        self.assertEqual(route.get("Click"),"OpenLinuxServerReleases")
+        self.assertEqual(route.get("MinHeight"),"44")
+        discovery=named("DiscoverExistingFromPackagesButton")
+        self.assertIn(discovery,list(named("ServerReleaseContextPanel").iter()))
+        self.assertEqual(discovery.get("MinHeight"),"44")
+        self.assertEqual(named("ServerReleaseContextPanel").get("Visibility"),"Collapsed")
+        main=read("native-launcher/MainWindow.xaml.cs")
+        self.assertIn("GeneralReleaseAssetsPanel.Visibility=general",main)
+        self.assertIn("GeneralReleaseDetails.Visibility=general",main)
+        self.assertIn("GuidedPackageStatus(_assetFiltered.Length,_releaseMetadataFresh)",main)
+        self.assertIn("DownloadPlatform.SelectedIndex=_serverReleasePreviousPlatform",main)
+        self.assertIn("NeedsExistingServerDiscovery()",main)
+        self.assertIn("Find your server installation",main)
+        probe=read("native-launcher/Services/LauncherR207LinuxWizardWpfProbe.cs")
+        for token in ("AdvancedPackageRouteHasNoGenericControls","MissingAndStaleAvailabilityDistinct",
+                      "DirectExistingDiscoveryAndGeneralViewRestored",
+                      "owner.SetControllerFocusForQa(owner.FindServerPackagesButton)"):
+            self.assertIn(token,probe)
+
     def test_readonly_path_discovery_and_stale_identity_gate(self):
         src=read("native-launcher/Services/ServerCustomInstallProbe.cs")
         ui=read("native-launcher/MainWindow.xaml.cs")

@@ -2549,10 +2549,10 @@
     "previous_failure_cause_confirmed": false,
     "fail_closed_recovery_diagnostics_source": true,
     "updater_metadata_and_version_alignment_source": true,
-    "ci_pending": true,
-    "candidate_verified": false,
+    "ci_pending": false,
+    "candidate_verified": true,
     "physical_rp6_verified": false,
-    "new_release_published": false,
+    "new_release_published": true,
     "owner_install_modified": false,
     "live_owner_host_contact": false,
     "draft_pr": 121,
@@ -2564,6 +2564,28 @@
     "prior_candidate_python_failures": 3,
     "prior_candidate_actual_014_to_015_upgrade_passed": true,
     "prior_candidate_actual_upgrade_rollback_relaunch_passed": true,
-    "prior_candidate_streaming_fixture_bytes_unchanged": true
+    "prior_candidate_streaming_fixture_bytes_unchanged": true,
+    "verified_exact_source": "ed32497ff45d9aff2ba707315bc3d829b91a9ac4",
+    "published_release_id": 478426260,
+    "published_release_run": 48815159047,
+    "published_exe_sha256": "50459012936673e39fdfc38bf8ae5e245f70a5d24240ffae01259b593e559c75",
+    "public_updater_feed_verified": true,
+    "published_receipt": "2f2db3f0060a574154b71e6b81ec9faa931dc4e2"
+  },
+  "r237_customer_server_journey": {
+    "source_only": true,
+    "base_published_source": "ed32497ff45d9aff2ba707315bc3d829b91a9ac4",
+    "owner_observed_generic_release_deadend": true,
+    "advanced_route_corrected": true,
+    "contextual_missing_vs_stale_feed": true,
+    "existing_directory_discovery_navigation": true,
+    "home_resume_discovery": true,
+    "instance_focus_source": true,
+    "ci_pending": true,
+    "new_release_published": false,
+    "owner_install_modified": false,
+    "live_owner_host_contact": false,
+    "physical_rp6_verified": false,
+    "new_server_package_available": false
   }
 }
