@@ -160,6 +160,30 @@ try
     File.AppendAllText(marker,"partial-record");
     NoChanges(new ProvisionedServiceBoundary(temp).Review(known,"Linux",running),
         "malformed trailing record remains blocked");
+    // A malformed history must not be rescued by a plausible-looking tail.
+    const string first="wowrs_0000000000000000";
+    const string second="wowrs_1111111111111111";
+    void CheckJournal(string contents,string? expected,string name)
+    {
+        File.WriteAllText(marker,contents);
+        var plan=new ProvisionedServiceBoundary(temp).Review(known,"Linux",running);
+        Check(!plan.CanCheck&&!plan.CanStart&&!plan.CanStop&&!plan.CanRestart,
+            name+": all legacy controls blocked");
+        Check(expected is null
+            ?!plan.Guidance.Contains("wowrs_",StringComparison.Ordinal)
+                &&plan.Guidance.Contains("outcome needs review",StringComparison.Ordinal)
+            :plan.Guidance.Contains(expected,StringComparison.Ordinal),
+            name+": only justified instance identity displayed");
+    }
+    CheckJournal("pending\n"+first+"\n",first,"complete receipt");
+    CheckJournal("pending\n"+first,null,"torn receipt lacking terminal newline");
+    CheckJournal(first+"\n",null,"receipt without preceding intent");
+    CheckJournal("invalid\npending\n"+first+"\n",null,"malformed historical entry");
+    CheckJournal("pending\n\n"+first+"\n",null,"unexpected empty journal entry");
+    CheckJournal("pending\npending\n"+first+"\n",null,"overlapping attempts");
+    CheckJournal("pending\n"+first+"\n"+second+"\n",null,"duplicate completion");
+    CheckJournal("pending\n"+first+"\npending\n",null,"latest attempt uncertain");
+    CheckJournal("pending\n"+first+"\npending\n"+second+"\n",second,"sequential complete attempts");
     var invalid=Path.Combine(temp,"not-a-directory");
     File.WriteAllText(invalid,"fixture");
     var unavailable=new ProvisionedServiceBoundary(invalid);

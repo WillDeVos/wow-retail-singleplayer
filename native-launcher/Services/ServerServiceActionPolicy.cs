@@ -166,8 +166,21 @@ internal sealed class ProvisionedServiceBoundary
         using var input=new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.ReadWrite);
         if(input.Length>65536)return null;
         using var reader=new StreamReader(input,Encoding.UTF8);
-        var last=reader.ReadToEnd().Split('\n',StringSplitOptions.RemoveEmptyEntries).LastOrDefault();
-        return last is not null&&ValidInstance(last)?last:null;
+        // A syntactically valid final line alone is not a receipt. Require a
+        // complete ordered journal; overlapping attempts, unknown entries and
+        // torn writes never establish a particular instance identity.
+        var journal=reader.ReadToEnd();
+        if(!journal.EndsWith("\n",StringComparison.Ordinal))return null;
+        var entries=journal.Split('\n',StringSplitOptions.None);
+        string? instance=null;
+        for(var i=0;i<entries.Length-1;i+=2)
+        {
+            if(entries[i]!="pending")return null;
+            if(i+1==entries.Length-1)return null;
+            if(!ValidInstance(entries[i+1]))return null;
+            instance=entries[i+1];
+        }
+        return instance;
     }
 
     private void Append(string fingerprint,string line)
