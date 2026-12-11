@@ -120,4 +120,81 @@ Check(Parse("","Windows") is null,
 Check(Parse(null) is null,"null status refused");
 Check(Parse("Running","Unknown") is null,
     "unknown platform can't supply service state");
+var boundary=new ProvisionedServiceBoundary();
+var known="SHA256:"+new string('A',43);
+var other="SHA256:"+new string('B',43);
+Check(boundary.Review(known,"Linux",running)==running,"legacy path unchanged before provisioning");
+boundary.Begin(known);
+var pending=boundary.Review(known,"Linux",running);
+Check(!pending.CanCheck,"pending provisioning blocks legacy status");
+NoChanges(pending,"pending provisioning blocks all legacy changes");
+boundary.RecordReceipt(known,"wowrs_0000000000000000");
+var provisioned=boundary.Review(known,"Linux",stopped);
+Check(!provisioned.CanCheck&&provisioned.Guidance.Contains("wowrs_0000000000000000"),
+    "receipt names instance but cannot authorize legacy service controls");
+NoChanges(provisioned,"database receipt does not establish service readiness");
+Check(boundary.Review(other,"Linux",running)==running,"unrelated pinned host unchanged");
+Check(boundary.Review(known,"Windows",windows)==windows,"Windows legacy policy unchanged");
+bool invalidReceipt=false;
+try{boundary.RecordReceipt(other,"wowrs_0000000000000000");}
+catch(InvalidOperationException){invalidReceipt=true;}
+Check(invalidReceipt,"unbound receipt rejected");
+boundary.Begin(known);
+Check(!boundary.Review(known,"Linux",stopped).CanStart,"second uncertain attempt stays blocked");
+var temp=Path.Combine(Path.GetTempPath(),"r235-local-policy-"+Guid.NewGuid().ToString("N"));
+try
+{
+    var store=new ProvisionedServiceBoundary(temp);
+    store.Begin(known);
+    NoChanges(new ProvisionedServiceBoundary(temp).Review(known,"Linux",running),
+        "pending record survives restart");
+    store.RecordReceipt(known,"wowrs_0000000000000000");
+    var afterRestart=new ProvisionedServiceBoundary(temp);
+    var restored=afterRestart.Review(known,"Linux",stopped);
+    Check(!restored.CanCheck&&restored.Guidance.Contains("wowrs_0000000000000000"),
+        "receipt identity survives restart");
+    NoChanges(restored,"persisted receipt cannot authorize service actions");
+    Check(afterRestart.Review(other,"Linux",running)==running,"unrelated host unaffected");
+    var marker=Directory.GetFiles(temp,"*.guard").Single();
+    Check(!File.ReadAllText(marker).Contains(known),"record does not contain raw fingerprint");
+    File.AppendAllText(marker,"partial-record");
+    NoChanges(new ProvisionedServiceBoundary(temp).Review(known,"Linux",running),
+        "malformed trailing record remains blocked");
+    // A malformed history must not be rescued by a plausible-looking tail.
+    const string first="wowrs_0000000000000000";
+    const string second="wowrs_1111111111111111";
+    void CheckJournal(string contents,string? expected,string name)
+    {
+        File.WriteAllText(marker,contents);
+        var plan=new ProvisionedServiceBoundary(temp).Review(known,"Linux",running);
+        Check(!plan.CanCheck&&!plan.CanStart&&!plan.CanStop&&!plan.CanRestart,
+            name+": all legacy controls blocked");
+        Check(expected is null
+            ?!plan.Guidance.Contains("wowrs_",StringComparison.Ordinal)
+                &&plan.Guidance.Contains("outcome needs review",StringComparison.Ordinal)
+            :plan.Guidance.Contains(expected,StringComparison.Ordinal),
+            name+": only justified instance identity displayed");
+    }
+    CheckJournal("pending\n"+first+"\n",first,"complete receipt");
+    CheckJournal("pending\n"+first,null,"torn receipt lacking terminal newline");
+    CheckJournal(first+"\n",null,"receipt without preceding intent");
+    CheckJournal("invalid\npending\n"+first+"\n",null,"malformed historical entry");
+    CheckJournal("pending\n\n"+first+"\n",null,"unexpected empty journal entry");
+    CheckJournal("pending\npending\n"+first+"\n",null,"overlapping attempts");
+    CheckJournal("pending\n"+first+"\n"+second+"\n",null,"duplicate completion");
+    CheckJournal("pending\n"+first+"\npending\n",null,"latest attempt uncertain");
+    CheckJournal("pending\n"+first+"\npending\n"+second+"\n",second,"sequential complete attempts");
+    var invalid=Path.Combine(temp,"not-a-directory");
+    File.WriteAllText(invalid,"fixture");
+    var unavailable=new ProvisionedServiceBoundary(invalid);
+    bool writeRefused=false;
+    try{unavailable.Begin(other);}
+    catch(InvalidOperationException){writeRefused=true;}
+    Check(writeRefused,"unavailable storage refuses provisioning intent");
+    NoChanges(unavailable.Review(other,"Linux",running),"write failure remains blocked");
+}
+finally
+{
+    if(Directory.Exists(temp))Directory.Delete(temp,true);
+}
 Console.WriteLine($"R178_SERVER_SERVICE_POLICY_PASS checks={checks} synthetic=true network=false client_io=false");
