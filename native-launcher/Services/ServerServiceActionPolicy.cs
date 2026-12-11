@@ -89,3 +89,38 @@ internal static class ServerServiceActionPolicy
     private static ServiceActionReadiness Block(string heading,string explanation) =>
         new(false,false,false,false,heading,explanation);
 }
+
+
+/// <summary>Session-local distinction between fixed legacy services and a new
+/// provisioned instance. This never grants permission to start any service.
+/// A changed SSH verification epoch does not clear an unresolved attempt.</summary>
+internal sealed class ProvisionedServiceBoundary
+{
+    private readonly Dictionary<string,string?> _attempts=new(StringComparer.Ordinal);
+
+    internal void Begin(string fingerprint)
+    {
+        if(string.IsNullOrWhiteSpace(fingerprint))
+            throw new InvalidOperationException("Verified fingerprint required.");
+        _attempts[fingerprint]=null;
+    }
+
+    internal void RecordReceipt(string fingerprint,string instance)
+    {
+        if(!_attempts.ContainsKey(fingerprint)||
+            !System.Text.RegularExpressions.Regex.IsMatch(instance,@"\Awowrs_[a-f0-9]{16}\z"))
+            throw new InvalidOperationException("Unbound provisioning receipt.");
+        _attempts[fingerprint]=instance;
+    }
+
+    internal ServiceActionReadiness Review(string fingerprint,string platform,
+        ServiceActionReadiness legacy)
+    {
+        if(platform!="Linux"||!_attempts.TryGetValue(fingerprint,out var instance))
+            return legacy;
+        return new(false,false,false,false,"New instance not service-ready",
+            instance is null
+                ?"Provisioning outcome needs review. Legacy controls are blocked for this host during this session."
+                :"Instance "+instance+" has imported databases only. Legacy controls target different units; migrations and readiness are not verified.");
+    }
+}

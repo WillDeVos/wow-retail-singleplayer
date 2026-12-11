@@ -3667,7 +3667,29 @@ public partial class MainWindow : Window
             &&ServerSudoPassword.Password=="SyntheticNew123";
         ClearServicePasswordIfOwned(CaptureServiceRequestContext());
         passed=passed&&ServerSudoPassword.Password.Length==0;
-        WizardFeedback.Text=log;
+        // Exercise the actual WPF control guard with no remote operations.
+        var previousBoundary=_provisionedServiceBoundary;
+        try
+        {
+            _provisionedServiceBoundary=new();
+            var fingerprint=ServerFingerprint.Text.Trim();
+            _provisionedServiceBoundary.Begin(fingerprint);
+            InvalidateServiceObservation();
+            AcceptServiceStatus(CaptureServiceRequestContext(),"worldserver","Linux",false,running);
+            passed=passed&&!ServiceStatusButton.IsEnabled&&!ServiceStartButton.IsEnabled
+                &&!ServiceStopButton.IsEnabled&&!ServiceRestartButton.IsEnabled;
+            _provisionedServiceBoundary.RecordReceipt(fingerprint,"wowrs_0000000000000000");
+            ++_serverVerificationEpoch;
+            RefreshServiceActionReadiness();
+            passed=passed&&!ServiceStatusButton.IsEnabled&&!ServiceRestartButton.IsEnabled
+                &&ServiceActionReadinessText.Text.Contains("wowrs_0000000000000000",StringComparison.Ordinal);
+        }
+        finally
+        {
+            _provisionedServiceBoundary=previousBoundary;
+            InvalidateServiceObservation();
+            WizardFeedback.Text=log;
+        }
         return passed;
     }
 
@@ -3675,11 +3697,12 @@ public partial class MainWindow : Window
         ManagementLifecycleBlocked||_playerActionBusy
             ?new(false,false,false,false,"Server request paused",
                 "Finish the current launcher update, streaming host action or player request first.")
-            :ServerServiceActionPolicy.Review(_serverSessionVerified,
-            CurrentServerMatchesVerifiedSession(),_serviceActionBusy,
-            SelectedService(),Platform(ServerPlatform),UseSystemSudo.IsChecked==true,
-            _serviceObservationServerEpoch==_serverVerificationEpoch
-                ?_serviceObservation:null);
+            :_provisionedServiceBoundary.Review(ServerFingerprint.Text.Trim(),Platform(ServerPlatform),
+                ServerServiceActionPolicy.Review(_serverSessionVerified,
+                CurrentServerMatchesVerifiedSession(),_serviceActionBusy,
+                SelectedService(),Platform(ServerPlatform),UseSystemSudo.IsChecked==true,
+                _serviceObservationServerEpoch==_serverVerificationEpoch
+                    ?_serviceObservation:null));
 
     private void RefreshServiceActionReadiness()
     {
@@ -3733,8 +3756,10 @@ public partial class MainWindow : Window
         var systemScope=UseSystemSudo.IsChecked==true;
         var request=CaptureServiceRequestContext();
         if(action!="status" && ConfirmApproval(
-            "Request "+action.ToUpperInvariant()+" for "+name+
-            " on the currently verified "+platform+" SSH server?\n"+
+            "Request "+action.ToUpperInvariant()+" for legacy service wowrs-"+name+
+            " ("+(systemScope?"system":platform=="Linux"?"user":"Windows")+
+            " scope) on the currently verified "+platform+" SSH server?\n"+
+            "This is not a newly provisioned instance-specific service.\n"+
             "Your previous read-only status check indicated "+
             (_serviceObservation?.State??"unknown")+".\n"+
             "No database changes are requested. Select Status again "+

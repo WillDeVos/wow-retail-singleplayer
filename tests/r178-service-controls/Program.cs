@@ -120,4 +120,25 @@ Check(Parse("","Windows") is null,
 Check(Parse(null) is null,"null status refused");
 Check(Parse("Running","Unknown") is null,
     "unknown platform can't supply service state");
+var boundary=new ProvisionedServiceBoundary();
+var known="SHA256:fixture-host";
+var other="SHA256:unrelated-host";
+Check(boundary.Review(known,"Linux",running)==running,"legacy path unchanged before provisioning");
+boundary.Begin(known);
+var pending=boundary.Review(known,"Linux",running);
+Check(!pending.CanCheck,"pending provisioning blocks legacy status");
+NoChanges(pending,"pending provisioning blocks all legacy changes");
+boundary.RecordReceipt(known,"wowrs_0000000000000000");
+var provisioned=boundary.Review(known,"Linux",stopped);
+Check(!provisioned.CanCheck&&provisioned.Guidance.Contains("wowrs_0000000000000000"),
+    "receipt names instance but cannot authorize legacy service controls");
+NoChanges(provisioned,"database receipt does not establish service readiness");
+Check(boundary.Review(other,"Linux",running)==running,"unrelated pinned host unchanged");
+Check(boundary.Review(known,"Windows",windows)==windows,"Windows legacy policy unchanged");
+bool invalidReceipt=false;
+try{boundary.RecordReceipt(other,"wowrs_0000000000000000");}
+catch(InvalidOperationException){invalidReceipt=true;}
+Check(invalidReceipt,"unbound receipt rejected");
+boundary.Begin(known);
+Check(!boundary.Review(known,"Linux",stopped).CanStart,"second uncertain attempt stays blocked");
 Console.WriteLine($"R178_SERVER_SERVICE_POLICY_PASS checks={checks} synthetic=true network=false client_io=false");

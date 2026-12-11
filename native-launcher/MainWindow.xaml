@@ -581,9 +581,9 @@
                       <Button Content="Find server packages" Click="OpenReleases" Margin="6,0,0,0"
                               Style="{StaticResource QuietAction}" />
                     </WrapPanel>
-                    <TextBlock Style="{StaticResource FormLabel}" Text="Manage an installed service" />
+                    <TextBlock Style="{StaticResource FormLabel}" Text="Manage legacy services" />
                     <ComboBox Name="ServerService" Width="210" HorizontalAlignment="Left"
-                              SelectionChanged="ServiceSelectionChanged" AutomationProperties.Name="Choose private server service">
+                              SelectionChanged="ServiceSelectionChanged" AutomationProperties.Name="Choose legacy fixed-name service" ToolTip="Targets wowrs-worldserver or wowrs-bnetserver, not new instance-specific units.">
                       <ComboBoxItem Content="worldserver" IsSelected="True" /><ComboBoxItem Content="bnetserver" />
                     </ComboBox>
                     <TextBlock Name="ServiceActionReadinessText" Text="First verify your server's SSH connection."

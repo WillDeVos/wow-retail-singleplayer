@@ -9,6 +9,7 @@ public partial class MainWindow
     private sealed record PreparedInstallContext(ServerInstallBundle.Result Bundle,ReleaseAsset Asset,
         string File,string Tag,long Epoch,string Folder);
     private PreparedInstallContext? _preparedInstall;
+    private ProvisionedServiceBoundary _provisionedServiceBoundary=new();
     private sealed record StagedProvisioningContext(PreparedInstallContext Context,ServerInstallBundle.Transport Transport);
     private StagedProvisioningContext? _stagedProvisioning;
     private bool HasStagedProvisioning()=>_stagedProvisioning is {} staged&&OwnsPreparedInstall(staged.Context);
@@ -137,12 +138,15 @@ public partial class MainWindow
         if(!CanRunProvisioning()||!ReferenceEquals(staged,_stagedProvisioning)||!OwnsPreparedInstall(staged.Context))return;
         var profile=ReadRemoteProfile();
         _stagedProvisioning=null; // consume approval; never automatically retry.
+        _provisionedServiceBoundary.Begin(profile.HostKeySha256);
         _stagePackageBusy=true;
+        InvalidateServiceObservation();
         RefreshTransferControls();
         try
         {
             ServerLog.Text="Guarded provisioning in progress. Do not retry if disconnected.";
             var receipt=await RemoteProvisioning.ExecuteAsync(profile,staged.Context.Bundle,staged.Transport,CancellationToken.None);
+            _provisionedServiceBoundary.RecordReceipt(profile.HostKeySha256,receipt.Instance);
             if(OwnsPreparedInstall(staged.Context))
                 ServerLog.Text="New private instance "+receipt.Instance+" provisioned. "+
                     "Auth "+receipt.Auth+", characters "+receipt.Characters+", world "+receipt.World+

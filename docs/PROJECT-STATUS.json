@@ -2487,5 +2487,16 @@
     "internal_candidate_exe_sha256": "e9d56617b98a1a35ee587c659710399330ae521728a37b7e145ebd323172f7c8",
     "internal_candidate_exe_bytes": 147035664,
     "final_handover_commit_ci_pending": true
+  },
+  "r235_local_service_ownership": {
+    "base_verified_r234": "28017b81a24656d1acac8c1696c5fd72db24eab7",
+    "base_final_run": 48733103478,
+    "base_final_20_of_20_verified": true,
+    "session_local_legacy_service_boundary_source": true,
+    "actual_migration_verified": false,
+    "actual_instance_service_activation_verified": false,
+    "blocked_source_build_submission_retried": false,
+    "owner_only_main_guard_unchanged": true,
+    "ci_pending": true
   }
 }
