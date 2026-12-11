@@ -98,6 +98,43 @@ internal static class ServerServiceActionPolicy
 /// <summary>Local, conservative boundary between fixed legacy services and a
 /// newly provisioned instance. A durable, append-only host record is written
 /// before provisioning. No record can authorize service activation.</summary>
+internal enum InstanceOwnershipState { None, Uncertain, Recorded, Unavailable }
+
+internal readonly record struct InstanceOwnershipSnapshot(InstanceOwnershipState State,string? Instance)
+{
+    internal bool Restricted => State!=InstanceOwnershipState.None;
+
+    // This is a local receipt report, not a live service or database probe.
+    // No hostnames, raw fingerprints, credentials, paths or connection data.
+    internal string Report(bool currentConnectionVerified)
+    {
+        if(!currentConnectionVerified)
+            return "Verify the current SSH connection before reviewing its local instance record.";
+        var ownership=State switch
+        {
+            InstanceOwnershipState.Recorded=>"Local instance receipt: "+Instance,
+            InstanceOwnershipState.Uncertain=>"Local provisioning outcome: uncertain",
+            InstanceOwnershipState.Unavailable=>"Local ownership storage: unavailable",
+            _=>"No local instance ownership record for this connection"
+        };
+        var databases=State==InstanceOwnershipState.Recorded
+            ?"Database import: recorded locally; current state not checked"
+            :"Database import: unverified";
+        var next=State switch
+        {
+            InstanceOwnershipState.Recorded=>"Next: independently verify instance ownership and migration results before service registration.",
+            InstanceOwnershipState.Uncertain=>"Next: review the original private provisioning attempt and receipt; do not retry an uncertain operation.",
+            InstanceOwnershipState.Unavailable=>"Next: review local ownership storage; do not assume the server is untouched.",
+            _=>"Next: review existing server setup or prepare a verified package."
+        };
+        return string.Join("\n",ownership,databases,
+            "Database migrations: not verified for this instance",
+            "worldserver / bnetserver: instance-specific readiness not verified",
+            "Player administration / backup target: not verified for this instance",
+            next,"Local review only. No server request sent.");
+    }
+}
+
 internal sealed class ProvisionedServiceBoundary
 {
     private readonly Dictionary<string,string?> _attempts=new(StringComparer.Ordinal);
@@ -221,11 +258,10 @@ internal sealed class ProvisionedServiceBoundary
         _attempts[fingerprint]=instance;
     }
 
-    internal ServiceActionReadiness Review(string fingerprint,string platform,
-        ServiceActionReadiness legacy)
+    internal InstanceOwnershipSnapshot Inspect(string fingerprint,string platform)
     {
-        if(platform!="Linux")return legacy;
-        if(_storageFault)return StorageBlocked();
+        if(platform!="Linux")return new(InstanceOwnershipState.None,null);
+        if(_storageFault)return new(InstanceOwnershipState.Unavailable,null);
         string? instance=null;
         bool blocked=_attempts.TryGetValue(fingerprint,out instance);
         if(_directory is not null&&ValidFingerprint(fingerprint))
@@ -238,10 +274,21 @@ internal sealed class ProvisionedServiceBoundary
             catch(Exception ex) when(ex is IOException or InvalidDataException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
             {
                 _storageFault=true;
-                return StorageBlocked();
+                return new(InstanceOwnershipState.Unavailable,null);
             }
         }
-        if(!blocked)return legacy;
+        return !blocked?new(InstanceOwnershipState.None,null)
+            :instance is null?new(InstanceOwnershipState.Uncertain,null)
+            :new(InstanceOwnershipState.Recorded,instance);
+    }
+
+    internal ServiceActionReadiness Review(string fingerprint,string platform,
+        ServiceActionReadiness legacy)
+    {
+        var snapshot=Inspect(fingerprint,platform);
+        if(snapshot.State==InstanceOwnershipState.None)return legacy;
+        if(snapshot.State==InstanceOwnershipState.Unavailable)return StorageBlocked();
+        var instance=snapshot.Instance;
         return new(false,false,false,false,"New instance not service-ready",
             instance is null
                 ?"Provisioning outcome needs review. Legacy controls are blocked for this host; review the private provisioning receipt."

@@ -184,6 +184,30 @@ try
     CheckJournal("pending\n"+first+"\n"+second+"\n",null,"duplicate completion");
     CheckJournal("pending\n"+first+"\npending\n",null,"latest attempt uncertain");
     CheckJournal("pending\n"+first+"\npending\n"+second+"\n",second,"sequential complete attempts");
+    var recordedSnapshot=new ProvisionedServiceBoundary(temp).Inspect(known,"Linux");
+    Check(recordedSnapshot.State==InstanceOwnershipState.Recorded&&recordedSnapshot.Instance==second,
+        "readiness model restores latest complete receipt");
+    var report=recordedSnapshot.Report(true);
+    Check(report.Contains(second)&&report.Contains("current state not checked")
+        &&report.Contains("Database migrations: not verified")
+        &&report.Contains("instance-specific readiness not verified")
+        &&report.Contains("backup target: not verified"),
+        "receipt report distinguishes database import from service/player/backup readiness");
+    Check(!report.Contains(known)&&!report.Contains(temp)&&!report.Contains(first),
+        "diagnostic excludes raw pin, local path and superseded identity");
+    Check(!recordedSnapshot.Report(false).Contains(second),
+        "unverified connection cannot display receipt identity");
+    Check(new ProvisionedServiceBoundary(temp).Inspect(other,"Linux").State==InstanceOwnershipState.None,
+        "unrelated host does not inherit receipt");
+    Check(new ProvisionedServiceBoundary(temp).Inspect(known,"Windows").State==InstanceOwnershipState.None,
+        "Linux local record not represented as Windows evidence");
+    File.WriteAllText(marker,"pending\n");
+    var uncertainSnapshot=new ProvisionedServiceBoundary(temp).Inspect(known,"Linux");
+    Check(uncertainSnapshot.State==InstanceOwnershipState.Uncertain&&uncertainSnapshot.Instance is null,
+        "uncertain outcome represented independently");
+    Check(uncertainSnapshot.Report(true).Contains("do not retry")
+        &&!uncertainSnapshot.Report(true).Contains("wowrs_"),
+        "uncertain report directs review, not retry or inferred identity");
     var invalid=Path.Combine(temp,"not-a-directory");
     File.WriteAllText(invalid,"fixture");
     var unavailable=new ProvisionedServiceBoundary(invalid);
@@ -192,6 +216,10 @@ try
     catch(InvalidOperationException){writeRefused=true;}
     Check(writeRefused,"unavailable storage refuses provisioning intent");
     NoChanges(unavailable.Review(other,"Linux",running),"write failure remains blocked");
+    var unavailableSnapshot=unavailable.Inspect(other,"Linux");
+    Check(unavailableSnapshot.State==InstanceOwnershipState.Unavailable
+        &&unavailableSnapshot.Report(true).Contains("do not assume"),
+        "storage error is explicit, never ready");
 }
 finally
 {

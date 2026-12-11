@@ -565,6 +565,24 @@
               <StackPanel Name="WizardAdvancedPanel" Visibility="Collapsed">
                 <TextBlock Foreground="{StaticResource Gold}" FontSize="16" FontWeight="SemiBold" Text="Advanced server tools" />
                 <Button Name="WizardToolsReturnButton" Content="Back to server preparation" Click="ToggleServerAdvanced" MinHeight="44" Style="{StaticResource QuietAction}" HorizontalAlignment="Left" Margin="0,6,0,6" />
+                <Button Name="InstanceReadinessButton" Content="Review private instance readiness"
+                        Click="OpenInstanceReadiness" Visibility="Collapsed" MinHeight="44"
+                        Style="{StaticResource QuietAction}" HorizontalAlignment="Left" Margin="0,0,0,6" />
+                <StackPanel Name="InstanceReadinessPanel" Visibility="Collapsed">
+                  <TextBlock Foreground="{StaticResource Gold}" FontSize="16" FontWeight="SemiBold"
+                             Text="Private instance readiness" />
+                  <TextBlock Name="InstanceReadinessReportText" Foreground="{StaticResource Foreground}"
+                             FontSize="13" TextWrapping="Wrap" Margin="0,8,0,8"
+                             AutomationProperties.LiveSetting="Polite" />
+                  <WrapPanel>
+                    <Button Name="InstanceReadinessRefreshButton" Content="Recheck local record"
+                            Click="RecheckInstanceReadiness" MinHeight="44" />
+                    <Button Name="InstanceReadinessCopyButton" Content="Copy diagnostic summary"
+                            Click="CopyInstanceReadiness" MinHeight="44" Style="{StaticResource QuietAction}" />
+                    <Button Name="InstanceReadinessBackButton" Content="Back to server tools"
+                            Click="CloseInstanceReadiness" MinHeight="44" Style="{StaticResource QuietAction}" />
+                  </WrapPanel>
+                </StackPanel>
                 <Expander Name="ServerAdvancedExpander" IsExpanded="True" Foreground="{StaticResource Foreground}" Background="{StaticResource Surface}">
                   <StackPanel Margin="8">
                     <TextBlock Style="{StaticResource Hint}"

@@ -2777,6 +2777,7 @@ public partial class MainWindow : Window
         WizardPreparePanel.Visibility=_wizardStep==4?Visibility.Visible:Visibility.Collapsed;
         WizardReadyPanel.Visibility=_wizardStep==5?Visibility.Visible:Visibility.Collapsed;
         WizardAdvancedPanel.Visibility=Visibility.Collapsed;
+        ResetInstanceReadinessView();
         _advancedServerOpen=false;
         WizardAdvancedButton.Visibility=Visibility.Collapsed;
         WizardBackButton.Visibility=Visibility.Visible;
@@ -2833,6 +2834,7 @@ public partial class MainWindow : Window
 
     private void ToggleServerAdvanced(object sender,RoutedEventArgs e)
     {
+        ResetInstanceReadinessView();
         _advancedServerOpen=!_advancedServerOpen;
         WizardConnectionPanel.Visibility=Visibility.Collapsed;
         WizardIdentityPanel.Visibility=Visibility.Collapsed;
@@ -3328,11 +3330,15 @@ public partial class MainWindow : Window
                 ||AllTasksOverlay.Visibility==Visibility.Visible)return;
             // Do not focus a stale action after an identity edit or new request.
             RefreshServiceActionReadiness();
-            Control target=CurrentServerMatchesVerifiedSession()&&ServiceStatusButton.IsEnabled
-                ?ServiceStatusButton:ServerService;
+            Control target=InstanceReadinessButton.Visibility==Visibility.Visible
+                ?InstanceReadinessButton
+                :CurrentServerMatchesVerifiedSession()&&ServiceStatusButton.IsEnabled
+                    ?ServiceStatusButton:ServerService;
             if(target.IsVisible&&target.IsEnabled)FocusAndReveal(target);
         }),System.Windows.Threading.DispatcherPriority.Loaded);
-        Status("Server service controls opened. Choose Check status separately.");
+        Status(InstanceReadinessButton.Visibility==Visibility.Visible
+            ?"Private instance ownership found. Review local readiness before managing services."
+            :"Server service controls opened. Choose Check status separately.");
     }
 
     private async void BootstrapSshKey(object sender,RoutedEventArgs e)
@@ -3683,7 +3689,18 @@ public partial class MainWindow : Window
             ++_serverVerificationEpoch;
             RefreshServiceActionReadiness();
             passed=passed&&!ServiceStatusButton.IsEnabled&&!ServiceRestartButton.IsEnabled
-                &&ServiceActionReadinessText.Text.Contains("wowrs_0000000000000000",StringComparison.Ordinal);
+                &&ServiceActionReadinessText.Text.Contains("wowrs_0000000000000000",StringComparison.Ordinal)
+                &&InstanceReadinessButton.Visibility==Visibility.Visible
+                &&InstanceReadinessReportText.Text.Contains("wowrs_0000000000000000",StringComparison.Ordinal)
+                &&InstanceReadinessReportText.Text.Contains("Database migrations: not verified",StringComparison.Ordinal)
+                &&InstanceReadinessReportText.Text.Contains("No server request sent",StringComparison.Ordinal);
+            var priorVerified=_serverSessionVerified;
+            _serverSessionVerified=false;
+            RefreshInstanceReadinessView();
+            passed=passed&&InstanceReadinessButton.Visibility==Visibility.Collapsed
+                &&!InstanceReadinessReportText.Text.Contains("wowrs_",StringComparison.Ordinal);
+            _serverSessionVerified=priorVerified;
+            RefreshInstanceReadinessView();
         }
         finally
         {
@@ -3721,6 +3738,7 @@ public partial class MainWindow : Window
         ServiceStartButton.IsEnabled=review.CanStart;
         ServiceStopButton.IsEnabled=review.CanStop;
         ServiceRestartButton.IsEnabled=review.CanRestart;
+        RefreshInstanceReadinessView();
         RefreshServerStepFocusCue();
     }
 
