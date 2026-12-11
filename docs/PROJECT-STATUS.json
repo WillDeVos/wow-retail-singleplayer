@@ -2586,6 +2586,12 @@
     "owner_install_modified": false,
     "live_owner_host_contact": false,
     "physical_rp6_verified": false,
-    "new_server_package_available": false
+    "new_server_package_available": false,
+    "initial_candidate": "7a8dac35813266df5f1bd4a76d95c065aaa57dee",
+    "initial_native_run": 48819603884,
+    "initial_python_tests": 286,
+    "initial_python_failures": 1,
+    "initial_failure": "R201 historical literal Home shortcut assignment",
+    "home_resume_native_controller_probe_source": true
   }
 }

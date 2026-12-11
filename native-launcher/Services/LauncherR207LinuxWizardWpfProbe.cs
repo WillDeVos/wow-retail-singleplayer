@@ -23,7 +23,8 @@ public static class LauncherR207LinuxWizardWpfProbe
         bool ServerAndPlayerLogsUnchanged,
         bool AdvancedPackageRouteHasNoGenericControls,
         bool MissingAndStaleAvailabilityDistinct,
-        bool DirectExistingDiscoveryAndGeneralViewRestored);
+        bool DirectExistingDiscoveryAndGeneralViewRestored,
+        bool HomeResumesExistingInstallationTask);
     public sealed record Report(bool Passed,bool SyntheticOnly,
         bool PhysicalRp6Accepted,bool LiveServerOrPlayerModified,
         IReadOnlyList<Scenario> Scenarios);
@@ -144,10 +145,22 @@ public static class LauncherR207LinuxWizardWpfProbe
                 Idle();
                 direct=direct&&owner.GeneralReleaseAssetsPanel.IsVisible
                     &&owner.GeneralReleaseDetails.IsVisible&&owner.DownloadPlatform.IsEnabled;
+                owner.SetSyntheticServerStageForQa(false,true);
+                owner.SetSyntheticConnectedServerForQa(false);
+                owner.MainTabs.SelectedItem=owner.OverviewTab;
+                owner.RefreshFirstRunTasksForQa();
+                Idle();
+                var home=owner.OverviewServerShortcut.Content?.ToString()=="Resume server setup";
+                owner.SetControllerFocusForQa(owner.OverviewServerShortcut);
+                owner.ControllerActionForQa(LauncherPadAction.Activate);
+                Idle();
+                home=home&&owner.MainTabs.SelectedItem==owner.ServersTab
+                    &&owner.WizardStepForQa==5&&owner.WizardReadyCustomButton.IsVisible
+                    &&owner.ServerStepCueTargetForQa=="WizardReadyCustomButton";
                 cases.Add(new(dpi,owner.MainTabs.Items.Count==8,verified,
                     finish,mismatch,valid,evidence,linux,unrelated,blocked,
                     back,custom,serverBefore==owner.ServerLog.Text
-                        &&accountsBefore==owner.AccountsLog.Text,dedicated,missing&&stale,direct));
+                        &&accountsBefore==owner.AccountsLog.Text,dedicated,missing&&stale,direct,home));
             }
             finally{owner.Close();}
         }
@@ -162,6 +175,6 @@ public static class LauncherR207LinuxWizardWpfProbe
             &&c.TouchReturnsToCustomDiscovery
             &&c.ServerAndPlayerLogsUnchanged
             &&c.AdvancedPackageRouteHasNoGenericControls&&c.MissingAndStaleAvailabilityDistinct
-            &&c.DirectExistingDiscoveryAndGeneralViewRestored),true,false,false,cases);
+            &&c.DirectExistingDiscoveryAndGeneralViewRestored&&c.HomeResumesExistingInstallationTask),true,false,false,cases);
     }
 }

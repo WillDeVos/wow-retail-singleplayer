@@ -1188,10 +1188,12 @@ public partial class MainWindow : Window
         FirstRunTaskSummary.ToolTip=review.Summary;
         FirstRunServerStep.Text=review.ServerNextStep;
         FirstRunPlayerStep.Text=review.PlayerNextStep;
-        OverviewServerShortcut.Content=NeedsExistingServerDiscovery()
-            ?"Resume server setup":review.ServerButton;
+        OverviewServerShortcut.Content=review.ServerButton;
         if(NeedsExistingServerDiscovery())
+        {
+            OverviewServerShortcut.Content="Resume server setup";
             FirstRunServerStep.Text="Connected. Server software not confirmed; inspect an existing folder or review installer availability.";
+        }
         OverviewPlayersShortcut.Content=review.PlayerButton;
         OverviewPlayersShortcut.IsEnabled=review.SafeToReviewPlayers;
     }
@@ -1210,17 +1212,16 @@ public partial class MainWindow : Window
         }
 
         MainTabs.SelectedItem=ServersTab;
-        if (!HasConfiguredSshServer()
-            || !File.Exists(ServerKeyPath.Text.Trim())
-            || !_serverSessionVerified)
-            return;
-
         if(NeedsExistingServerDiscovery())
         {
             SetWizardStep(5);
             FocusAndReveal(WizardReadyCustomButton);
             return;
         }
+        if (!HasConfiguredSshServer()
+            || !File.Exists(ServerKeyPath.Text.Trim())
+            || !_serverSessionVerified)
+            return;
         SetWizardStep(_serverSetupReviewed?5:Math.Max(3,_wizardStep));
         if(_wizardStep==3 && !_serverInspected && !_serverInventoryBusy)
             _=InspectExistingServerAsync();
