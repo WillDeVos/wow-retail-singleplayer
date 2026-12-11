@@ -20,7 +20,11 @@ public static class LauncherR207LinuxWizardWpfProbe
         bool NoGuidedDownloadForUnverified71240,
         bool ControllerBackRestoresExactReadinessStep,
         bool TouchReturnsToCustomDiscovery,
-        bool ServerAndPlayerLogsUnchanged);
+        bool ServerAndPlayerLogsUnchanged,
+        bool AdvancedPackageRouteHasNoGenericControls,
+        bool MissingAndStaleAvailabilityDistinct,
+        bool DirectExistingDiscoveryAndGeneralViewRestored,
+        bool HomeResumesExistingInstallationTask);
     public sealed record Report(bool Passed,bool SyntheticOnly,
         bool PhysicalRp6Accepted,bool LiveServerOrPlayerModified,
         IReadOnlyList<Scenario> Scenarios);
@@ -110,10 +114,53 @@ public static class LauncherR207LinuxWizardWpfProbe
                 var custom=owner.WizardStepForQa==3
                     &&owner.WizardCustomInstallPanel.IsVisible
                     &&owner.WizardCustomInstallPath.IsVisible;
+                // Reproduce the actual owner screenshot: advanced tools -> installer availability.
+                owner.SetSyntheticEmptyNativeFeedForQa();
+                owner.SetWizardStepForQa(5);
+                owner.ShowAdvancedForQa();
+                Idle();
+                owner.SetControllerFocusForQa(owner.FindServerPackagesButton);
+                owner.ControllerActionForQa(LauncherPadAction.Activate);
+                Idle();
+                var dedicated=owner.ServerReleaseContextForQa
+                    &&owner.ServerReleaseContextPanel.IsVisible
+                    &&!owner.GeneralReleaseAssetsPanel.IsVisible
+                    &&!owner.GeneralReleaseDetails.IsVisible
+                    &&!owner.ReleaseSelector.IsVisible
+                    &&!owner.DownloadVerifiedAssetButton.IsEnabled
+                    &&owner.AssetsList.Items.Count==0
+                    &&owner.DiscoverExistingFromPackagesButton.IsVisible;
+                var missing=owner.ServerReleaseContextText.Text.Contains("No verified compatible");
+                owner.SetSyntheticServerPackageFeedStaleForQa();
+                Idle();
+                var stale=owner.ServerReleaseContextText.Text.Contains("has not been checked successfully")
+                    &&!owner.DownloadVerifiedAssetButton.IsEnabled;
+                owner.SetControllerFocusForQa(owner.DiscoverExistingFromPackagesButton);
+                owner.ControllerActionForQa(LauncherPadAction.Activate);
+                Idle();
+                var direct=owner.MainTabs.SelectedItem==owner.ServersTab
+                    &&owner.WizardStepForQa==3&&owner.WizardCustomInstallPath.IsVisible
+                    &&!owner.ServerReleaseContextForQa;
+                owner.MainTabs.SelectedItem=owner.ReleasesTab;
+                Idle();
+                direct=direct&&owner.GeneralReleaseAssetsPanel.IsVisible
+                    &&owner.GeneralReleaseDetails.IsVisible&&owner.DownloadPlatform.IsEnabled;
+                owner.SetSyntheticServerStageForQa(false,true);
+                owner.SetSyntheticConnectedServerForQa(false);
+                owner.MainTabs.SelectedItem=owner.OverviewTab;
+                owner.RefreshFirstRunTasksForQa();
+                Idle();
+                var home=owner.OverviewServerShortcut.Content?.ToString()=="Resume server setup";
+                owner.SetControllerFocusForQa(owner.OverviewServerShortcut);
+                owner.ControllerActionForQa(LauncherPadAction.Activate);
+                Idle();
+                home=home&&owner.MainTabs.SelectedItem==owner.ServersTab
+                    &&owner.WizardStepForQa==5&&owner.WizardReadyCustomButton.IsVisible
+                    &&owner.ServerStepCueTargetForQa=="WizardReadyCustomButton";
                 cases.Add(new(dpi,owner.MainTabs.Items.Count==8,verified,
                     finish,mismatch,valid,evidence,linux,unrelated,blocked,
                     back,custom,serverBefore==owner.ServerLog.Text
-                        &&accountsBefore==owner.AccountsLog.Text));
+                        &&accountsBefore==owner.AccountsLog.Text,dedicated,missing&&stale,direct,home));
             }
             finally{owner.Close();}
         }
@@ -126,6 +173,8 @@ public static class LauncherR207LinuxWizardWpfProbe
             &&c.NoGuidedDownloadForUnverified71240
             &&c.ControllerBackRestoresExactReadinessStep
             &&c.TouchReturnsToCustomDiscovery
-            &&c.ServerAndPlayerLogsUnchanged),true,false,false,cases);
+            &&c.ServerAndPlayerLogsUnchanged
+            &&c.AdvancedPackageRouteHasNoGenericControls&&c.MissingAndStaleAvailabilityDistinct
+            &&c.DirectExistingDiscoveryAndGeneralViewRestored&&c.HomeResumesExistingInstallationTask),true,false,false,cases);
     }
 }

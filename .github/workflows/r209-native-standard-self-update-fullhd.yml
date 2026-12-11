@@ -30,6 +30,7 @@ on:
       - engineering/r234-guarded-ssh-provisioning-20261211
       - engineering/r235-local-service-ownership-20261211
       - engineering/r236-instance-readiness-workspace-20261211
+      - engineering/r237-customer-server-journey-20261211
   workflow_dispatch:
 permissions:
   contents: read

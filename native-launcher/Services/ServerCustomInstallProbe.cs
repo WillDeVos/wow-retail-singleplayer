@@ -83,8 +83,10 @@ internal static class ServerLinuxReleasePolicy
         && sha.All(Uri.IsHexDigit)
         && asset.Name.Contains("71240",StringComparison.Ordinal);
 
-    internal static string GuidedPackageStatus(int candidates)=>
-        candidates==0
+    internal static string GuidedPackageStatus(int candidates,bool fresh=true)=>
+        !fresh
+        ?"Installer availability has not been checked successfully. Choose Recheck installer availability. Nothing can be installed from an old or failed release check."
+        :candidates==0
         ?"No verified compatible 12.1.7.71240 Linux server package is available. "+
          "Generic Windows releases, licenses and metadata files are not installation packages."
         :candidates+" Linux server file-name candidate(s) mention 71240. "+

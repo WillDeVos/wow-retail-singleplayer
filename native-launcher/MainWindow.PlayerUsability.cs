@@ -165,6 +165,17 @@ public partial class MainWindow
     // These are strictly navigation actions. No local or remote server command.
     private void OpenQuickServer(object sender, RoutedEventArgs e)
     {
+        if(NeedsExistingServerDiscovery())
+        {
+            SetWizardStep(5);
+            MainTabs.SelectedItem=ServersTab;
+            Dispatcher.BeginInvoke(new Action(()=>
+            {
+                if(MainTabs.SelectedItem==ServersTab&&_wizardStep==5
+                    &&WizardReadyCustomButton.IsVisible)FocusAndReveal(WizardReadyCustomButton);
+            }),DispatcherPriority.Loaded);
+            return;
+        }
         // Navigate to the ORIGINAL first server step. Pick the next missing
         // field, not a stale focus target, and never initiate SSH/inspection.
         SetWizardStep(0);

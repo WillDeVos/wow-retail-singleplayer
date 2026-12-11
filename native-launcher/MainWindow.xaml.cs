@@ -24,6 +24,10 @@ public partial class MainWindow : Window
     private bool _releaseMetadataFresh;
     private bool _serverReleaseContext;
     private int _serverReleaseReturnStep=5;
+    private int _serverReleasePreviousPlatform;
+    private bool NeedsExistingServerDiscovery()=>CurrentServerMatchesVerifiedSession()
+        &&_serverInspected&&Platform(ServerPlatform)=="Linux"
+        &&_serverInventory?.ManagedServiceDetected!=true;
     private ServerCustomInstallProbe.Finding? _customInstallFinding;
     private bool _customInstallBusy;
     private long _customInstallEpoch;
@@ -185,6 +189,11 @@ public partial class MainWindow : Window
         var index=Math.Clamp(MainTabs.SelectedIndex,0,WorkbenchTitles.Length-1);
         WorkspaceTitle.Text=WorkbenchTitles[index];
         WorkspaceSubtitle.Text=WorkbenchDescriptions[index];
+        if(_serverReleaseContext&&MainTabs.SelectedItem==ReleasesTab)
+        {
+            WorkspaceTitle.Text="Server installer";
+            WorkspaceSubtitle.Text="Check availability or return to existing installation discovery";
+        }
         NavTools.Background=index>=4
             ? new SolidColorBrush(Color.FromRgb(221,187,120)):Brushes.Transparent;
         NavTools.Foreground=index>=4
@@ -1098,6 +1107,10 @@ public partial class MainWindow : Window
     {
         var configured=HasConfiguredSshServer();
         var hasKey=configured && File.Exists(ServerKeyPath.Text.Trim());
+        if(NeedsExistingServerDiscovery())
+            return new("Find your server installation",
+                "Connected. Server software is not confirmed. Find an existing installation or review installer availability; nothing will be installed automatically.",
+                "Resume server setup",SetupDestination.Servers);
         return SetupNextStepPolicy.Resolve(
             _selectedCopy?.FullSha256Verified==true,
             configured,
@@ -1176,6 +1189,11 @@ public partial class MainWindow : Window
         FirstRunServerStep.Text=review.ServerNextStep;
         FirstRunPlayerStep.Text=review.PlayerNextStep;
         OverviewServerShortcut.Content=review.ServerButton;
+        if(NeedsExistingServerDiscovery())
+        {
+            OverviewServerShortcut.Content="Resume server setup";
+            FirstRunServerStep.Text="Connected. Server software not confirmed; inspect an existing folder or review installer availability.";
+        }
         OverviewPlayersShortcut.Content=review.PlayerButton;
         OverviewPlayersShortcut.IsEnabled=review.SafeToReviewPlayers;
     }
@@ -1194,11 +1212,16 @@ public partial class MainWindow : Window
         }
 
         MainTabs.SelectedItem=ServersTab;
+        if(NeedsExistingServerDiscovery())
+        {
+            SetWizardStep(5);
+            FocusAndReveal(WizardReadyCustomButton);
+            return;
+        }
         if (!HasConfiguredSshServer()
             || !File.Exists(ServerKeyPath.Text.Trim())
             || !_serverSessionVerified)
             return;
-
         SetWizardStep(_serverSetupReviewed?5:Math.Max(3,_wizardStep));
         if(_wizardStep==3 && !_serverInspected && !_serverInventoryBusy)
             _=InspectExistingServerAsync();
@@ -1643,15 +1666,28 @@ public partial class MainWindow : Window
 
     private void OpenLinuxServerReleases(object sender,RoutedEventArgs e)
     {
+        if(Platform(ServerPlatform)!="Linux")
+        {
+            WizardFeedback.Text="No verified Windows server installer is available in this setup flow. Return to server preparation to review your existing installation.";
+            return;
+        }
+        if(_serverReleaseContext)return;
         _serverReleaseReturnStep=_wizardStep;
+        _serverReleasePreviousPlatform=DownloadPlatform.SelectedIndex;
         _serverReleaseContext=true;
         DownloadPlatform.SelectedIndex=1; // Linux even when generic Downloads was Windows
         DownloadPlatform.IsEnabled=false;
         ReleaseSelector.Visibility=Visibility.Collapsed;
-        ServerReleaseContextPanel.Visibility=Visibility.Visible;
+        ApplyServerReleasePresentation();
         MainTabs.SelectedItem=ReleasesTab;
         FilterReleaseAssets();
-        Status("Linux server packages only. No verified 71240 compatibility; nothing will be installed.");
+        UpdateWorkbenchNavigation();
+        Dispatcher.BeginInvoke(new Action(()=>
+        {
+            if(MainTabs.SelectedItem==ReleasesTab&&_serverReleaseContext)
+                FocusAndReveal(DiscoverExistingFromPackagesButton);
+        }),System.Windows.Threading.DispatcherPriority.Loaded);
+        Status("Server installer availability. No package downloaded or server changed.");
     }
 
     private void ResetServerReleaseContext()
@@ -1660,8 +1696,29 @@ public partial class MainWindow : Window
         _serverReleaseContext=false;
         DownloadPlatform.IsEnabled=true;
         ReleaseSelector.Visibility=Visibility.Visible;
-        ServerReleaseContextPanel.Visibility=Visibility.Collapsed;
+        DownloadPlatform.SelectedIndex=_serverReleasePreviousPlatform;
+        ApplyServerReleasePresentation();
         FilterReleaseAssets();
+    }
+
+    private void ApplyServerReleasePresentation()
+    {
+        var general=_serverReleaseContext?Visibility.Collapsed:Visibility.Visible;
+        GeneralReleaseHeader.Visibility=general;
+        GeneralReleaseDetails.Visibility=general;
+        GeneralReleaseAssetsPanel.Visibility=general;
+        ReleasePlatformLabel.Visibility=general;
+        DownloadPlatform.Visibility=general;
+        ServerReleaseContextPanel.Visibility=_serverReleaseContext?Visibility.Visible:Visibility.Collapsed;
+        Grid.SetColumnSpan(ReleaseMainPanel,_serverReleaseContext?2:1);
+        RefreshReleaseFeedButton.Content=_serverReleaseContext?"Recheck installer availability":"Refresh";
+    }
+
+    private void DiscoverExistingFromPackages(object sender,RoutedEventArgs e)
+    {
+        if(!_serverReleaseContext)return;
+        ReturnFromServerReleases(sender,e);
+        OpenCustomDiscoveryFromReady(sender,e);
     }
 
     private void ReturnFromServerReleases(object sender,RoutedEventArgs e)
@@ -1681,7 +1738,14 @@ public partial class MainWindow : Window
         Dispatcher.BeginInvoke(new Action(()=>
         {
             if(MainTabs.SelectedItem==ServersTab && _wizardStep==step)
-                FocusAndReveal(step==5?WizardViewReleasesButton:WizardCustomInstallPath);
+            {
+                Control target=step==5
+                    ?(WizardReadyCustomButton.IsVisible&&WizardReadyCustomButton.IsEnabled
+                        ?WizardReadyCustomButton:WizardViewReleasesButton)
+                    :step==3&&WizardCustomInstallPath.IsVisible?WizardCustomInstallPath:
+                        step==4?ServerStaging:ServerStepFocusControl();
+                if(target.IsVisible&&target.IsEnabled)FocusAndReveal(target);
+            }
         }),System.Windows.Threading.DispatcherPriority.Loaded);
     }
 
@@ -1696,6 +1760,7 @@ public partial class MainWindow : Window
     private void TabsChanged(object sender,SelectionChangedEventArgs e)
     {
         if (e.Source!=MainTabs) return;
+        if(MainTabs.SelectedItem!=ReleasesTab&&_serverReleaseContext)ResetServerReleaseContext();
         if (MainTabs.SelectedItem==ClientTab) RefreshCopiesInternal();
         if (MainTabs.SelectedItem==BackupsTab) RefreshBackupGuidance();
         // Re-evaluate the session-only SSH prerequisite after returning
@@ -2227,9 +2292,9 @@ public partial class MainWindow : Window
             return;
         if(_serverReleaseContext)
         {
-            var explanation=ServerLinuxReleasePolicy.GuidedPackageStatus(_assetFiltered.Length);
+            var explanation=ServerLinuxReleasePolicy.GuidedPackageStatus(_assetFiltered.Length,_releaseMetadataFresh);
             ServerReleaseContextText.Text=explanation+
-                " Save your verified SSH connection; do not download unrelated files.";
+                "\n\nAlready have TrinityCore? Choose Find existing server installation. Otherwise save your connection and recheck installer availability later. No download is needed now.";
             ReleaseStageReadinessText.Text=explanation;
             ReleaseStageReadinessText.ToolTip="No source-attested client authentication proof.";
             DownloadVerifiedAssetButton.IsEnabled=false;
@@ -2616,6 +2681,13 @@ public partial class MainWindow : Window
         WizardCustomInstallStatus.Text=_customInstallFinding.Summary();
         UpdateWizardOutcome();
     }
+    internal void SetSyntheticServerPackageFeedStaleForQa()
+    {
+        if(Environment.GetEnvironmentVariable("GITHUB_ACTIONS")!="true")
+            throw new InvalidOperationException("Hosted WPF only.");
+        _releaseMetadataFresh=false;
+        RefreshReleaseStageReview();
+    }
     internal void SetSyntheticLinuxReleasesForQa()
     {
         const string tag="r207-synthetic";
@@ -2722,7 +2794,9 @@ public partial class MainWindow : Window
         {
             WizardNextButton.Content="Save SSH connection and finish";
             WizardReadyToolsButton.IsEnabled=CurrentServerMatchesVerifiedSession();
-            WizardReadyHost.Text="SSH: authenticated server connection saved";
+            WizardReadyHost.Text=_serverSessionVerified
+                ?"SSH: authenticated in this session"
+                :"SSH: connection not verified in this session";
             WizardReadyScan.Text=_serverInspected
                 ? _serverInventory?.ManagedServiceDetected==true
                     ? "Inspection: managed server services detected"
@@ -2744,7 +2818,11 @@ public partial class MainWindow : Window
                 ?Visibility.Visible:Visibility.Collapsed;
             WizardReadyNext.Text=_serverInventory?.ManagedServiceDetected==true
                 ?"SSH connection saved. Existing managed services were detected, but their build and login compatibility require independent verification. You may finish setup without downloading anything."
-                :"SSH connection saved. TrinityCore server software is NOT confirmed installed. You can finish now, inspect a custom folder read-only, or open server management independently of client compatibility. No verified compatible 71240 Linux package is available; automatic installation is not available.";
+                :"TrinityCore server software is NOT confirmed installed. Start by finding an existing installation. If you need a new server, check installer availability. Saving SSH does not install software or create a player account.";
+            if(Platform(ServerPlatform)=="Linux")
+                WizardReadyNext.Text+="\n"+ServerLinuxReleasePolicy.GuidedPackageStatus(
+                    _releases.SelectMany(r=>r.Assets).Count(ServerLinuxReleasePolicy.IsLinux71240Candidate),
+                    _releaseMetadataFresh);
             if(CurrentServerMatchesVerifiedSession()&&_serverInspected&&_serverInventory is {Platform:"Linux"} inventory)
                 WizardReadyNext.Text+="\n"+inventory.InstallPreparationSummary();
         }
@@ -3084,9 +3162,14 @@ public partial class MainWindow : Window
     private void OpenCustomDiscoveryFromReady(object sender,RoutedEventArgs e)
     {
         SetWizardStep(3);
-        if(WizardCustomInstallPanel.Visibility==Visibility.Visible)
-            Dispatcher.BeginInvoke(new Action(()=>FocusAndReveal(WizardCustomInstallPath)),
-                System.Windows.Threading.DispatcherPriority.Loaded);
+        Dispatcher.BeginInvoke(new Action(()=>
+        {
+            if(MainTabs.SelectedItem!=ServersTab||_wizardStep!=3)return;
+            Control target=WizardCustomInstallPanel.IsVisible?WizardCustomInstallPath:
+                WizardReconnectButton.IsVisible?WizardReconnectButton:
+                WizardRetryInspectionButton.IsVisible?WizardRetryInspectionButton:WizardNextButton;
+            if(target.IsVisible&&target.IsEnabled)FocusAndReveal(target);
+        }),System.Windows.Threading.DispatcherPriority.Loaded);
     }
 
     private readonly SshFirstRun _sshFirstRun = new();

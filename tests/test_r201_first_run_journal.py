@@ -40,6 +40,8 @@ class R201OriginalNative(unittest.TestCase):
    'FirstRunServerStep.Text=review.ServerNextStep',
    'FirstRunPlayerStep.Text=review.PlayerNextStep',
    'OverviewServerShortcut.Content=review.ServerButton',
+   'OverviewServerShortcut.Content="Resume server setup"',
+   'if(NeedsExistingServerDiscovery())',
    'OverviewPlayersShortcut.Content=review.PlayerButton',
    'RefreshFirstRunTasksForQa()'):
    self.assertIn(term,src)

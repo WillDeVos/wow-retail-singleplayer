@@ -256,26 +256,30 @@
                        Text="A complete SHA-256 verified copy is required before launching." />
           </StackPanel></Border></Grid></TabItem>
       <TabItem Header="Releases &amp; Updates" Name="ReleasesTab">
-        <Grid Name="ReleasesWorkspace" Margin="3,0,3,0"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions><Border Background="{StaticResource Surface}" CornerRadius="10" BorderBrush="#43556C" BorderThickness="1" Padding="15,10" Margin="4,3,7,3" Grid.Column="0" VerticalAlignment="Top"><StackPanel VerticalAlignment="Top"><TextBlock Style="{StaticResource SectionTitle}" Margin="0,0,0,8">Open-source releases and verified updates</TextBlock>
+        <Grid Name="ReleasesWorkspace" Margin="3,0,3,0"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions><Border Name="ReleaseMainPanel" Background="{StaticResource Surface}" CornerRadius="10" BorderBrush="#43556C" BorderThickness="1" Padding="15,10" Margin="4,3,7,3" Grid.Column="0" VerticalAlignment="Top"><StackPanel VerticalAlignment="Top"><StackPanel Name="GeneralReleaseHeader"><TextBlock Style="{StaticResource SectionTitle}" Margin="0,0,0,8">Open-source releases and verified updates</TextBlock>
             <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,8">
               Browse official WillDeVos/wow-retail-singleplayer releases.
               Packages are downloaded privately and checked against GitHub release SHA-256 before staging.
               Nothing is installed over a running server.
             </TextBlock>
+            </StackPanel>
             <StackPanel Name="ServerReleaseContextPanel" Visibility="Collapsed" Margin="0,3,0,9">
-              <TextBlock Text="Linux server packages · original 12.1.7.71240" Foreground="{StaticResource Gold}"
+              <TextBlock Text="Server installer availability" Foreground="{StaticResource Gold}"
                          FontWeight="SemiBold" FontSize="15" TextWrapping="Wrap" />
               <TextBlock Name="ServerReleaseContextText" TextWrapping="Wrap"
                          Foreground="{StaticResource Foreground}" FontSize="13" Margin="0,5,0,8"
                          AutomationProperties.LiveSetting="Polite" />
-              <Button Name="ReturnFromServerReleasesButton" Content="Back to Linux server setup"
+              <Button Name="DiscoverExistingFromPackagesButton" Content="Find existing server installation"
+                      MinHeight="44" HorizontalAlignment="Left" Click="DiscoverExistingFromPackages"
+                      AutomationProperties.Name="Return to existing Linux installation discovery without connecting"/>
+              <Button Name="ReturnFromServerReleasesButton" Content="Back to server setup"
                       MinHeight="44" HorizontalAlignment="Left" Click="ReturnFromServerReleases"
                       AutomationProperties.Name="Back to the same server setup step without changing the server" />
             </StackPanel>
             <WrapPanel>
-              <Button Content="Refresh" Click="RefreshReleases" Style="{StaticResource QuietAction}"
+              <Button Name="RefreshReleaseFeedButton" Content="Refresh" Click="RefreshReleases" Style="{StaticResource QuietAction}"
                       ToolTip="Check the latest published signed release metadata" />
-              <TextBlock Text="Target platform:" VerticalAlignment="Center" Margin="15,0,8,0" />
+              <TextBlock Name="ReleasePlatformLabel" Text="Target platform:" VerticalAlignment="Center" Margin="15,0,8,0" />
               <ComboBox Name="DownloadPlatform" Width="140" SelectionChanged="FilterReleases">
                 <ComboBoxItem Content="Windows" IsSelected="True" />
                 <ComboBoxItem Content="Linux" />
@@ -283,7 +287,7 @@
               </ComboBox>
             </WrapPanel>
             <TextBlock Name="ReleasesStatus" Foreground="{StaticResource Secondary}" Margin="0,8" TextWrapping="Wrap" />
-            <TextBlock Name="ReleaseUpdateSummary" Foreground="{StaticResource Foreground}" Margin="0,5,0,8" TextWrapping="Wrap" Text="Updates will be checked when the launcher opens." />
+            <StackPanel Name="GeneralReleaseDetails"><TextBlock Name="ReleaseUpdateSummary" Foreground="{StaticResource Foreground}" Margin="0,5,0,8" TextWrapping="Wrap" Text="Updates will be checked when the launcher opens." />
             <TextBlock Name="NativeRecoveryGuidance" Visibility="Collapsed"
                        Foreground="{StaticResource Gold}" FontWeight="SemiBold"
                        TextWrapping="Wrap" Margin="0,4,0,9"
@@ -314,7 +318,7 @@
             <TextBlock Name="LauncherRecoveryStatus" FontSize="11" Margin="0,8,0,0"
                        TextWrapping="Wrap" Foreground="{StaticResource Secondary}"
                        Text="Previous launcher recovery: use More release actions to review local copies. No automatic rollback." />
-            </StackPanel></Border><Border Background="{StaticResource Surface}" CornerRadius="10" BorderBrush="#43556C" BorderThickness="1" Padding="15,10" Margin="4,3,7,3" Grid.Column="1" VerticalAlignment="Top"><StackPanel VerticalAlignment="Top">
+            </StackPanel></StackPanel></Border><Border Name="GeneralReleaseAssetsPanel" Background="{StaticResource Surface}" CornerRadius="10" BorderBrush="#43556C" BorderThickness="1" Padding="15,10" Margin="4,3,7,3" Grid.Column="1" VerticalAlignment="Top"><StackPanel VerticalAlignment="Top">
             <Button Name="NativeRecoveryRecheckButton" Visibility="Collapsed"
                     MinHeight="44" MinWidth="250" HorizontalAlignment="Left"
                     Content="Recheck recovery status (read-only)"
@@ -484,16 +488,16 @@
                 </Border>
                 <StackPanel Name="WizardCustomInstallPanel" Visibility="Collapsed"
                             Margin="0,9,0,4">
-                  <TextBlock Text="Already installed TrinityCore somewhere else?" FontSize="15"
+                  <TextBlock Text="Find an existing server installation" FontSize="15"
                              Foreground="{StaticResource Gold}" FontWeight="SemiBold"
                              TextWrapping="Wrap" />
-                  <TextBlock Text="Optional: enter one absolute Linux directory. Only fixed executable/configuration presence checks will run via your verified SSH identity. No sudo, listing, changes or version claim."
+                  <TextBlock Text="If you already installed TrinityCore, enter its folder (for example /opt/trinitycore). Check only that folder for server software. No files are changed. This does not verify game compatibility."
                              TextWrapping="Wrap" FontSize="12"
                              Foreground="{StaticResource Secondary}" Margin="0,3,0,6" />
                   <TextBox Name="WizardCustomInstallPath" Width="420" HorizontalAlignment="Left"
                            TextChanged="CustomInstallPathChanged" ToolTip="Example: /opt/trinitycore"
                            AutomationProperties.Name="Absolute Linux installation directory to inspect read-only" />
-                  <Button Name="WizardCustomInstallButton" Content="Inspect this folder read-only"
+                  <Button Name="WizardCustomInstallButton" Content="Check this installation folder"
                           MinHeight="44" HorizontalAlignment="Left" Margin="0,7,0,0"
                           Click="InspectCustomInstall"
                           AutomationProperties.Name="Read-only bounded candidate executable check after verified SSH" />
@@ -530,7 +534,7 @@
               </StackPanel>
               <StackPanel Name="WizardReadyPanel" Visibility="Collapsed">
                 <TextBlock Foreground="{StaticResource Gold}" FontWeight="SemiBold"
-                           FontSize="17" Text="Server preparation summary" />
+                           FontSize="17" Text="Your server setup status" />
                 <TextBlock Foreground="{StaticResource Foreground}" Margin="0,7,0,11"
                            Text="Your progress is saved. Here is what is ready and what still needs work." />
                 <Border Background="#24354B" BorderBrush="#566A85"
@@ -554,12 +558,12 @@
                 <TextBlock Name="WizardReadyNext" Foreground="{StaticResource Foreground}"
                            FontSize="13" TextWrapping="Wrap"
                            Text="You can finish preparation now. Later, install verified compatible server components when available." />
-                <Button Name="WizardReadyCustomButton" Content="Inspect existing Linux installation"
+                <Button Name="WizardReadyCustomButton" Content="Find existing server installation"
                         Click="OpenCustomDiscoveryFromReady" MinHeight="44"
                         Style="{StaticResource QuietAction}" HorizontalAlignment="Left" Margin="0,8,0,0" />
-                <Button Name="WizardReadyToolsButton" Content="Open server management (no matching client required)"
+                <Button Name="WizardReadyToolsButton" Content="Advanced server tools"
                         Click="OpenReadyServerTools" MinHeight="44" Style="{StaticResource QuietAction}" HorizontalAlignment="Left" Margin="0,8,0,0" />
-                <Button Name="WizardViewReleasesButton" Content="Check compatible Linux server packages" Click="OpenLinuxServerReleases"
+                <Button Name="WizardViewReleasesButton" Content="Check server installer availability" Click="OpenLinuxServerReleases"
                         MinHeight="44" Style="{StaticResource QuietAction}" HorizontalAlignment="Left" Margin="0,9,0,0" />
               </StackPanel>
               <StackPanel Name="WizardAdvancedPanel" Visibility="Collapsed">
@@ -586,7 +590,7 @@
                 <Expander Name="ServerAdvancedExpander" IsExpanded="True" Foreground="{StaticResource Foreground}" Background="{StaticResource Surface}">
                   <StackPanel Margin="8">
                     <TextBlock Style="{StaticResource Hint}"
-                      Text="Edit the staging folder in the guided Prepare workspace step." />
+                      Text="Optional tools for an existing server or verified package. If installation is not confirmed, return to server setup. These controls do not install a server." />
                     <TextBlock Style="{StaticResource FormLabel}" Text="Linux sudo password (privileged actions only)" />
                     <PasswordBox Name="ServerSudoPassword" PasswordChanged="ServicePasswordChanged" Background="{StaticResource Raised}" Foreground="White" Padding="6" />
                     <TextBlock Name="StagePackageReadinessText" Text="Download and verify a server package first."
@@ -596,7 +600,7 @@
                       <Button Name="StagePackageButton" Content="Stage selected verified package"
                               Click="UploadServerPackage" HorizontalAlignment="Left" IsEnabled="False"
                               AutomationProperties.Name="Stage verified server package to private SSH folder with approval" />
-                      <Button Content="Find server packages" Click="OpenReleases" Margin="6,0,0,0"
+                      <Button Name="FindServerPackagesButton" Content="Check server installer availability" Click="OpenLinuxServerReleases" MinHeight="44" Margin="6,0,0,0"
                               Style="{StaticResource QuietAction}" />
                     </WrapPanel>
                     <TextBlock Style="{StaticResource FormLabel}" Text="Manage legacy services" />
