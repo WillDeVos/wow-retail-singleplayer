@@ -2555,6 +2555,12 @@
     "new_release_published": false,
     "owner_install_modified": false,
     "live_owner_host_contact": false,
-    "draft_pr": 121
+    "draft_pr": 121,
+    "prior_candidate": "0b27c6424029c210efe9244971ecf3cfc67878d0",
+    "prior_candidate_19_pr_workflows_passed": true,
+    "prior_candidate_native_run": 48777228187,
+    "prior_candidate_native_failure": "3 stale exact assembly version assertions in R189/R190/R191",
+    "prior_candidate_python_tests": 284,
+    "prior_candidate_python_failures": 3
   }
 }
