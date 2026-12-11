@@ -35,7 +35,7 @@ public partial class MainWindow
             var result=await Task.Run(()=>ServerInstallBundle.Prepare(file,digest,
                 Path.Combine(LocalSettings.Home,"prepared-server-bundles"),CancellationToken.None));
             ServerLog.Text="Local bundle prepared: "+result.DirectoryPath+
-                ". Review configuration and SQL. No database or service installed.";
+                ". Review configuration, SQL, payload manifest and guarded provisioner. No database or service installed.";
         }
         catch(Exception ex) when(ex is IOException or UnauthorizedAccessException or InvalidDataException
             or ArgumentException or System.Security.Cryptography.CryptographicException)

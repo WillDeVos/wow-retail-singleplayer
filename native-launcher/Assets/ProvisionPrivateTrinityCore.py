@@ -12,6 +12,7 @@ import shutil
 import stat
 import subprocess
 import sys
+import tempfile
 
 PIN = "2ce3ec2216f642850f1aa6c9a7a93c99f07666e9"
 BASE = {"auth": ("auth_database.sql", "429a105274a3c242c08ce416cca1610f87206809"),
@@ -56,6 +57,58 @@ def verified_assets(base, archive):
         raise Refused("OFFICIAL_TDB_DIGEST_MISMATCH")
     return files, archive
 
+def verify_payload_manifest(payload, manifest, expected_manifest_sha, expected_package_sha):
+    payload = checked(payload, True)
+    manifest = checked(manifest)
+    if not all(re.fullmatch(r"[a-fA-F0-9]{64}", v) for v in (expected_manifest_sha, expected_package_sha)):
+        raise Refused("PAYLOAD_MANIFEST_DIGEST_REQUIRED")
+    if manifest.stat().st_size > 8*1024*1024:
+        raise Refused("PAYLOAD_MANIFEST_TOO_LARGE")
+    raw=manifest.read_bytes()
+    if hashlib.sha256(raw).hexdigest()!=expected_manifest_sha.lower():
+        raise Refused("PAYLOAD_MANIFEST_DIGEST_MISMATCH")
+    data=json.loads(raw)
+    if not isinstance(data,dict) or set(data)!={"schema","package_sha256","files"} or data["schema"]!=1 or data["package_sha256"]!=expected_package_sha.lower():
+        raise Refused("PAYLOAD_MANIFEST_PACKAGE_MISMATCH")
+    files=data["files"]
+    if not isinstance(files,list) or not 1<=len(files)<=20000:
+        raise Refused("PAYLOAD_MANIFEST_FILE_LIMIT")
+    expected={}
+    folded=set()
+    total=0
+    for entry in files:
+        if not isinstance(entry,dict) or set(entry)!={"path","bytes","sha256"}:
+            raise Refused("PAYLOAD_MANIFEST_ENTRY_INVALID")
+        name,size,sha=entry["path"],entry["bytes"],entry["sha256"]
+        if not isinstance(name,str) or len(name)>512 or any(
+            v in {".",".."} or not re.fullmatch(r"[A-Za-z0-9._-]{1,120}",v)
+            or v.endswith(".") for v in name.split("/")):
+            raise Refused("PAYLOAD_MANIFEST_PATH_INVALID")
+        if name.casefold() in folded or type(size) is not int or size<0 or not isinstance(sha,str) or not re.fullmatch(r"[a-f0-9]{64}",sha):
+            raise Refused("PAYLOAD_MANIFEST_ENTRY_INVALID")
+        folded.add(name.casefold())
+        total+=size
+        if total>16*1024**3:
+            raise Refused("PAYLOAD_MANIFEST_BYTE_LIMIT")
+        expected[name]=(size,sha)
+    actual=set()
+    count=0
+    for root,dirs,filenames in os.walk(payload,followlinks=False):
+        for name in dirs+filenames:
+            count+=1
+            if count>20000:
+                raise Refused("PAYLOAD_ENTRY_LIMIT")
+            path=Path(root)/name
+            if path.is_symlink() or not (path.is_dir() or path.is_file()):
+                raise Refused("UNSAFE_PAYLOAD_ENTRY")
+            if path.is_file():
+                relative=path.relative_to(payload).as_posix()
+                if relative not in expected or path.stat().st_size!=expected[relative][0] or digest(path)!=expected[relative][1]:
+                    raise Refused("PAYLOAD_BYTES_MISMATCH")
+                actual.add(relative)
+    if actual!=set(expected):
+        raise Refused("PAYLOAD_FILE_SET_MISMATCH")
+
 def private_write(path, data):
     fd = os.open(path, os.O_CREAT|os.O_EXCL|os.O_WRONLY, 0o600)
     with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as f:
@@ -93,34 +146,41 @@ class Mysql:
     def args(self, option, schema=None):
         args = [self.client, "--defaults-file="+str(option), "--no-login-paths", "--binary-mode", "--local-infile=0",
                 "--batch", "--skip-column-names", "--connect-timeout=8", "--max-allowed-packet=256M"]
+        if option==self.admin:
+            args.append("--protocol=socket")
+        else:
+            args.extend(["--protocol=tcp","--host=127.0.0.1","--port=3306"])
         if schema:
+            if not re.fullmatch(r"wowrs_[a-f0-9]{16}_(auth|characters|world|hotfixes)",schema):
+                raise Refused("UNSAFE_SCHEMA_NAME")
             args.append("--database="+schema)
         return args
 
+    def run_checked(self,args,reason,timeout,stdin=None,data=None,output=False):
+        with tempfile.TemporaryFile() as errors:
+            result=subprocess.run(args,stdin=stdin,input=data,stdout=subprocess.PIPE if output else subprocess.DEVNULL,
+                                  stderr=errors,timeout=timeout,check=False,env=self.env)
+            if result.returncode:
+                errors.seek(0)
+                match=re.search(rb"(?m)^ERROR ([0-9]{3,5})\b",errors.read(65536))
+                raise Refused(reason+("_MYSQL_"+match.group(1).decode("ascii") if match else ""))
+            return result.stdout.decode("utf-8",errors="strict").strip() if output else None
+
     def query(self, sql, option=None):
-        p = subprocess.run(self.args(option or self.admin), input=sql.encode(), stdout=subprocess.PIPE,
-                           stderr=subprocess.DEVNULL, timeout=60, check=False, env=self.env)
-        if p.returncode:
-            raise Refused("DATABASE_OPERATION_FAILED")
-        return p.stdout.decode("utf-8", errors="strict").strip()
+        return self.run_checked(self.args(option or self.admin),"DATABASE_OPERATION_FAILED",60,data=sql.encode(),output=True)
 
     def import_file(self, path, schema, option):
         with path.open("rb") as src:
-            p = subprocess.run(self.args(option, schema), stdin=src, stdout=subprocess.DEVNULL,
-                               stderr=subprocess.DEVNULL, timeout=600, check=False, env=self.env)
-        if p.returncode:
-            raise Refused("BASE_IMPORT_FAILED")
+            self.run_checked(self.args(option,schema),"BASE_IMPORT_FAILED",600,stdin=src)
 
     def import_tdb(self, archive, entry, schema, option):
         with subprocess.Popen(["7z", "x", "-so", "-bd", str(archive), entry],
                               stdout=subprocess.PIPE, stderr=subprocess.DEVNULL) as reader:
             try:
-                p = subprocess.run(self.args(option, schema), stdin=reader.stdout,
-                                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                                   timeout=1200, check=False, env=self.env)
+                self.run_checked(self.args(option,schema),"TDB_IMPORT_FAILED",1200,stdin=reader.stdout)
                 reader.stdout.close()
                 code = reader.wait(timeout=60)
-                if p.returncode or code:
+                if code:
                     raise Refused("TDB_IMPORT_FAILED")
             finally:
                 if reader.poll() is None:
@@ -156,7 +216,7 @@ def write_config(payload, work, instance, password):
                 "\nUMask=0077\nNoNewPrivileges=true\nRestart=no\n[Install]\nWantedBy=default.target\n")
         private_write(work/(instance+"-"+service+".service"), unit)
 
-def provision(payload, destination, database, importer, minimum=None):
+def provision(payload, destination, database, importer, verify_payload, minimum=None):
     if minimum is None:
         minimum = dict(auth=10, characters=10, world=30, hotfixes=30)
     payload = checked(payload, True)
@@ -165,6 +225,7 @@ def provision(payload, destination, database, importer, minimum=None):
         raise Refused("DESTINATION_MUST_BE_PRIVATE_0700")
     if destination.is_relative_to(payload) or payload.is_relative_to(destination):
         raise Refused("OVERLAPPING_PROVISIONING_PATHS")
+    verify_payload(payload)
     instance = "wowrs_"+secrets.token_hex(8)
     final = destination/instance
     pending = destination/(instance+".part")
@@ -194,6 +255,7 @@ def provision(payload, destination, database, importer, minimum=None):
                 if entries>20000 or total>16*1024**3:
                     raise Refused("PAYLOAD_LIMIT_EXCEEDED")
         shutil.copytree(payload, pending/"payload", symlinks=False)
+        verify_payload(pending/"payload")
         for path in (pending/"payload").rglob("*"):
             path.chmod(0o700 if path.is_dir() else 0o600)
         (pending/"payload").chmod(0o700)
@@ -201,6 +263,8 @@ def provision(payload, destination, database, importer, minimum=None):
         option = pending/"import-client.cnf"
         private_write(option, "[client]\nuser="+instance+"\npassword="+password+
                       "\nhost=127.0.0.1\nport=3306\nprotocol=tcp\n")
+        if database.query("SELECT @@GLOBAL.partial_revokes;")!="0":
+            raise Refused("UNSUPPORTED_MYSQL_GRANT_PATTERN_MODE")
         for kind in KINDS:
             schema = instance+"_"+kind
             record("create-intent",schema)
@@ -236,7 +300,8 @@ def provision(payload, destination, database, importer, minimum=None):
             raise Refused("INSTANCE_EXISTS")
         pending.rename(final)
         return receipt
-    except BaseException:
+    except BaseException as error:
+        reason=str(error) if isinstance(error,Refused) and re.fullmatch(r"[A-Z0-9_]{1,100}",str(error)) else "PROVISIONING_OPERATION_FAILED"
         if account:
             try:
                 database.query("DROP USER '"+instance+"'@'127.0.0.1';")
@@ -258,11 +323,14 @@ def provision(payload, destination, database, importer, minimum=None):
                 (pending/"import-client.cnf").unlink()
             private_write(pending/"ROLLBACK-REVIEW.json",json.dumps({"instance":instance,"confirmed_created_schemas":created,
                           "account_created":account,"manual_review_required":True})+"\n")
-        raise Refused("PROVISIONING_REFUSED_ROLLBACK_REVIEW" if not cleanup_ok or uncertain else "PROVISIONING_REFUSED_ROLLED_BACK") from None
+        raise Refused(("PROVISIONING_REFUSED_ROLLBACK_REVIEW" if not cleanup_ok or uncertain else "PROVISIONING_REFUSED_ROLLED_BACK")+"_"+reason) from None
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--payload",type=Path,required=True)
+    parser.add_argument("--payload-manifest",type=Path,required=True)
+    parser.add_argument("--manifest-sha256",required=True)
+    parser.add_argument("--package-sha256",required=True)
     parser.add_argument("--base-sql",type=Path,required=True)
     parser.add_argument("--tdb",type=Path,required=True)
     parser.add_argument("--admin-option-file",type=Path,required=True)
@@ -288,7 +356,9 @@ def main():
             if digest(archive) != TDB_SHA:
                 raise Refused("TDB_CHANGED")
             database.import_tdb(archive,TDB_ENTRIES[kind],schema,option)
-    print(json.dumps(provision(args.payload,destination,db,import_original),sort_keys=True))
+    def verify_payload(path):
+        verify_payload_manifest(path,args.payload_manifest,args.manifest_sha256,args.package_sha256)
+    print(json.dumps(provision(args.payload,destination,db,import_original,verify_payload),sort_keys=True))
 
 if __name__=="__main__":
     try:

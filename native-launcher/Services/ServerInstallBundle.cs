@@ -120,6 +120,7 @@ internal static class ServerInstallBundle
             var review=Directory.CreateDirectory(Path.Combine(pending,"review")).FullName;
             WriteReview(payload,review,instance,actual);
             ExportProvisioner(review);
+            ExportPayloadManifest(payload,review,actual);
             ct.ThrowIfCancellationRequested();
             Directory.Move(pending,final); // atomic same-volume promotion; no overwrite.
             return new(final,instance,actual,files,total);
@@ -152,6 +153,21 @@ internal static class ServerInstallBundle
         if(!dest.StartsWith(payload+Path.DirectorySeparatorChar,StringComparison.OrdinalIgnoreCase))
             throw new InvalidDataException("Archive path escaped payload.");
         return dest;
+    }
+
+    private static void ExportPayloadManifest(string payload,string review,string packageSha256)
+    {
+        var files=new List<object>();
+        foreach(var file in Directory.EnumerateFiles(payload,"*",SearchOption.AllDirectories).OrderBy(x=>x,StringComparer.Ordinal))
+        {
+            using var input=File.OpenRead(file);
+            files.Add(new {path=Path.GetRelativePath(payload,file).Replace('\\','/'),bytes=input.Length,
+                sha256=Convert.ToHexString(SHA256.HashData(input)).ToLowerInvariant()});
+        }
+        var manifest=Path.Combine(review,"payload-manifest.json");
+        File.WriteAllText(manifest,System.Text.Json.JsonSerializer.Serialize(new {schema=1,package_sha256=packageSha256.ToLowerInvariant(),files}),Utf8);
+        using var check=File.OpenRead(manifest);
+        File.WriteAllText(Path.Combine(review,"payload-manifest.sha256"),Convert.ToHexString(SHA256.HashData(check)).ToLowerInvariant()+"\n",Utf8);
     }
 
     private static void ExportProvisioner(string review)

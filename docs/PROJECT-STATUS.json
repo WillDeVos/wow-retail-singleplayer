@@ -2341,6 +2341,20 @@
     "ci_pending": true,
     "ownership_journal_source": true,
     "private_payload_mode_normalization_source": true,
-    "embedded_provisioner_fixture_source": true
+    "embedded_provisioner_fixture_source": true,
+    "initial_source": "583fa61285ceccc6b6d714b476b05c6c2c4b2ecc",
+    "initial_run": 48587420122,
+    "initial_official_mysql_job": 149335371003,
+    "initial_official_job_setup_failure": true,
+    "initial_native_job": 149335374287,
+    "initial_native_steps_success": 49,
+    "initial_mariadb_job": 149335376045,
+    "initial_mariadb_success": true,
+    "initial_10_fullhd_gates_passed": true,
+    "checkout_pin_corrected_source": true,
+    "actual_mysql_transport_methods_fixture_source": true,
+    "payload_manifest_binding_source": true,
+    "official_template_fixture_source": true,
+    "sanitized_mysql_error_codes_source": true
   }
 }

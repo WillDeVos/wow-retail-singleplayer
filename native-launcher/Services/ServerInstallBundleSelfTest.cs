@@ -73,7 +73,12 @@ internal static class ServerInstallBundleSelfTest
             var sql=File.ReadAllText(Path.Combine(first.DirectoryPath,"review","create-databases.sql"));
             var config=File.ReadAllText(Path.Combine(first.DirectoryPath,"review","worldserver.conf.review"));
             var unit=File.ReadAllText(Path.Combine(first.DirectoryPath,"review","worldserver.service.review"));
-            return File.ReadAllText(Path.Combine(first.DirectoryPath,"review","ProvisionPrivateTrinityCore.py")).Contains("OFFICIAL_TDB_DIGEST_MISMATCH")
+            var manifest=Path.Combine(first.DirectoryPath,"review","payload-manifest.json");
+            using var manifestStream=File.OpenRead(manifest);
+            var manifestHash=Convert.ToHexString(SHA256.HashData(manifestStream)).ToLowerInvariant();
+            return File.ReadAllText(Path.Combine(first.DirectoryPath,"review","payload-manifest.sha256")).Trim()==manifestHash
+                &&File.ReadAllText(manifest).Contains("bin/worldserver")
+                &&File.ReadAllText(Path.Combine(first.DirectoryPath,"review","ProvisionPrivateTrinityCore.py")).Contains("OFFICIAL_TDB_DIGEST_MISMATCH")
                 &&first.Files==4&&second.Files==4&&first.Instance!=second.Instance
                 &&File.ReadAllText(Path.Combine(second.DirectoryPath,"payload","bin","worldserver"))=="synthetic world"
                 &&sql.Split('\n',StringSplitOptions.RemoveEmptyEntries).Length==4
