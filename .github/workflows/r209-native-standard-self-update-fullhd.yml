@@ -946,6 +946,10 @@ jobs:
     services:
       mysql:
         image: mysql:8.4
+        ports:
+          - 127.0.0.1:2222:2222
+        volumes:
+          - r234-mysql-socket:/var/run/mysqld
         env:
           MYSQL_ROOT_PASSWORD: r233_disposable_root_only
         options: >-
@@ -977,3 +981,11 @@ jobs:
         env:
           FIXTURE_CONTAINER: ${{ job.services.mysql.id }}
         run: python3 tests/r233-official-provisioning.py "$FIXTURE_CONTAINER" "$RUNNER_TEMP/r233"
+      - name: Install .NET 10 SDK for original SSH.NET transport acceptance
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Execute actual pinned SSH and SFTP provisioning against disposable MySQL
+        env:
+          FIXTURE_CONTAINER: ${{ job.services.mysql.id }}
+        run: bash tests/r234-ssh/run-disposable-ssh.sh "$FIXTURE_CONTAINER" "$RUNNER_TEMP/r233"

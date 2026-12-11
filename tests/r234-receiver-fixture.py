@@ -54,6 +54,16 @@ with tempfile.TemporaryDirectory() as temp:
     receipt=receive(transfer)
     assert receipt["tables"]["hotfixes"]==482 and not receipt["service_started"]
     refused(lambda:receive(transfer),"ATTEMPT_ALREADY_RECORDED")
+    assert receipt["bundle_id"]=="wowrs_0000000000000000" and receipt["archive_sha256"]==transfer
+    repacked=stage/"wowrs_0000000000000000-transport-111111111111.zip"
+    archive.rename(repacked)
+    archive=repacked
+    different=build()
+    # Force different transport bytes independently of ZIP timestamp resolution.
+    with zipfile.ZipFile(archive,"a") as z:z.comment=b"repacked fixture"
+    different=sha(archive.read_bytes())
+    assert different!=transfer
+    refused(lambda:receive(different),"ATTEMPT_ALREADY_RECORDED")
     assert len(list((control/"provisioning-attempts").iterdir()))==2
     assert not list(control.glob("receive-*"))
-print("R234_RECEIVER_SYNTHETIC_PASS archive_digest=true provisioner_digest=true traversal_refused=true replay_refused=true subprocess_executed=true actual_ssh=false actual_mysql=false")
+print("R234_RECEIVER_SYNTHETIC_PASS archive_digest=true provisioner_digest=true traversal_refused=true replay_refused=true repack_refused=true context_bound_receipt=true subprocess_executed=true actual_ssh=false actual_mysql=false")

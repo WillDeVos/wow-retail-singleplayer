@@ -77,7 +77,9 @@ def receive(home,folder,name,archive_sha,manifest_sha,package_sha,provisioner_sh
     attempts=control/"provisioning-attempts"
     attempts.mkdir(mode=0o700,exist_ok=True)
     owned(attempts,True,True)
-    marker=attempts/(archive_sha+".json")
+    # Stable prepared bundle identity survives a new ZIP name or compression.
+    bundle_id=name.split("-transport-",1)[0]
+    marker=attempts/(bundle_id+".json")
     if marker.exists() or marker.is_symlink():
         raise Refused("ATTEMPT_ALREADY_RECORDED")
     with tempfile.TemporaryDirectory(prefix="receive-",dir=control) as tmp:
@@ -136,7 +138,9 @@ def receive(home,folder,name,archive_sha,manifest_sha,package_sha,provisioner_sh
         # blindly; the provisioning backend keeps its own DDL ownership journal.
         fd=os.open(marker,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW,0o600)
         with os.fdopen(fd,"w",encoding="utf-8") as f:
-            f.write(json.dumps({"archive_sha256":archive_sha,"attempt_started":True})+"\n")
+            f.write(json.dumps({"bundle_id":bundle_id,"archive_sha256":archive_sha,
+                                "manifest_sha256":manifest_sha,"package_sha256":package_sha,
+                                "provisioner_sha256":provisioner_sha,"attempt_started":True},sort_keys=True)+"\n")
             f.flush();os.fsync(f.fileno())
         # No shell, admin password, arbitrary remote argument, or service command.
         # The real backend independently checks all SQL and payload provenance.
@@ -150,8 +154,10 @@ def receive(home,folder,name,archive_sha,manifest_sha,package_sha,provisioner_sh
                 raise Refused("BACKEND_REFUSED_REVIEW_REMOTE_JOURNAL")
             output.seek(0)
             receipt=validate_receipt(output.read(16385))
+        # Bind the returned receipt to the exact approved transfer and bundle.
+        receipt.update({"bundle_id":bundle_id,"archive_sha256":archive_sha,"manifest_sha256":manifest_sha})
         # Separate exclusive result record, never overwrite the attempt marker.
-        with (attempts/(archive_sha+".result.json")).open("x",encoding="utf-8") as f:
+        with (attempts/(bundle_id+".result.json")).open("x",encoding="utf-8") as f:
             json.dump(receipt,f,sort_keys=True)
             f.flush();os.fsync(f.fileno())
         return receipt

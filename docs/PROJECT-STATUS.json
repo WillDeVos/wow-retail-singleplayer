@@ -2418,6 +2418,16 @@
     "original_migrations_verified": false,
     "service_activation_verified": false,
     "owner_host_contact": false,
-    "ci_pending": true
+    "ci_pending": true,
+    "previous_verified_source": "00fc46e1b8b8f544c98d89ed02d3058a5826681e",
+    "previous_verified_run": 48724856430,
+    "previous_20_of_20_passed": true,
+    "previous_native_job": 149779813272,
+    "previous_official_mysql_job": 149779813436,
+    "previous_mariadb_job": 149779813470,
+    "previous_10_fullhd_passed": true,
+    "stable_bundle_replay_marker_source": true,
+    "context_bound_receipt_source": true,
+    "actual_ssh_fixture_source": true
   }
 }

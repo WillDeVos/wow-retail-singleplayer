@@ -21,11 +21,15 @@ internal static class RemoteProvisioning
             manifest.ToLowerInvariant()+" "+package.ToLowerInvariant()+" "+provisioner.ToLowerInvariant();
     }
 
-    internal static Receipt ParseReceipt(string output)
+    internal static Receipt ParseReceipt(string output,string bundleId,string archiveSha,string manifestSha)
     {
         if(output.Length>16384)throw new InvalidDataException("Invalid provisioning response.");
         using var doc=JsonDocument.Parse(output);
         var r=doc.RootElement;
+        if(r.GetProperty("bundle_id").GetString()!=bundleId
+            ||!string.Equals(r.GetProperty("archive_sha256").GetString(),archiveSha,StringComparison.OrdinalIgnoreCase)
+            ||!string.Equals(r.GetProperty("manifest_sha256").GetString(),manifestSha,StringComparison.OrdinalIgnoreCase))
+            throw new InvalidDataException("Provisioning receipt context mismatch.");
         var id=r.GetProperty("instance").GetString()??"";
         var t=r.GetProperty("tables");
         var auth=t.GetProperty("auth").GetInt32();
@@ -44,6 +48,8 @@ internal static class RemoteProvisioning
     {
         RemoteServer.Validate(profile);
         if(profile.Platform!="Linux")throw new InvalidOperationException("Linux provisioning required.");
+        if(!Path.GetFileName(transport.FilePath).StartsWith(bundle.Instance+"-transport-",StringComparison.Ordinal))
+            throw new InvalidDataException("Transport bundle identity changed.");
         var command=Command(profile.RemoteDirectory,Path.GetFileName(transport.FilePath),transport.Sha256,
             bundle.ManifestSha256,bundle.PackageSha256,bundle.ProvisionerSha256);
         // Independently bind the receipt to the executable's embedded provisioner.
@@ -73,7 +79,7 @@ internal static class RemoteProvisioning
             operation.EndExecute(running);
             if(operation.ExitStatus!=0)
                 throw new InvalidOperationException("Remote provisioning refused; review private attempt and ownership journal.");
-            return ParseReceipt(operation.Result.Trim());
+            return ParseReceipt(operation.Result.Trim(),bundle.Instance,transport.Sha256,bundle.ManifestSha256);
         },ct);
     }
 
@@ -85,8 +91,14 @@ internal static class RemoteProvisioning
         bool refused=false;
         try{Command("stage;touch",file,hash,hash,hash,hash);}
         catch(InvalidDataException){refused=true;}
-        var receipt=ParseReceipt("{\"instance\":\"wowrs_0000000000000000\",\"tables\":{\"auth\":39,\"characters\":132,\"world\":249,\"hotfixes\":482},\"service_started\":false,\"client_compatibility_verified\":false}");
-        return valid.StartsWith("python3 -I - private-stage ",StringComparison.Ordinal)&&refused&&receipt.Auth==39
+        var json=JsonSerializer.Serialize(new {instance="wowrs_0000000000000000",bundle_id="wowrs_0000000000000000",
+            archive_sha256=hash,manifest_sha256=hash,tables=new {auth=39,characters=132,world=249,hotfixes=482},
+            service_started=false,client_compatibility_verified=false});
+        var receipt=ParseReceipt(json,"wowrs_0000000000000000",hash,hash);
+        bool mismatchRefused=false;
+        try{ParseReceipt(json,"wowrs_1111111111111111",hash,hash);}
+        catch(InvalidDataException){mismatchRefused=true;}
+        return valid.StartsWith("python3 -I - private-stage ",StringComparison.Ordinal)&&refused&&mismatchRefused&&receipt.Auth==39
             &&receipt.Characters+receipt.World+receipt.Hotfixes+receipt.Auth==902;
     }
 }
