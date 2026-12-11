@@ -17,6 +17,8 @@ public partial class MainWindow
         if(InstanceReadinessPanel is null||ServerAdvancedExpander is null)return;
         InstanceReadinessPanel.Visibility=Visibility.Collapsed;
         ServerAdvancedExpander.Visibility=Visibility.Visible;
+        if(WizardToolsReturnButton is not null)
+            WizardToolsReturnButton.Content="Back to server preparation";
     }
 
     private void RefreshInstanceReadinessView()
@@ -43,6 +45,7 @@ public partial class MainWindow
         if(!_advancedServerOpen||InstanceReadinessButton.Visibility!=Visibility.Visible)return;
         ServerAdvancedExpander.Visibility=Visibility.Collapsed;
         InstanceReadinessPanel.Visibility=Visibility.Visible;
+        WizardToolsReturnButton.Content="Back to server tools";
         InstanceReadinessButton.Visibility=Visibility.Collapsed;
         WizardPanelViewport.ScrollToVerticalOffset(0);
         FocusAndReveal(InstanceReadinessRefreshButton);

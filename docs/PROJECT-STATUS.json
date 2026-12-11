@@ -28,7 +28,7 @@
     "candidate_artifact_id": 16101241972,
     "candidate_artifact_zip_sha256": "d523104f8726bb858d9a7f9431a2e3ea504bc55210bd0e855853814ee8418968"
   },
-  "as_of_date": "2026-12-07",
+  "as_of_date": "2026-12-11",
   "r207_linux_setup": {
     "source_only": true,
     "custom_directory_discovery": "read-only opt-in, no live contact",
@@ -2497,7 +2497,7 @@
     "actual_instance_service_activation_verified": false,
     "blocked_source_build_submission_retried": false,
     "owner_only_main_guard_unchanged": true,
-    "ci_pending": true,
+    "ci_pending": false,
     "previous_verified_source": "cce4c3702d5a5a46c59bf3c4b1c8560a9ea5dd85",
     "previous_verified_run": 48747640810,
     "previous_20_of_20_verified": true,
@@ -2506,6 +2506,32 @@
     "previous_python_tests": 283,
     "previous_10_fullhd_verified": true,
     "persistent_local_ownership_source": true,
-    "local_storage_failure_refuses_provisioning_source": true
+    "local_storage_failure_refuses_provisioning_source": true,
+    "verified_exact_source": "f436572992eed2f18a675a702a9d7b1d3ee2c056",
+    "verified_run": 48772225662,
+    "verified_20_of_20": true,
+    "compiled_service_policy_checks": 86,
+    "ordered_complete_receipt_required": true
+  },
+  "r236_instance_readiness_workspace": {
+    "source_only": true,
+    "base_verified_r235": "f436572992eed2f18a675a702a9d7b1d3ee2c056",
+    "initial_candidate": "257dd2e76f14e039a360cee21e5c32e63ea53a67",
+    "initial_docs_gate_failed": true,
+    "initial_button_count_regression_failed": true,
+    "local_receipt_workspace_source": true,
+    "local_diagnostic_copy_source": true,
+    "visible_provisioning_feedback_source": true,
+    "contextual_nested_back_source": true,
+    "strict_contextual_button_test_source": true,
+    "ci_pending": true,
+    "actual_instance_migrations_verified": false,
+    "actual_instance_service_activation_verified": false,
+    "actual_instance_player_backup_targets_verified": false,
+    "physical_rp6_verified": false,
+    "new_release_published": false,
+    "owner_install_modified": false,
+    "live_owner_host_contact": false,
+    "draft_pr": 121
   }
 }

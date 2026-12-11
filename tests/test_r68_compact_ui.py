@@ -89,7 +89,20 @@ class R68CompactUI(unittest.TestCase):
   # collapsed and require deliberate user navigation.
   # R217 adds one hidden read-only action inside existing Releases, not a
   # ninth workspace, a new quick-action strip or page-level scrollbar.
-  self.assertEqual(UI.count("<Button"),101)
+  # R236 adds a collapsed entry and three controls inside the existing
+  # advanced server tools, not a new workspace or permanent action strip.
+  self.assertEqual(UI.count("<Button"),105)
+  advanced=named("StackPanel","WizardAdvancedPanel")
+  panel=named("StackPanel","InstanceReadinessPanel")
+  entry=named("Button","InstanceReadinessButton")
+  self.assertEqual(advanced.get("Visibility"),"Collapsed")
+  self.assertEqual(panel.get("Visibility"),"Collapsed")
+  self.assertEqual(entry.get("Visibility"),"Collapsed")
+  self.assertIn(panel,list(advanced.iter()))
+  self.assertIn(entry,list(advanced.iter()))
+  self.assertEqual({e.get("Name") for e in panel.iter(NS+"Button")},
+   {"InstanceReadinessRefreshButton","InstanceReadinessCopyButton","InstanceReadinessBackButton"})
+  self.assertTrue(all(e.get("MinHeight")=="44" for e in [entry,*panel.iter(NS+"Button")]))
   self.assertEqual(named("Button","WizardReadyToolsButton").get("Click"),"OpenReadyServerTools")
   self.assertEqual(named("Button","WizardToolsReturnButton").get("Click"),"ToggleServerAdvanced")
   self.assertEqual(named("Button","NativeRecoveryRecheckButton").get("Visibility"),"Collapsed")

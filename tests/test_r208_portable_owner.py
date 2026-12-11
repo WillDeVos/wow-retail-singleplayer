@@ -48,7 +48,7 @@ class R208PortableOwner(unittest.TestCase):
         self.assertIn("AutomationProperties.LiveSetting",ui)
         # R217 adds exactly ONE hidden-until-needed 44-DIP read-only recovery
         # recheck button inside existing Releases. Not a quick-action strip.
-        self.assertEqual(ui.count("<Button"),101)
+        self.assertEqual(ui.count("<Button"),105)
         self.assertIn('Name="WizardReadyToolsButton"',ui)
         self.assertIn('Name="WizardToolsReturnButton"',ui)
         self.assertIn('Name="OverviewStreamingShortcut"',ui)
@@ -56,6 +56,17 @@ class R208PortableOwner(unittest.TestCase):
         import xml.etree.ElementTree as ET
         tree=ET.fromstring(ui)
         ns="{http://schemas.microsoft.com/winfx/2006/xaml/presentation}"
+        # R236 adds four contextual controls, never an Overview quick-action strip.
+        advanced=next(e for e in tree.iter(ns+"StackPanel") if e.get("Name")=="WizardAdvancedPanel")
+        panel=next(e for e in advanced.iter(ns+"StackPanel") if e.get("Name")=="InstanceReadinessPanel")
+        entry=next(e for e in advanced.iter(ns+"Button") if e.get("Name")=="InstanceReadinessButton")
+        self.assertEqual(advanced.get("Visibility"),"Collapsed")
+        self.assertEqual(panel.get("Visibility"),"Collapsed")
+        self.assertEqual(entry.get("Visibility"),"Collapsed")
+        self.assertEqual(entry.get("MinHeight"),"44")
+        self.assertEqual({e.get("Name") for e in panel.iter(ns+"Button")},
+            {"InstanceReadinessRefreshButton","InstanceReadinessCopyButton","InstanceReadinessBackButton"})
+        self.assertTrue(all(e.get("MinHeight")=="44" for e in panel.iter(ns+"Button")))
         overview=next(e for e in tree.iter(ns+"TabItem") if e.get("Name")=="OverviewTab")
         matches=[e for e in overview.iter(ns+"Button") if e.get("Name")=="OverviewStreamingShortcut"]
         self.assertEqual(len(matches),1)
