@@ -24,7 +24,8 @@ public static class LauncherR207LinuxWizardWpfProbe
         bool AdvancedPackageRouteHasNoGenericControls,
         bool MissingAndStaleAvailabilityDistinct,
         bool DirectExistingDiscoveryAndGeneralViewRestored,
-        bool HomeResumesExistingInstallationTask);
+        bool HomeResumesExistingInstallationTask,
+        bool ReadinessEvidenceRejectsChangedConnectionAndFolder);
     public sealed record Report(bool Passed,bool SyntheticOnly,
         bool PhysicalRp6Accepted,bool LiveServerOrPlayerModified,
         IReadOnlyList<Scenario> Scenarios);
@@ -157,10 +158,11 @@ public static class LauncherR207LinuxWizardWpfProbe
                 home=home&&owner.MainTabs.SelectedItem==owner.ServersTab
                     &&owner.WizardStepForQa==5&&owner.WizardReadyCustomButton.IsVisible
                     &&owner.ServerStepCueTargetForQa=="WizardReadyCustomButton";
+                var contextEvidence=owner.VerifySyntheticSetupReadContextForQa();
                 cases.Add(new(dpi,owner.MainTabs.Items.Count==8,verified,
                     finish,mismatch,valid,evidence,linux,unrelated,blocked,
                     back,custom,serverBefore==owner.ServerLog.Text
-                        &&accountsBefore==owner.AccountsLog.Text,dedicated,missing&&stale,direct,home));
+                        &&accountsBefore==owner.AccountsLog.Text,dedicated,missing&&stale,direct,home,contextEvidence));
             }
             finally{owner.Close();}
         }
@@ -175,6 +177,7 @@ public static class LauncherR207LinuxWizardWpfProbe
             &&c.TouchReturnsToCustomDiscovery
             &&c.ServerAndPlayerLogsUnchanged
             &&c.AdvancedPackageRouteHasNoGenericControls&&c.MissingAndStaleAvailabilityDistinct
-            &&c.DirectExistingDiscoveryAndGeneralViewRestored&&c.HomeResumesExistingInstallationTask),true,false,false,cases);
+            &&c.DirectExistingDiscoveryAndGeneralViewRestored&&c.HomeResumesExistingInstallationTask
+            &&c.ReadinessEvidenceRejectsChangedConnectionAndFolder),true,false,false,cases);
     }
 }

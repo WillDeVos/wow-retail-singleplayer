@@ -548,6 +548,10 @@
                                FontSize="14" TextWrapping="Wrap" Margin="0,5"/>
                     <TextBlock Name="WizardReadyCustomStatus" Foreground="{StaticResource Foreground}"
                                FontSize="13" TextWrapping="Wrap" Margin="0,5" />
+                    <TextBlock Name="WizardReadyOperationalStatus" Foreground="{StaticResource Foreground}"
+                               FontSize="14" TextWrapping="Wrap" Margin="0,10,0,4"
+                               AutomationProperties.LiveSetting="Polite"
+                               Text="Server readiness evidence has not been checked." />
                     <TextBlock Name="ServerCompatibilityNotice" Foreground="{StaticResource Secondary}"
                                TextWrapping="Wrap" Margin="0,12,0,5"
                                Text="Client/server build compatibility is required for gameplay only." />
