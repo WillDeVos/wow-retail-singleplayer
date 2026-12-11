@@ -2142,6 +2142,11 @@ public partial class MainWindow : Window
             StagePreparedInstallButton.Visibility=HasPreparedInstall()?Visibility.Visible:Visibility.Collapsed;
             StagePreparedInstallButton.IsEnabled=CanStagePreparedInstall();
         }
+        if(RunGuardedProvisioningButton is not null)
+        {
+            RunGuardedProvisioningButton.Visibility=HasStagedProvisioning()?Visibility.Visible:Visibility.Collapsed;
+            RunGuardedProvisioningButton.IsEnabled=CanRunProvisioning();
+        }
     }
 
     private void RevokeServerVerificationAfterIdentityEdit()

@@ -607,6 +607,10 @@
                             Click="StagePreparedInstallBundle" IsEnabled="False" Visibility="Collapsed" MinHeight="44"
                             HorizontalAlignment="Left" Margin="0,6,0,6" Style="{StaticResource QuietAction}"
                             ToolTip="Recheck the prepared payload and transfer via pinned SSH. No SQL execution or service activation." />
+                    <Button Name="RunGuardedProvisioningButton" Content="Provision new private server"
+                            Click="RunGuardedProvisioning" IsEnabled="False" Visibility="Collapsed" MinHeight="44"
+                            HorizontalAlignment="Left" Margin="0,6,0,6" Style="{StaticResource QuietAction}"
+                            ToolTip="Explicitly approve new isolated databases and configuration on the pinned Linux target. No activation." />
                   </StackPanel>
                 </Expander>
               </StackPanel>

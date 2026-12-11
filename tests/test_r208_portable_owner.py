@@ -48,7 +48,7 @@ class R208PortableOwner(unittest.TestCase):
         self.assertIn("AutomationProperties.LiveSetting",ui)
         # R217 adds exactly ONE hidden-until-needed 44-DIP read-only recovery
         # recheck button inside existing Releases. Not a quick-action strip.
-        self.assertEqual(ui.count("<Button"),100)
+        self.assertEqual(ui.count("<Button"),101)
         self.assertIn('Name="WizardReadyToolsButton"',ui)
         self.assertIn('Name="WizardToolsReturnButton"',ui)
         self.assertIn('Name="OverviewStreamingShortcut"',ui)

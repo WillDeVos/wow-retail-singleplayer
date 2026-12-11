@@ -28,6 +28,7 @@
   <ItemGroup>
     <Resource Include="Assets/wowrs.ico" />
     <EmbeddedResource Include="Assets/ProvisionPrivateTrinityCore.py" LogicalName="WoWRS.ProvisionPrivateTrinityCore.py" />
+    <EmbeddedResource Include="Assets/ReceiveProvisioningBundle.py" LogicalName="WoWRS.ReceiveProvisioningBundle.py" />
     <PackageReference Include="SSH.NET" Version="2026.0.1" />
   </ItemGroup>
 </Project>

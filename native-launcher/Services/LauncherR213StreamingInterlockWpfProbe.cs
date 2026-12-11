@@ -407,11 +407,17 @@ public static class LauncherR213StreamingInterlockWpfProbe
                     &&win.PrepareInstallBundleButton.IsEnabled&&!win.StagePreparedInstallButton.IsVisible;
                 win.SetSyntheticPreparedInstallForQa();
                 Idle();
-                installAction &=win.StagePreparedInstallButton.IsVisible&&win.StagePreparedInstallButton.IsEnabled;
+                installAction &=win.StagePreparedInstallButton.IsVisible&&win.StagePreparedInstallButton.IsEnabled
+                    &&!win.RunGuardedProvisioningButton.IsVisible;
+                win.SetSyntheticStagedProvisioningForQa();
+                Idle();
+                installAction &=win.RunGuardedProvisioningButton.IsVisible&&win.RunGuardedProvisioningButton.IsEnabled
+                    &&RemoteProvisioning.SelfTest();
                 win.SetSyntheticServerStageForQa(false,true);
                 Idle();
                 installAction &=!win.PrepareInstallBundleButton.IsVisible
-                    &&!win.PrepareInstallBundleButton.IsEnabled&&!win.StagePreparedInstallButton.IsVisible;
+                    &&!win.PrepareInstallBundleButton.IsEnabled&&!win.StagePreparedInstallButton.IsVisible
+                    &&!win.RunGuardedProvisioningButton.IsVisible;
                 win.SetSyntheticServerStageForQa(true,true);
                 Idle();
                 installAction &=win.PrepareInstallBundleButton.IsVisible

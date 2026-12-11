@@ -1,4 +1,4 @@
-name: R233 original WPF pinned schema provisioning
+name: R234 original WPF guarded SSH provisioning
 on:
   push:
     branches:
@@ -27,6 +27,7 @@ on:
       - engineering/r231-native-keyboard-server-preflight-20261210
       - engineering/r232-private-server-install-bundle-20261210
       - engineering/r233-pinned-schema-provisioning-20261210
+      - engineering/r234-guarded-ssh-provisioning-20261211
   workflow_dispatch:
 permissions:
   contents: read
@@ -945,6 +946,10 @@ jobs:
     services:
       mysql:
         image: mysql:8.4
+        ports:
+          - 127.0.0.1:2222:2222
+        volumes:
+          - r234-mysql-socket:/var/run/mysqld
         env:
           MYSQL_ROOT_PASSWORD: r233_disposable_root_only
         options: >-
@@ -955,6 +960,8 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
+      - name: Verify fixed remote receiver in an isolated local fixture
+        run: python3 tests/r234-receiver-fixture.py
       - name: Fetch immutable public original SQL and approved official TDB bytes
         shell: bash
         run: |
@@ -974,3 +981,11 @@ jobs:
         env:
           FIXTURE_CONTAINER: ${{ job.services.mysql.id }}
         run: python3 tests/r233-official-provisioning.py "$FIXTURE_CONTAINER" "$RUNNER_TEMP/r233"
+      - name: Install .NET 10 SDK for original SSH.NET transport acceptance
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Execute actual pinned SSH and SFTP provisioning against disposable MySQL
+        env:
+          FIXTURE_CONTAINER: ${{ job.services.mysql.id }}
+        run: bash tests/r234-ssh/run-disposable-ssh.sh "$FIXTURE_CONTAINER" "$RUNNER_TEMP/r233"
