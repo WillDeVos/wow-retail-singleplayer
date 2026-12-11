@@ -61,6 +61,17 @@ class R209OriginalInPlaceUpgrade(unittest.TestCase):
         self.assertIn("ReceiptRemovedAfterRecovery",w)
         self.assertIn("FailureStage=LauncherR199AbruptUpdateProbe.DiagnosticStage",app)
         self.assertIn("Passed=false,SyntheticOnly=true",app)
+    def test_future_feed_and_recovery_probe_versions_agree(self):
+        main=read("native-launcher/MainWindow.xaml.cs")
+        self.assertIn('const string tag="v0.3.16-native-preview";',main)
+        for probe in ("LauncherR211NativeUpdateCheckWpfProbe",
+                      "LauncherR214NativeRecoveryPreflightWpfProbe",
+                      "LauncherR216UpdaterRecoveryRouteWpfProbe"):
+            code=read("native-launcher/Services/"+probe+".cs")
+            self.assertIn("Install v0.3.16-native-preview",code)
+            self.assertNotIn("Install v0.3.15-native-preview",code)
+        # Do not let a stale same-version assertion silently negate
+        # the positive clean-offer or post-recovery eligibility checks.
     def test_sha256_metadata_preview_not_published_or_installed(self):
         vf=read("tools/r209_verify_candidate.py")
         wf=read(".github/workflows/r209-native-standard-self-update-fullhd.yml")
