@@ -20,7 +20,7 @@ var meta=doc.RootElement;
 string Get(string k)=>meta.GetProperty(k).GetString()??"";
 var tag=Get("release_tag");
 var name=Get("asset_name");
-if(Get("source_commit")!=source||tag!="v0.3.14-native-preview"
+if(Get("source_commit")!=source||tag!="v0.3.15-native-preview"
     ||name!="WoW-Retail-Singleplayer-Native-win-x64.exe"
     ||meta.GetProperty("publish_authorized").GetBoolean()
     ||meta.GetProperty("github_release_created").GetBoolean()
@@ -37,7 +37,7 @@ var accepted=selected?.Release.Tag==tag&&selected.Asset.Sha256==digest&&selected
     &&SelfUpdater.IsNewerNativePreview(tag,LauncherConstants.AppVersion);
 var missing=ReleaseClient.FindLatestNativeUpdate(new[]{Release(asset with { Sha256=null })},LauncherConstants.AppVersion) is null;
 var invalid=ReleaseClient.FindLatestNativeUpdate(new[]{Release(asset with { Sha256=new string('x',64) })},LauncherConstants.AppVersion) is null;
-var same=ReleaseClient.FindLatestNativeUpdate(new[]{Release(asset)},"0.3.14-native-preview") is null;
+var same=ReleaseClient.FindLatestNativeUpdate(new[]{Release(asset)},"0.3.15-native-preview") is null;
 var passed=exact&&accepted&&missing&&invalid&&same;
 File.WriteAllText(receipt,JsonSerializer.Serialize(new{Passed=passed,SourceCommit=source,LegacyCommit=legacy,
     LegacyVersion=LauncherConstants.AppVersion,CandidateTag=tag,NativeSha256=digest,Bytes=file.Length,

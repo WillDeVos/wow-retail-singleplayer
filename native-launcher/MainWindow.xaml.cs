@@ -2034,7 +2034,7 @@ public partial class MainWindow : Window
     {
         if(Environment.GetEnvironmentVariable("GITHUB_ACTIONS")!="true")
             throw new InvalidOperationException("Synthetic feed order is hosted-only.");
-        const string tag="v0.3.15-native-preview";
+        const string tag="v0.3.16-native-preview";
         const string name="WoW-Retail-Singleplayer-Native-win-x64.exe";
         var asset=new ReleaseAsset(name,2_000_000,
             "https://github.com/WillDeVos/wow-retail-singleplayer/releases/download/"
@@ -2484,7 +2484,7 @@ public partial class MainWindow : Window
     // policy using synthetic in-memory metadata. No HTTP, download or install.
     internal void SetSyntheticNativeUpdateForQa(bool eligible,bool fresh=true)
     {
-        const string tag="v0.3.15-native-preview";
+        const string tag="v0.3.16-native-preview";
         const string name="WoW-Retail-Singleplayer-Native-win-x64.exe";
         var asset=new ReleaseAsset(name,2_000_000,
             "https://github.com/WillDeVos/wow-retail-singleplayer/releases/download/"
@@ -2777,6 +2777,7 @@ public partial class MainWindow : Window
         WizardPreparePanel.Visibility=_wizardStep==4?Visibility.Visible:Visibility.Collapsed;
         WizardReadyPanel.Visibility=_wizardStep==5?Visibility.Visible:Visibility.Collapsed;
         WizardAdvancedPanel.Visibility=Visibility.Collapsed;
+        ResetInstanceReadinessView();
         _advancedServerOpen=false;
         WizardAdvancedButton.Visibility=Visibility.Collapsed;
         WizardBackButton.Visibility=Visibility.Visible;
@@ -2833,6 +2834,12 @@ public partial class MainWindow : Window
 
     private void ToggleServerAdvanced(object sender,RoutedEventArgs e)
     {
+        if(_advancedServerOpen&&InstanceReadinessPanel.Visibility==Visibility.Visible)
+        {
+            CloseInstanceReadiness(sender,e);
+            return;
+        }
+        ResetInstanceReadinessView();
         _advancedServerOpen=!_advancedServerOpen;
         WizardConnectionPanel.Visibility=Visibility.Collapsed;
         WizardIdentityPanel.Visibility=Visibility.Collapsed;
@@ -2849,7 +2856,11 @@ public partial class MainWindow : Window
         WizardStepLabel.Text=_advancedServerOpen?"Optional server tools":WizardTitles[_wizardStep];
         WizardStepDescription.Text=_advancedServerOpen?"Optional server operations":WizardDescriptions[_wizardStep];
         if(!_advancedServerOpen)SetWizardStep(_wizardStep);
-        else WizardPanelViewport.ScrollToVerticalOffset(0);
+        else
+        {
+            RefreshInstanceReadinessView();
+            WizardPanelViewport.ScrollToVerticalOffset(0);
+        }
         RefreshServerStepFocusCue();
         ScheduleWizardFocusRecovery();
     }
@@ -3328,11 +3339,15 @@ public partial class MainWindow : Window
                 ||AllTasksOverlay.Visibility==Visibility.Visible)return;
             // Do not focus a stale action after an identity edit or new request.
             RefreshServiceActionReadiness();
-            Control target=CurrentServerMatchesVerifiedSession()&&ServiceStatusButton.IsEnabled
-                ?ServiceStatusButton:ServerService;
+            Control target=InstanceReadinessButton.Visibility==Visibility.Visible
+                ?InstanceReadinessButton
+                :CurrentServerMatchesVerifiedSession()&&ServiceStatusButton.IsEnabled
+                    ?ServiceStatusButton:ServerService;
             if(target.IsVisible&&target.IsEnabled)FocusAndReveal(target);
         }),System.Windows.Threading.DispatcherPriority.Loaded);
-        Status("Server service controls opened. Choose Check status separately.");
+        Status(InstanceReadinessButton.Visibility==Visibility.Visible
+            ?"Private instance ownership found. Review local readiness before managing services."
+            :"Server service controls opened. Choose Check status separately.");
     }
 
     private async void BootstrapSshKey(object sender,RoutedEventArgs e)
@@ -3683,7 +3698,30 @@ public partial class MainWindow : Window
             ++_serverVerificationEpoch;
             RefreshServiceActionReadiness();
             passed=passed&&!ServiceStatusButton.IsEnabled&&!ServiceRestartButton.IsEnabled
-                &&ServiceActionReadinessText.Text.Contains("wowrs_0000000000000000",StringComparison.Ordinal);
+                &&ServiceActionReadinessText.Text.Contains("wowrs_0000000000000000",StringComparison.Ordinal)
+                &&InstanceReadinessButton.Visibility==Visibility.Visible
+                &&InstanceReadinessReportText.Text.Contains("wowrs_0000000000000000",StringComparison.Ordinal)
+                &&InstanceReadinessReportText.Text.Contains("Database migrations: not verified",StringComparison.Ordinal)
+                &&InstanceReadinessReportText.Text.Contains("No server request sent",StringComparison.Ordinal);
+            // Exercise the real panel transition and Back route without a remote request.
+            var priorAdvanced=_advancedServerOpen;
+            if(!priorAdvanced)ToggleServerAdvanced(this,new RoutedEventArgs());
+            OpenInstanceReadiness(this,new RoutedEventArgs());
+            passed=passed&&InstanceReadinessPanel.Visibility==Visibility.Visible
+                &&ServerAdvancedExpander.Visibility==Visibility.Collapsed
+                &&InstanceReadinessRefreshButton.IsEnabled;
+            ToggleServerAdvanced(this,new RoutedEventArgs());
+            passed=passed&&_advancedServerOpen
+                &&InstanceReadinessPanel.Visibility==Visibility.Collapsed
+                &&ServerAdvancedExpander.Visibility==Visibility.Visible;
+            if(!priorAdvanced)ToggleServerAdvanced(this,new RoutedEventArgs());
+            var priorVerified=_serverSessionVerified;
+            _serverSessionVerified=false;
+            RefreshInstanceReadinessView();
+            passed=passed&&InstanceReadinessButton.Visibility==Visibility.Collapsed
+                &&!InstanceReadinessReportText.Text.Contains("wowrs_",StringComparison.Ordinal);
+            _serverSessionVerified=priorVerified;
+            RefreshInstanceReadinessView();
         }
         finally
         {
@@ -3721,6 +3759,7 @@ public partial class MainWindow : Window
         ServiceStartButton.IsEnabled=review.CanStart;
         ServiceStopButton.IsEnabled=review.CanStop;
         ServiceRestartButton.IsEnabled=review.CanRestart;
+        RefreshInstanceReadinessView();
         RefreshServerStepFocusCue();
     }
 

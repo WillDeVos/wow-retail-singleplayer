@@ -72,7 +72,7 @@ public static class LauncherR216UpdaterRecoveryRouteWpfProbe
                     var clean=!w.RouteSyntheticBlockedNativeRecoveryForQa(exe)
                         &&w.MainTabs.SelectedItem==w.OverviewTab
                         &&w.OverviewInstallUpdateButton.Content?.ToString()
-                            =="Install v0.3.15-native-preview";
+                            =="Install v0.3.16-native-preview";
                     var fragment=journal+".writing-r216-probe";
                     File.WriteAllText(fragment,"uncommitted, no recovery permitted");
                     w.SetSyntheticNativeUpdateForQa(true);
@@ -89,7 +89,7 @@ public static class LauncherR216UpdaterRecoveryRouteWpfProbe
                         &&!w.ReleaseUpdateSummary.Text.Contains("up to date",
                             StringComparison.OrdinalIgnoreCase)
                         &&!w.RuntimeUpdatesSummary.Text.Contains(
-                            "New launcher v0.3.15-native-preview available",
+                            "New launcher v0.3.16-native-preview available",
                             StringComparison.OrdinalIgnoreCase);
                     var focusOrphan=w.NativeOrphanCopyDiagnostic.IsVisible
                         &&w.NativeOrphanCopyDiagnostic.MinHeight>=44

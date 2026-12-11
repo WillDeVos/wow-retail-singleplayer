@@ -29,6 +29,7 @@ on:
       - engineering/r233-pinned-schema-provisioning-20261210
       - engineering/r234-guarded-ssh-provisioning-20261211
       - engineering/r235-local-service-ownership-20261211
+      - engineering/r236-instance-readiness-workspace-20261211
   workflow_dispatch:
 permissions:
   contents: read
@@ -86,7 +87,7 @@ jobs:
           dotnet publish native-launcher/WoWRetailLauncher.csproj --configuration Release --runtime win-x64 -p:RP6PortableQa=false --output $dest
           if ($LASTEXITCODE -ne 0) { throw 'R194_NATIVE_WPF_COMPILE_FAILED' }
           $exe=Join-Path $dest 'WoW-Retail-Singleplayer.exe'
-          if (!(Test-Path $exe) -or !(Get-Item $exe).VersionInfo.ProductVersion.StartsWith('0.3.14')) {
+          if (!(Test-Path $exe) -or !(Get-Item $exe).VersionInfo.ProductVersion.StartsWith('0.3.15')) {
             throw 'R194_NATIVE_EXE_VERSION_MISMATCH'
           }
       - name: Original WPF server-player focus navigation SOAP form and controller B
@@ -120,13 +121,13 @@ jobs:
             Write-Output (Get-Content $report -Raw)
             throw 'R194_RP6_ORIGINAL_LAYOUT_REGRESSION'
           }
-      - name: Checkout exact previous standard native 0.3.13 immutable source for a real update
+      - name: Checkout exact previous standard native 0.3.14 immutable source for a real update
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 29279c7e2704757e46c4b90e8a778eff4737b2c0
+          ref: 89a32e2ee7875d3384e02bc831b29e9f42635d05
           path: r209-prior-source
           persist-credentials: false
-      - name: Compile source-authentic previous original standard Windows WPF v0.3.13 in disposable runner
+      - name: Compile source-authentic previous original standard Windows WPF v0.3.14 in disposable runner
         shell: pwsh
         run: |
           $ErrorActionPreference='Stop'
@@ -134,10 +135,10 @@ jobs:
           dotnet publish r209-prior-source/native-launcher/WoWRetailLauncher.csproj --configuration Release --runtime win-x64 -p:RP6PortableQa=false --output $old
           if ($LASTEXITCODE -ne 0) { throw 'R209_PREVIOUS_NATIVE_STANDARD_COMPILE_FAILED' }
           $exe=Join-Path $old 'WoW-Retail-Singleplayer.exe'
-          if (!(Test-Path $exe) -or !(Get-Item $exe).VersionInfo.ProductVersion.StartsWith('0.3.13')) {
-            throw 'R209_REAL_OLD_NATIVE_VERSION_NOT_0.3.13'
+          if (!(Test-Path $exe) -or !(Get-Item $exe).VersionInfo.ProductVersion.StartsWith('0.3.14')) {
+            throw 'R209_REAL_OLD_NATIVE_VERSION_NOT_0.3.14'
           }
-      - name: Genuine built standard WPF in-place update from 0.3.13 to 0.3.14, relaunch backup rollback SHA and unchanged Apollo/Sunshine
+      - name: Genuine built standard WPF in-place update from 0.3.14 to 0.3.15, relaunch backup rollback SHA and unchanged Apollo/Sunshine
         shell: pwsh
         run: |
           $ErrorActionPreference='Stop'
@@ -514,7 +515,7 @@ jobs:
           $report=Join-Path $env:RUNNER_TEMP 'r199-abrupt-recovery.json'
           $p=Start-Process -FilePath $exe -ArgumentList @('--r199-abrupt-recovery-report',('"'+$report+'"')) -PassThru
           if (!$p.WaitForExit(150000)) { $p.Kill(); throw 'R199_NATIVE_EXTERNAL_KILL_AND_RECOVERY_TIMED_OUT' }
-          if (!(Test-Path $report)) { throw 'R199_ORIGINAL_NATIVE_ABRUPT_RECOVERY_REPORT_MISSING' }
+          if (!(Test-Path $report)) { throw "R199_ORIGINAL_NATIVE_ABRUPT_RECOVERY_REPORT_MISSING_$($p.ExitCode)" }
           $result=Get-Content $report -Raw | ConvertFrom-Json
           Write-Output (Get-Content $report -Raw)
           if ($p.ExitCode -ne 0 -or !$result.Passed -or !$result.SyntheticOnly -or
@@ -808,7 +809,7 @@ jobs:
           [IO.File]::WriteAllText('r209-release-candidate/SHA256SUMS',($sha+'  '+$name+[Environment]::NewLine))
           [ordered]@{
             component='WoW-Retail-Singleplayer-Native'
-            version='v0.3.14-native-preview'
+            version='v0.3.15-native-preview'
             exact_source_sha=$env:GITHUB_SHA
             native='windows-wpf-net10-self-contained-win-x64'
             rp6_screenshots='synthetic-only-original-wpf-1920x1080'
@@ -820,7 +821,7 @@ jobs:
             sha256=$sha
           } | ConvertTo-Json | Set-Content 'r209-release-candidate/PROVENANCE.json' -Encoding utf8
           @(
-            'Native Windows 11 launcher v0.3.14 candidate. Source pinned and SHA-256 verified.'
+            'Native Windows launcher v0.3.15 owner-test candidate. Source pinned and SHA-256 verified.'
             'New navigation-only Overview shortcuts to Server setup and Players.'
             'Players has nonsecret credential readiness, disabled unsafe actions and a single-flight request guard.'
             'Nine original-WPF synthetic 1920x1080 images are separate CI artifacts, not physical RP6 screenshots.'
@@ -835,7 +836,7 @@ jobs:
           $digest=(Get-FileHash $exe -Algorithm SHA256).Hash.ToLowerInvariant()
           [ordered]@{
             schema=1
-            release_tag='v0.3.14-native-preview'
+            release_tag='v0.3.15-native-preview'
             asset_name='WoW-Retail-Singleplayer-Native-win-x64.exe'
             component='Launcher'
             platform='Windows'
@@ -850,7 +851,7 @@ jobs:
             original_71240_login_verified=$false
           }|ConvertTo-Json|Set-Content (Join-Path $dir 'RELEASE-METADATA-PREVIEW.json') -Encoding utf8
           @(
-            'R209 standard native self-updater candidate v0.3.14; SHA-256 verified.'
+            'R209 standard native self-updater candidate v0.3.15; SHA-256 verified.'
             'NOT a GitHub release: separate owner approval is required to publish.'
             'AFTER authorization, existing launcher Update uses the published GitHub asset digest.'
             'The existing executable path is preserved, the previous EXE retained for recovery.'
@@ -909,7 +910,7 @@ jobs:
       - name: Upload source-pinned release candidate only; no installation
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: wowrs-r209-standard-self-updater-v0.3.14-candidate
+          name: wowrs-r209-standard-self-updater-v0.3.15-candidate
           path: r209-release-candidate/
           if-no-files-found: error
           retention-days: 30

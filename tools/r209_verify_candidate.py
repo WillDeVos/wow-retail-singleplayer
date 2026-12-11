@@ -7,7 +7,7 @@ import re
 import sys
 
 ASSET="WoW-Retail-Singleplayer-Native-win-x64.exe"
-TAG="v0.3.14-native-preview"
+TAG="v0.3.15-native-preview"
 def verify(folder:Path,sha:str):
     if re.fullmatch(r"[a-f0-9]{40}",sha) is None:
         raise ValueError("Exact source SHA required")

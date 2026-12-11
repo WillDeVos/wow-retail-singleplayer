@@ -5,10 +5,10 @@ import unittest
 R=pathlib.Path(__file__).resolve().parents[1]
 def read(path):return (R/path).read_text(encoding="utf-8")
 class R209OriginalInPlaceUpgrade(unittest.TestCase):
-    def test_strict_newer_native_014_with_original_download_path(self):
-        self.assertIn('<Version>0.3.14</Version>',read("native-launcher/WoWRetailLauncher.csproj"))
-        self.assertIn('AppVersion = "0.3.14-native-preview"',read("native-launcher/Models/LauncherModels.cs"))
-        self.assertIn('v0.3.14-native-preview',read("tools/r209_verify_candidate.py"))
+    def test_strict_newer_native_015_with_original_download_path(self):
+        self.assertIn('<Version>0.3.15</Version>',read("native-launcher/WoWRetailLauncher.csproj"))
+        self.assertIn('AppVersion = "0.3.15-native-preview"',read("native-launcher/Models/LauncherModels.cs"))
+        self.assertIn('v0.3.15-native-preview',read("tools/r209_verify_candidate.py"))
         c=read("native-launcher/MainWindow.xaml.cs")
         self.assertIn('GetReleasesAsync(CancellationToken.None)',c)
         self.assertIn('SelfUpdater.Begin(downloaded,update.Asset.Sha256!)',c)
@@ -34,7 +34,7 @@ class R209OriginalInPlaceUpgrade(unittest.TestCase):
     def test_exact_previous_source_rebuild_and_genuine_native_relaunch(self):
         wf=read(".github/workflows/r209-native-standard-self-update-fullhd.yml")
         app=read("native-launcher/App.xaml.cs")
-        self.assertIn("ref: 29279c7e2704757e46c4b90e8a778eff4737b2c0",wf)
+        self.assertIn("ref: 89a32e2ee7875d3384e02bc831b29e9f42635d05",wf)
         self.assertIn('r209-prior-source/native-launcher/WoWRetailLauncher.csproj',wf)
         self.assertIn('--r209-standard-upgrade-report',app)
         self.assertIn('LauncherR209RealInPlaceUpgradeProbe.Run(old)',app)
@@ -46,6 +46,32 @@ class R209OriginalInPlaceUpgrade(unittest.TestCase):
         self.assertIn('wowrs-r209-original-wpf-synthetic-1920x1080',wf)
         self.assertNotIn('-p:RP6PortableQa=true',wf)
         self.assertNotIn('RUN-R209',wf)
+    def test_owner_preview_uses_published_source_baseline_and_strict_recovery(self):
+        w=read(".github/workflows/r209-native-standard-self-update-fullhd.yml")
+        probe=read("native-launcher/Services/LauncherR209RealInPlaceUpgradeProbe.cs")
+        app=read("native-launcher/App.xaml.cs")
+        self.assertIn("ref: 89a32e2ee7875d3384e02bc831b29e9f42635d05",w)
+        self.assertIn("from 0.3.14 to 0.3.15",w)
+        self.assertIn('oldVersion.StartsWith("0.3.14"',probe)
+        self.assertIn('newVersion.StartsWith("0.3.15"',probe)
+        self.assertIn("R209_ORIGINAL_STANDARD_0.3.15_RELAUNCH_OK",app)
+        self.assertIn("R199_ORIGINAL_NATIVE_ABRUPT_RECOVERY_REPORT_MISSING",w)
+        self.assertIn("ChildWasActuallyKilled",w)
+        self.assertIn("TamperedBackupRefused",w)
+        self.assertIn("ReceiptRemovedAfterRecovery",w)
+        self.assertIn("FailureStage=LauncherR199AbruptUpdateProbe.DiagnosticStage",app)
+        self.assertIn("Passed=false,SyntheticOnly=true",app)
+    def test_future_feed_and_recovery_probe_versions_agree(self):
+        main=read("native-launcher/MainWindow.xaml.cs")
+        self.assertIn('const string tag="v0.3.16-native-preview";',main)
+        for probe in ("LauncherR211NativeUpdateCheckWpfProbe",
+                      "LauncherR214NativeRecoveryPreflightWpfProbe",
+                      "LauncherR216UpdaterRecoveryRouteWpfProbe"):
+            code=read("native-launcher/Services/"+probe+".cs")
+            self.assertIn("Install v0.3.16-native-preview",code)
+            self.assertNotIn("Install v0.3.15-native-preview",code)
+        # Do not let a stale same-version assertion silently negate
+        # the positive clean-offer or post-recovery eligibility checks.
     def test_sha256_metadata_preview_not_published_or_installed(self):
         vf=read("tools/r209_verify_candidate.py")
         wf=read(".github/workflows/r209-native-standard-self-update-fullhd.yml")

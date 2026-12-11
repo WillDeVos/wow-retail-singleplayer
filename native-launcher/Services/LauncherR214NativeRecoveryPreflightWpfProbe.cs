@@ -68,9 +68,9 @@ public static class LauncherR214NativeRecoveryPreflightWpfProbe
                     Idle();
                     var clean=NativeUpdateRecovery.ReviewBeforeNewUpdate(exe).CanBegin
                         &&w.SelfUpdateButton.Content?.ToString()
-                            =="Install v0.3.15-native-preview"
+                            =="Install v0.3.16-native-preview"
                         &&w.OverviewInstallUpdateButton.Content?.ToString()
-                            =="Install v0.3.15-native-preview";
+                            =="Install v0.3.16-native-preview";
                     // Emulate an abruptly killed journal write. Never copy,
                     // rename or replace even the disposable EXE.
                     var fragment=journal+".writing-r214-probe";
@@ -83,7 +83,7 @@ public static class LauncherR214NativeRecoveryPreflightWpfProbe
                         &&w.SelfUpdateButton.Content?.ToString()
                             =="Review launcher update recovery"
                         &&!w.RuntimeUpdatesSummary.Text.Contains(
-                            "New launcher v0.3.15-native-preview available",
+                            "New launcher v0.3.16-native-preview available",
                             StringComparison.Ordinal)
                         &&w.OverviewInstallUpdateButton.Content?.ToString()
                             =="Review launcher update recovery";
@@ -112,7 +112,7 @@ public static class LauncherR214NativeRecoveryPreflightWpfProbe
                     Idle();
                     var cleared=NativeUpdateRecovery.ReviewBeforeNewUpdate(exe).CanBegin
                         &&w.SelfUpdateButton.Content?.ToString()
-                            =="Install v0.3.15-native-preview";
+                            =="Install v0.3.16-native-preview";
                     var bytes=File.ReadAllBytes(exe).SequenceEqual(original);
                     var noActions=w.ServerLog.Text==beforeServer
                         &&w.AccountsLog.Text==beforePlayers

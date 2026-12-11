@@ -72,8 +72,8 @@ class R191RestartHost(unittest.TestCase):
         self.assertIn('LauncherRuntimeChannel.IsRp6PortableQa',src)
         self.assertIn('if (!OperatingSystem.IsWindows())',src)
         self.assertIn('return 8;',src)
-        self.assertIn('<Version>0.3.14</Version>',read('native-launcher/WoWRetailLauncher.csproj'))
-        self.assertIn('0.3.14-native-preview',read('native-launcher/Models/LauncherModels.cs'))
+        self.assertIn('<Version>0.3.15</Version>',read('native-launcher/WoWRetailLauncher.csproj'))
+        self.assertIn('0.3.15-native-preview',read('native-launcher/Models/LauncherModels.cs'))
 
 if __name__=="__main__":
     unittest.main()
