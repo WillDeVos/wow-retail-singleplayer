@@ -76,7 +76,29 @@ internal static class ServerInstallBundleSelfTest
             var manifest=Path.Combine(first.DirectoryPath,"review","payload-manifest.json");
             using var manifestStream=File.OpenRead(manifest);
             var manifestHash=Convert.ToHexString(SHA256.HashData(manifestStream)).ToLowerInvariant();
-            return File.ReadAllText(Path.Combine(first.DirectoryPath,"review","payload-manifest.sha256")).Trim()==manifestHash
+            manifestStream.Close();
+            var transfer=ServerInstallBundle.CreateTransport(first,CancellationToken.None);
+            bool transferValid;
+            using(var archive=ZipFile.OpenRead(transfer.FilePath))
+                transferValid=archive.Entries.Count==first.Files+2&&archive.GetEntry("payload/bin/worldserver") is not null
+                    &&archive.GetEntry("review/payload-manifest.json") is not null
+                    &&archive.GetEntry("review/ProvisionPrivateTrinityCore.py") is not null
+                    &&archive.Entries.All(e=>!e.FullName.EndsWith(".conf.review"));
+            var binary=Path.Combine(first.DirectoryPath,"payload","bin","worldserver");
+            var original=File.ReadAllBytes(binary);
+            File.AppendAllText(binary,"changed");
+            bool tamperRefused=false;
+            try{ServerInstallBundle.CreateTransport(first,CancellationToken.None);}
+            catch(InvalidDataException){tamperRefused=true;}
+            File.WriteAllBytes(binary,original);
+            var unexpected=Path.Combine(first.DirectoryPath,"payload","unexpected.txt");
+            File.WriteAllText(unexpected,"not in approved manifest");
+            bool extraRefused=false;
+            try{ServerInstallBundle.CreateTransport(first,CancellationToken.None);}
+            catch(InvalidDataException){extraRefused=true;}
+            File.Delete(unexpected);
+            return transferValid&&tamperRefused&&extraRefused&&
+                !Directory.EnumerateFiles(first.DirectoryPath,"*.part").Any()&&File.ReadAllText(Path.Combine(first.DirectoryPath,"review","payload-manifest.sha256")).Trim()==manifestHash
                 &&File.ReadAllText(manifest).Contains("bin/worldserver")
                 &&File.ReadAllText(Path.Combine(first.DirectoryPath,"review","ProvisionPrivateTrinityCore.py")).Contains("OFFICIAL_TDB_DIGEST_MISMATCH")
                 &&first.Files==4&&second.Files==4&&first.Instance!=second.Instance

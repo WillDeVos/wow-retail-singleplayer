@@ -2137,6 +2137,11 @@ public partial class MainWindow : Window
                 ?Visibility.Visible:Visibility.Collapsed;
             PrepareInstallBundleButton.IsEnabled=CanPrepareInstallBundle();
         }
+        if(StagePreparedInstallButton is not null)
+        {
+            StagePreparedInstallButton.Visibility=HasPreparedInstall()?Visibility.Visible:Visibility.Collapsed;
+            StagePreparedInstallButton.IsEnabled=CanStagePreparedInstall();
+        }
     }
 
     private void RevokeServerVerificationAfterIdentityEdit()

@@ -404,15 +404,18 @@ public static class LauncherR213StreamingInterlockWpfProbe
                 ownerFlow &=win.WizardAdvancedPanel.IsVisible&&win.WizardToolsReturnButton.IsVisible;
                 // The original service surface stays compact without a verified package.
                 var installAction=win.PrepareInstallBundleButton.IsVisible
-                    &&win.PrepareInstallBundleButton.IsEnabled;
+                    &&win.PrepareInstallBundleButton.IsEnabled&&!win.StagePreparedInstallButton.IsVisible;
+                win.SetSyntheticPreparedInstallForQa();
+                Idle();
+                installAction &=win.StagePreparedInstallButton.IsVisible&&win.StagePreparedInstallButton.IsEnabled;
                 win.SetSyntheticServerStageForQa(false,true);
                 Idle();
                 installAction &=!win.PrepareInstallBundleButton.IsVisible
-                    &&!win.PrepareInstallBundleButton.IsEnabled;
+                    &&!win.PrepareInstallBundleButton.IsEnabled&&!win.StagePreparedInstallButton.IsVisible;
                 win.SetSyntheticServerStageForQa(true,true);
                 Idle();
                 installAction &=win.PrepareInstallBundleButton.IsVisible
-                    &&win.PrepareInstallBundleButton.IsEnabled;
+                    &&win.PrepareInstallBundleButton.IsEnabled&&!win.StagePreparedInstallButton.IsVisible;
                 win.SetControllerFocusForQa(win.WizardToolsReturnButton);
                 win.ControllerActionForQa(LauncherPadAction.Activate);
                 Idle();

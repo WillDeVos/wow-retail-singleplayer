@@ -19,7 +19,8 @@ internal static class ServerInstallBundle
     private static readonly Regex Device=new(@"^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(\.|$)",
         RegexOptions.IgnoreCase|RegexOptions.CultureInvariant);
     internal sealed record Result(string DirectoryPath,string Instance,string PackageSha256,
-        int Files,long ExpandedBytes);
+        int Files,long ExpandedBytes,string ManifestSha256,string ProvisionerSha256);
+    internal sealed record Transport(string FilePath,string Sha256);
 
     internal static bool Supported(string? name)=>name is not null &&
         (name.EndsWith(".tar.gz",StringComparison.OrdinalIgnoreCase)||
@@ -121,9 +122,13 @@ internal static class ServerInstallBundle
             WriteReview(payload,review,instance,actual);
             ExportProvisioner(review);
             ExportPayloadManifest(payload,review,actual);
+            var manifestSha=File.ReadAllText(Path.Combine(review,"payload-manifest.sha256")).Trim();
+            using var script=File.OpenRead(Path.Combine(review,"ProvisionPrivateTrinityCore.py"));
+            var scriptSha=Convert.ToHexString(SHA256.HashData(script)).ToLowerInvariant();
+            script.Close();
             ct.ThrowIfCancellationRequested();
             Directory.Move(pending,final); // atomic same-volume promotion; no overwrite.
-            return new(final,instance,actual,files,total);
+            return new(final,instance,actual,files,total,manifestSha,scriptSha);
         }
         catch
         {
@@ -153,6 +158,131 @@ internal static class ServerInstallBundle
         if(!dest.StartsWith(payload+Path.DirectorySeparatorChar,StringComparison.OrdinalIgnoreCase))
             throw new InvalidDataException("Archive path escaped payload.");
         return dest;
+    }
+
+    // Build an on-demand transport archive from the exact locally prepared receipt.
+    // No configuration containing credentials is included. Each file is verified
+    // through the same stream used to construct the archive, then the ZIP is hashed.
+    internal static Transport CreateTransport(Result receipt,CancellationToken ct)
+    {
+        if(!Regex.IsMatch(receipt.Instance,@"^wowrs_[a-f0-9]{16}$")||
+            !Path.GetFileName(receipt.DirectoryPath).Equals(receipt.Instance,StringComparison.Ordinal)||
+            !Path.IsPathFullyQualified(receipt.DirectoryPath))
+            throw new InvalidDataException("Invalid prepared bundle receipt.");
+        var root=receipt.DirectoryPath;
+        RefuseLinks(root);
+        var payload=Path.Combine(root,"payload");
+        var review=Path.Combine(root,"review");
+        RefuseLinks(payload);RefuseLinks(review);
+        byte[] manifest;
+        var manifestPath=Path.Combine(review,"payload-manifest.json");
+        if((File.GetAttributes(manifestPath)&FileAttributes.ReparsePoint)!=0)
+            throw new InvalidDataException("Linked manifest refused.");
+        using(var input=File.OpenRead(manifestPath))
+        {
+            if(input.Length>8*1024*1024)throw new InvalidDataException("Manifest too large.");
+            using var buffer=new MemoryStream();
+            input.CopyTo(buffer);manifest=buffer.ToArray();
+        }
+        if(!Convert.ToHexString(SHA256.HashData(manifest)).Equals(receipt.ManifestSha256,StringComparison.OrdinalIgnoreCase))
+            throw new InvalidDataException("Prepared manifest changed.");
+        using var doc=System.Text.Json.JsonDocument.Parse(manifest);
+        var data=doc.RootElement;
+        if(data.GetProperty("schema").GetInt32()!=1||
+           !string.Equals(data.GetProperty("package_sha256").GetString(),receipt.PackageSha256,StringComparison.OrdinalIgnoreCase))
+            throw new InvalidDataException("Manifest package identity changed.");
+        var items=data.GetProperty("files");
+        if(items.GetArrayLength()!=receipt.Files||items.GetArrayLength()>MaxEntries)
+            throw new InvalidDataException("Manifest file count changed.");
+        var expected=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var name=receipt.Instance+"-transport-"+Guid.NewGuid().ToString("N")[..12]+".zip";
+        var file=Path.Combine(root,name);
+        var partial=file+".part";
+        bool ownsPartial=false;
+        try
+        {
+            using(var output=new FileStream(partial,FileMode.CreateNew,FileAccess.Write,FileShare.None))
+            {
+                ownsPartial=true;
+                using var zip=new ZipArchive(output,ZipArchiveMode.Create);
+                long total=0;
+                foreach(var item in items.EnumerateArray())
+                {
+                    ct.ThrowIfCancellationRequested();
+                    var relative=item.GetProperty("path").GetString()??"";
+                    var path=EntryPath(payload,relative,false);
+                    var bytes=item.GetProperty("bytes").GetInt64();
+                    if(bytes<0||bytes>MaxExpandedBytes-total||!expected.Add(path))
+                        throw new InvalidDataException("Manifest bounds refused.");
+                    AddVerified(zip,"payload/"+relative,path,bytes,item.GetProperty("sha256").GetString()??"",ct);
+                    total+=bytes;
+                }
+                if(total!=receipt.ExpandedBytes||!expected.SetEquals(EnumeratePayloadFiles(payload,ct)))
+                    throw new InvalidDataException("Unexpected prepared payload files.");
+                using(var entry=zip.CreateEntry("review/payload-manifest.json").Open())entry.Write(manifest);
+                var scriptPath=Path.Combine(review,"ProvisionPrivateTrinityCore.py");
+                AddVerified(zip,"review/ProvisionPrivateTrinityCore.py",scriptPath,
+                    new FileInfo(scriptPath).Length,receipt.ProvisionerSha256,ct,4*1024*1024);
+            }
+            using var complete=File.OpenRead(partial);
+            var sha=Convert.ToHexString(SHA256.HashData(complete)).ToLowerInvariant();
+            complete.Close();
+            ct.ThrowIfCancellationRequested();
+            File.Move(partial,file,false);
+            ownsPartial=false;
+            return new(file,sha);
+        }
+        finally
+        {
+            if(ownsPartial&&File.Exists(partial))File.Delete(partial);
+        }
+    }
+
+    private static HashSet<string> EnumeratePayloadFiles(string root,CancellationToken ct)
+    {
+        var result=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var remaining=new Stack<string>();
+        remaining.Push(root);
+        int count=0;
+        while(remaining.Count>0)
+        {
+            foreach(var path in Directory.EnumerateFileSystemEntries(remaining.Pop()))
+            {
+                ct.ThrowIfCancellationRequested();
+                if(++count>MaxEntries)throw new InvalidDataException("Prepared tree entry limit exceeded.");
+                var attrs=File.GetAttributes(path);
+                if((attrs&FileAttributes.ReparsePoint)!=0)
+                    throw new InvalidDataException("Linked prepared tree entry refused.");
+                if((attrs&FileAttributes.Directory)!=0)remaining.Push(path);
+                else if(!result.Add(path))throw new InvalidDataException("Duplicate prepared file.");
+            }
+        }
+        return result;
+    }
+
+    private static void AddVerified(ZipArchive zip,string entryName,string path,long bytes,string sha,
+        CancellationToken ct,long limit=MaxExpandedBytes)
+    {
+        RefuseLinks(Path.GetDirectoryName(path)!);
+        if(!File.Exists(path)||(File.GetAttributes(path)&FileAttributes.ReparsePoint)!=0||
+            bytes<0||bytes>limit||sha.Length!=64||!sha.All(Uri.IsHexDigit))
+            throw new InvalidDataException("Unsafe prepared payload file.");
+        using var input=new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.Read);
+        if(input.Length!=bytes)throw new InvalidDataException("Prepared file size changed.");
+        using var hash=IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        using var output=zip.CreateEntry(entryName,CompressionLevel.Fastest).Open();
+        var buffer=new byte[65536];
+        long read=0;
+        int n;
+        while((n=input.Read(buffer,0,buffer.Length))>0)
+        {
+            ct.ThrowIfCancellationRequested();
+            read+=n;
+            if(read>bytes)throw new InvalidDataException("Prepared file expanded.");
+            hash.AppendData(buffer,0,n);output.Write(buffer,0,n);
+        }
+        if(read!=bytes||!Convert.ToHexString(hash.GetHashAndReset()).Equals(sha,StringComparison.OrdinalIgnoreCase))
+            throw new InvalidDataException("Prepared file digest changed.");
     }
 
     private static void ExportPayloadManifest(string payload,string review,string packageSha256)

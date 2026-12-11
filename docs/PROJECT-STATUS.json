@@ -2355,6 +2355,19 @@
     "actual_mysql_transport_methods_fixture_source": true,
     "payload_manifest_binding_source": true,
     "official_template_fixture_source": true,
-    "sanitized_mysql_error_codes_source": true
+    "sanitized_mysql_error_codes_source": true,
+    "previous_official_import_source": "82e28a883803c090e543937eba08e250c0a7f549",
+    "previous_official_import_run": 48718788404,
+    "previous_official_import_job": 149759787922,
+    "previous_official_import_tables": {
+      "auth": 39,
+      "characters": 132,
+      "world": 249,
+      "hotfixes": 482
+    },
+    "previous_official_import_rollback_passed": true,
+    "previous_official_import_unrelated_denied": true,
+    "prepared_bundle_sftp_transfer_source": true,
+    "prepared_bundle_transport_digest_fixture_source": true
   }
 }
