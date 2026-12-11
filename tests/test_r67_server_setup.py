@@ -50,8 +50,19 @@ class R67ServerSetup(unittest.TestCase):
   self.assertIn('SecretsIgnored',PARSER)
  def test_server_manage_actions_visible_even_with_version_mismatch(self):
   for a in ('InspectExistingServer','PrepareServerWorkspace','OpenServerManagement',
-            'OpenReleases','OpenBackups','OpenPlayers'):
+            'OpenLinuxServerReleases','OpenBackups','OpenPlayers'):
    self.assertIn('Click="'+a+'"',UI)
+  # Owner R237 regression: the advanced package entry must not fall
+  # back into a general release browser with unrelated assets.
+  advanced=next(e for e in ROOT.iter(NS+"StackPanel") if e.get("Name")=="WizardAdvancedPanel")
+  entry=next(e for e in advanced.iter(NS+"Button") if e.get("Name")=="FindServerPackagesButton")
+  self.assertEqual(entry.get("Click"),"OpenLinuxServerReleases")
+  self.assertEqual(entry.get("MinHeight"),"44")
+  self.assertNotIn("OpenReleases",[e.get("Click") for e in advanced.iter(NS+"Button")])
+  panel=next(e for e in ROOT.iter(NS+"StackPanel") if e.get("Name")=="ServerReleaseContextPanel")
+  self.assertEqual(panel.get("Visibility"),"Collapsed")
+  self.assertTrue(any(e.get("Click")=="DiscoverExistingFromPackages" for e in panel.iter(NS+"Button")))
+  self.assertTrue(any(e.get("Click")=="ReturnFromServerReleases" for e in panel.iter(NS+"Button")))
   self.assertIn('Client/server build compatibility',UI)
   self.assertIn('ServerInspectionTitle',UI)
   self.assertIn('ServerCompatibilityNotice',UI)

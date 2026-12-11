@@ -2592,6 +2592,15 @@
     "initial_python_tests": 286,
     "initial_python_failures": 1,
     "initial_failure": "R201 historical literal Home shortcut assignment",
-    "home_resume_native_controller_probe_source": true
+    "home_resume_native_controller_probe_source": true,
+    "prior_candidate": "f9eac95bfaf72571563badece86a5f78b031a11d",
+    "prior_candidate_native_run": 48820089037,
+    "prior_candidate_native_compiled": true,
+    "prior_candidate_native_source_gate_passed": true,
+    "prior_candidate_legacy_r67_failures": [
+      48820098700,
+      48820098648
+    ],
+    "legacy_r67_dedicated_route_regression_source": true
   }
 }
