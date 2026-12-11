@@ -602,7 +602,11 @@
                     <Button Name="PrepareInstallBundleButton" Content="Prepare local installation bundle"
                             Click="PrepareInstallBundle" IsEnabled="False" Visibility="Collapsed" MinHeight="44"
                             HorizontalAlignment="Left" Margin="0,6,0,6" Style="{StaticResource QuietAction}"
-                            ToolTip="Extract a verified Linux server package locally, generate review configuration and SQL; no remote install." />
+                            ToolTip="Extract a verified Linux server package locally, generate manifest, configuration, SQL and provisioner; no remote install." />
+                    <Button Name="StagePreparedInstallButton" Content="Stage prepared provisioning bundle"
+                            Click="StagePreparedInstallBundle" IsEnabled="False" Visibility="Collapsed" MinHeight="44"
+                            HorizontalAlignment="Left" Margin="0,6,0,6" Style="{StaticResource QuietAction}"
+                            ToolTip="Recheck the prepared payload and transfer via pinned SSH. No SQL execution or service activation." />
                   </StackPanel>
                 </Expander>
               </StackPanel>

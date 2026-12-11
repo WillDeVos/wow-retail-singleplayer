@@ -6,6 +6,17 @@ namespace WoWRetailLauncher;
 
 public partial class MainWindow
 {
+    private sealed record PreparedInstallContext(ServerInstallBundle.Result Bundle,ReleaseAsset Asset,
+        string File,string Tag,long Epoch,string Folder);
+    private PreparedInstallContext? _preparedInstall;
+    private bool OwnsPreparedInstall(PreparedInstallContext context) =>
+        ReferenceEquals(context,_preparedInstall)&&ReferenceEquals(context.Asset,_stagedAsset)
+        &&context.File==_stagedFile&&context.Tag==_stagedReleaseTag
+        &&context.Epoch==_serverVerificationEpoch&&context.Folder==ServerStaging.Text.Trim()
+        &&HasEligibleInstallBundle();
+    private bool HasPreparedInstall() => _preparedInstall is {} context&&OwnsPreparedInstall(context);
+    private bool CanStagePreparedInstall()=>HasPreparedInstall()&&CanPrepareInstallBundle();
+
     private bool HasEligibleInstallBundle() =>
         CurrentStageDecision().CanStage&&_stagedAsset is {Component:"Server",Platform:"Linux"}
         &&ServerInstallBundle.Supported(_stagedFile);
@@ -20,13 +31,16 @@ public partial class MainWindow
         var asset=_stagedAsset;
         var tag=_stagedReleaseTag;
         var epoch=_serverVerificationEpoch;
+        var folder=ServerStaging.Text.Trim();
         if(LauncherApprovalDialog.Ask(this,
             "Extract the verified Linux server archive into a new local private bundle? "+
             "Generate four fresh database names, SQL and configuration review files. "+
             "No SSH, database or service will be contacted or changed.",
             "Confirm local server bundle preparation")!=MessageBoxResult.Yes)return;
         if(!CanPrepareInstallBundle()||!ReferenceEquals(asset,_stagedAsset)||file!=_stagedFile
-            ||tag!=_stagedReleaseTag||digest!=_stagedAsset?.Sha256||epoch!=_serverVerificationEpoch)return;
+            ||tag!=_stagedReleaseTag||digest!=_stagedAsset?.Sha256||epoch!=_serverVerificationEpoch
+            ||folder!=ServerStaging.Text.Trim())return;
+        _preparedInstall=null;
         _stagePackageBusy=true;
         RefreshTransferControls();
         try
@@ -34,18 +48,81 @@ public partial class MainWindow
             ServerLog.Text="Preparing verified package locally. No remote installation.";
             var result=await Task.Run(()=>ServerInstallBundle.Prepare(file,digest,
                 Path.Combine(LocalSettings.Home,"prepared-server-bundles"),CancellationToken.None));
-            ServerLog.Text="Local bundle prepared: "+result.DirectoryPath+
-                ". Review configuration and SQL. No database or service installed.";
+            if(ReferenceEquals(asset,_stagedAsset)&&file==_stagedFile&&tag==_stagedReleaseTag
+                &&epoch==_serverVerificationEpoch&&folder==ServerStaging.Text.Trim()&&HasEligibleInstallBundle())
+            {
+                _preparedInstall=new(result,asset!,file,tag!,epoch,folder);
+                ServerLog.Text="Local bundle prepared: "+result.DirectoryPath+
+                    ". Stage the prepared bundle via pinned SSH when ready. No database or service installed.";
+            }
+            else
+                ServerLog.Text="Local bundle retained. Server/package selection changed; prepare again for the current target.";
         }
         catch(Exception ex) when(ex is IOException or UnauthorizedAccessException or InvalidDataException
             or ArgumentException or System.Security.Cryptography.CryptographicException)
         {
-            ServerLog.Text="Local bundle refused; no remote changes. Verify archive layout, checksum, disk and private folder.";
+            if(epoch==_serverVerificationEpoch&&folder==ServerStaging.Text.Trim())
+                ServerLog.Text="Local bundle refused; no remote changes. Verify archive layout, checksum, disk and private folder.";
         }
         finally
         {
             _stagePackageBusy=false;
             RefreshTransferControls();
         }
+    }
+
+    private async void StagePreparedInstallBundle(object sender,RoutedEventArgs e)
+    {
+        if(!CanStagePreparedInstall()||_preparedInstall is not {} context)return;
+        if(LauncherApprovalDialog.Ask(this,
+            "Upload the prepared provisioning bundle to the current verified SSH staging folder? "+
+            "Only the extracted payload, manifest and guarded backend are transferred. "+
+            "No database credentials, SQL execution or service activation.",
+            "Confirm private provisioning bundle transfer")!=MessageBoxResult.Yes)return;
+        if(!CanStagePreparedInstall()||!OwnsPreparedInstall(context))return;
+        var profile=ReadRemoteProfile();
+        _stagePackageBusy=true;
+        RefreshTransferControls();
+        ServerInstallBundle.Transport? transport=null;
+        try
+        {
+            ServerLog.Text="Checking prepared payload and creating private transfer archive.";
+            transport=await Task.Run(()=>ServerInstallBundle.CreateTransport(context.Bundle,CancellationToken.None));
+            if(!OwnsPreparedInstall(context))
+            {
+                ServerLog.Text="Prepared transfer cancelled: server or package selection changed.";
+                return;
+            }
+            ServerLog.Text="Transferring verified provisioning bundle. No installation.";
+            var receipt=await _remote.StageVerifiedPackageAsync(profile,transport.FilePath,transport.Sha256,CancellationToken.None);
+            if(OwnsPreparedInstall(context))
+                ServerLog.Text="Provisioning bundle staged: "+receipt+
+                    ". Manifest SHA-256: "+context.Bundle.ManifestSha256+
+                    ". Database execution and service activation are not available.";
+        }
+        catch(Exception ex)
+        {
+            if(OwnsPreparedInstall(context))
+            {
+                var failure=SshFailureSummary.Describe(ex);
+                ServerLog.Text="Provisioning bundle transfer refused ("+failure.Code+"). No database or service action requested.";
+            }
+        }
+        finally
+        {
+            // Generated archive is retained as local evidence. Never delete source payload.
+            _stagePackageBusy=false;
+            RefreshTransferControls();
+        }
+    }
+
+    internal void SetSyntheticPreparedInstallForQa()
+    {
+        if(!HasEligibleInstallBundle()||_stagedAsset is not {} asset||_stagedFile is not {} file
+            ||_stagedReleaseTag is not {} tag)return;
+        var result=new ServerInstallBundle.Result(@"C:\synthetic\wowrs_0000000000000000",
+            "wowrs_0000000000000000",new string('A',64),4,100,new string('B',64),new string('C',64));
+        _preparedInstall=new(result,asset,file,tag,_serverVerificationEpoch,ServerStaging.Text.Trim());
+        RefreshStagePackageReadiness();
     }
 }

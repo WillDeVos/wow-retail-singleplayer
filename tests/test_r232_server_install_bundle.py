@@ -24,4 +24,8 @@ class R232(unittest.TestCase):
         self.assertIn("PrepareInstallBundleButton.Visibility=HasEligibleInstallBundle()",read("native-launcher/MainWindow.xaml.cs"))
         self.assertIn("ServerInstallBundleSelfTest.Run()",read("native-launcher/Services/LauncherR213StreamingInterlockWpfProbe.cs"))
         self.assertIn("IsolatedServerInstallBundle",read(".github/workflows/r209-native-standard-self-update-fullhd.yml"))
+        self.assertIn("OwnsPreparedInstall(context)",s)
+        self.assertIn("ServerInstallBundle.CreateTransport(context.Bundle",s)
+        self.assertIn("_remote.StageVerifiedPackageAsync(profile,transport.FilePath,transport.Sha256",s)
+        self.assertIn('Name="StagePreparedInstallButton"',xaml)
 if __name__=="__main__":unittest.main()
