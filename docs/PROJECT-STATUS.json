@@ -2602,5 +2602,22 @@
       48820098648
     ],
     "legacy_r67_dedicated_route_regression_source": true
+  },
+  "r238_customer_readiness_evidence": {
+    "source_only": true,
+    "base_r237_candidate": "87dd8c7f2c778174a87da7dff0165fec17d314ed",
+    "base_r237_exact_ci_pending_at_preparation": true,
+    "read_only_inspection_epoch_guard_source": true,
+    "read_only_folder_selection_epoch_guard_source": true,
+    "stale_success_and_failure_refusal_source": true,
+    "clear_evidence_on_reverification_source": true,
+    "customer_readiness_dashboard_source": true,
+    "three_dpi_context_regression_source": true,
+    "ci_pending": true,
+    "new_server_package_available": false,
+    "physical_rp6_verified": false,
+    "new_release_published": false,
+    "owner_install_modified": false,
+    "live_owner_host_contact": false
   }
 }

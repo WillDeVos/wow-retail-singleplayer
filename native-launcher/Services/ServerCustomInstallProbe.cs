@@ -103,3 +103,31 @@ internal static class ServerLinuxReleasePolicy
             ". Authentic 71240 login compatibility is NOT verified.";
     }
 }
+
+
+// Customer-facing evidence summary. Presence of files, tools or a process
+// cannot establish instance ownership, database migrations or game readiness.
+internal static class ServerSetupReadinessPresentation
+{
+    internal static string Describe(bool verified,ServerInventory? inventory,
+        ServerCustomInstallProbe.Finding? custom,bool folderChecked,bool folderReady)
+    {
+        if(!verified)
+            return "Connection: verify SSH\nServer software: not verified\nDatabase and services: not verified\nPrivate folder: not checked for this connection";
+        var linux=inventory is {Platform:"Linux"};
+        var candidate=linux&&(inventory!.ManagedServiceDetected
+            ||inventory.WorldBinary=="found"||inventory.BnetBinary=="found"
+            ||inventory.WorldProcess=="running"||inventory.BnetProcess=="running")
+            ||custom is {Directory:true}&&(custom.World||custom.Bnet);
+        var software=candidate?"Server software: candidate detected; version and ownership not verified"
+            :"Server software: not confirmed; inspect an existing folder or check installer availability";
+        var tools=linux&&inventory!.DatabaseTools=="found"?"found":"not confirmed";
+        var archive=linux&&inventory!.ArchiveTool=="found"?"found":"not confirmed";
+        var build=linux&&inventory!.BuildTools=="found"?"found":"not confirmed";
+        var folder=folderChecked?(folderReady?"checked; reusable":"checked; not found"):"not checked";
+        return string.Join("\n","Connection: SSH verified in this session",software,
+            "Database tools: "+tools+" | Archive tool: "+archive+" | Build tools: "+build,
+            "Schemas and migrations: not verified","Game services: instance readiness not verified",
+            "Private folder: "+folder);
+    }
+}

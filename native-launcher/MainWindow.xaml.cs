@@ -52,6 +52,39 @@ public partial class MainWindow : Window
     private bool _stagingReady;
     private bool _stagingCheckCompleted;
     private bool _stagingCheckBusy;
+    private long _stagingSelectionEpoch;
+
+    // Read-only observations belong to the exact verified connection and
+    // folder selection. An edit away and back invalidates a delayed reply.
+    private bool InventoryReadCurrent(long epoch)=>
+        epoch==_serverVerificationEpoch&&CurrentServerMatchesVerifiedSession();
+
+    private bool StagingReadCurrent(long identityEpoch,long folderEpoch,string folder)=>
+        InventoryReadCurrent(identityEpoch)&&folderEpoch==_stagingSelectionEpoch
+        &&string.Equals(folder,ServerStaging.Text.Trim(),StringComparison.Ordinal);
+
+    private void RefreshServerSetupDashboard()
+    {
+        if(WizardReadyOperationalStatus is null||ServerHost is null||ServerUser is null
+            ||ServerPort is null||ServerPlatform is null||ServerFingerprint is null
+            ||ServerKeyPath is null)return;
+        var verified=CurrentServerMatchesVerifiedSession();
+        WizardReadyOperationalStatus.Text=ServerSetupReadinessPresentation.Describe(
+            verified,_serverInspected?_serverInventory:null,_customInstallFinding,
+            _stagingCheckCompleted,_stagingReady);
+    }
+
+    private void ClearSetupEvidenceForNewVerification()
+    {
+        _serverInspected=false;
+        _serverInventory=null;
+        _customInstallFinding=null;
+        _stagingCheckCompleted=false;
+        _stagingReady=false;
+        _serverSetupReviewed=false;
+        _serverScanError=null;
+        RefreshServerSetupDashboard();
+    }
     private bool _serverSetupReviewed;
     private string? _serverScanError;
     private int _wizardStep;
@@ -1155,6 +1188,9 @@ public partial class MainWindow : Window
                 ? "⚠ Compatibility: saved client "+_selectedCopy!.Version+
                     " differs from the current TrinityCore build "+LauncherConstants.PinnedServerClientBuild+". Server setup remains available; gameplay is not verified."
                 : "○ Compatibility: will check after selecting your saved client";
+        if(NeedsExistingServerDiscovery())
+            OverviewServer.Text="Connected — server software not confirmed";
+        RefreshServerSetupDashboard();
         var guidance=ResolveSetupNextAction();
         NextStepTitle.Text=guidance.Title;
         NextStepExplanation.Text=guidance.Explanation;
@@ -2681,6 +2717,37 @@ public partial class MainWindow : Window
         WizardCustomInstallStatus.Text=_customInstallFinding.Summary();
         UpdateWizardOutcome();
     }
+    internal bool VerifySyntheticSetupReadContextForQa()
+    {
+        if(Environment.GetEnvironmentVariable("GITHUB_ACTIONS")!="true")
+            throw new InvalidOperationException("Hosted WPF only.");
+        SetSyntheticServerStageForQa(false,true);
+        SetSyntheticConnectedServerForQa(false);
+        SetSyntheticStagingForQa(true);
+        SetWizardStep(5);
+        var epoch=_serverVerificationEpoch;
+        var folderEpoch=_stagingSelectionEpoch;
+        var folder=ServerStaging.Text.Trim();
+        var initiallyCurrent=InventoryReadCurrent(epoch)
+            &&StagingReadCurrent(epoch,folderEpoch,folder)
+            &&WizardReadyOperationalStatus.Text.Contains("Database tools: found")
+            &&WizardReadyOperationalStatus.Text.Contains("Schemas and migrations: not verified")
+            &&WizardReadyOperationalStatus.Text.Contains("Private folder: checked");
+        ServerStaging.Text="synthetic-alternate-folder";
+        ServerStaging.Text=folder;
+        var folderInvalidated=InventoryReadCurrent(epoch)
+            &&!StagingReadCurrent(epoch,folderEpoch,folder)
+            &&!_stagingReady&&!_stagingCheckCompleted;
+        ServerHost.Text="changed.example.invalid";
+        ServerHost.Text="synthetic.example";
+        RefreshServerSetupDashboard();
+        return initiallyCurrent&&folderInvalidated&&!InventoryReadCurrent(epoch)
+            &&!StagingReadCurrent(epoch,folderEpoch,folder)
+            &&WizardReadyOperationalStatus.Text.Contains("Connection: verify SSH")
+            &&!WizardReadyOperationalStatus.Text.Contains("Database tools: found")
+            &&!WizardReadyOperationalStatus.Text.Contains("Private folder: checked");
+    }
+
     internal void SetSyntheticServerPackageFeedStaleForQa()
     {
         if(Environment.GetEnvironmentVariable("GITHUB_ACTIONS")!="true")
@@ -2759,7 +2826,7 @@ public partial class MainWindow : Window
                 ServerInspectionTitle.Text="First, verify your SSH connection";
                 ServerInspectionSummary.Text="Your configured server must authenticate before we can inspect it.";
             }
-            else if(_serverInventoryBusy || string.IsNullOrEmpty(_serverScanError) && !_serverInspected)
+            else if(_serverInventoryBusy)
             {
                 WizardNextButton.Visibility=Visibility.Collapsed;
                 ServerInspectionTitle.Text="Inspecting the connected server";
@@ -2770,7 +2837,9 @@ public partial class MainWindow : Window
                 WizardNextButton.Visibility=Visibility.Collapsed;
                 WizardScanFailureActions.Visibility=Visibility.Visible;
                 ServerInspectionTitle.Text="Inspection needs another attempt";
-                ServerInspectionSummary.Text="SSH works. The server check failed, but your connection is safe. Retry or continue with manual preparation.";
+                ServerInspectionSummary.Text=string.IsNullOrEmpty(_serverScanError)
+                    ?"SSH works. Run the read-only inspection for this connection, or continue with manual preparation."
+                    :"SSH works. The server check failed, but your connection is safe. Retry or continue with manual preparation.";
             }
             else
                 WizardNextButton.Content="Continue to server preparation";
@@ -2833,6 +2902,7 @@ public partial class MainWindow : Window
                 2=>"Connect securely",
                 _=>"Continue"
             };
+        RefreshServerSetupDashboard();
     }
 
     private void SetWizardStep(int step)
@@ -3106,6 +3176,7 @@ public partial class MainWindow : Window
         _customInstallFinding=null;
         if(WizardCustomInstallStatus is null || WizardCustomInstallButton is null)return;
         WizardCustomInstallStatus.Text="Path not checked. Inspect one absolute Linux directory read-only.";
+        RefreshServerSetupDashboard();
         var valid=ServerCustomInstallProbe.TryCommand(
             WizardCustomInstallPath.Text,out _,out _);
         WizardCustomInstallButton.IsEnabled=valid && _serverSessionVerified
@@ -3228,12 +3299,13 @@ public partial class MainWindow : Window
     private async Task InspectExistingServerAsync()
     {
         if(_serverInventoryBusy) return;
-        if(!_serverSessionVerified)
+        if(!CurrentServerMatchesVerifiedSession())
         {
             SetWizardStep(3);
             WizardFeedback.Text="Verify SSH before running the read-only inspection.";
             return;
         }
+        var identityEpoch=_serverVerificationEpoch;
         try
         {
             _serverInventoryBusy=true;
@@ -3246,6 +3318,7 @@ public partial class MainWindow : Window
             UpdateWizardOutcome();
             var inventory=await ServerInventoryProbe.InspectAsync(
                 _remote,ReadRemoteProfile(),CancellationToken.None);
+            if(!InventoryReadCurrent(identityEpoch))return;
             _serverInventory=inventory;
             _serverInspected=true;
             ServerInspectionTitle.Text=inventory.ManagedServiceDetected
@@ -3264,6 +3337,7 @@ public partial class MainWindow : Window
         }
         catch(Exception ex)
         {
+            if(!InventoryReadCurrent(identityEpoch))return;
             var failure=SshFailureSummary.Describe(ex);
             _serverScanError=failure.Code;
             _serverInspected=false;
@@ -3298,12 +3372,14 @@ public partial class MainWindow : Window
 
     private void StagingFolderChanged(object sender,TextChangedEventArgs e)
     {
+        ++_stagingSelectionEpoch;
         if(WizardPreparedStatus is null || WizardNextButton is null) return;
         _stagingReady=false;
         _stagingCheckCompleted=false;
         _serverSetupReviewed=false;
         WizardPreparedStatus.Text="Folder selection changed. A safe read-only check is needed.";
-        if(_wizardStep==4) UpdateWizardOutcome();
+        if(_wizardStep==4||_wizardStep==5) UpdateWizardOutcome();
+        RefreshServerSetupDashboard();
         RefreshStagePackageReadiness();
     }
 
@@ -3312,7 +3388,10 @@ public partial class MainWindow : Window
 
     private async Task CheckWizardStagingAsync()
     {
-        if(!_serverSessionVerified || _stagingCheckBusy) return;
+        if(!CurrentServerMatchesVerifiedSession() || _stagingCheckBusy) return;
+        var identityEpoch=_serverVerificationEpoch;
+        var folderEpoch=_stagingSelectionEpoch;
+        var folder=ServerStaging.Text.Trim();
         try
         {
             _stagingCheckBusy=true;
@@ -3320,6 +3399,7 @@ public partial class MainWindow : Window
             UpdateWizardOutcome();
             var found=await _remote.StagingFolderExistsAsync(
                 ReadRemoteProfile(),CancellationToken.None);
+            if(!StagingReadCurrent(identityEpoch,folderEpoch,folder))return;
             _stagingReady=found;
             _stagingCheckCompleted=true;
             WizardPreparedStatus.Text=found
@@ -3332,13 +3412,15 @@ public partial class MainWindow : Window
         }
         catch(Exception ex)
         {
+            if(!StagingReadCurrent(identityEpoch,folderEpoch,folder))return;
             _stagingReady=false;
             _stagingCheckCompleted=false;
             WizardPreparedStatus.Text="Unable to check the folder automatically. "+
                 "You can retry or choose Prepare private folder; existing folders will not be overwritten.";
             WizardFeedback.Foreground=Brushes.Salmon;
             WizardFeedback.Text="Read-only staging check did not complete.";
-            ServerLog.Text="Staging folder read-only check: "+ex.Message;
+            var issue=SshFailureSummary.Describe(ex);
+            ServerLog.Text="Staging folder read-only check ("+issue.Code+"): "+issue.Guidance;
         }
         finally
         {
@@ -3439,6 +3521,7 @@ public partial class MainWindow : Window
         // Never bind its eventual success to a different SSH identity.
         var attempt=++_serverVerificationEpoch;
         _serverSessionVerified=false; // Previous proof cannot authorize requests during re-verification.
+        ClearSetupEvidenceForNewVerification();
         InvalidateServiceObservation();
         RefreshPlayerFormReadiness();
         RefreshStagePackageReadiness();
@@ -3551,6 +3634,7 @@ public partial class MainWindow : Window
         // SSH session readiness. No response contents are stored in the epoch.
         var attempt=++_serverVerificationEpoch;
         _serverSessionVerified=false; // Previous proof cannot authorize requests during re-verification.
+        ClearSetupEvidenceForNewVerification();
         InvalidateServiceObservation();
         RefreshPlayerFormReadiness();
         RefreshStagePackageReadiness();

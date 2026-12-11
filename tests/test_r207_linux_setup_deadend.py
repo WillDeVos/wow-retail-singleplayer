@@ -44,6 +44,22 @@ class R207LinuxSetupDeadEnd(unittest.TestCase):
                       "owner.SetControllerFocusForQa(owner.FindServerPackagesButton)"):
             self.assertIn(token,probe)
 
+    def test_readiness_evidence_is_current_and_not_service_authority(self):
+        main=read("native-launcher/MainWindow.xaml.cs")
+        inventory=main.split("private async Task InspectExistingServerAsync()",1)[1].split("private void SkipServerInspection",1)[0]
+        self.assertEqual(inventory.count("if(!InventoryReadCurrent(identityEpoch))return;"),2)
+        self.assertLess(inventory.index("if(!InventoryReadCurrent(identityEpoch))return;"),inventory.index("_serverInventory=inventory;"))
+        folder=main.split("private async Task CheckWizardStagingAsync()",1)[1].split("private async void PrepareServerWorkspace",1)[0]
+        self.assertEqual(folder.count("if(!StagingReadCurrent(identityEpoch,folderEpoch,folder))return;"),2)
+        self.assertLess(folder.index("if(!StagingReadCurrent(identityEpoch,folderEpoch,folder))return;"),folder.index("_stagingReady=found;"))
+        self.assertIn("++_stagingSelectionEpoch;",main)
+        self.assertIn("ClearSetupEvidenceForNewVerification();",main)
+        self.assertIn("else if(_serverInventoryBusy)",main)
+        policy=read("native-launcher/Services/ServerCustomInstallProbe.cs").split("internal static class ServerSetupReadinessPresentation",1)[1]
+        for marker in ("Connection: verify SSH","Schemas and migrations: not verified","Game services: instance readiness not verified"):
+            self.assertIn(marker,policy)
+        self.assertIn("ReadinessEvidenceRejectsChangedConnectionAndFolder",read("native-launcher/Services/LauncherR207LinuxWizardWpfProbe.cs"))
+
     def test_readonly_path_discovery_and_stale_identity_gate(self):
         src=read("native-launcher/Services/ServerCustomInstallProbe.cs")
         ui=read("native-launcher/MainWindow.xaml.cs")
