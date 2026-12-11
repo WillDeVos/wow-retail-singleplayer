@@ -99,6 +99,7 @@ public partial class MainWindow : Window
 
     internal MainWindow(bool skipStartup)
     {
+        if(!skipStartup)_provisionedServiceBoundary=new(Path.Combine(LocalSettings.Home,"service-ownership"));
         InitializeComponent();
         InitializeControllerNavigation(skipStartup);
         InitializeTouchEntry();

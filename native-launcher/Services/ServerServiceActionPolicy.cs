@@ -1,3 +1,7 @@
+using System.IO;
+using System.Security.Cryptography;
+using System.Text;
+
 namespace WoWRetailLauncher.Services;
 
 /// <summary>
@@ -91,36 +95,147 @@ internal static class ServerServiceActionPolicy
 }
 
 
-/// <summary>Session-local distinction between fixed legacy services and a new
-/// provisioned instance. This never grants permission to start any service.
-/// A changed SSH verification epoch does not clear an unresolved attempt.</summary>
+/// <summary>Local, conservative boundary between fixed legacy services and a
+/// newly provisioned instance. A durable, append-only host record is written
+/// before provisioning. No record can authorize service activation.</summary>
 internal sealed class ProvisionedServiceBoundary
 {
     private readonly Dictionary<string,string?> _attempts=new(StringComparer.Ordinal);
+    private readonly string? _directory;
+    private bool _storageFault;
+
+    internal ProvisionedServiceBoundary(string? directory=null)
+    {
+        _directory=directory;
+    }
+
+    private static bool ValidInstance(string instance) =>
+        System.Text.RegularExpressions.Regex.IsMatch(instance,@"\Awowrs_[a-f0-9]{16}\z");
+    private static bool ValidFingerprint(string fingerprint) =>
+        System.Text.RegularExpressions.Regex.IsMatch(fingerprint,@"\ASHA256:[A-Za-z0-9+/]{43}\z");
+    private string Marker(string fingerprint)
+    {
+        if(!ValidFingerprint(fingerprint))throw new InvalidDataException("Invalid pinned fingerprint.");
+        return Path.Combine(_directory!,Convert.ToHexString(SHA256.HashData(
+            Encoding.UTF8.GetBytes(fingerprint))).ToLowerInvariant()+".guard");
+    }
+
+    private static void RequireOrdinary(string path,bool directory)
+    {
+        var attrs=File.GetAttributes(path);
+        if((attrs&FileAttributes.ReparsePoint)!=0||
+            ((attrs&FileAttributes.Directory)!=0)!=directory)
+            throw new InvalidDataException("Ownership record path refused.");
+    }
+
+    private bool DirectoryAvailable(bool create)
+    {
+        if(_directory is null)return false;
+        // Never follow a redirected local ownership directory or its ancestors.
+        var chain=new Stack<string>();
+        for(DirectoryInfo? item=new DirectoryInfo(_directory);item is not null;item=item.Parent)
+            chain.Push(item.FullName);
+        while(chain.Count>0)
+        {
+            var path=chain.Pop();
+            try{RequireOrdinary(path,true);}
+            catch(DirectoryNotFoundException)
+            {
+                if(!create)return false;
+                Directory.CreateDirectory(path);RequireOrdinary(path,true);
+            }
+            catch(FileNotFoundException)
+            {
+                if(!create)return false;
+                Directory.CreateDirectory(path);RequireOrdinary(path,true);
+            }
+        }
+        return true;
+    }
+
+    private string? ReadMarker(string fingerprint,out bool exists)
+    {
+        exists=false;
+        if(!DirectoryAvailable(false))return null;
+        var path=Marker(fingerprint);
+        try{RequireOrdinary(path,false);}
+        catch(FileNotFoundException){return null;}
+        // Any existing marker blocks legacy actions, even if a partial write
+        // or an older receipt cannot be interpreted.
+        exists=true;
+        using var input=new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.ReadWrite);
+        if(input.Length>65536)return null;
+        using var reader=new StreamReader(input,Encoding.UTF8);
+        var last=reader.ReadToEnd().Split('\n',StringSplitOptions.RemoveEmptyEntries).LastOrDefault();
+        return last is not null&&ValidInstance(last)?last:null;
+    }
+
+    private void Append(string fingerprint,string line)
+    {
+        if(_directory is null)return;
+        try
+        {
+            DirectoryAvailable(true);
+            var path=Marker(fingerprint);
+            try{RequireOrdinary(path,false);}
+            catch(FileNotFoundException){ }
+            // Exclusive append; never replace or truncate a prior restriction.
+            using var output=new FileStream(path,FileMode.Append,FileAccess.Write,FileShare.Read);
+            var bytes=Encoding.UTF8.GetBytes(line+"\n");
+            output.Write(bytes,0,bytes.Length);
+            output.Flush(flushToDisk:true);
+        }
+        catch(Exception ex) when(ex is IOException or InvalidDataException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+        {
+            _storageFault=true;
+            throw new InvalidOperationException("Local ownership record unavailable.",ex);
+        }
+    }
 
     internal void Begin(string fingerprint)
     {
-        if(string.IsNullOrWhiteSpace(fingerprint))
+        if(!ValidFingerprint(fingerprint))
             throw new InvalidOperationException("Verified fingerprint required.");
         _attempts[fingerprint]=null;
+        Append(fingerprint,"pending");
     }
 
     internal void RecordReceipt(string fingerprint,string instance)
     {
-        if(!_attempts.ContainsKey(fingerprint)||
-            !System.Text.RegularExpressions.Regex.IsMatch(instance,@"\Awowrs_[a-f0-9]{16}\z"))
+        if(!_attempts.ContainsKey(fingerprint)||!ValidInstance(instance))
             throw new InvalidOperationException("Unbound provisioning receipt.");
+        Append(fingerprint,instance);
         _attempts[fingerprint]=instance;
     }
 
     internal ServiceActionReadiness Review(string fingerprint,string platform,
         ServiceActionReadiness legacy)
     {
-        if(platform!="Linux"||!_attempts.TryGetValue(fingerprint,out var instance))
-            return legacy;
+        if(platform!="Linux")return legacy;
+        if(_storageFault)return StorageBlocked();
+        string? instance=null;
+        bool blocked=_attempts.TryGetValue(fingerprint,out instance);
+        if(_directory is not null&&ValidFingerprint(fingerprint))
+        {
+            try
+            {
+                var recorded=ReadMarker(fingerprint,out var exists);
+                if(exists){blocked=true;instance=recorded;}
+            }
+            catch(Exception ex) when(ex is IOException or InvalidDataException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+            {
+                _storageFault=true;
+                return StorageBlocked();
+            }
+        }
+        if(!blocked)return legacy;
         return new(false,false,false,false,"New instance not service-ready",
             instance is null
-                ?"Provisioning outcome needs review. Legacy controls are blocked for this host during this session."
+                ?"Provisioning outcome needs review. Legacy controls are blocked for this host; review the private provisioning receipt."
                 :"Instance "+instance+" has imported databases only. Legacy controls target different units; migrations and readiness are not verified.");
     }
+
+    private static ServiceActionReadiness StorageBlocked()=>new(false,false,false,false,
+        "Local ownership record unavailable",
+        "Linux service controls are blocked until the local ownership record can be reviewed. No service state is assumed.");
 }

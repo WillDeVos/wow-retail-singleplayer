@@ -2497,6 +2497,15 @@
     "actual_instance_service_activation_verified": false,
     "blocked_source_build_submission_retried": false,
     "owner_only_main_guard_unchanged": true,
-    "ci_pending": true
+    "ci_pending": true,
+    "previous_verified_source": "cce4c3702d5a5a46c59bf3c4b1c8560a9ea5dd85",
+    "previous_verified_run": 48747640810,
+    "previous_20_of_20_verified": true,
+    "previous_service_checks": 60,
+    "previous_native_steps": 49,
+    "previous_python_tests": 283,
+    "previous_10_fullhd_verified": true,
+    "persistent_local_ownership_source": true,
+    "local_storage_failure_refuses_provisioning_source": true
   }
 }

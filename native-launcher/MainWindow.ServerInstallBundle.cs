@@ -138,12 +138,20 @@ public partial class MainWindow
         if(!CanRunProvisioning()||!ReferenceEquals(staged,_stagedProvisioning)||!OwnsPreparedInstall(staged.Context))return;
         var profile=ReadRemoteProfile();
         _stagedProvisioning=null; // consume approval; never automatically retry.
-        _provisionedServiceBoundary.Begin(profile.HostKeySha256);
         _stagePackageBusy=true;
-        InvalidateServiceObservation();
-        RefreshTransferControls();
         try
         {
+            // Persist the local restriction BEFORE the existing remote action.
+            // If the local record cannot be written, no remote request starts.
+            try{_provisionedServiceBoundary.Begin(profile.HostKeySha256);}
+            catch(InvalidOperationException)
+            {
+                ServerLog.Text="Local service ownership record could not be saved. No remote provisioning request started.";
+                InvalidateServiceObservation();
+                return;
+            }
+            InvalidateServiceObservation();
+            RefreshTransferControls();
             ServerLog.Text="Guarded provisioning in progress. Do not retry if disconnected.";
             var receipt=await RemoteProvisioning.ExecuteAsync(profile,staged.Context.Bundle,staged.Transport,CancellationToken.None);
             _provisionedServiceBoundary.RecordReceipt(profile.HostKeySha256,receipt.Instance);

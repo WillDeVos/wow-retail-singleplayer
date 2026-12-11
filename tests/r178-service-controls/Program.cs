@@ -121,8 +121,8 @@ Check(Parse(null) is null,"null status refused");
 Check(Parse("Running","Unknown") is null,
     "unknown platform can't supply service state");
 var boundary=new ProvisionedServiceBoundary();
-var known="SHA256:fixture-host";
-var other="SHA256:unrelated-host";
+var known="SHA256:"+new string('A',43);
+var other="SHA256:"+new string('B',43);
 Check(boundary.Review(known,"Linux",running)==running,"legacy path unchanged before provisioning");
 boundary.Begin(known);
 var pending=boundary.Review(known,"Linux",running);
@@ -141,4 +141,36 @@ catch(InvalidOperationException){invalidReceipt=true;}
 Check(invalidReceipt,"unbound receipt rejected");
 boundary.Begin(known);
 Check(!boundary.Review(known,"Linux",stopped).CanStart,"second uncertain attempt stays blocked");
+var temp=Path.Combine(Path.GetTempPath(),"r235-local-policy-"+Guid.NewGuid().ToString("N"));
+try
+{
+    var store=new ProvisionedServiceBoundary(temp);
+    store.Begin(known);
+    NoChanges(new ProvisionedServiceBoundary(temp).Review(known,"Linux",running),
+        "pending record survives restart");
+    store.RecordReceipt(known,"wowrs_0000000000000000");
+    var afterRestart=new ProvisionedServiceBoundary(temp);
+    var restored=afterRestart.Review(known,"Linux",stopped);
+    Check(!restored.CanCheck&&restored.Guidance.Contains("wowrs_0000000000000000"),
+        "receipt identity survives restart");
+    NoChanges(restored,"persisted receipt cannot authorize service actions");
+    Check(afterRestart.Review(other,"Linux",running)==running,"unrelated host unaffected");
+    var marker=Directory.GetFiles(temp,"*.guard").Single();
+    Check(!File.ReadAllText(marker).Contains(known),"record does not contain raw fingerprint");
+    File.AppendAllText(marker,"partial-record");
+    NoChanges(new ProvisionedServiceBoundary(temp).Review(known,"Linux",running),
+        "malformed trailing record remains blocked");
+    var invalid=Path.Combine(temp,"not-a-directory");
+    File.WriteAllText(invalid,"fixture");
+    var unavailable=new ProvisionedServiceBoundary(invalid);
+    bool writeRefused=false;
+    try{unavailable.Begin(other);}
+    catch(InvalidOperationException){writeRefused=true;}
+    Check(writeRefused,"unavailable storage refuses provisioning intent");
+    NoChanges(unavailable.Review(other,"Linux",running),"write failure remains blocked");
+}
+finally
+{
+    if(Directory.Exists(temp))Directory.Delete(temp,true);
+}
 Console.WriteLine($"R178_SERVER_SERVICE_POLICY_PASS checks={checks} synthetic=true network=false client_io=false");
