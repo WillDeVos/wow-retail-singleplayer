@@ -1,4 +1,4 @@
-name: R233 original WPF pinned schema provisioning
+name: R234 original WPF guarded SSH provisioning
 on:
   push:
     branches:
@@ -27,6 +27,7 @@ on:
       - engineering/r231-native-keyboard-server-preflight-20261210
       - engineering/r232-private-server-install-bundle-20261210
       - engineering/r233-pinned-schema-provisioning-20261210
+      - engineering/r234-guarded-ssh-provisioning-20261211
   workflow_dispatch:
 permissions:
   contents: read
@@ -955,6 +956,8 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
+      - name: Verify fixed remote receiver in an isolated local fixture
+        run: python3 tests/r234-receiver-fixture.py
       - name: Fetch immutable public original SQL and approved official TDB bytes
         shell: bash
         run: |

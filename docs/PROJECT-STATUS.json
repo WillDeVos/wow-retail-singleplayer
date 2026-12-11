@@ -2404,5 +2404,20 @@
     "internal_candidate_exe_sha256": "f9cf3c20efbb6d6e0dbfc5d225d85342563b3907fac48753ed919535f6f745d8",
     "internal_candidate_exe_bytes": 147006992,
     "final_handover_commit_ci_pending": true
+  },
+  "r234_guarded_remote_provisioning": {
+    "base_verified_r233": "cc7d6583de06886c1966ad8f10d9fe45d09c13fe",
+    "base_engineering_20_of_20_verified": true,
+    "source_only": true,
+    "fixed_ssh_receiver_source": true,
+    "explicit_remote_provisioning_action_source": true,
+    "attempt_marker_source": true,
+    "synthetic_receiver_fixture_source": true,
+    "actual_ssh_integration_verified": false,
+    "actual_remote_provisioning_verified": false,
+    "original_migrations_verified": false,
+    "service_activation_verified": false,
+    "owner_host_contact": false,
+    "ci_pending": true
   }
 }

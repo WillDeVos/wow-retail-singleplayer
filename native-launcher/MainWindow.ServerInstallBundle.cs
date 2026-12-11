@@ -9,6 +9,10 @@ public partial class MainWindow
     private sealed record PreparedInstallContext(ServerInstallBundle.Result Bundle,ReleaseAsset Asset,
         string File,string Tag,long Epoch,string Folder);
     private PreparedInstallContext? _preparedInstall;
+    private sealed record StagedProvisioningContext(PreparedInstallContext Context,ServerInstallBundle.Transport Transport);
+    private StagedProvisioningContext? _stagedProvisioning;
+    private bool HasStagedProvisioning()=>_stagedProvisioning is {} staged&&OwnsPreparedInstall(staged.Context);
+    private bool CanRunProvisioning()=>HasStagedProvisioning()&&CanStagePreparedInstall();
     private bool OwnsPreparedInstall(PreparedInstallContext context) =>
         ReferenceEquals(context,_preparedInstall)&&ReferenceEquals(context.Asset,_stagedAsset)
         &&context.File==_stagedFile&&context.Tag==_stagedReleaseTag
@@ -41,6 +45,7 @@ public partial class MainWindow
             ||tag!=_stagedReleaseTag||digest!=_stagedAsset?.Sha256||epoch!=_serverVerificationEpoch
             ||folder!=ServerStaging.Text.Trim())return;
         _preparedInstall=null;
+        _stagedProvisioning=null;
         _stagePackageBusy=true;
         RefreshTransferControls();
         try
@@ -81,6 +86,7 @@ public partial class MainWindow
             "Confirm private provisioning bundle transfer")!=MessageBoxResult.Yes)return;
         if(!CanStagePreparedInstall()||!OwnsPreparedInstall(context))return;
         var profile=ReadRemoteProfile();
+        _stagedProvisioning=null;
         _stagePackageBusy=true;
         RefreshTransferControls();
         ServerInstallBundle.Transport? transport=null;
@@ -96,9 +102,11 @@ public partial class MainWindow
             ServerLog.Text="Transferring verified provisioning bundle. No installation.";
             var receipt=await _remote.StageVerifiedPackageAsync(profile,transport.FilePath,transport.Sha256,CancellationToken.None);
             if(OwnsPreparedInstall(context))
+            {
+                _stagedProvisioning=new(context,transport);
                 ServerLog.Text="Provisioning bundle staged: "+receipt+
-                    ". Manifest SHA-256: "+context.Bundle.ManifestSha256+
-                    ". Database execution and service activation are not available.";
+                    ". Run guarded provisioning only after preparing the pinned SQL assets and private MySQL admin option file.";
+            }
         }
         catch(Exception ex)
         {
@@ -114,6 +122,51 @@ public partial class MainWindow
             _stagePackageBusy=false;
             RefreshTransferControls();
         }
+    }
+
+    private async void RunGuardedProvisioning(object sender,RoutedEventArgs e)
+    {
+        if(!CanRunProvisioning()||_stagedProvisioning is not {} staged)return;
+        if(LauncherApprovalDialog.Ask(this,
+            "Provision a NEW private TrinityCore instance on the currently verified Linux SSH target? "+
+            "This creates four new databases and a restricted database account, imports pinned official SQL, and writes private configuration. "+
+            "Requires pre-existing ~/.wowrs/provisioning-assets and ~/.wowrs/mysql-provision.cnf. "+
+            "No existing database or service will be selected; migrations and service activation remain disabled. "+
+            "If interrupted, review the private attempt journal before retrying.",
+            "Confirm guarded remote database provisioning")!=MessageBoxResult.Yes)return;
+        if(!CanRunProvisioning()||!ReferenceEquals(staged,_stagedProvisioning)||!OwnsPreparedInstall(staged.Context))return;
+        var profile=ReadRemoteProfile();
+        _stagedProvisioning=null; // consume approval; never automatically retry.
+        _stagePackageBusy=true;
+        RefreshTransferControls();
+        try
+        {
+            ServerLog.Text="Guarded provisioning in progress. Do not retry if disconnected.";
+            var receipt=await RemoteProvisioning.ExecuteAsync(profile,staged.Context.Bundle,staged.Transport,CancellationToken.None);
+            if(OwnsPreparedInstall(staged.Context))
+                ServerLog.Text="New private instance "+receipt.Instance+" provisioned. "+
+                    "Auth "+receipt.Auth+", characters "+receipt.Characters+", world "+receipt.World+
+                    ", hotfixes "+receipt.Hotfixes+" tables. Migrations and service activation not performed.";
+        }
+        catch(Exception)
+        {
+            if(OwnsPreparedInstall(staged.Context))
+                ServerLog.Text="Provisioning did not return a verified receipt. Outcome may be uncertain. "+
+                    "Review remote attempt and ownership journals before retrying. No service activation requested.";
+        }
+        finally
+        {
+            _stagePackageBusy=false;
+            RefreshTransferControls();
+        }
+    }
+
+    internal void SetSyntheticStagedProvisioningForQa()
+    {
+        if(_preparedInstall is not {} context||!OwnsPreparedInstall(context))return;
+        _stagedProvisioning=new(context,new ServerInstallBundle.Transport(
+            @"C:\synthetic\wowrs_0000000000000000-transport-000000000000.zip",new string('D',64)));
+        RefreshStagePackageReadiness();
     }
 
     internal void SetSyntheticPreparedInstallForQa()
