@@ -2428,6 +2428,17 @@
     "previous_10_fullhd_passed": true,
     "stable_bundle_replay_marker_source": true,
     "context_bound_receipt_source": true,
-    "actual_ssh_fixture_source": true
+    "actual_ssh_fixture_source": true,
+    "ssh_fixture_failed_source": "392421a2f52263d7e7a9fe9a49381637d91a914c",
+    "ssh_fixture_failed_run": 48728240035,
+    "ssh_fixture_failed_job": 149790947928,
+    "ssh_fixture_failure_reason": "DISPOSABLE_MYSQL_CLIENT_NO_LOGIN_PATHS_UNSUPPORTED",
+    "ssh_fixture_19_of_20_passed": true,
+    "ssh_fixture_previous_native_job": 149790947369,
+    "ssh_fixture_previous_mariadb_job": 149790947776,
+    "ssh_fixture_previous_10_fullhd_passed": true,
+    "ssh_fixture_previous_official_902_import_passed": true,
+    "ssh_fixture_ubuntu26_mysql84_source": true,
+    "receiver_client_capability_before_attempt_source": true
   }
 }

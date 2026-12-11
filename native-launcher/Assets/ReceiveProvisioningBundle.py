@@ -72,8 +72,17 @@ def receive(home,folder,name,archive_sha,manifest_sha,package_sha,provisioner_sh
         owned(base/sql)
     staging=owned(home/folder,True)
     archive=owned(staging/name)
-    if not shutil.which("mysql") or not shutil.which("7z"):
+    client=shutil.which("mysql")
+    if not client or not shutil.which("7z"):
         raise Refused("REQUIRED_TOOLS_MISSING")
+    # Check the credential-isolation option before recording an attempt.
+    # No connection, credentials or SQL are used for this local capability probe.
+    probe=subprocess.run([client,"--no-defaults","--no-login-paths","--version"],
+                         stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,
+                         timeout=15,check=False,
+                         env={k:v for k,v in os.environ.items() if not k.startswith("MYSQL_")})
+    if probe.returncode!=0:
+        raise Refused("MYSQL_CLIENT_LOGIN_PATH_ISOLATION_UNSUPPORTED")
     attempts=control/"provisioning-attempts"
     attempts.mkdir(mode=0o700,exist_ok=True)
     owned(attempts,True,True)

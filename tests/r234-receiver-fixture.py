@@ -46,6 +46,10 @@ with tempfile.TemporaryDirectory() as temp:
         try:fn()
         except m.Refused as error:assert str(error)==expected,str(error)
         else:raise AssertionError("expected refusal")
+    refused(lambda:receive(),"MYSQL_CLIENT_LOGIN_PATH_ISOLATION_UNSUPPORTED")
+    assert not (control/"provisioning-attempts").exists()
+    # Synthetic capability fixture only; genuine client is tested in the SSH container.
+    (tools/"mysql").write_text('#!/bin/sh\n[ "$*" = "--no-defaults --no-login-paths --version" ]\n')
     refused(lambda:receive("b"*64),"TRANSPORT_DIGEST_MISMATCH")
     refused(lambda:receive(transfer,"c"*64),"PROVISIONER_DIGEST_MISMATCH")
     bad=build("payload/../escape")
@@ -66,4 +70,4 @@ with tempfile.TemporaryDirectory() as temp:
     refused(lambda:receive(different),"ATTEMPT_ALREADY_RECORDED")
     assert len(list((control/"provisioning-attempts").iterdir()))==2
     assert not list(control.glob("receive-*"))
-print("R234_RECEIVER_SYNTHETIC_PASS archive_digest=true provisioner_digest=true traversal_refused=true replay_refused=true repack_refused=true context_bound_receipt=true subprocess_executed=true actual_ssh=false actual_mysql=false")
+print("R234_RECEIVER_SYNTHETIC_PASS unsupported_client_refused_before_attempt=true archive_digest=true provisioner_digest=true traversal_refused=true replay_refused=true repack_refused=true context_bound_receipt=true subprocess_executed=true actual_ssh=false actual_mysql=false")
