@@ -2439,6 +2439,18 @@
     "ssh_fixture_previous_10_fullhd_passed": true,
     "ssh_fixture_previous_official_902_import_passed": true,
     "ssh_fixture_ubuntu26_mysql84_source": true,
-    "receiver_client_capability_before_attempt_source": true
+    "receiver_client_capability_before_attempt_source": true,
+    "ssh_stream_failed_source": "fe029898fb901901de4e17e02c7fe9323bd64d94",
+    "ssh_stream_failed_run": 48729106775,
+    "ssh_stream_failed_job": 149793803692,
+    "ssh_stream_failure_reason": "SSHNET_INPUT_STREAM_CREATED_BEFORE_EXECUTION",
+    "ssh_stream_19_of_20_passed": true,
+    "ssh_stream_previous_native_job": 149793803771,
+    "ssh_stream_previous_mariadb_job": 149793803292,
+    "ssh_stream_previous_10_fullhd_passed": true,
+    "ssh_stream_previous_official_902_import_passed": true,
+    "ssh_fixture_mysql84_capability_passed": true,
+    "actual_sftp_wrong_pin_duplicate_gates_reached": true,
+    "ssh_stream_lifecycle_corrected_source": true
   }
 }

@@ -37,14 +37,17 @@ try
 }
 catch(SshConnectionException){pinRefused=true;}
 if(!pinRefused)throw new InvalidOperationException("Wrong host fingerprint accepted.");
+Console.WriteLine("R234_ACTUAL_WRONG_HOST_PIN_REFUSED");
 await server.StageVerifiedPackageAsync(profile,transport.FilePath,transport.Sha256,CancellationToken.None);
 bool duplicateRefused=false;
 try{await server.StageVerifiedPackageAsync(profile,transport.FilePath,transport.Sha256,CancellationToken.None);}
 catch(InvalidOperationException){duplicateRefused=true;}
 if(!duplicateRefused)throw new InvalidOperationException("Duplicate transfer accepted.");
+Console.WriteLine("R234_ACTUAL_SFTP_READBACK_AND_DUPLICATE_REFUSAL_PASS");
 var receipt=await RemoteProvisioning.ExecuteAsync(profile,bundle,transport,CancellationToken.None);
 if(receipt.Auth!=39||receipt.Characters!=132||receipt.World!=249||receipt.Hotfixes!=482)
     throw new InvalidOperationException("Original database table count mismatch.");
+Console.WriteLine("R234_ACTUAL_SSH_RECEIVER_COMPLETED tables=902");
 // A second independently generated ZIP with the same bundle id must not run.
 var repacked=ServerInstallBundle.CreateTransport(bundle,CancellationToken.None);
 await server.StageVerifiedPackageAsync(profile,repacked.FilePath,repacked.Sha256,CancellationToken.None);

@@ -62,7 +62,7 @@ internal static class RemoteProvisioning
         using var buffer=new MemoryStream();
         receiver.CopyTo(buffer);
         var bytes=buffer.ToArray();
-        return await Task.Run(()=>
+        return await Task.Run(async ()=>
         {
             ct.ThrowIfCancellationRequested();
             using var client=new SshClient(RemoteServer.Info(profile));
@@ -71,12 +71,16 @@ internal static class RemoteProvisioning
             ct.ThrowIfCancellationRequested();
             using var operation=client.CreateCommand(command);
             operation.CommandTimeout=TimeSpan.FromMinutes(70);
-            using var input=operation.CreateInputStream();
-            var running=operation.BeginExecute();
-            input.Write(bytes,0,bytes.Length);
-            input.Flush();
-            input.Close();
-            operation.EndExecute(running);
+            // SSH.NET 2026.0.1 requires an open execution channel before
+            // CreateInputStream. Dispose stdin to send EOF before awaiting
+            // the Python receiver, which reads its program from stdin.
+            var running=operation.ExecuteAsync(ct);
+            using(var input=operation.CreateInputStream())
+            {
+                input.Write(bytes,0,bytes.Length);
+                input.Flush();
+            }
+            await running.ConfigureAwait(false);
             if(operation.ExitStatus!=0)
                 throw new InvalidOperationException("Remote provisioning refused; review private attempt and ownership journal.");
             return ParseReceipt(operation.Result.Trim(),bundle.Instance,transport.Sha256,bundle.ManifestSha256);
