@@ -1,4 +1,4 @@
-name: Owner-approved exact R236 native v0.3.15 publication
+name: R236 read-only verification of published native v0.3.15
 on:
   push:
     branches:
@@ -13,123 +13,19 @@ concurrency:
 env:
   GH_REPO: WillDeVos/wow-retail-singleplayer
   SOURCE: ed32497ff45d9aff2ba707315bc3d829b91a9ac4
-  RUN: '48778569089'
-  ARTIFACT: '16518808997'
-  ARCHIVE_SHA: 39a656beb68777eab4c88a55e71173693ff435e0736506c12fae6a045c5592a8
   EXE_SHA: 50459012936673e39fdfc38bf8ae5e245f70a5d24240ffae01259b593e559c75
   EXE_BYTES: '147047952'
   TAG: v0.3.15-native-preview
   ASSET: WoW-Retail-Singleplayer-Native-win-x64.exe
 jobs:
-  publish-exact-approved-candidate:
-    if: github.repository == 'WillDeVos/wow-retail-singleplayer' && github.ref == 'refs/heads/release/approved-r236-native-015-20261211' && github.event_name == 'push'
-    permissions:
-      contents: write
-      actions: read
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    env:
-      GH_TOKEN: ${{ github.token }}
-    outputs:
-      release_id: ${{ steps.draft.outputs.release_id }}
-    steps:
-      - name: Confirm exact successful CI and artifact provenance
-        shell: bash
-        run: |
-          set -euo pipefail
-          gh api "repos/$GH_REPO" --jq '.visibility' | grep -Fx public
-          gh api "repos/$GH_REPO/actions/runs/$RUN" > run.json
-          jq -e --arg sha "$SOURCE" '.head_sha==$sha and .conclusion=="success" and .event=="push"' run.json >/dev/null
-          gh api "repos/$GH_REPO/actions/runs?head_sha=$SOURCE&event=pull_request&per_page=100" > pr-runs.json
-          jq -e --arg sha "$SOURCE" '.total_count==19 and (.workflow_runs|length)==19 and all(.workflow_runs[]; .head_sha==$sha and .conclusion=="success")' pr-runs.json >/dev/null
-          gh api "repos/$GH_REPO/actions/artifacts/$ARTIFACT" > artifact.json
-          jq -e --arg sha "$SOURCE" --arg digest "sha256:$ARCHIVE_SHA" --argjson run "$RUN" '.expired==false and .digest==$digest and .workflow_run.head_sha==$sha and .workflow_run.id==$run and .name=="wowrs-r209-standard-self-updater-v0.3.15-candidate"' artifact.json >/dev/null
-      - name: Verify the exact archive, manifest, executable and updater metadata
-        shell: bash
-        run: |
-          set -euo pipefail
-          gh api "repos/$GH_REPO/actions/artifacts/$ARTIFACT/zip" > candidate.zip
-          echo "$ARCHIVE_SHA  candidate.zip" | sha256sum --check
-          python - <<'PY'
-          import hashlib,json,os,pathlib,zipfile,stat
-          name=os.environ['ASSET']; sha=os.environ['EXE_SHA']; source=os.environ['SOURCE']; tag=os.environ['TAG']
-          expected={name,'COPYING','SHA256SUMS','PROVENANCE.json','README-R209.txt','RELEASE-METADATA-PREVIEW.json'}
-          with zipfile.ZipFile('candidate.zip') as z:
-              if set(z.namelist())!=expected or len(z.namelist())!=len(expected): raise SystemExit('Archive layout refused')
-              if any(i.is_dir() or stat.S_ISLNK(i.external_attr>>16) for i in z.infolist()): raise SystemExit('Nonregular archive entry refused')
-              m=json.loads(z.read('PROVENANCE.json').decode('utf-8-sig'))
-              p=json.loads(z.read('RELEASE-METADATA-PREVIEW.json').decode('utf-8-sig'))
-              if (m['exact_source_sha'],m['sha256'],m['version'],m['component'])!=(source,sha,tag,'WoW-Retail-Singleplayer-Native'): raise SystemExit('Provenance refused')
-              if any(m.get(k) is not False for k in ('physical_rp6_acceptance_passed','server_commands_executed','real_accounts_modified','apollo_or_sunshine_changed')): raise SystemExit('False acceptance provenance')
-              if (p['source_commit'],p['github_asset_digest'],p['release_tag'],p['asset_name'],p['schema'],p['component'],p['platform'],p['native'])!=(source,'sha256:'+sha,tag,name,1,'Launcher','Windows','standard-win-x64-wpf-net10-self-updater'): raise SystemExit('Metadata refused')
-              if any(p.get(k) is not False for k in ('github_release_created','installed_on_owner','publish_authorized','apollo_sunshine_mutation','original_71240_login_verified')) or p.get('preserves_executable_path') is not True: raise SystemExit('Release status refused')
-              if z.getinfo(name).file_size!=int(os.environ['EXE_BYTES']): raise SystemExit('Candidate length refused')
-              if z.read('SHA256SUMS').decode('ascii').strip()!=sha+'  '+name: raise SystemExit('Checksum manifest refused')
-              h=hashlib.sha256()
-              with z.open(name) as a,open(name,'xb') as b:
-                  first=a.read(2)
-                  if first!=b'MZ': raise SystemExit('Not a Windows EXE')
-                  b.write(first);h.update(first)
-                  while block:=a.read(1024*1024): b.write(block);h.update(block)
-              if h.hexdigest()!=sha: raise SystemExit('Candidate EXE digest refused')
-              pathlib.Path('SHA256SUMS').write_text(sha+'  '+name+'\n',encoding='ascii')
-          PY
-          echo "$EXE_SHA  $ASSET" | sha256sum --check
-          test "$(stat -c '%s' "$ASSET")" = "$EXE_BYTES"
-      - name: Refuse conflicting existing releases or tags before any write
-        shell: bash
-        run: |
-          set -euo pipefail
-          gh api --paginate "repos/$GH_REPO/releases?per_page=100" --slurp > releases.json
-          python - <<'PY'
-          import json,os,re
-          tag=os.environ['TAG']
-          def version(t):
-              m=re.fullmatch(r'v(\d{1,3})\.(\d{1,3})\.(\d{1,3})-native-preview',t)
-              return tuple(map(int,m.groups())) if m else None
-          releases=[r for page in json.load(open('releases.json')) for r in page]
-          if any(r['tag_name']==tag or (version(r['tag_name']) and version(r['tag_name'])>=version(tag)) for r in releases):
-              raise SystemExit('Existing or newer release/draft; refuse all writes')
-          if not any(r['tag_name']=='v0.3.14-native-preview' and not r['draft'] and r['id']==475086017 for r in releases):
-              raise SystemExit('Prior approved baseline missing')
-          PY
-          code=$(curl -sS --max-time 30 -o tag-check.json -w '%{http_code}' -H "Authorization: Bearer $GH_TOKEN" -H 'Accept: application/vnd.github+json' "https://api.github.com/repos/$GH_REPO/git/ref/tags/$TAG")
-          test "$code" = 404
-      - name: Create one exact unpublished draft and upload only approved assets
-        id: draft
-        shell: bash
-        run: |
-          set -euo pipefail
-          notes="Standard native Windows x64 WPF launcher owner-test preview. Source: $SOURCE. Use the existing custom launcher's built-in updater only. Includes controller-friendly server preparation and player interfaces, streaming host integration and private instance-readiness review. Original retail client compatibility remains TrinityCore-owned. Physical RP6 and live owner systems have not been tested or modified."
-          gh api --method POST "repos/$GH_REPO/releases" -f tag_name="$TAG" -f target_commitish="$SOURCE" -f name='Native Windows launcher 0.3.15 owner-test preview' -f body="$notes" -F draft=true -F prerelease=true -f make_latest=false > draft.json
-          id=$(jq -er --arg tag "$TAG" --arg source "$SOURCE" 'select(.draft==true and .prerelease==true and .tag_name==$tag and .target_commitish==$source and (.assets|length)==0)|.id' draft.json)
-          echo "Created unpublished release ID $id"
-          echo "release_id=$id" >> "$GITHUB_OUTPUT"
-          for name in "$ASSET" SHA256SUMS; do
-            curl -fsS --max-time 180 -X POST -H "Authorization: Bearer $GH_TOKEN" -H 'Content-Type: application/octet-stream' --data-binary "@$name" "https://uploads.github.com/repos/$GH_REPO/releases/$id/assets?name=$name" > upload.json
-            jq -e --arg name "$name" '.name==$name and .state=="uploaded"' upload.json >/dev/null
-          done
-          gh api "repos/$GH_REPO/releases/$id" > draft.json
-          checksum_sha=$(sha256sum SHA256SUMS | cut -d' ' -f1)
-          checksum_bytes=$(stat -c '%s' SHA256SUMS)
-          jq -e --arg tag "$TAG" --arg source "$SOURCE" --arg name "$ASSET" --arg hash "sha256:$EXE_SHA" --argjson bytes "$EXE_BYTES" --arg cs "sha256:$checksum_sha" --argjson cb "$checksum_bytes" '.draft==true and .prerelease==true and .tag_name==$tag and .target_commitish==$source and (.assets|length)==2 and any(.assets[]; .name==$name and .digest==$hash and .size==$bytes and .state=="uploaded") and any(.assets[]; .name=="SHA256SUMS" and .digest==$cs and .size==$cb and .state=="uploaded")' draft.json >/dev/null
-      - name: Publish only the exact verified draft
-        shell: bash
-        run: |
-          set -euo pipefail
-          id=$(jq -er '.id' draft.json)
-          gh api --method PATCH "repos/$GH_REPO/releases/$id" -F draft=false > published.json
-          jq -e --arg tag "$TAG" '.draft==false and .prerelease==true and .tag_name==$tag' published.json >/dev/null
-          echo "Published exact release ID $id"
   verify-public-updater-feed:
-    needs: publish-exact-approved-candidate
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: read
     env:
       GH_TOKEN: ${{ github.token }}
-      RELEASE_ID: ${{ needs.publish-exact-approved-candidate.outputs.release_id }}
+      RELEASE_ID: '478426260'
     steps:
       - name: Verify published release identity and public updater feed
         shell: bash
