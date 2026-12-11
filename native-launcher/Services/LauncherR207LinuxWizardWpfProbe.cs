@@ -25,7 +25,10 @@ public static class LauncherR207LinuxWizardWpfProbe
         bool MissingAndStaleAvailabilityDistinct,
         bool DirectExistingDiscoveryAndGeneralViewRestored,
         bool HomeResumesExistingInstallationTask,
-        bool ReadinessEvidenceRejectsChangedConnectionAndFolder);
+        bool ReadinessEvidenceRejectsChangedConnectionAndFolder,
+        bool InspectionReviewsChoicesWithoutStaging,
+        bool OptionalFolderNavigationDoesNotContactServer,
+        bool SkippedInspectionStillOffersExistingDiscovery);
     public sealed record Report(bool Passed,bool SyntheticOnly,
         bool PhysicalRp6Accepted,bool LiveServerOrPlayerModified,
         IReadOnlyList<Scenario> Scenarios);
@@ -158,11 +161,50 @@ public static class LauncherR207LinuxWizardWpfProbe
                 home=home&&owner.MainTabs.SelectedItem==owner.ServersTab
                     &&owner.WizardStepForQa==5&&owner.WizardReadyCustomButton.IsVisible
                     &&owner.ServerStepCueTargetForQa=="WizardReadyCustomButton";
+                // Exercise the new real controller route from inspection,
+                // without selecting any network or mutation action.
+                owner.SetSyntheticServerStageForQa(false,true);
+                owner.SetSyntheticConnectedServerForQa(false);
+                owner.ServerStaging.Text="r239-unchecked";
+                owner.MainTabs.SelectedItem=owner.ServersTab;
+                Idle();
+                owner.SetControllerFocusForQa(owner.WizardNextButton);
+                owner.ControllerActionForQa(LauncherPadAction.Activate);
+                Idle();
+                var reviewWithoutFolder=owner.WizardStepForQa==5
+                    &&owner.WizardReadyCustomButton.IsVisible
+                    &&owner.WizardViewReleasesButton.IsVisible
+                    &&owner.WizardReadyPrepareFolderButton.IsVisible
+                    &&owner.FolderStillUncheckedForQa;
+                owner.SetControllerFocusForQa(owner.WizardReadyPrepareFolderButton);
+                owner.ControllerActionForQa(LauncherPadAction.Activate);
+                Idle();
+                var optional=owner.WizardStepForQa==4&&owner.FolderStillUncheckedForQa
+                    &&owner.WizardPreparedStatus.Text.Contains("not checked");
+                owner.ControllerActionForQa(LauncherPadAction.Back);
+                Idle();
+                optional=optional&&owner.WizardStepForQa==5&&owner.FolderStillUncheckedForQa;
+                owner.ControllerActionForQa(LauncherPadAction.Back);
+                Idle();
+                optional=optional&&owner.WizardStepForQa==3&&owner.FolderStillUncheckedForQa;
+                owner.SetSyntheticInspectionErrorForQa();
+                Idle();
+                owner.SetControllerFocusForQa(owner.WizardSkipInspectionButton);
+                owner.ControllerActionForQa(LauncherPadAction.Activate);
+                Idle();
+                var skipped=owner.WizardStepForQa==5&&owner.WizardReadyCustomButton.IsVisible
+                    &&owner.FolderStillUncheckedForQa;
+                owner.SetControllerFocusForQa(owner.WizardReadyCustomButton);
+                owner.ControllerActionForQa(LauncherPadAction.Activate);
+                Idle();
+                skipped=skipped&&owner.WizardStepForQa==3&&owner.WizardCustomInstallPath.IsVisible
+                    &&owner.FolderStillUncheckedForQa;
                 var contextEvidence=owner.VerifySyntheticSetupReadContextForQa();
                 cases.Add(new(dpi,owner.MainTabs.Items.Count==8,verified,
                     finish,mismatch,valid,evidence,linux,unrelated,blocked,
                     back,custom,serverBefore==owner.ServerLog.Text
-                        &&accountsBefore==owner.AccountsLog.Text,dedicated,missing&&stale,direct,home,contextEvidence));
+                        &&accountsBefore==owner.AccountsLog.Text,dedicated,missing&&stale,direct,home,contextEvidence,
+                    reviewWithoutFolder,optional,skipped));
             }
             finally{owner.Close();}
         }
@@ -178,6 +220,9 @@ public static class LauncherR207LinuxWizardWpfProbe
             &&c.ServerAndPlayerLogsUnchanged
             &&c.AdvancedPackageRouteHasNoGenericControls&&c.MissingAndStaleAvailabilityDistinct
             &&c.DirectExistingDiscoveryAndGeneralViewRestored&&c.HomeResumesExistingInstallationTask
-            &&c.ReadinessEvidenceRejectsChangedConnectionAndFolder),true,false,false,cases);
+            &&c.ReadinessEvidenceRejectsChangedConnectionAndFolder
+            &&c.InspectionReviewsChoicesWithoutStaging
+            &&c.OptionalFolderNavigationDoesNotContactServer
+            &&c.SkippedInspectionStillOffersExistingDiscovery),true,false,false,cases);
     }
 }
