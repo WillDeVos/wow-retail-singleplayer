@@ -12,6 +12,8 @@ namespace WoWRetailLauncher.Services;
 /// </summary>
 public static class LauncherR199AbruptUpdateProbe
 {
+    internal static string DiagnosticStage { get; private set; }="initial";
+    internal static int? DiagnosticChildExitCode { get; private set; }
     public sealed record Case(string Phase,bool ChildWasActuallyKilled,
         bool OriginalMissingOrPartialBeforeRecovery,bool ReceiptPersisted,
         bool BackupHashVerified,bool UnauthorizedHelperRefused,
@@ -30,6 +32,8 @@ public static class LauncherR199AbruptUpdateProbe
 
     public static Report Run()
     {
+        DiagnosticStage="validate-sandbox";
+        DiagnosticChildExitCode=null;
         var temp=Environment.GetEnvironmentVariable("RUNNER_TEMP");
         var self=Environment.ProcessPath;
         if(Environment.GetEnvironmentVariable("GITHUB_ACTIONS")!="true"
@@ -47,6 +51,7 @@ public static class LauncherR199AbruptUpdateProbe
             Directory.CreateDirectory(workerDir);
             Directory.CreateDirectory(packages);
             var worker=Path.Combine(workerDir,"WoWRS-update-helper.exe");
+            DiagnosticStage="copy-worker";
             File.Copy(self,worker);
             var actualExe=worker.Length>0 && Digest(self)==Digest(worker);
             const string name="WoW-Retail-Singleplayer-Native-win-x64.exe";
@@ -57,6 +62,8 @@ public static class LauncherR199AbruptUpdateProbe
             var results=new List<Case>();
             foreach(var phase in new[]{"after-backup","after-partial-copy"})
             {
+                DiagnosticStage=phase+"-prepare";
+                DiagnosticChildExitCode=null;
                 var location=Path.Combine(root,phase);
                 Directory.CreateDirectory(location);
                 var target=Path.Combine(location,name);
@@ -69,8 +76,10 @@ public static class LauncherR199AbruptUpdateProbe
                 };
                 psi.ArgumentList.Add("--r199-abrupt-update-worker");
                 psi.ArgumentList.Add(phase);
+                DiagnosticStage=phase+"-start-child";
                 using var process=Process.Start(psi)
                     ??throw new IOException("Original native updater child did not start.");
+                DiagnosticStage=phase+"-wait-checkpoint";
                 var stopwatch=Stopwatch.StartNew();
                 while(!File.Exists(marker) && !process.HasExited &&
                     stopwatch.Elapsed<TimeSpan.FromSeconds(45))
@@ -78,13 +87,17 @@ public static class LauncherR199AbruptUpdateProbe
                 if(!File.Exists(marker) || process.HasExited)
                 {
                     if(!process.HasExited)process.Kill(entireProcessTree:true);
+                    if(process.WaitForExit(15000))DiagnosticChildExitCode=process.ExitCode;
                     throw new IOException("Native process did not reach expected update checkpoint: "+phase);
                 }
                 // Deliberate external process termination: this does NOT
                 // throw a catchable managed exception in the updater.
+                DiagnosticStage=phase+"-kill";
                 process.Kill(entireProcessTree:true);
                 if(!process.WaitForExit(15000))
                     throw new IOException("Native test child refused to terminate.");
+                DiagnosticChildExitCode=process.ExitCode;
+                DiagnosticStage=phase+"-inspect-and-recover";
                 var killed=process.ExitCode!=0 && process.HasExited;
                 var journal=NativeUpdateRecovery.JournalFor(target);
                 var persisted=File.Exists(journal);
@@ -122,6 +135,7 @@ public static class LauncherR199AbruptUpdateProbe
                     fakeRefused,tamperRefused,diagnostic,exact,quarantined,clear,
                     true));
             }
+            DiagnosticStage="complete-assertions";
             return new(results.Count==2 && actualExe && results.All(c=>
                 c.ChildWasActuallyKilled && c.OriginalMissingOrPartialBeforeRecovery
                 &&c.ReceiptPersisted&&c.BackupHashVerified

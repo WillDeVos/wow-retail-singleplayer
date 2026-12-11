@@ -242,7 +242,7 @@ public partial class App : Application
                     ||string.IsNullOrWhiteSpace(temp)
                     ||string.IsNullOrWhiteSpace(process)
                     ||LauncherRuntimeChannel.IsRp6PortableQa
-                    ||LauncherConstants.AppVersion!="0.3.14-native-preview")
+                    ||LauncherConstants.AppVersion!="0.3.15-native-preview")
                     throw new InvalidOperationException("Not a hosted R209 source-built original native relaunch.");
                 var sandbox=System.IO.Path.GetFullPath(System.IO.Path.Combine(
                     temp,"r209-disposable-updater"));
@@ -255,7 +255,7 @@ public partial class App : Application
                     ||System.IO.File.Exists(ack))
                     throw new InvalidOperationException("No relaunch outside R209 sandbox.");
                 System.IO.File.WriteAllText(ack,
-                    "R209_ORIGINAL_STANDARD_0.3.14_RELAUNCH_OK");
+                    "R209_ORIGINAL_STANDARD_0.3.15_RELAUNCH_OK");
                 Shutdown(0);
             }
             catch(Exception){Shutdown(2);}
@@ -500,6 +500,7 @@ public partial class App : Application
         if(e.Args.Length==2 && e.Args[0]=="--r199-abrupt-recovery-report")
         {
             ShutdownMode=ShutdownMode.OnExplicitShutdown;
+            string? validatedReport=null;
             try
             {
                 var temp=Environment.GetEnvironmentVariable("RUNNER_TEMP");
@@ -510,12 +511,36 @@ public partial class App : Application
                         +System.IO.Path.DirectorySeparatorChar,StringComparison.OrdinalIgnoreCase)
                     || System.IO.File.Exists(output))
                     throw new InvalidOperationException("Not a hosted abrupt-update test.");
+                validatedReport=output;
                 var result=LauncherR199AbruptUpdateProbe.Run();
                 System.IO.File.WriteAllText(output,
                     System.Text.Json.JsonSerializer.Serialize(result));
                 Shutdown(result.Passed?0:1);
             }
-            catch(Exception){Shutdown(2);}
+            catch(Exception ex)
+            {
+                // A failed probe remains failed. Only nonsecret stage and
+                // exception category are recorded, never a successful case.
+                if(validatedReport is not null)
+                {
+                    try
+                    {
+                        using var stream=new System.IO.FileStream(validatedReport,
+                            System.IO.FileMode.CreateNew,System.IO.FileAccess.Write);
+                        System.Text.Json.JsonSerializer.Serialize(stream,new
+                        {
+                            Passed=false,SyntheticOnly=true,
+                            FailureStage=LauncherR199AbruptUpdateProbe.DiagnosticStage,
+                            ExceptionType=ex.GetType().Name,
+                            ErrorCode=ex.HResult,
+                            ChildExitCode=LauncherR199AbruptUpdateProbe.DiagnosticChildExitCode
+                        });
+                    }
+                    catch(System.IO.IOException){}
+                    catch(UnauthorizedAccessException){}
+                }
+                Shutdown(2);
+            }
             return;
         }
         if (e.Args.Length>0 && e.Args[0]=="--apply-native-update")

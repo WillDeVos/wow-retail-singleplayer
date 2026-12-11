@@ -2533,5 +2533,28 @@
     "owner_install_modified": false,
     "live_owner_host_contact": false,
     "draft_pr": 121
+  },
+  "r236_owner_test_preview": {
+    "source_only": true,
+    "feature_freeze": true,
+    "candidate_tag": "v0.3.15-native-preview",
+    "baseline_published_tag": "v0.3.14-native-preview",
+    "baseline_published_source": "89a32e2ee7875d3384e02bc831b29e9f42635d05",
+    "baseline_published_exe_sha256": "4de3702136c4816dd210f7082cfda9fdd254b75e8a50624694934d21d37619fb",
+    "baseline_rebuilt_for_fixture": true,
+    "previous_source": "0e4ad7591a971475e43b80d46fdfb7c09a8fdb36",
+    "previous_19_pr_workflows_passed": true,
+    "previous_native_run": 48775085750,
+    "previous_native_failure": "R199_ORIGINAL_NATIVE_ABRUPT_RECOVERY_REPORT_MISSING",
+    "previous_failure_cause_confirmed": false,
+    "fail_closed_recovery_diagnostics_source": true,
+    "updater_metadata_and_version_alignment_source": true,
+    "ci_pending": true,
+    "candidate_verified": false,
+    "physical_rp6_verified": false,
+    "new_release_published": false,
+    "owner_install_modified": false,
+    "live_owner_host_contact": false,
+    "draft_pr": 121
   }
 }
