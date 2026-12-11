@@ -2834,6 +2834,11 @@ public partial class MainWindow : Window
 
     private void ToggleServerAdvanced(object sender,RoutedEventArgs e)
     {
+        if(_advancedServerOpen&&InstanceReadinessPanel.Visibility==Visibility.Visible)
+        {
+            CloseInstanceReadiness(sender,e);
+            return;
+        }
         ResetInstanceReadinessView();
         _advancedServerOpen=!_advancedServerOpen;
         WizardConnectionPanel.Visibility=Visibility.Collapsed;
@@ -2851,7 +2856,11 @@ public partial class MainWindow : Window
         WizardStepLabel.Text=_advancedServerOpen?"Optional server tools":WizardTitles[_wizardStep];
         WizardStepDescription.Text=_advancedServerOpen?"Optional server operations":WizardDescriptions[_wizardStep];
         if(!_advancedServerOpen)SetWizardStep(_wizardStep);
-        else WizardPanelViewport.ScrollToVerticalOffset(0);
+        else
+        {
+            RefreshInstanceReadinessView();
+            WizardPanelViewport.ScrollToVerticalOffset(0);
+        }
         RefreshServerStepFocusCue();
         ScheduleWizardFocusRecovery();
     }
@@ -3694,6 +3703,18 @@ public partial class MainWindow : Window
                 &&InstanceReadinessReportText.Text.Contains("wowrs_0000000000000000",StringComparison.Ordinal)
                 &&InstanceReadinessReportText.Text.Contains("Database migrations: not verified",StringComparison.Ordinal)
                 &&InstanceReadinessReportText.Text.Contains("No server request sent",StringComparison.Ordinal);
+            // Exercise the real panel transition and Back route without a remote request.
+            var priorAdvanced=_advancedServerOpen;
+            if(!priorAdvanced)ToggleServerAdvanced(this,new RoutedEventArgs());
+            OpenInstanceReadiness(this,new RoutedEventArgs());
+            passed=passed&&InstanceReadinessPanel.Visibility==Visibility.Visible
+                &&ServerAdvancedExpander.Visibility==Visibility.Collapsed
+                &&InstanceReadinessRefreshButton.IsEnabled;
+            ToggleServerAdvanced(this,new RoutedEventArgs());
+            passed=passed&&_advancedServerOpen
+                &&InstanceReadinessPanel.Visibility==Visibility.Collapsed
+                &&ServerAdvancedExpander.Visibility==Visibility.Visible;
+            if(!priorAdvanced)ToggleServerAdvanced(this,new RoutedEventArgs());
             var priorVerified=_serverSessionVerified;
             _serverSessionVerified=false;
             RefreshInstanceReadinessView();

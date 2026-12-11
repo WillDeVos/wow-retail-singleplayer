@@ -135,7 +135,10 @@ public partial class MainWindow
             or ArgumentException or System.Security.Cryptography.CryptographicException)
         {
             if(epoch==_serverVerificationEpoch&&folder==ServerStaging.Text.Trim())
+            {
                 ServerLog.Text="Local bundle refused; no remote changes. Verify archive layout, checksum, disk and private folder.";
+                WizardFeedback.Text=ServerLog.Text;
+            }
         }
         finally
         {
@@ -161,6 +164,7 @@ public partial class MainWindow
         try
         {
             ServerLog.Text="Checking prepared payload and creating private transfer archive.";
+            WizardFeedback.Text=ServerLog.Text;
             transport=await Task.Run(()=>ServerInstallBundle.CreateTransport(context.Bundle,CancellationToken.None));
             if(!OwnsPreparedInstall(context))
             {
@@ -184,6 +188,7 @@ public partial class MainWindow
             {
                 var failure=SshFailureSummary.Describe(ex);
                 ServerLog.Text="Provisioning bundle transfer refused ("+failure.Code+"). No database or service action requested.";
+                WizardFeedback.Text=ServerLog.Text;
             }
         }
         finally
