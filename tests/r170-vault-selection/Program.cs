@@ -77,10 +77,25 @@ try
     Check(ClientVaultSelectionPolicy.Choose(receipts, newRoot + "-missing") is null,
         "absent preference never silently switches to older version");
 
+    Check(ClientVaultSelectionPolicy.ChooseRequired(receipts, "12.1.7.71240")==old,
+        "required lookup prefers exact historical build to newer copy");
+    Check(ClientVaultSelectionPolicy.ChooseRequired(receipts.Reverse().ToArray(), "12.1.7.71240")==old,
+        "required lookup order independent");
+    Check(ClientVaultSelectionPolicy.ChooseRequired(receipts, "12.1.5.70961") is null,
+        "missing exact build never selects latest");
+    Check(ClientVaultSelectionPolicy.ChooseRequired(receipts, "") is null,
+        "missing requirement never selects any client");
+    Check(clients.ReadOriginalVersion(oldRoot)=="12.1.7.71240",
+        "lightweight original metadata probe reads exact version");
+    Check(clients.ReadOriginalVersion(Path.Combine(root,"absent")) is null,
+        "missing original is not a match");
+
     var partialRoot = CreateCopy("12.1.7.71263", "eeff5566",
         DateTimeOffset.UtcNow, verified: false);
     var partial = clients.ReadReceipt(partialRoot);
     Check(partial is { FullSha256Verified: false }, "failed copy is discoverable for recovery");
+    Check(ClientVaultSelectionPolicy.ChooseRequired(new[]{partial!},"12.1.7.71263") is null,
+        "failed matching copy never becomes a required-build selection");
     Check(ClientVaultSelectionPolicy.Choose(new[] { old!, partial! }, partialRoot) is null,
         "failed selected copy never accepted");
     Check(ClientVaultSelectionPolicy.Choose(new[] { partial! }, null) is null,

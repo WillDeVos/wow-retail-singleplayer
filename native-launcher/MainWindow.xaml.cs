@@ -1256,7 +1256,9 @@ public partial class MainWindow : Window
             throw new InvalidOperationException("Browse to your original World of Warcraft retail game folder.");
         ClientInspectionLabel.Text="Inspecting retail version, directories and size…";
         _inspection=await Task.Run(()=>_client.InspectOriginal(path));
-        ClientInspectionLabel.Text=$"Retail {_inspection.Version} · {_inspection.FileCount:N0} files · {GiB(_inspection.TotalBytes)}";
+        ClientInspectionLabel.Text=$"Retail {_inspection.Version} · {_inspection.FileCount:N0} files · {GiB(_inspection.TotalBytes)}"
+            +(_inspection.Version==LauncherConstants.PinnedServerClientBuild
+                ?" · Required build match":" · Not the required server build");
         var offers=await Task.Run(()=>_client.SuggestDestinations(_inspection));
         _destinationChoices=offers.Select(o=>new StorageChoice(o)).ToArray();
         _destinationPage=0;
@@ -1286,6 +1288,7 @@ public partial class MainWindow : Window
         public ClientCopyReceipt Receipt {get;}=receipt;
         public override string ToString() =>
             $"{receipt.Version} — {(receipt.FullSha256Verified ? "VERIFIED" : receipt.Phase)}"
+            +(receipt.Version==LauncherConstants.PinnedServerClientBuild?" · REQUIRED BUILD":"")
             +$" · {receipt.VerifiedFiles:N0}/{receipt.TotalFiles:N0} files · {receipt.CopyRoot}";
     }
 
@@ -1381,7 +1384,9 @@ public partial class MainWindow : Window
             ? Visibility.Visible:Visibility.Collapsed;
         // Do not silently downgrade/switch when an explicitly selected
         // game copy is missing or its verification receipt is no longer valid.
-        var last=ClientVaultSelectionPolicy.Choose(entries,_settings.SelectedClientCopy);
+        var last=string.IsNullOrWhiteSpace(_settings.SelectedClientCopy)
+            ? ClientVaultSelectionPolicy.ChooseRequired(entries,LauncherConstants.PinnedServerClientBuild)
+            : ClientVaultSelectionPolicy.Choose(entries,_settings.SelectedClientCopy);
         _selectedCopy=last;
         if (last!=null)
         {
@@ -1398,6 +1403,11 @@ public partial class MainWindow : Window
             ClientStatus.Text="Your previously selected copy is unavailable or no longer verified. "
                 +"Reconnect its drive or explicitly choose another verified version. "
                 +"No game files were changed.";
+        }
+        else
+        {
+            ClientStatus.Text="No verified copy of required build "+LauncherConstants.PinnedServerClientBuild
+                +". Use Find required client build; other versions remain available for explicit selection.";
         }
         RefreshSetupGuide();
     }
@@ -1463,6 +1473,70 @@ public partial class MainWindow : Window
     }
 
     private void RefreshCopies(object sender,RoutedEventArgs e) => RefreshCopiesInternal();
+
+    private bool _requiredBuildSearchBusy;
+    private async void FindRequiredBuild(object sender,RoutedEventArgs e)
+    {
+        if (_requiredBuildSearchBusy || _copyCancellation!=null) return;
+        _requiredBuildSearchBusy=true;
+        try
+        {
+            var required=LauncherConstants.PinnedServerClientBuild;
+            // Do not change selection or game files as a side effect of discovery.
+            var destination=CopyDestination.Text;
+            var previous=_settings.SelectedClientCopy;
+            var knownOriginal=OriginalPath.Text.Trim();
+            var copies=await Task.Run(()=>_client.DiscoverPreservedCopies(destination,previous));
+            var match=ClientVaultSelectionPolicy.ChooseRequired(copies,required);
+            if (match!=null)
+            {
+                if (!string.Equals(previous,_settings.SelectedClientCopy,StringComparison.OrdinalIgnoreCase))
+                    return; // A newer explicit selection wins.
+                ApplyExplicitVerifiedCopy(_client.ReadReceipt(match.CopyRoot));
+                return;
+            }
+            var matches=await Task.Run(()=>_client.DiscoverOriginals()
+                .Append(knownOriginal).Where(path=>!string.IsNullOrWhiteSpace(path))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .Where(path=>_client.ReadOriginalVersion(path)==required).ToArray());
+            if (!string.Equals(OriginalPath.Text.Trim(),knownOriginal,StringComparison.OrdinalIgnoreCase)
+                || !string.Equals(previous,_settings.SelectedClientCopy,StringComparison.OrdinalIgnoreCase))
+                return; // An explicit choice made during scanning wins.
+            if (matches.Length==1)
+            {
+                OriginalPath.Text=matches[0];
+                await InspectAsync();
+                Status(_inspection?.Version==required
+                    ?"Required original found. Choose storage and create a verified copy."
+                    :"Original changed during inspection. Search again.");
+            }
+            else if (matches.Length>1)
+            {
+                ClientInspectionLabel.Text="Several originals match "+required+". Choose one: "+string.Join(" | ",matches);
+                Status("Choose an exact-build original; none was selected automatically.");
+            }
+            else
+            {
+                ClientStatus.Text="Required build "+required+" not found in scanned locations. Browse to a lawful local backup or use the official Battle.net acquisition option. Current retail may be newer.";
+                Status("Required historical build unavailable locally; no download or update started.");
+                ShowLauncherNotice(ClientStatus.Text,"Required client not found",MessageBoxButton.OK,MessageBoxImage.Information);
+            }
+        }
+        catch(Exception ex) { Fail("Required-build discovery stopped safely",ex); }
+        finally { _requiredBuildSearchBusy=false; }
+    }
+
+    private void OpenOfficialClientSource(object sender,RoutedEventArgs e)
+    {
+        if (ConfirmApproval("Open Blizzard's official Battle.net download page? This is the current supported distribution channel, not a guarantee of historical build "+LauncherConstants.PinnedServerClientBuild+". Preserve your existing versions before any update. The launcher will not download, repair or modify the game automatically.",
+            "Official client acquisition",MessageBoxButton.YesNo,MessageBoxImage.Question)!=MessageBoxResult.Yes) return;
+        try
+        {
+            Process.Start(new ProcessStartInfo("https://download.battle.net/en-us/desktop"){UseShellExecute=true});
+            Status("Official source opened; rescan after acquisition to compare the exact build.");
+        }
+        catch(Exception ex) { Fail("Could not open official source",ex); }
+    }
 
     private void RetrySavedCopy(object sender,RoutedEventArgs e)
     {
