@@ -1680,14 +1680,20 @@ public partial class MainWindow : Window
             // Run hashing in background; UI remains interactive, no external process or scheduler.
             var result=await Task.Run(() => _client.CopyAsync(plan,target,
                 reporter,_copyCancellation.Token,resume));
-            _selectedCopy=result;
-            _settings.SelectedClientCopy=result.CopyRoot;
+            if (ClientVaultSelectionPolicy.MaySelectNewCopy(result,
+                _settings.SelectedClientCopy,LauncherConstants.PinnedServerClientBuild))
+            {
+                _selectedCopy=result;
+                _settings.SelectedClientCopy=result.CopyRoot;
+            }
             SaveSettings();
             RefreshCopiesInternal();
             RefreshSetupGuide();
             Status("Full independent client copy verified: "+result.Version);
             ClientStatus.Text="Saved and SHA-256 verified "+result.TotalFiles+" files at "+target
-                +". Compatible server still required for gameplay.";
+                +". Compatible server still required for gameplay."
+                +(string.Equals(_settings.SelectedClientCopy,result.CopyRoot,StringComparison.OrdinalIgnoreCase)
+                    ?"":" Previous selection was not replaced. Use the saved-copy list to select explicitly.");
             ShowLauncherNotice("Your independent retail client copy passed all file SHA-256 checks.\n"
                 +target+"\n\nThe Battle.net original was untouched.",
                 "Client preserved",MessageBoxButton.OK,MessageBoxImage.Information);

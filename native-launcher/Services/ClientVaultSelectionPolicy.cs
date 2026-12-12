@@ -25,6 +25,15 @@ internal static class ClientVaultSelectionPolicy
             .FirstOrDefault();
     }
 
+    // Preserving a different build is not permission to change the active build.
+    // The usual explicit-selection path remains available after the copy completes.
+    internal static bool MaySelectNewCopy(ClientCopyReceipt receipt,
+        string? preferredRoot, string requiredVersion)
+    {
+        return string.IsNullOrWhiteSpace(preferredRoot)
+            && ChooseRequired(new[]{receipt},requiredVersion)!=null;
+    }
+
     internal static ClientCopyReceipt? Choose(
         IReadOnlyList<ClientCopyReceipt> candidates, string? preferredRoot)
     {
