@@ -9,7 +9,7 @@ permissions:
 jobs:
   cache-native-source:
     runs-on: windows-2022
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - name: Checkout exact branch
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -41,6 +41,11 @@ jobs:
         run: |
           dotnet run --project tests/r243-cdn-cache/CdnCache.Tests.csproj --configuration Release -- --live-client-plan
           if ($LASTEXITCODE -ne 0) { throw 'R244_CLIENT_PLAN_FAILED' }
+      - name: R247 exhaustive historical archive catalog and exact experimental layout
+        shell: pwsh
+        run: |
+          dotnet run --project tests/r243-cdn-cache/CdnCache.Tests.csproj --configuration Release -- --live-full-catalog
+          if ($LASTEXITCODE -ne 0) { throw 'R247_FULL_CATALOG_FAILED' }
       - name: Build original native RP6-friendly WPF launcher
         shell: pwsh
         run: |

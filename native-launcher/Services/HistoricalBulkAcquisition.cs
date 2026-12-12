@@ -118,6 +118,18 @@ public sealed class HistoricalBulkAcquisition
         return new(budget,sources,inventory.Objects.Count-sources.Length);
     }
 
+    public CascSegmentAssembly.Result AssembleCachedCatalog(Catalog catalog,bool explicitlyApproved,CancellationToken ct)
+    {
+        if(!explicitlyApproved)throw new InvalidOperationException("Explicit assembly approval required.");
+        if(catalog.Unresolved!=0||catalog.Sources.Count!=catalog.Budget.UniqueObjects)
+            throw new InvalidDataException("Cannot assemble incomplete catalog.");
+        var inventory=catalog.Sources.ToDictionary(x=>x.Key,x=>x.Bytes);
+        var verified=cache.ReviewVerifiedDataCache(inventory,ct);
+        if(verified.Objects!=inventory.Count||verified.Bytes!=catalog.Budget.UniqueEncodedBytes)
+            throw new InvalidDataException("Entire catalog must already be in verified cache.");
+        return CascSegmentAssembly.Write(selected,catalog.Sources,true,protectedRoots,ct);
+    }
+
     // Explicit bulk cache acquisition. Caller must have a fully resolved catalog;
     // no actual game/client installation or execution is performed here.
     // Physical capacity includes a conservative per-object allocation allowance.

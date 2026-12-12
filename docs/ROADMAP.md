@@ -1,3 +1,7 @@
+### R247 experimental local CASC storage and exhaustive catalog proof
+
+**R247 local CASC segment and index candidate (12 December 2026; CI pending):** R246 live CDN run 48957303538 passed 28 compiled checks, exact signed executable, actual 786-byte archive range and verified 816-byte local record. R247 writes private experimental 1 GiB-addressed data segments with reconstruction headers and all sixteen V7 index buckets, preflights exact logical layout bytes, validates cached payloads and independently reads fixture indices and objects using Python. CI additionally attempts exhaustive historical archive catalog resolution. Neither synthetic nor sampled real storage is a complete or playable modern installation. No full-game download, original-client modifications, owner contact, authentication work or release.
+
 ### R246 authenticated archive transport and local record proof
 
 **R246 historical cache / local CASC record candidate (12 December 2026; CI pending):** R245 real executable and deduplicated historical budget succeeded but its first archive-index fetch refused a response length differing from the config size. Accommodate differing bounded full index response length only after existing pinned footer, structure, TOC and page checks validate; preserve exact game object sizes. Add isolated local CASC data-record assembly and readback, not a complete store or install. No full-client acquisition, owner launch, release, or authentication change.

@@ -2561,5 +2561,19 @@
     "playability_verified": false,
     "ci_pending": true,
     "owner_system_changed": false
+  },
+  "r247_local_segment_candidate": {
+    "base": "94b8dd4fdcc80bdd699b0ce7299662302753970d",
+    "r246_live_run": 48957303538,
+    "r246_live_success": true,
+    "r246_synthetic_checks": 28,
+    "real_archive_sample_bytes": 786,
+    "experimental_segment_index_writer_source": true,
+    "independent_reader_source": true,
+    "exhaustive_catalog_ci_pending": true,
+    "full_catalog_resolved": false,
+    "full_client_acquired": false,
+    "playability_verified": false,
+    "owner_system_changed": false
   }
 }

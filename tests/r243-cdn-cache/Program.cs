@@ -19,10 +19,40 @@ async Task Refused(Func<Task> action,string name)
     catch(InvalidDataException){Check(true,name);return;}
     throw new Exception("Expected refusal: "+name);
 }
+async Task IndependentReadback(CascSegmentAssembly.Result result,string root)
+{
+    string receipt=Path.Combine(root,Guid.NewGuid().ToString("N")+".json");
+    await File.WriteAllTextAsync(receipt,System.Text.Json.JsonSerializer.Serialize(result));
+    var p=new System.Diagnostics.ProcessStartInfo("python"){UseShellExecute=false};
+    p.ArgumentList.Add("tools/Verify-CascSegmentFixture.py");p.ArgumentList.Add(receipt);
+    using var proc=System.Diagnostics.Process.Start(p)!;
+    await proc.WaitForExitAsync();
+    Check(proc.ExitCode==0,"independent Python segment and index reader accepted exact payloads");
+}
 var root=Path.Combine(Path.GetTempPath(),"wowrs-r243-cdn-cache-"+Guid.NewGuid().ToString("N"));
 Directory.CreateDirectory(root);
 try
 {
+    if(args.Contains("--live-full-catalog"))
+    {
+        if(Environment.GetEnvironmentVariable("GITHUB_ACTIONS")!="true")
+            throw new Exception("Live proof only in isolated CI.");
+        using var cts=new CancellationTokenSource(TimeSpan.FromMinutes(15));
+        var planner=new HistoricalClientPlanner(root);
+        var inputs=await planner.ReadBulkInputsAsync(cts.Token);
+        var bulk=new HistoricalBulkAcquisition(root);
+        var catalog=await bulk.ResolveAllAsync(inputs.Inventory,inputs.Config,
+            new Progress<string>(Console.WriteLine),cts.Token);
+        Console.WriteLine("R247_FULL_CATALOG "+System.Text.Json.JsonSerializer.Serialize(new{
+            catalog.Budget,catalog.Unresolved,Resolved=catalog.Sources.Count,
+            FullCatalogResolved=catalog.Unresolved==0,FullClient=false}));
+        Check(catalog.Unresolved==0,"all selected historical object locations resolved");
+        var layout=CascSegmentAssembly.Plan(catalog.Sources);
+        Console.WriteLine("R247_EXACT_EXPERIMENTAL_LAYOUT "+System.Text.Json.JsonSerializer.Serialize(layout));
+        Check(layout.PayloadBytes==catalog.Budget.UniqueEncodedBytes,
+            "exact experimental segment/index layout accounts for every selected encoded byte");
+        return;
+    }
     if(args.Contains("--live-client-plan"))
     {
         if(Environment.GetEnvironmentVariable("GITHUB_ACTIONS")!="true")
@@ -80,6 +110,12 @@ try
         Check(record.PayloadSha256==sample.Sha256&&record.RecordBytes==sample.Bytes+30,
             "real archived object assembled and read back as local CASC record");
         Console.WriteLine("R246_REAL_CASC_RECORD "+System.Text.Json.JsonSerializer.Serialize(new{record,FullClient=false,Playable=false}));
+        var selectedObjects=new HistoricalBulkAcquisition.Source[]{
+            new(new Guid(Convert.FromHexString(sample.EncodingKey)),sample.Bytes,sample.Archive,sample.Offset),
+            new(new Guid(Convert.FromHexString(receipt.EncodingKey)),receipt.EncodedBytes,null,0)};
+        var local=CascSegmentAssembly.Write(root,selectedObjects,true,Array.Empty<string?>(),cts.Token);
+        await IndependentReadback(local,root);
+        Console.WriteLine("R247_REAL_LOCAL_SEGMENTS "+System.Text.Json.JsonSerializer.Serialize(new{local.Layout,FullClient=false,Playable=false}));
         return;
     }
     if(args.Contains("--live-metadata"))
@@ -275,6 +311,24 @@ try
         local.Position=local.Length-1;local.WriteByte((byte)(block[^1]^1));
         await Refused(()=>Task.Run(()=>CascRecordAssembly.Readback(local,two)),"local record payload tampering refused");
     }
+    // Real native segment rollover with two unique, verified synthetic BLTE objects.
+    byte[] secondBlock=(byte[])block.Clone();secondBlock[^1]^=1;
+    var secondKey=Md5(secondBlock);
+    using(var secondHttp=new HttpClient(new Fixture(secondBlock)))
+    {
+        await new HistoricalCdnCache(root,secondHttp).AcquireEncodedAsync(new("second fixture",secondKey,secondBlock.Length),null);
+    }
+    var sources=new HistoricalBulkAcquisition.Source[]{
+        new(new Guid(Convert.FromHexString(key)),block.Length,null,0),
+        new(new Guid(Convert.FromHexString(secondKey)),secondBlock.Length,null,0)};
+    var planned=CascSegmentAssembly.Plan(sources,480+30+block.Length);
+    Check(planned.Segments==2&&planned.Objects==2&&planned.IndexBytes==16L*0x30000,
+        "exact two-segment and 16-bucket capacity plan");
+    var store=CascSegmentAssembly.Write(root,sources,true,Array.Empty<string?>(),default,480+30+block.Length);
+    Check(store.Layout==planned,"written layout equals capacity plan");
+    await IndependentReadback(store,root);
+    await Refused(()=>Task.Run(()=>CascSegmentAssembly.Plan(new[]{sources[0],sources[0]})),
+        "truncated key collision refused before writes");
     Console.WriteLine($"R243_CACHE_SYNTHETIC_PASS checks={checks}");
 }
 finally{Directory.Delete(root,true);}

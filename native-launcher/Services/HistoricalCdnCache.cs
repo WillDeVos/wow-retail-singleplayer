@@ -335,6 +335,19 @@ public sealed class HistoricalCdnCache
         if(spec.EncodedBytes<9)throw new InvalidDataException("Invalid encoded object size.");
         return Acquire("data",spec.EncodingKey,spec.EncodedBytes,spec,progress,ct);
     }
+    internal string VerifiedCachedObjectPath(ObjectSpec spec)
+    {
+        var key=Key(spec.EncodingKey);
+        var review=ClientCachePolicy.Inspect(_selected,0,_protected);
+        var dir=Path.Combine(review.Directory,ClientCachePolicy.PrivateDirectoryName,"tact","wow","data",key[..2],key[2..4]);
+        ClientCachePolicy.CheckStageAncestors(dir);
+        var path=Path.Combine(dir,key);
+        RegularOrAbsent(path);
+        if(!File.Exists(path))throw new FileNotFoundException("Required verified cache object is missing.");
+        ValidateEncoded(path,spec);
+        return path;
+    }
+
     // Inspect only existing canonical data-cache files; do not create millions
     // of directories, open original installations, or count unverified partials.
     public (int Objects,long Bytes) ReviewVerifiedDataCache(

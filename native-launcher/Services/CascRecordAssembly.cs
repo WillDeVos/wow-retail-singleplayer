@@ -14,11 +14,12 @@ public static class CascRecordAssembly
     public sealed record Receipt(long Offset,long EncodedBytes,long RecordBytes,string EncodingKey,string PayloadSha256);
     // Bob Jenkins lookup3.c, public domain algorithm. Explicit unchecked
     // arithmetic, little-endian words; CASC format checksum only.
-    public static uint Lookup3(ReadOnlySpan<byte> data,uint seed)
+    public static uint Lookup3(ReadOnlySpan<byte> data,uint seed)=>Lookup3Pair(data,seed,0).Primary;
+    internal static (uint Primary,uint Secondary) Lookup3Pair(ReadOnlySpan<byte> data,uint seed,uint secondary)
     {
         unchecked
         {
-            uint a=0xdeadbeefu+(uint)data.Length+seed,b=a,c=a;
+            uint a=0xdeadbeefu+(uint)data.Length+seed,b=a,c=a+secondary;
             while(data.Length>12)
             {
                 a+=BinaryPrimitives.ReadUInt32LittleEndian(data);
@@ -32,7 +33,7 @@ public static class CascRecordAssembly
                 c-=b;c^=BitOperations.RotateLeft(b,4);b+=a;
                 data=data[12..];
             }
-            if(data.IsEmpty)return c;
+            if(data.IsEmpty)return (c,b);
             for(int i=0;i<data.Length;i++)
             {
                 uint n=(uint)data[i]<<(8*(i%4));
@@ -45,7 +46,7 @@ public static class CascRecordAssembly
             a^=c;a-=BitOperations.RotateLeft(c,4);
             b^=a;b-=BitOperations.RotateLeft(a,14);
             c^=b;c-=BitOperations.RotateLeft(b,24);
-            return c;
+            return (c,b);
         }
     }
     // Documented local CASC record checksum table (public cascette format
@@ -56,16 +57,19 @@ public static class CascRecordAssembly
         0x317FD40C,0x04FAF80D,0x3D6BE971,0x52933CFD,
         0x27F64B7D,0xC6F5C11B,0xD5757E3A,0x6C388745
     };
-    public static byte[] Header(string key,long bytes,long globalOffset)
+    public static byte[] Header(string key,long bytes,long globalOffset)=>HeaderCore(key,bytes,globalOffset,false);
+    internal static byte[] ReconstructionHeader(string key,long globalOffset)=>HeaderCore(key,0,globalOffset,true);
+    private static byte[] HeaderCore(string key,long bytes,long globalOffset,bool reconstruction)
     {
-        if(bytes<9||bytes>uint.MaxValue-RecordHeaderBytes||globalOffset<0)
+        if((reconstruction?bytes!=0:bytes<9)||bytes>uint.MaxValue-RecordHeaderBytes||globalOffset<0)
             throw new InvalidDataException("Invalid CASC record bounds.");
         byte[] raw=Convert.FromHexString(key);
         if(raw.Length!=16)throw new InvalidDataException("Invalid CASC encoding key.");
         Array.Reverse(raw);
         byte[] header=new byte[RecordHeaderBytes];raw.CopyTo(header,0);
         BinaryPrimitives.WriteUInt32LittleEndian(header.AsSpan(16),(uint)(bytes+RecordHeaderBytes));
-        // flags zero = resident normal data record; not a segment header.
+        // Reconstruction entries use flags=1; regular data entries use flags=0.
+        if(reconstruction)BinaryPrimitives.WriteUInt16LittleEndian(header.AsSpan(20),1);
         BinaryPrimitives.WriteUInt32LittleEndian(header.AsSpan(22),Lookup3(header.AsSpan(0,22),0x3D6BE971));
         Span<byte> folded=stackalloc byte[4];folded.Clear();
         for(int i=0;i<26;i++)folded[(int)((globalOffset+i)&3)]^=header[i];
@@ -78,7 +82,7 @@ public static class CascRecordAssembly
         }
         return header;
     }
-    public static Receipt Append(Stream fragment,string cachedPath,HistoricalCdnCache.ObjectSpec spec)
+    public static Receipt Append(Stream fragment,string cachedPath,HistoricalCdnCache.ObjectSpec spec,long segmentBase=0)
     {
         if(!fragment.CanWrite||!fragment.CanSeek||fragment.Position!=fragment.Length)
             throw new InvalidOperationException("Append-only CASC fragment stream required.");
@@ -91,7 +95,7 @@ public static class CascRecordAssembly
         HistoricalCdnCache.ValidateEncoded(cachedPath,spec);
         var digest=Convert.ToHexString(SHA256.HashData(source)).ToLowerInvariant();
         source.Position=0;
-        fragment.Write(Header(spec.EncodingKey,spec.EncodedBytes,start));
+        fragment.Write(Header(spec.EncodingKey,spec.EncodedBytes,checked(segmentBase+start)));
         source.CopyTo(fragment);
         if(fragment.Position-start!=spec.EncodedBytes+RecordHeaderBytes)
             throw new InvalidDataException("CASC record length mismatch.");
@@ -99,14 +103,14 @@ public static class CascRecordAssembly
     }
     // Independent structural readback of stored record bytes, including full
     // reversed key, size and original payload digest. No client-ready flag.
-    public static void Readback(Stream fragment,Receipt receipt)
+    public static void Readback(Stream fragment,Receipt receipt,long segmentBase=0)
     {
         if(receipt.Offset<0||receipt.RecordBytes!=receipt.EncodedBytes+RecordHeaderBytes||
             receipt.RecordBytes>fragment.Length-receipt.Offset)
             throw new InvalidDataException("Invalid CASC record receipt.");
         fragment.Position=receipt.Offset;
         byte[] header=new byte[RecordHeaderBytes];fragment.ReadExactly(header);
-        if(!header.AsSpan().SequenceEqual(Header(receipt.EncodingKey,receipt.EncodedBytes,receipt.Offset)))
+        if(!header.AsSpan().SequenceEqual(Header(receipt.EncodingKey,receipt.EncodedBytes,checked(segmentBase+receipt.Offset))))
             throw new InvalidDataException("CASC record header mismatch.");
         using var hash=IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         long remaining=receipt.EncodedBytes;byte[] buffer=new byte[128*1024];
