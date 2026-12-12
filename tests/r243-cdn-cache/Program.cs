@@ -62,6 +62,24 @@ try
             after.MissingEncodedBytes<=budget.MissingEncodedBytes,"actual archive range acquired and cache reuse verified");
         Console.WriteLine("R245_REAL_ARCHIVE_AND_BUDGET "+System.Text.Json.JsonSerializer.Serialize(new{budget,after,sample,
             FullCatalogResolved=false,FullClient=false,PlayabilityVerified=false}));
+        // Real archived BLTE object packed into a local CASC record fragment.
+        // No .build.info or playable marker is created.
+        var cacheForFragment=new HistoricalCdnCache(root);
+        var sampleSpec=new HistoricalCdnCache.ObjectSpec("real archive fragment",sample.EncodingKey,sample.Bytes,
+            ArchiveKey:sample.Archive,ArchiveOffset:sample.Offset);
+        var sampleFile=await cacheForFragment.AcquireEncodedAsync(sampleSpec,null,cts.Token);
+        ClientCachePolicy.Inspect(root,sample.Bytes+30);
+        string fragmentPath=Path.Combine(root,"r246-local-record-fragment.bin");
+        CascRecordAssembly.Receipt record;
+        using(var file=new FileStream(fragmentPath,FileMode.CreateNew,FileAccess.ReadWrite,FileShare.None))
+        {
+            record=CascRecordAssembly.Append(file,sampleFile.Path,sampleSpec);
+            file.Flush(true);
+            CascRecordAssembly.Readback(file,record);
+        }
+        Check(record.PayloadSha256==sample.Sha256&&record.RecordBytes==sample.Bytes+30,
+            "real archived object assembled and read back as local CASC record");
+        Console.WriteLine("R246_REAL_CASC_RECORD "+System.Text.Json.JsonSerializer.Serialize(new{record,FullClient=false,Playable=false}));
         return;
     }
     if(args.Contains("--live-metadata"))
@@ -213,6 +231,50 @@ try
     var cached=await cache.AcquireEncodedAsync(spec,null);
     var seen=cache.ReviewVerifiedDataCache(inventory.Objects);
     Check(seen.Objects==1&&seen.Bytes==block.Length,"verified cache bytes only; canonical EKey reuse");
+    // Synthetic CDN index with authentic format hashes but a mismatched size hint.
+    byte[] index=new byte[1024+24+28];
+    byte[] indexObjectKey=Convert.FromHexString(key);
+    indexObjectKey.CopyTo(index,0);
+    BinaryPrimitives.WriteInt32BigEndian(index.AsSpan(16),block.Length);
+    BinaryPrimitives.WriteUInt32BigEndian(index.AsSpan(20),100);
+    indexObjectKey.CopyTo(index,1024);
+    MD5.HashData(index.AsSpan(0,1024)).AsSpan(0,8).CopyTo(index.AsSpan(1040));
+    int footer=1048;
+    MD5.HashData(index.AsSpan(1024,24)).AsSpan(0,8).CopyTo(index.AsSpan(footer));
+    index[footer+8]=1;index[footer+11]=1;index[footer+12]=4;
+    index[footer+13]=4;index[footer+14]=16;index[footer+15]=8;
+    BinaryPrimitives.WriteUInt32LittleEndian(index.AsSpan(footer+16),1);
+    byte[] footerInput=new byte[20];index.AsSpan(footer+8,12).CopyTo(footerInput);
+    MD5.HashData(footerInput).AsSpan(0,8).CopyTo(index.AsSpan(footer+20));
+    string indexKey=Md5(index[footer..]);
+    using(var indexHttp=new HttpClient(new Fixture(index)))
+    {
+        var indexCache=new HistoricalCdnCache(root,indexHttp);
+        var ix=await indexCache.AcquireIndexAsync(indexKey,index.Length+512);
+        Check(ix.Bytes==index.Length,"authenticated index accepted despite inaccurate configuration size hint");
+        var parsed=TactManifestReader.ValidateIndex(File.ReadAllBytes(ix.Path),indexKey);
+        Check(TactManifestReader.EnumerateIndex(index,parsed).Single().Offset==100,
+            "authenticated index record offset retained");
+    }
+    index[0]^=1;
+    using(var badIndexHttp=new HttpClient(new Fixture(index)))
+    {
+        var badRoot=Path.Combine(root,"corrupt-index");Directory.CreateDirectory(badRoot);
+        await Refused(()=>new HistoricalCdnCache(badRoot,badIndexHttp).AcquireIndexAsync(indexKey,index.Length+512),
+            "index page corruption refused despite size-hint accommodation");
+    }
+    Check(CascRecordAssembly.Lookup3("hello"u8,0)==885767278u,"independent public lookup3 reference vector");
+    using(var local=new MemoryStream())
+    {
+        var one=CascRecordAssembly.Append(local,cached.Path,spec);
+        var two=CascRecordAssembly.Append(local,cached.Path,spec);
+        Check(one.Offset==0&&two.Offset==block.Length+30&&local.Length==2L*(block.Length+30),
+            "append-only local records preserve exact offsets and size");
+        CascRecordAssembly.Readback(local,one);CascRecordAssembly.Readback(local,two);
+        Check(true,"two stored local records round-trip");
+        local.Position=local.Length-1;local.WriteByte((byte)(block[^1]^1));
+        await Refused(()=>Task.Run(()=>CascRecordAssembly.Readback(local,two)),"local record payload tampering refused");
+    }
     Console.WriteLine($"R243_CACHE_SYNTHETIC_PASS checks={checks}");
 }
 finally{Directory.Delete(root,true);}

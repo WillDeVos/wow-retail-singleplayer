@@ -218,7 +218,12 @@ public sealed class HistoricalCdnCache
         {
             if(objectSpec is null)
             {
-                if(kind=="index") TactManifestReader.ValidateIndex(File.ReadAllBytes(path),key);
+                if(kind=="index")
+                {
+                    long size=new FileInfo(path).Length;
+                    if(size<28||size>MaxObject)throw new InvalidDataException("Index file exceeds bounded size.");
+                    TactManifestReader.ValidateIndex(File.ReadAllBytes(path),key);
+                }
                 else if(!ValidateConfig(path,key))throw new InvalidDataException("CDN config MD5 mismatch.");
             }
             else ValidateEncoded(path,objectSpec);
@@ -232,7 +237,7 @@ public sealed class HistoricalCdnCache
         long existing=File.Exists(part)?new FileInfo(part).Length:0;
         // Exact-size immutable objects can resume. Config length is not pinned:
         // restart only its own incomplete file, never a finished cache object.
-        if(length is null || existing>bound)
+        if(kind=="index" || length is null || existing>bound)
         {
             if(File.Exists(part))File.Delete(part);
             existing=0;
@@ -280,8 +285,17 @@ public sealed class HistoricalCdnCache
         }
         else if(ranged || response.StatusCode!=HttpStatusCode.OK)
             throw new InvalidDataException("Unexpected CDN response status.");
-        var remaining=bound-existing;
         var reported=response.Content.Headers.ContentLength;
+        if(kind=="index")
+        {
+            if(ranged || reported is not long actual || actual<28 || actual>MaxObject)
+                throw new InvalidDataException("CDN index requires a bounded complete response.");
+            // An authenticated footer and page hashes, not the config size hint,
+            // determine the validity of an index. Game object lengths stay exact.
+            if(actual!=bound)System.Diagnostics.Trace.WriteLine($"CDN_INDEX_SIZE_HINT_DIFFERED key={key} configured={bound} actual={actual}");
+            bound=actual;ClientCachePolicy.Inspect(_selected,bound,_protected);
+        }
+        var remaining=bound-existing;
         if(reported is long n && (n<=0 || n>remaining || (length is not null && n!=remaining)))
             throw new InvalidDataException("CDN Content-Length disagrees with expected object size.");
         await using(var dst=new FileStream(part,existing>0?FileMode.Open:FileMode.Create,

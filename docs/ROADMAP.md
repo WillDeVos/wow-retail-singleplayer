@@ -1,3 +1,7 @@
+### R246 authenticated archive transport and local record proof
+
+**R246 historical cache / local CASC record candidate (12 December 2026; CI pending):** R245 real executable and deduplicated historical budget succeeded but its first archive-index fetch refused a response length differing from the config size. Accommodate differing bounded full index response length only after existing pinned footer, structure, TOC and page checks validate; preserve exact game object sizes. Add isolated local CASC data-record assembly and readback, not a complete store or install. No full-client acquisition, owner launch, release, or authentication change.
+
 ### R245 historical client acquisition — current development
 
 R244 independently retrieved and verified the original signed 12.1.5.70961 game executable through our native configurable CDN cache. R245 adds deduplicated historical object inventory, verified cache-byte accounting, all-index source catalog resolution, and explicit bulk cache acquisition; complete local CASC assembly, exact final installation-space budget and independent client acceptance remain open. No automatic download of an entire game, no owner-system installation, authentication modification or release. The candidate byte estimate is not a ready-to-play installation.

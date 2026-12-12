@@ -2548,5 +2548,18 @@
     "playability_verified": false,
     "owner_contacted": false,
     "released": false
+  },
+  "r246_casc_record_candidate": {
+    "base": "8b78b617097a6f29f09cdb357760ecdd3a0bb562",
+    "r245_live_run": 48956873022,
+    "r245_exact_executable_verified": true,
+    "r245_archive_index_length_failure": true,
+    "index_size_hint_only_when_authenticated_source": true,
+    "local_casc_record_assembly_source": true,
+    "full_catalog_resolved": false,
+    "full_client_acquired": false,
+    "playability_verified": false,
+    "ci_pending": true,
+    "owner_system_changed": false
   }
 }
