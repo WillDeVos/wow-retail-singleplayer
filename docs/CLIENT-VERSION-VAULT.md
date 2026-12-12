@@ -1,3 +1,6 @@
+Use **My Client → More copy actions → Find required client build** to search verified vaults (including drive-root PlayableClients directories) and known local installations for the exact build declared by the pinned server. On a first launch without a saved selection, only an exact verified match is selected. An existing explicit selection is never silently replaced, including when a newly preserved copy completes. If the required build is absent, browse to a lawfully obtained local backup, or use **Open official client source** for the Battle.net distribution page. Battle.net may provide a newer build; it does not guarantee historical availability. The launcher does not pull game files from unofficial archives. After obtaining an installation, inspect and preserve it with the existing SHA-256 copy workflow.
+
+
 # Keeping your own retail client safe
 
 The launcher does not change or download World of Warcraft files. It makes a complete independent copy from a game installation you already own.

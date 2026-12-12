@@ -94,6 +94,26 @@ public sealed class ClientManager
         return found.Order(StringComparer.OrdinalIgnoreCase).ToArray();
     }
 
+    // Lightweight exact-build probe. This does not inventory/hash the whole game
+    // and is never a substitute for InspectOriginal and the copy receipt.
+    public string? ReadOriginalVersion(string directory)
+    {
+        try
+        {
+            var root=ValidRoot(directory);
+            var exe=Path.Combine(root,"_retail_","Wow.exe");
+            var data=Path.Combine(root,"Data");
+            if (!File.Exists(exe) || !Directory.Exists(data)
+                || !SafeAncestors(exe) || !SafeAncestors(data))
+                return null;
+            var version=_getVersion(exe);
+            return Version.IsMatch(version)?version:null;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException
+            or ArgumentException or InvalidOperationException or NotSupportedException)
+        { return null; }
+    }
+
     public ClientInspection InspectOriginal(string directory)
     {
         var root = ValidRoot(directory);
@@ -462,6 +482,7 @@ public sealed class ClientManager
     public IReadOnlyList<ClientCopyReceipt> DiscoverPreservedCopies(params string?[] preferredPaths)
     {
         var roots=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var result=new Dictionary<string,ClientCopyReceipt>(StringComparer.OrdinalIgnoreCase);
         foreach (var preferred in preferredPaths)
         {
             if (string.IsNullOrWhiteSpace(preferred)) continue;
@@ -472,8 +493,12 @@ public sealed class ClientManager
                 {
                     roots.Add(full);
                     // A stored selected version is a child of the copies directory.
-                    if (ReadReceipt(full)!=null)
+                    var direct=ReadReceipt(full);
+                    if (direct!=null)
+                    {
+                        result.TryAdd(direct.CopyRoot,direct);
                         roots.Add(Path.GetDirectoryName(full)!);
+                    }
                 }
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException
@@ -486,10 +511,11 @@ public sealed class ClientManager
                 if (!drive.IsReady || drive.DriveType is DriveType.CDRom) continue;
                 roots.Add(Path.Combine(drive.RootDirectory.FullName,
                     "WoW-Retail-Singleplayer","PlayableClients"));
+                // Existing independently managed drive-root vaults, e.g. F:\\PlayableClients.
+                roots.Add(Path.Combine(drive.RootDirectory.FullName,"PlayableClients"));
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
         }
-        var result=new Dictionary<string,ClientCopyReceipt>(StringComparer.OrdinalIgnoreCase);
         foreach(var root in roots)
         {
             try

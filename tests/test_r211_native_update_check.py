@@ -18,7 +18,9 @@ class NativeUpdateRetry(unittest.TestCase):
         self.assertIn('Name="SelfUpdateButton"',ui)
         self.assertIn('Name="OverviewInstallUpdateButton"',ui)
         # Exactly one new original 44-DIP recheck button, hidden absent recovery.
-        self.assertEqual(ui.count("<Button"),107)
+        self.assertEqual(ui.count("<Button"),110)
+        for action in ("BrowseCacheFolder","ApplyCacheFolder","RestoreDefaultCache"):
+            self.assertIn('Click="'+action+'"',ui)
         self.assertIn('Name="WizardReadyToolsButton"',ui)
         self.assertIn('Name="WizardToolsReturnButton"',ui)
         self.assertIn('Name="OverviewStreamingShortcut"',ui)

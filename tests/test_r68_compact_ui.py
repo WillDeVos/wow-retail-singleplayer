@@ -91,7 +91,9 @@ class R68CompactUI(unittest.TestCase):
   # ninth workspace, a new quick-action strip or page-level scrollbar.
   # R236 adds a collapsed entry and three controls inside the existing
   # advanced server tools, not a new workspace or permanent action strip.
-  self.assertEqual(UI.count("<Button"),107)
+  self.assertEqual(UI.count("<Button"),110)
+  client=named("TabItem","ClientTab")
+  self.assertEqual({e.get("Click") for e in client.iter(NS+"Button")}.intersection({"BrowseCacheFolder","ApplyCacheFolder","RestoreDefaultCache"}),{"BrowseCacheFolder","ApplyCacheFolder","RestoreDefaultCache"})
   advanced=named("StackPanel","WizardAdvancedPanel")
   panel=named("StackPanel","InstanceReadinessPanel")
   entry=named("Button","InstanceReadinessButton")

@@ -34,6 +34,7 @@ on:
       - engineering/r238-customer-readiness-evidence-20261211
       - engineering/r239-installation-choice-20261212
       - engineering/r240-integrated-owner-preview-016-20261212
+      - engineering/r250-integrated-specific-client-owner-test-20261212
   workflow_dispatch:
 permissions:
   contents: read
