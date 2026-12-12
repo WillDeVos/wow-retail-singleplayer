@@ -2641,6 +2641,25 @@
     "physical_rp6_verified": false,
     "new_release_published": false,
     "owner_install_modified": false,
-    "live_owner_host_contact": false
+    "live_owner_host_contact": false,
+    "prior_candidate": "9eee852a8d6d542029ce22edfc0fc071325203ef",
+    "prior_candidate_native_run": 48895977967,
+    "prior_candidate_native_passed": true,
+    "prior_candidate_python_tests": 288,
+    "prior_candidate_three_dpi_choices_passed": true,
+    "prior_candidate_10_of_20_passed": true,
+    "prior_candidate_legacy_r69_failed_workflows": [
+      48896006168,
+      48896006163,
+      48896006179,
+      48896006373,
+      48896006221,
+      48896006284,
+      48896006283,
+      48896006253,
+      48896006309,
+      48896006300
+    ],
+    "prior_candidate_failure": "R69 stale unconditional saved-progress wording"
   }
 }

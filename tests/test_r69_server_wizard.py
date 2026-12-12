@@ -75,7 +75,17 @@ class R69ServerWizard(unittest.TestCase):
   self.assertIn('TrinityCore server software is NOT confirmed installed',C)
   self.assertIn('MainTabs.SelectedItem=OverviewTab',C)
   self.assertIn('_serverSetupReviewed=true',C)
-  self.assertIn('Your progress is saved',X)
+  # A readiness review can be reached before saving or preparing a folder.
+  # Keep the no-false-finish contract, but require truthful session wording.
+  ready=element("StackPanel","WizardReadyPanel")
+  texts=[e.get("Text","") for e in ready.iter(NS+"TextBlock")]
+  self.assertIn("Review the evidence from this session and choose your next task. A saved connection is not an installed server.",texts)
+  self.assertFalse(any("Your progress is saved" in text for text in texts))
+  self.assertIn("Save SSH connection and finish",C)
+  optional=element("Button","WizardReadyPrepareFolderButton")
+  self.assertIn(optional,list(ready.iter()))
+  self.assertEqual(optional.get("Click"),"OpenOptionalStagingFromReady")
+  self.assertEqual(optional.get("MinHeight"),"44")
  def test_native_tests_cover_failure_existing_and_finished(self):
   for key in ("inspection error with retry","existing staging folder","final readiness summary"):
    self.assertIn(key,Q)
