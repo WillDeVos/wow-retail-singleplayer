@@ -8,8 +8,8 @@ ROOT=Path(__file__).resolve().parents[1]
 def read(path):return (ROOT/path).read_text(encoding="utf-8-sig")
 class OriginalR203(unittest.TestCase):
  def test_original_native_preview_version_and_historical_candidate_pins(self):
-  self.assertIn("<Version>0.3.15</Version>",read("native-launcher/WoWRetailLauncher.csproj"))
-  self.assertIn('0.3.15-native-preview',read("native-launcher/Models/LauncherModels.cs"))
+  self.assertIn("<Version>0.3.16</Version>",read("native-launcher/WoWRetailLauncher.csproj"))
+  self.assertIn('0.3.16-native-preview',read("native-launcher/Models/LauncherModels.cs"))
   self.assertIn('v0.3.12-native-preview',read("tools/r203_verify_candidate.py"))
   self.assertIn('v0.3.11-native-preview',read("tools/r202_verify_candidate.py"))
  def test_review_return_dedupes_players_history_and_never_activates(self):

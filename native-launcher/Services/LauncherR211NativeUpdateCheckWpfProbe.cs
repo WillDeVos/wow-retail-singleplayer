@@ -74,9 +74,9 @@ public static class LauncherR211NativeUpdateCheckWpfProbe
                 var install=Shown(owner.OverviewInstallUpdateButton)
                     &&Shown(owner.SelfUpdateButton)
                     &&Label(owner.OverviewInstallUpdateButton,
-                        "Install v0.3.16-native-preview")
+                        "Install v0.3.17-native-preview")
                     &&Label(owner.SelfUpdateButton,
-                        "Install v0.3.16-native-preview");
+                        "Install v0.3.17-native-preview");
                 owner.SetSyntheticNativeUpdateForQa(false);
                 Idle();
                 var refused=Label(owner.SelfUpdateButton,"Check for launcher updates");

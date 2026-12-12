@@ -2636,7 +2636,7 @@
     "optional_folder_navigation_source": true,
     "skipped_inspection_existing_folder_route_source": true,
     "three_dpi_controller_acceptance_source": true,
-    "ci_pending": true,
+    "ci_pending": false,
     "new_server_package_available": false,
     "physical_rp6_verified": false,
     "new_release_published": false,
@@ -2660,6 +2660,33 @@
       48896006309,
       48896006300
     ],
-    "prior_candidate_failure": "R69 stale unconditional saved-progress wording"
+    "prior_candidate_failure": "R69 stale unconditional saved-progress wording",
+    "verified_exact_source": "a72d33b69bff5a1ead874c008843b650e6544664",
+    "verified_20_of_20": true,
+    "verified_run": 48939236352,
+    "python_tests": 288,
+    "three_dpi_choices_passed": true,
+    "ten_fullhd_gates_passed": true
+  },
+  "r240_integrated_owner_preview": {
+    "source_only": true,
+    "base_verified_r239": "a72d33b69bff5a1ead874c008843b650e6544664",
+    "base_verified_r239_20_of_20": true,
+    "base_verified_r239_run": 48939236352,
+    "baseline_published_tag": "v0.3.15-native-preview",
+    "baseline_published_source": "ed32497ff45d9aff2ba707315bc3d829b91a9ac4",
+    "baseline_published_release_id": 478426260,
+    "candidate_tag": "v0.3.16-native-preview",
+    "feature_freeze": true,
+    "standard_channel_candidate_source": true,
+    "actual_in_place_update_acceptance_pending": true,
+    "ci_pending": true,
+    "candidate_verified": false,
+    "physical_rp6_verified": false,
+    "new_server_package_available": false,
+    "server_runtime_build_executed": false,
+    "new_release_published": false,
+    "owner_install_modified": false,
+    "live_owner_host_contact": false
   }
 }

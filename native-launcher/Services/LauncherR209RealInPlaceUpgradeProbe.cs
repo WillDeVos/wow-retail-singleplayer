@@ -5,7 +5,7 @@ using WoWRetailLauncher.Models;
 
 namespace WoWRetailLauncher.Services;
 
-/// <summary>Genuine R208 0.3.14 -> R209 0.3.15 source-built Windows WPF
+/// <summary>Genuine R208 0.3.15 -> R209 0.3.16 source-built Windows WPF
 /// executables through the ORIGINAL SelfUpdater.ApplyCore, in ONE disposable
 /// Windows Actions sandbox. No owner app, servers, clients or providers opened.</summary>
 public static class LauncherR209RealInPlaceUpgradeProbe
@@ -42,8 +42,8 @@ public static class LauncherR209RealInPlaceUpgradeProbe
             throw new InvalidOperationException("Previous/current executable not source-bounded.");
         var oldVersion=FileVersionInfo.GetVersionInfo(old).ProductVersion??"";
         var newVersion=FileVersionInfo.GetVersionInfo(self).ProductVersion??"";
-        var versions=oldVersion.StartsWith("0.3.14",StringComparison.Ordinal)
-            &&newVersion.StartsWith("0.3.15",StringComparison.Ordinal);
+        var versions=oldVersion.StartsWith("0.3.15",StringComparison.Ordinal)
+            &&newVersion.StartsWith("0.3.16",StringComparison.Ordinal);
         var sandbox=Path.Combine(temp,"r209-disposable-updater");
         if(File.Exists(sandbox)||Directory.Exists(sandbox))
             throw new IOException("R209 sandbox already exists; refuse overwrite.");
@@ -56,7 +56,7 @@ public static class LauncherR209RealInPlaceUpgradeProbe
         try
         {
             const string assetName="WoW-Retail-Singleplayer-Native-win-x64.exe";
-            const string tag="v0.3.15-native-preview";
+            const string tag="v0.3.16-native-preview";
             var dest=Path.Combine(installed,assetName);
             var asset=Path.Combine(packages,assetName);
             File.Copy(old,dest);
@@ -72,12 +72,12 @@ public static class LauncherR209RealInPlaceUpgradeProbe
             var release=new ProjectRelease(tag,"Synthetic published-release model",
                 true,DateTimeOffset.UtcNow,"",new[]{releaseAsset});
             var selected=ReleaseClient.FindLatestNativeUpdate(
-                new[]{release},"0.3.14-native-preview");
+                new[]{release},"0.3.15-native-preview");
             var selectedRight=selected?.Release.Tag==tag
                 &&selected.Asset.Sha256==newHash
                 &&ReleaseClient.FindLatestNativeUpdate(
-                    new[]{release},"0.3.15-native-preview") is null
-                &&SelfUpdater.IsNewerNativePreview(tag,"0.3.14-native-preview");
+                    new[]{release},"0.3.16-native-preview") is null
+                &&SelfUpdater.IsNewerNativePreview(tag,"0.3.15-native-preview");
             var missing=new ReleaseAsset(assetName,releaseAsset.Size,
                 releaseAsset.Url,null,"Launcher","Windows");
             var malformed=new ReleaseAsset(assetName,releaseAsset.Size,
@@ -89,19 +89,19 @@ public static class LauncherR209RealInPlaceUpgradeProbe
             var absentRejected=ReleaseClient.FindLatestNativeUpdate(
                 new[]{new ProjectRelease(tag,"Missing hash",true,
                     DateTimeOffset.UtcNow,"",new[]{missing})},
-                "0.3.14-native-preview") is null
+                "0.3.15-native-preview") is null
                 &&ReleaseClient.FindLatestNativeUpdate(
                     new[]{new ProjectRelease(tag,"Invalid hash",true,
                         DateTimeOffset.UtcNow,"",new[]{malformed})},
-                    "0.3.14-native-preview") is null
+                    "0.3.15-native-preview") is null
                 &&ReleaseClient.FindLatestNativeUpdate(
                     new[]{new ProjectRelease(tag,"Untrusted URL",true,
                         DateTimeOffset.UtcNow,"",new[]{badLocation})},
-                    "0.3.14-native-preview") is null
+                    "0.3.15-native-preview") is null
                 &&ReleaseClient.FindLatestNativeUpdate(
                     new[]{new ProjectRelease(tag,"Impossible file size",true,
                         DateTimeOffset.UtcNow,"",new[]{impossibleSize})},
-                    "0.3.14-native-preview") is null;
+                    "0.3.15-native-preview") is null;
             // Exercise the real compiled update selection and overflow-safe
             // streaming rule: a hostile release cannot allocate unbounded disk.
             var oversized=new ReleaseAsset(assetName,
@@ -110,7 +110,7 @@ public static class LauncherR209RealInPlaceUpgradeProbe
             var sizesRefused=ReleaseClient.FindLatestNativeUpdate(
                     new[]{new ProjectRelease(tag,"Too large",true,
                         DateTimeOffset.UtcNow,"",new[]{oversized})},
-                    "0.3.14-native-preview") is null
+                    "0.3.15-native-preview") is null
                 &&ReleaseClient.FitsDeclaredDownloadSize(10,4,14)
                 &&!ReleaseClient.FitsDeclaredDownloadSize(10,5,14)
                 &&!ReleaseClient.FitsDeclaredDownloadSize(long.MaxValue-1,4,long.MaxValue)
@@ -143,7 +143,7 @@ public static class LauncherR209RealInPlaceUpgradeProbe
             var newOk=updated==0 &&Hash(dest)==newHash;
             var oldKept=backups.Length==1 &&Hash(backups[0])==oldHash;
             var acknowledged=File.Exists(ack)
-                &&File.ReadAllText(ack)=="R209_ORIGINAL_STANDARD_0.3.15_RELAUNCH_OK";
+                &&File.ReadAllText(ack)=="R209_ORIGINAL_STANDARD_0.3.16_RELAUNCH_OK";
             var pathKept=Path.GetFullPath(dest).Equals(
                 Path.Combine(installed,assetName),StringComparison.OrdinalIgnoreCase);
             var apolloAfter=StreamingHostDiscovery.ReadAppList(
@@ -178,8 +178,8 @@ public static class LauncherR209RealInPlaceUpgradeProbe
             var all=versions&&selectedRight&&absentRejected&&sizesRefused&&pathKept
                 &&newOk&&oldKept&&acknowledged&&corruptRefused&&rolled
                 &&escapeRefused&&apolloUnmodified&&sunshineUnmodified&&bothCurrent;
-            return new(all,true,oldVersion.StartsWith("0.3.14"),
-                newVersion.StartsWith("0.3.15"),selectedRight,
+            return new(all,true,oldVersion.StartsWith("0.3.15"),
+                newVersion.StartsWith("0.3.16"),selectedRight,
                 absentRejected,sizesRefused,pathKept,newOk,oldKept,acknowledged,
                 corruptRefused,rolled,escapeRefused,apolloUnmodified,
                 sunshineUnmodified,bothCurrent,true,false,false,
