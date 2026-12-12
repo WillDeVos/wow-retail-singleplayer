@@ -133,6 +133,17 @@ public static class LauncherR211NativeUpdateCheckWpfProbe
                 transfer=transfer&&owner.DownloadVerifiedAssetButton.IsEnabled
                     &&owner.SelfUpdateButton.IsEnabled&&owner.OverviewInstallUpdateButton.IsEnabled;
                 stage=stage&&owner.StagePackageButton.IsEnabled;
+                owner.SetSyntheticHistoricalTransferForQa(true);
+                Idle();
+                transfer=transfer&&!owner.DownloadVerifiedAssetButton.IsEnabled
+                    &&!owner.SelfUpdateButton.IsEnabled&&!owner.OverviewInstallUpdateButton.IsEnabled
+                    &&Label(owner.SelfUpdateButton,"Finish component transfer first")
+                    &&!owner.StagePackageButton.IsEnabled;
+                owner.SetSyntheticHistoricalTransferForQa(false);
+                Idle();
+                transfer=transfer&&owner.DownloadVerifiedAssetButton.IsEnabled
+                    &&owner.SelfUpdateButton.IsEnabled&&owner.OverviewInstallUpdateButton.IsEnabled;
+                stage=stage&&owner.StagePackageButton.IsEnabled;
                 var phases=true;
                 foreach(var phase in new[]{"Checking launcher update…",
                     "Waiting for update approval…","Downloading and verifying…",

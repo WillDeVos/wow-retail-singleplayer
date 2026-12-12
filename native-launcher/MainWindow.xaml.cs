@@ -119,7 +119,7 @@ public partial class MainWindow : Window
     private bool _launcherUpdateBusy;
     private string _nativeUpdatePhase="Checking launcher update…";
     private bool _componentDownloadBusy;
-    private bool ComponentTransferBusy=>_componentDownloadBusy||_stagePackageBusy;
+    private bool ComponentTransferBusy=>_componentDownloadBusy||_stagePackageBusy||_historicalMetadataBusy;
     // The latest explicit/startup feed request alone may update live UI.
     // A delayed startup response cannot overwrite a newer owner check.
     private long _releaseCheckEpoch;
@@ -2081,6 +2081,14 @@ public partial class MainWindow : Window
         RefreshTransferControls();
     }
 
+    internal void SetSyntheticHistoricalTransferForQa(bool busy)
+    {
+        if(Environment.GetEnvironmentVariable("GITHUB_ACTIONS")!="true" || Environment.GetEnvironmentVariable("RUNNER_TEMP") is null)
+            throw new InvalidOperationException("Historical transfer fixture is hosted-only.");
+        _historicalMetadataBusy=busy;
+        RefreshTransferControls();
+    }
+
     private void PresentRuntimeUpdates()
     {
         // A stale or failed feed must never claim the owner is up to date, nor
@@ -2413,7 +2421,7 @@ public partial class MainWindow : Window
         StagePackageReadinessText.Text=decision.Heading+". "+
             (decision.CanStage?_stagedAsset?.Name+" · ":"")+decision.NextAction;
         StagePackageReadinessText.ToolTip=decision.Explanation;
-        StagePackageButton.IsEnabled=decision.CanStage && !_stagePackageBusy
+        StagePackageButton.IsEnabled=decision.CanStage && !_stagePackageBusy && !_historicalMetadataBusy
             && !_componentDownloadBusy && !_launcherUpdateBusy;
         if(PrepareInstallBundleButton is not null)
         {
@@ -3896,7 +3904,7 @@ public partial class MainWindow : Window
 
     private async void UploadServerPackage(object sender,RoutedEventArgs e)
     {
-        if (_stagePackageBusy) return;
+        if (_stagePackageBusy || _historicalMetadataBusy) return;
         if(_componentDownloadBusy||_launcherUpdateBusy)
         {
             Status("Finish the current launcher update or component download before private staging.");

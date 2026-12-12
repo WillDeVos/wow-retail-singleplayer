@@ -2800,6 +2800,7 @@
     "full_game_acquired": false,
     "playability_verified": false,
     "published": false,
-    "installed": false
+    "installed": false,
+    "historical_transfer_interlock": true
   }
 }

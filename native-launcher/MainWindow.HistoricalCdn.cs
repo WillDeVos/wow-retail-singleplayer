@@ -9,7 +9,7 @@ public partial class MainWindow
     private bool _historicalMetadataBusy;
     private async void DownloadSpecificVersion(object sender,RoutedEventArgs e)
     {
-        if(_historicalMetadataBusy||_copyCancellation!=null||_requiredBuildSearchBusy)return;
+        if(_launcherUpdateBusy||ComponentTransferBusy||_copyCancellation!=null||_requiredBuildSearchBusy)return;
         if(string.IsNullOrWhiteSpace(_settings.CacheDirectory))
         {
             ClientStatus.Text="Choose and apply a shared cache folder before downloading a client version.";
@@ -28,6 +28,7 @@ public partial class MainWindow
         CopyProgressBar.IsIndeterminate=true;
         try
         {
+            RefreshTransferControls();
             ClientStatus.Text="Loading exact Retail build profiles. No game download yet.";
             ClientCachePolicy.Inspect(selected,0,protectedRoots);
             var discovery=await RetailVersionCatalog.DiscoverAsync(cancel.Token);
@@ -89,13 +90,13 @@ public partial class MainWindow
             _copyCancellation=null;_historicalMetadataBusy=false;
             PauseCopyButton.Content=oldPause;PauseCopyButton.IsEnabled=false;
             PauseCopyButton.Visibility=Visibility.Collapsed;
-            ResumeCopyButton.IsEnabled=true;CheckSpaceInternal();
+            ResumeCopyButton.IsEnabled=true;CheckSpaceInternal();RefreshTransferControls();
         }
     }
 
     private async void PrepareHistoricalCdnMetadata(object sender,RoutedEventArgs e)
     {
-        if(_historicalMetadataBusy || _copyCancellation!=null || _requiredBuildSearchBusy)return;
+        if(_launcherUpdateBusy||ComponentTransferBusy||_copyCancellation!=null||_requiredBuildSearchBusy)return;
         if(string.IsNullOrWhiteSpace(_settings.CacheDirectory))
         {
             ClientStatus.Text="Choose and apply a shared cache folder before downloading historical metadata.";
@@ -116,6 +117,7 @@ public partial class MainWindow
         ClientStatus.Text="Resolving exact 12.1.5.70961 metadata and executable. No game installation or login.";
         try
         {
+            RefreshTransferControls();
             // Snapshot protected paths on the UI thread, not during worker execution.
             var protectedRoots=new[]{OriginalPath.Text,_settings.SelectedClientCopy};
             CopyProgressBar.IsIndeterminate=true;
@@ -147,6 +149,7 @@ public partial class MainWindow
             PauseCopyButton.Visibility=Visibility.Collapsed;
             ResumeCopyButton.IsEnabled=true;
             CheckSpaceInternal();
+            RefreshTransferControls();
         }
     }
 }

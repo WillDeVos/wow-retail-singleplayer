@@ -28,6 +28,12 @@ class CacheContract(unittest.TestCase):
         self.assertIn('SelfUpdater.Begin(downloaded,update.Asset.Sha256!)',MAIN)
         self.assertIn('SHA256.HashDataAsync(saved,ct)',RELEASE)
         self.assertIn('File.Move(temp,final)',RELEASE)
+    def test_historical_transfer_owns_updater_interlock(self):
+        historical=(BASE/"native-launcher/MainWindow.HistoricalCdn.cs").read_text(encoding="utf-8")
+        self.assertIn("ComponentTransferBusy=>_componentDownloadBusy||_stagePackageBusy||_historicalMetadataBusy",MAIN)
+        self.assertEqual(historical.count("if(_launcherUpdateBusy||ComponentTransferBusy||_copyCancellation!=null||_requiredBuildSearchBusy)return;"),2)
+        self.assertEqual(historical.count("RefreshTransferControls();"),4)
+        self.assertIn("SetSyntheticHistoricalTransferForQa(true)",(BASE/"native-launcher/Services/LauncherR211NativeUpdateCheckWpfProbe.cs").read_text(encoding="utf-8"))
     def test_protected_paths_and_no_implicit_cleanup(self):
         self.assertIn('protectedRoots',POLICY)
         self.assertIn('FileAttributes.ReparsePoint',POLICY)
