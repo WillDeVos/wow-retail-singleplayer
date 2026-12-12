@@ -26,6 +26,16 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'CACHE_SOURCE_CONTRACT_FAILED' }
           dotnet run --project tests/r242-cache-policy/CachePolicy.Tests.csproj --configuration Release
           if ($LASTEXITCODE -ne 0) { throw 'CACHE_COMPILED_POLICY_FAILED' }
+      - name: Compiled historical CDN transport regression
+        shell: pwsh
+        run: |
+          dotnet run --project tests/r243-cdn-cache/CdnCache.Tests.csproj --configuration Release
+          if ($LASTEXITCODE -ne 0) { throw 'CDN_CACHE_REGRESSION_FAILED' }
+      - name: Live exact 70961 CDN metadata smoke (no game or binary artifacts)
+        shell: pwsh
+        run: |
+          dotnet run --project tests/r243-cdn-cache/CdnCache.Tests.csproj --configuration Release -- --live-metadata
+          if ($LASTEXITCODE -ne 0) { throw 'CDN_METADATA_SMOKE_FAILED' }
       - name: Build original native RP6-friendly WPF launcher
         shell: pwsh
         run: |

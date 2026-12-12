@@ -1419,6 +1419,7 @@ public partial class MainWindow : Window
 
     private void ApplyCacheFolder(object sender,RoutedEventArgs e)
     {
+        if(_historicalMetadataBusy){CacheFolderStatus.Text="Pause the active CDN download before changing cache.";return;}
         try
         {
             var selected=CacheFolder.Text.Trim();
@@ -1443,6 +1444,7 @@ public partial class MainWindow : Window
 
     private void RestoreDefaultCache(object sender,RoutedEventArgs e)
     {
+        if(_historicalMetadataBusy){CacheFolderStatus.Text="Pause the active CDN download before changing cache.";return;}
         _settings.CacheDirectory="";
         LocalSettings.Save(_settings);
         CacheFolder.Text="";

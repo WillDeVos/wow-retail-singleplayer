@@ -1,0 +1,141 @@
+using System.Buffers.Binary;
+using System.IO.Compression;
+using System.Net;
+using System.Net.Http.Headers;
+using System.Security.Cryptography;
+using System.Text;
+using WoWRetailLauncher.Services;
+
+static string Md5(byte[] data)=>Convert.ToHexString(MD5.HashData(data)).ToLowerInvariant();
+int checks=0;
+void Check(bool ok,string name)
+{
+    if(!ok)throw new Exception("R243 FAIL "+name);
+    checks++;Console.WriteLine("PASS "+name);
+}
+async Task Refused(Func<Task> action,string name)
+{
+    try {await action();}
+    catch(InvalidDataException){Check(true,name);return;}
+    throw new Exception("Expected refusal: "+name);
+}
+var root=Path.Combine(Path.GetTempPath(),"wowrs-r243-cdn-cache-"+Guid.NewGuid().ToString("N"));
+Directory.CreateDirectory(root);
+try
+{
+    if(args.Contains("--live-metadata"))
+    {
+        if(Environment.GetEnvironmentVariable("GITHUB_ACTIONS")!="true")
+            throw new Exception("Live proof only in isolated CI.");
+        using var cts=new CancellationTokenSource(TimeSpan.FromMinutes(15));
+        var live=new HistoricalCdnCache(root);
+        var cfg=await live.AcquireConfigAsync(HistoricalCdnCache.BuildConfig,cts.Token);
+        var cdn=await live.AcquireConfigAsync(HistoricalCdnCache.CdnConfig,cts.Token);
+        var plan=HistoricalCdnCache.ParsePinnedMetadata(await File.ReadAllTextAsync(cfg.Path));
+        var install=plan.Single(x=>x.Name=="install");
+        Check(install.EncodingKey=="a95a1dbeb5b8c41c58d860d800e1bef4" && install.EncodedBytes==23106,
+            "actual pinned build install manifest identity");
+        var first=await live.AcquireEncodedAsync(install,null,cts.Token);
+        var second=await live.AcquireEncodedAsync(install,null,cts.Token);
+        Check(first.Bytes==23106&&!first.Reused&&second.Reused&&first.Sha256==second.Sha256,
+            "real CDN BLTE verified CKey and reused without downloading");
+        Console.WriteLine($"R243_LIVE_METADATA_VERIFIED version={HistoricalCdnCache.RequiredVersion} build={HistoricalCdnCache.BuildConfig} install={install.EncodingKey} bytes={first.Bytes} sha256={first.Sha256} cdnConfigBytes={cdn.Bytes} fullClient=false");
+        return;
+    }
+    byte[] plain=Encoding.UTF8.GetBytes("immutable TACT fixture data, no proprietary content");
+    byte[] block=new byte[plain.Length+9];
+    "BLTE"u8.CopyTo(block);block[8]=(byte)'N';plain.CopyTo(block,9);
+    string key=Md5(block),ckey=Md5(plain);
+    var spec=new HistoricalCdnCache.ObjectSpec("fixture",key,block.Length,ckey,plain.Length);
+    using var handler=new Fixture(block);
+    using var http=new HttpClient(handler);
+    var cache=new HistoricalCdnCache(root,http);
+    var got=await cache.AcquireEncodedAsync(spec,null);
+    Check(got.Bytes==block.Length && !got.Reused&&handler.Calls==1,"verified single-block download");
+    var hit=await cache.AcquireEncodedAsync(spec with { Name="different build" },null);
+    Check(hit.Reused&&hit.Path==got.Path&&handler.Calls==1,"cross-build EKey reuse without network");
+    File.WriteAllBytes(got.Path,block.Select(x=>(byte)(x^1)).ToArray());
+    await Refused(()=>cache.AcquireEncodedAsync(spec,null),"corrupt cache hit refused");
+    // Only synthetic fixture-owned paths are removed.
+    File.Delete(got.Path);
+    int prefix=13;
+    File.WriteAllBytes(got.Path+".part",block[..prefix]);
+    var resumed=await cache.AcquireEncodedAsync(spec,null);
+    Check(handler.LastRangeFrom==prefix&&resumed.Bytes==block.Length&&!resumed.Reused,"strict 206 resume");
+    File.Delete(got.Path);File.WriteAllBytes(got.Path+".part",block[..prefix]);
+    handler.IgnoreRange=true;
+    var restarted=await cache.AcquireEncodedAsync(spec,null);
+    Check(restarted.Bytes==block.Length&&!restarted.Reused,"ignored range restarts without append");
+    handler.IgnoreRange=false;
+    File.Delete(got.Path);File.WriteAllBytes(got.Path+".part",block[..prefix]);
+    handler.WrongRange=true;
+    await Refused(()=>cache.AcquireEncodedAsync(spec,null),"wrong content range rejected");
+    Check(new FileInfo(got.Path+".part").Length==prefix,"wrong range leaves partial unchanged");
+    handler.WrongRange=false;File.Delete(got.Path+".part");
+    handler.ShortBody=true;
+    try{await cache.AcquireEncodedAsync(spec,null);throw new Exception("short response accepted");}
+    catch(IOException){Check(true,"interrupted body remains resumable");}
+    Check(!File.Exists(got.Path)&&File.Exists(got.Path+".part"),"no final on short response");
+    handler.ShortBody=false;
+    var recovered=await cache.AcquireEncodedAsync(spec,null);
+    Check(recovered.Bytes==block.Length,"resume after short response");
+    File.Delete(got.Path);
+    // Archive window points to encoded bytes at an arbitrary offset; no full archive copy.
+    var archived=await cache.AcquireEncodedAsync(spec with {ArchiveKey=new string('a',32),ArchiveOffset=100},null);
+    Check(handler.LastRangeFrom==100&&archived.Bytes==block.Length,"archive range acquisition by same EKey");
+    File.Delete(got.Path);
+    await Refused(()=>cache.AcquireEncodedAsync(spec with { ContentKey=new string('0',32) },null),"decoded CKey mismatch refused");
+    // Multi-chunk fixture: header EKey + compressed chunk hash + decoded CKey.
+    byte[] raw=new byte[plain.Length+1];raw[0]=(byte)'N';plain.CopyTo(raw,1);
+    byte[] table=new byte[36];"BLTE"u8.CopyTo(table);
+    BinaryPrimitives.WriteInt32BigEndian(table.AsSpan(4),36);
+    table[8]=15;table[11]=1;
+    BinaryPrimitives.WriteInt32BigEndian(table.AsSpan(12),raw.Length);
+    BinaryPrimitives.WriteInt32BigEndian(table.AsSpan(16),plain.Length);
+    MD5.HashData(raw).CopyTo(table,20);
+    var multi=table.Concat(raw).ToArray();
+    var multiPath=Path.Combine(root,"synthetic-multi");
+    File.WriteAllBytes(multiPath,multi);
+    var ms=spec with { EncodingKey=Md5(table),EncodedBytes=multi.Length };
+    HistoricalCdnCache.ValidateEncoded(multiPath,ms);
+    Check(true,"multi-block table and chunk checksum verified");
+    multi[^1]^=1;File.WriteAllBytes(multiPath,multi);
+    await Refused(()=>Task.Run(()=>HistoricalCdnCache.ValidateEncoded(multiPath,ms)),
+        "modified chunk refused despite unchanged header hash");
+    Console.WriteLine($"R243_CACHE_SYNTHETIC_PASS checks={checks}");
+}
+finally{Directory.Delete(root,true);}
+
+sealed class Fixture(byte[] data):HttpMessageHandler
+{
+    public int Calls;
+    public long? LastRangeFrom;
+    public bool IgnoreRange,WrongRange,ShortBody;
+    protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage req,CancellationToken ct)
+    {
+        if(req.RequestUri!.Host!="eu.cdn.blizzard.com"||req.RequestUri.Scheme!="https")
+            throw new Exception("Unexpected host");
+        Calls++;
+        var range=req.Headers.Range?.Ranges.Single();
+        LastRangeFrom=range?.From;
+        bool archive=LastRangeFrom>=100;
+        long from=range?.From??0;
+        int skip=archive?0:(int)from;
+        bool partial=range is not null&&!IgnoreRange;
+        if(!partial){from=0;skip=0;}
+        byte[] payload=data[skip..];
+        var answer=new HttpResponseMessage(partial?HttpStatusCode.PartialContent:HttpStatusCode.OK);
+        if(ShortBody)
+        {
+            // StreamContent supplies the declared complete length but EOF early.
+            answer.Content=new StreamContent(new MemoryStream(payload[..(payload.Length/2)]));
+            answer.Content.Headers.ContentLength=payload.Length;
+        }
+        else answer.Content=new ByteArrayContent(payload);
+        if(partial)
+            answer.Content.Headers.ContentRange=new ContentRangeHeaderValue(
+                WrongRange?from+1:from,archive?from+data.Length-1:data.Length-1,
+                archive?from+data.Length+100:data.Length);
+        return Task.FromResult(answer);
+    }
+}
