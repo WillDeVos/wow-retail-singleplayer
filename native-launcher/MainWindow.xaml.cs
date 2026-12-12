@@ -119,7 +119,7 @@ public partial class MainWindow : Window
     private bool _launcherUpdateBusy;
     private string _nativeUpdatePhase="Checking launcher update…";
     private bool _componentDownloadBusy;
-    private bool ComponentTransferBusy=>_componentDownloadBusy||_stagePackageBusy;
+    private bool ComponentTransferBusy=>_componentDownloadBusy||_stagePackageBusy||_historicalMetadataBusy;
     // The latest explicit/startup feed request alone may update live UI.
     // A delayed startup response cannot overwrite a newer owner check.
     private long _releaseCheckEpoch;
@@ -173,6 +173,8 @@ public partial class MainWindow : Window
             Title="WoW Retail Single-Player — R208 RP6 PORTABLE QA (no installation)";
         OriginalPath.Text = _settings.OriginalRetailRoot;
         CopyDestination.Text = _settings.CopiesDirectory;
+        CacheFolder.Text = _settings.CacheDirectory;
+        RefreshCacheFolderStatus();
         ServerHost.Text = _settings.ServerHost;
         ServerUser.Text = _settings.ServerSshUser;
         ServerPort.Text = _settings.ServerSshPort.ToString();
@@ -1339,7 +1341,9 @@ public partial class MainWindow : Window
             throw new InvalidOperationException("Browse to your original World of Warcraft retail game folder.");
         ClientInspectionLabel.Text="Inspecting retail version, directories and size…";
         _inspection=await Task.Run(()=>_client.InspectOriginal(path));
-        ClientInspectionLabel.Text=$"Retail {_inspection.Version} · {_inspection.FileCount:N0} files · {GiB(_inspection.TotalBytes)}";
+        ClientInspectionLabel.Text=$"Retail {_inspection.Version} · {_inspection.FileCount:N0} files · {GiB(_inspection.TotalBytes)}"
+            +(_inspection.Version==LauncherConstants.PinnedServerClientBuild
+                ?" · Required build match":" · Not the required server build");
         var offers=await Task.Run(()=>_client.SuggestDestinations(_inspection));
         _destinationChoices=offers.Select(o=>new StorageChoice(o)).ToArray();
         _destinationPage=0;
@@ -1369,6 +1373,7 @@ public partial class MainWindow : Window
         public ClientCopyReceipt Receipt {get;}=receipt;
         public override string ToString() =>
             $"{receipt.Version} — {(receipt.FullSha256Verified ? "VERIFIED" : receipt.Phase)}"
+            +(receipt.Version==LauncherConstants.PinnedServerClientBuild?" · REQUIRED BUILD":"")
             +$" · {receipt.VerifiedFiles:N0}/{receipt.TotalFiles:N0} files · {receipt.CopyRoot}";
     }
 
@@ -1452,6 +1457,84 @@ public partial class MainWindow : Window
     }
     private void CheckCopySpace(object sender,RoutedEventArgs e) => CheckSpaceInternal();
 
+    private void RefreshCacheFolderStatus()
+    {
+        if (CacheFolderStatus==null) return;
+        var proposed=CacheFolder.Text.Trim();
+        if (string.IsNullOrWhiteSpace(proposed))
+        {
+            CacheFolderStatus.Text="Default protected local package staging is active. "
+                +"Choose a folder to reuse verified component packages on another drive.";
+            return;
+        }
+        try
+        {
+            var review=ClientCachePolicy.Inspect(proposed,0,
+                OriginalPath.Text,_settings.SelectedClientCopy);
+            var active=string.Equals(review.Directory,_settings.CacheDirectory,
+                StringComparison.OrdinalIgnoreCase);
+            CacheFolderStatus.Text=(active?"Active cache: ":"Not yet applied: ")
+                +review.Directory+" · Free "+GiB(review.AvailableBytes)
+                +" · 1 GiB safety reserve. No existing game files moved.";
+        }
+        catch(Exception ex) when (ex is IOException or UnauthorizedAccessException
+            or ArgumentException or InvalidOperationException or NotSupportedException)
+        {
+            CacheFolderStatus.Text="Cache selection unavailable: "+ex.Message;
+        }
+    }
+
+    private void BrowseCacheFolder(object sender,RoutedEventArgs e)
+    {
+        var dialog=new OpenFolderDialog { Title="Select a local folder for verified download cache" };
+        if (dialog.ShowDialog(this)!=true) return;
+        var selected=dialog.FolderName;
+        var root=Path.GetPathRoot(Path.GetFullPath(selected));
+        // Browsing a drive root creates an APP-SCOPED cache folder on THAT drive.
+        // Never assume a particular drive letter or silently use the root.
+        CacheFolder.Text=selected.TrimEnd(Path.DirectorySeparatorChar,
+            Path.AltDirectorySeparatorChar).Equals(
+                root?.TrimEnd(Path.DirectorySeparatorChar,Path.AltDirectorySeparatorChar),
+                StringComparison.OrdinalIgnoreCase)
+            ?Path.Combine(selected,"WoW-Retail-Singleplayer","Cache"):selected;
+        RefreshCacheFolderStatus();
+    }
+
+    private void ApplyCacheFolder(object sender,RoutedEventArgs e)
+    {
+        if(_historicalMetadataBusy){CacheFolderStatus.Text="Pause the active CDN download before changing cache.";return;}
+        try
+        {
+            var selected=CacheFolder.Text.Trim();
+            // The explicit Apply action, not browsing or typing, permits
+            // creating the namespaced cache directory and write probe.
+            var privateRoot=ClientCachePolicy.PreparePrivateRoot(selected,0,
+                OriginalPath.Text,_settings.SelectedClientCopy);
+            _settings.CacheDirectory=Path.GetDirectoryName(privateRoot)!;
+            LocalSettings.Save(_settings);
+            CacheFolder.Text=_settings.CacheDirectory;
+            RefreshCacheFolderStatus();
+            Status("Shared download cache selected. Existing client files and packages were not moved.");
+        }
+        catch(Exception ex) when (ex is IOException or UnauthorizedAccessException
+            or ArgumentException or InvalidOperationException or NotSupportedException)
+        {
+            RefreshCacheFolderStatus();
+            ShowLauncherNotice("Cache selection refused: "+ex.Message,
+                "Cache storage unchanged",MessageBoxButton.OK,MessageBoxImage.Warning);
+        }
+    }
+
+    private void RestoreDefaultCache(object sender,RoutedEventArgs e)
+    {
+        if(_historicalMetadataBusy){CacheFolderStatus.Text="Pause the active CDN download before changing cache.";return;}
+        _settings.CacheDirectory="";
+        LocalSettings.Save(_settings);
+        CacheFolder.Text="";
+        RefreshCacheFolderStatus();
+        Status("Default protected package staging restored; old cache files were not deleted.");
+    }
+
     private void RefreshCopiesInternal()
     {
         var entries=_client.DiscoverPreservedCopies(CopyDestination.Text,_settings.SelectedClientCopy);
@@ -1464,7 +1547,9 @@ public partial class MainWindow : Window
             ? Visibility.Visible:Visibility.Collapsed;
         // Do not silently downgrade/switch when an explicitly selected
         // game copy is missing or its verification receipt is no longer valid.
-        var last=ClientVaultSelectionPolicy.Choose(entries,_settings.SelectedClientCopy);
+        var last=string.IsNullOrWhiteSpace(_settings.SelectedClientCopy)
+            ? ClientVaultSelectionPolicy.ChooseRequired(entries,LauncherConstants.PinnedServerClientBuild)
+            : ClientVaultSelectionPolicy.Choose(entries,_settings.SelectedClientCopy);
         _selectedCopy=last;
         if (last!=null)
         {
@@ -1481,6 +1566,11 @@ public partial class MainWindow : Window
             ClientStatus.Text="Your previously selected copy is unavailable or no longer verified. "
                 +"Reconnect its drive or explicitly choose another verified version. "
                 +"No game files were changed.";
+        }
+        else
+        {
+            ClientStatus.Text="No verified copy of required build "+LauncherConstants.PinnedServerClientBuild
+                +". Use Find required client build; other versions remain available for explicit selection.";
         }
         RefreshSetupGuide();
     }
@@ -1546,6 +1636,70 @@ public partial class MainWindow : Window
     }
 
     private void RefreshCopies(object sender,RoutedEventArgs e) => RefreshCopiesInternal();
+
+    private bool _requiredBuildSearchBusy;
+    private async void FindRequiredBuild(object sender,RoutedEventArgs e)
+    {
+        if (_requiredBuildSearchBusy || _copyCancellation!=null) return;
+        _requiredBuildSearchBusy=true;
+        try
+        {
+            var required=LauncherConstants.PinnedServerClientBuild;
+            // Do not change selection or game files as a side effect of discovery.
+            var destination=CopyDestination.Text;
+            var previous=_settings.SelectedClientCopy;
+            var knownOriginal=OriginalPath.Text.Trim();
+            var copies=await Task.Run(()=>_client.DiscoverPreservedCopies(destination,previous));
+            var match=ClientVaultSelectionPolicy.ChooseRequired(copies,required);
+            if (match!=null)
+            {
+                if (!string.Equals(previous,_settings.SelectedClientCopy,StringComparison.OrdinalIgnoreCase))
+                    return; // A newer explicit selection wins.
+                ApplyExplicitVerifiedCopy(_client.ReadReceipt(match.CopyRoot));
+                return;
+            }
+            var matches=await Task.Run(()=>_client.DiscoverOriginals()
+                .Append(knownOriginal).Where(path=>!string.IsNullOrWhiteSpace(path))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .Where(path=>_client.ReadOriginalVersion(path)==required).ToArray());
+            if (!string.Equals(OriginalPath.Text.Trim(),knownOriginal,StringComparison.OrdinalIgnoreCase)
+                || !string.Equals(previous,_settings.SelectedClientCopy,StringComparison.OrdinalIgnoreCase))
+                return; // An explicit choice made during scanning wins.
+            if (matches.Length==1)
+            {
+                OriginalPath.Text=matches[0];
+                await InspectAsync();
+                Status(_inspection?.Version==required
+                    ?"Required original found. Choose storage and create a verified copy."
+                    :"Original changed during inspection. Search again.");
+            }
+            else if (matches.Length>1)
+            {
+                ClientInspectionLabel.Text="Several originals match "+required+". Choose one: "+string.Join(" | ",matches);
+                Status("Choose an exact-build original; none was selected automatically.");
+            }
+            else
+            {
+                ClientStatus.Text="Required build "+required+" not found in scanned locations. Browse to a lawful local backup or use the official Battle.net acquisition option. Current retail may be newer.";
+                Status("Required historical build unavailable locally; no download or update started.");
+                ShowLauncherNotice(ClientStatus.Text,"Required client not found",MessageBoxButton.OK,MessageBoxImage.Information);
+            }
+        }
+        catch(Exception ex) { Fail("Required-build discovery stopped safely",ex); }
+        finally { _requiredBuildSearchBusy=false; }
+    }
+
+    private void OpenOfficialClientSource(object sender,RoutedEventArgs e)
+    {
+        if (ConfirmApproval("Open Blizzard's official Battle.net download page? This is the current supported distribution channel, not a guarantee of historical build "+LauncherConstants.PinnedServerClientBuild+". Preserve your existing versions before any update. The launcher will not download, repair or modify the game automatically.",
+            "Official client acquisition",MessageBoxButton.YesNo,MessageBoxImage.Question)!=MessageBoxResult.Yes) return;
+        try
+        {
+            Process.Start(new ProcessStartInfo("https://download.battle.net/en-us/desktop"){UseShellExecute=true});
+            Status("Official source opened; rescan after acquisition to compare the exact build.");
+        }
+        catch(Exception ex) { Fail("Could not open official source",ex); }
+    }
 
     private void RetrySavedCopy(object sender,RoutedEventArgs e)
     {
@@ -1689,14 +1843,20 @@ public partial class MainWindow : Window
             // Run hashing in background; UI remains interactive, no external process or scheduler.
             var result=await Task.Run(() => _client.CopyAsync(plan,target,
                 reporter,_copyCancellation.Token,resume));
-            _selectedCopy=result;
-            _settings.SelectedClientCopy=result.CopyRoot;
+            if (ClientVaultSelectionPolicy.MaySelectNewCopy(result,
+                _settings.SelectedClientCopy,LauncherConstants.PinnedServerClientBuild))
+            {
+                _selectedCopy=result;
+                _settings.SelectedClientCopy=result.CopyRoot;
+            }
             SaveSettings();
             RefreshCopiesInternal();
             RefreshSetupGuide();
             Status("Full independent client copy verified: "+result.Version);
             ClientStatus.Text="Saved and SHA-256 verified "+result.TotalFiles+" files at "+target
-                +". Compatible server still required for gameplay.";
+                +". Compatible server still required for gameplay."
+                +(string.Equals(_settings.SelectedClientCopy,result.CopyRoot,StringComparison.OrdinalIgnoreCase)
+                    ?"":" Previous selection was not replaced. Use the saved-copy list to select explicitly.");
             ShowLauncherNotice("Your independent retail client copy passed all file SHA-256 checks.\n"
                 +target+"\n\nThe Battle.net original was untouched.",
                 "Client preserved",MessageBoxButton.OK,MessageBoxImage.Information);
@@ -1918,6 +2078,14 @@ public partial class MainWindow : Window
         _stagePackageBusy=upload;
         _launcherUpdateBusy=nativeUpdate;
         _nativeUpdatePhase=phase;
+        RefreshTransferControls();
+    }
+
+    internal void SetSyntheticHistoricalTransferForQa(bool busy)
+    {
+        if(Environment.GetEnvironmentVariable("GITHUB_ACTIONS")!="true" || Environment.GetEnvironmentVariable("RUNNER_TEMP") is null)
+            throw new InvalidOperationException("Historical transfer fixture is hosted-only.");
+        _historicalMetadataBusy=busy;
         RefreshTransferControls();
     }
 
@@ -2253,7 +2421,7 @@ public partial class MainWindow : Window
         StagePackageReadinessText.Text=decision.Heading+". "+
             (decision.CanStage?_stagedAsset?.Name+" · ":"")+decision.NextAction;
         StagePackageReadinessText.ToolTip=decision.Explanation;
-        StagePackageButton.IsEnabled=decision.CanStage && !_stagePackageBusy
+        StagePackageButton.IsEnabled=decision.CanStage && !_stagePackageBusy && !_historicalMetadataBusy
             && !_componentDownloadBusy && !_launcherUpdateBusy;
         if(PrepareInstallBundleButton is not null)
         {
@@ -2428,7 +2596,8 @@ public partial class MainWindow : Window
             DownloadsLog.Text="Downloading and checking SHA-256: "+asset.Name;
             var progress=new Progress<double>(p=>DownloadProgressBar.Value=p);
             _stagedFile=await _releasesClient.DownloadVerifiedAsync(asset,release.Tag,
-                progress,CancellationToken.None);
+                progress,CancellationToken.None,cacheDirectory:_settings.CacheDirectory,
+                originalClientRoot:OriginalPath.Text,selectedClientRoot:_settings.SelectedClientCopy);
             _stagedAsset=asset;
             _stagedReleaseTag=release.Tag;
             _stagedVerifiedThisSession=true;
@@ -3735,7 +3904,7 @@ public partial class MainWindow : Window
 
     private async void UploadServerPackage(object sender,RoutedEventArgs e)
     {
-        if (_stagePackageBusy) return;
+        if (_stagePackageBusy || _historicalMetadataBusy) return;
         if(_componentDownloadBusy||_launcherUpdateBusy)
         {
             Status("Finish the current launcher update or component download before private staging.");

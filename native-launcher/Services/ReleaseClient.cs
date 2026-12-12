@@ -177,7 +177,9 @@ public sealed class ReleaseClient
 
     public async Task<string> DownloadVerifiedAsync(
         ReleaseAsset asset, string releaseTag,
-        IProgress<double>? percent, CancellationToken ct)
+        IProgress<double>? percent, CancellationToken ct,
+        string? cacheDirectory=null,string? originalClientRoot=null,
+        string? selectedClientRoot=null)
     {
         if (!SafeFileName.IsMatch(asset.Name) || !SafeFileName.IsMatch(releaseTag)
             || asset.Name.Contains("..",StringComparison.Ordinal)
@@ -196,10 +198,32 @@ public sealed class ReleaseClient
                StringComparison.OrdinalIgnoreCase) &&
            !IsReasonableNativeLauncherSize(asset.Size))
             throw new InvalidOperationException("Native launcher release size is outside the safe update bounds.");
-        var stage=Path.Combine(LocalSettings.Home,"packages",releaseTag);
+        // Native self-updates stay in their separately protected staging path;
+        // SelfUpdater.Begin accepts ONLY that location. Shared cache is for
+        // reusable, checksum-verified components, not installed executables.
+        var native=asset.Name.Equals("WoW-Retail-Singleplayer-Native-win-x64.exe",
+            StringComparison.OrdinalIgnoreCase);
+        var useShared=!native && !string.IsNullOrWhiteSpace(cacheDirectory);
+        string final;
+        if (useShared)
+        {
+            // A hash-verified cache hit must not reserve space for a second copy.
+            var root=ClientCachePolicy.PreparePrivateRoot(cacheDirectory!,0,
+                originalClientRoot,selectedClientRoot);
+            final=ClientCachePolicy.PackagePath(root,asset.Sha256!,asset.Name);
+        }
+        else
+        {
+            final=Path.Combine(LocalSettings.Home,"packages",releaseTag,asset.Name);
+        }
+        var stage=Path.GetDirectoryName(final)!;
+        if (useShared) ClientCachePolicy.CheckStageAncestors(stage);
         Directory.CreateDirectory(stage);
-        var final=Path.Combine(stage,asset.Name);
+        if (useShared) ClientCachePolicy.CheckStageAncestors(stage);
         var temp=final+".part";
+        if (useShared && (new[]{final,temp}).Any(f=>
+            File.Exists(f) && (new FileInfo(f).Attributes&FileAttributes.ReparsePoint)!=0))
+            throw new InvalidOperationException("Linked cache files are not allowed.");
         if (File.Exists(final))
         {
             await using var saved=new FileStream(final,FileMode.Open,FileAccess.Read,
@@ -210,6 +234,10 @@ public sealed class ReleaseClient
                 return final;
             throw new InvalidOperationException("A cached asset has different size or SHA-256 metadata; will not overwrite.");
         }
+        // Enforce the full incoming byte estimate only on an actual cache MISS.
+        // Reusing a SHA-verified existing file consumes no duplicate space.
+        if (useShared) ClientCachePolicy.Inspect(cacheDirectory!,asset.Size>0?asset.Size:0,
+            originalClientRoot,selectedClientRoot);
         if (File.Exists(temp)) File.Delete(temp); // Only previous private incomplete download.
         try
         {

@@ -17,6 +17,17 @@ class VaultSafetySourceContracts(unittest.TestCase):
         self.assertNotIn("?? entries.FirstOrDefault(x=>x.FullSha256Verified)",block)
         self.assertIn("previously selected copy is unavailable",block)
 
+    def test_required_build_discovery_and_preservation_are_explicit(self):
+        self.assertIn("ClientVaultSelectionPolicy.ChooseRequired(entries,LauncherConstants.PinnedServerClientBuild)",WINDOW)
+        self.assertIn("ClientVaultSelectionPolicy.MaySelectNewCopy(result,",WINDOW)
+        self.assertIn('Path.Combine(drive.RootDirectory.FullName,"PlayableClients")',MANAGER)
+        self.assertIn("result.TryAdd(direct.CopyRoot,direct)",MANAGER)
+        self.assertIn("ReadOriginalVersion(path)==required",WINDOW)
+        search=WINDOW.split("private async void FindRequiredBuild(",1)[1].split("private void OpenOfficialClientSource(",1)[0]
+        self.assertIn("ApplyExplicitVerifiedCopy(_client.ReadReceipt(match.CopyRoot))",search)
+        self.assertNotIn("CopyAsync(",search)
+        self.assertNotIn("Process.Start(",search)
+
     def test_absence_appears_in_overview(self):
         block=WINDOW[WINDOW.index("    private void RefreshSetupGuide()"):
                      WINDOW.index("    private void ContinueSetup(")]

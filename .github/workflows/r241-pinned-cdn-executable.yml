@@ -1,0 +1,56 @@
+name: R241 exact 70961 CDN executable proof (no distribution)
+on:
+  push:
+    branches:
+      - engineering/r241-70961-cdn-exe-probe-20261212
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pinned-wow-executable:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - name: Checkout pinned project source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Install .NET 10 for third-party TACT tool source build
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Verify isolation and pin third-party source revision
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:GITHUB_ACTIONS -ne 'true') { throw 'Not an isolated CI runner.' }
+          $source = Join-Path $env:RUNNER_TEMP 'TACTSharp-source'
+          New-Item -ItemType Directory -Path $source | Out-Null
+          git -C $source init -q
+          git -C $source remote add origin https://github.com/wowdev/TACTSharp.git
+          git -C $source fetch --depth 1 origin 25fcdefa9e189543b9ff62bee51cca6f4335f47d
+          if ($LASTEXITCODE -ne 0) { throw 'Pinned upstream source fetch failed.' }
+          git -C $source checkout -q --detach FETCH_HEAD
+          if ($LASTEXITCODE -ne 0) { throw 'Pinned upstream source checkout failed.' }
+          $actual = (git -C $source rev-parse HEAD).Trim()
+          if ($actual -ne '25fcdefa9e189543b9ff62bee51cca6f4335f47d') { throw 'Source revision drift.' }
+          $toolDest = Join-Path $env:RUNNER_TEMP 'TACTSharp-tool'
+          dotnet publish (Join-Path $source 'TACTTool/TACTTool.csproj') --configuration Release --runtime win-x64 --self-contained false -p:PublishTrimmed=false --output $toolDest
+          if ($LASTEXITCODE -ne 0) { throw 'Pinned TACTTool source compile failed.' }
+          $exe = Join-Path $toolDest 'TACTTool.exe'
+          if (!(Test-Path -LiteralPath $exe -PathType Leaf)) { throw 'TACTTool.exe missing.' }
+      - name: Fetch and verify exact WoW.exe from official Blizzard CDN
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $tool = Join-Path $env:RUNNER_TEMP 'TACTSharp-tool/TACTTool.exe'
+          $dest = Join-Path $env:RUNNER_TEMP 'wow-70961-executable'
+          & ./tools/Probe-PinnedRetailCdnExecutable.ps1 -TactToolPath $tool -Destination $dest -AllowCdnDownload
+          if ($LASTEXITCODE -ne 0) { throw 'Pinned CDN executable proof failed.' }
+          $report = Get-Content -LiteralPath (Join-Path $dest 'executable-proof.json') -Raw | ConvertFrom-Json
+          if ($report.RequiredVersion -ne '12.1.5.70961' -or
+              !$report.ExecutableVerified -or $report.FullClientAcquired -or
+              $report.PlayabilityVerified -or $report.OwnerSystemContacted) {
+              throw 'Executable proof contract not met.'
+          }
+      # Deliberately no artifact upload: Blizzard executable remains on ephemeral runner.
