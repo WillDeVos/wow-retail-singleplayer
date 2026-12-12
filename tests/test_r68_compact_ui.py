@@ -89,7 +89,12 @@ class R68CompactUI(unittest.TestCase):
   # collapsed and require deliberate user navigation.
   # R217 adds one hidden read-only action inside existing Releases, not a
   # ninth workspace, a new quick-action strip or page-level scrollbar.
-  self.assertEqual(UI.count("<Button"),101)
+  # R242 has exactly three cache-folder actions inside the existing client workspace.
+  self.assertEqual(UI.count("<Button"),104)
+  client=named("TabItem","ClientTab")
+  self.assertEqual({x.get("Click") for x in client.iter(NS+"Button")}
+    .intersection({"BrowseCacheFolder","ApplyCacheFolder","RestoreDefaultCache"}),
+    {"BrowseCacheFolder","ApplyCacheFolder","RestoreDefaultCache"})
   self.assertEqual(named("Button","WizardReadyToolsButton").get("Click"),"OpenReadyServerTools")
   self.assertEqual(named("Button","WizardToolsReturnButton").get("Click"),"ToggleServerAdvanced")
   self.assertEqual(named("Button","NativeRecoveryRecheckButton").get("Visibility"),"Collapsed")
