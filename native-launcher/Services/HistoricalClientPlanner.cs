@@ -14,7 +14,7 @@ public sealed class HistoricalClientPlanner
     public const long WowBytes=80_210_640;
     public sealed record Receipt(TactManifestReader.DownloadSummary Download,int InstallEntries,
         string[] WowTags,string EncodingKey,long EncodedBytes,string Source,string ExecutablePath,
-        string ExecutableSha256,bool Reused,int ArchiveCount);
+        string ExecutableSha256,bool Reused,int ArchiveCount,HistoricalBulkAcquisition.Budget Budget);
     private readonly HistoricalCdnCache _cache;
     private readonly string _selected;
     private readonly string?[] _protected;
@@ -64,6 +64,18 @@ public sealed class HistoricalClientPlanner
             .ThenBy(x=>x.Index).First();
     }
 
+    // Shared pinned metadata for explicit bulk/CI callers. No full download.
+    public async Task<(TactManifestReader.DownloadInventory Inventory,Dictionary<string,string[]> Config)>
+        ReadBulkInputsAsync(CancellationToken ct)
+    {
+        var build=await _cache.AcquireConfigAsync(HistoricalCdnCache.BuildConfig,ct);
+        var cdn=await _cache.AcquireConfigAsync(HistoricalCdnCache.CdnConfig,ct);
+        var spec=HistoricalCdnCache.ParsePinnedMetadata(await File.ReadAllTextAsync(build.Path,ct))
+            .Single(x=>x.Name=="download");
+        var data=await _cache.AcquireEncodedAsync(spec,null,ct);
+        var inventory=TactManifestReader.ReadDownloadInventory(HistoricalCdnCache.DecodeVerified(data.Path,spec));
+        return (inventory,Config(await File.ReadAllTextAsync(cdn.Path,ct)));
+    }
     public async Task<Receipt> PrepareAsync(IProgress<string>? progress,CancellationToken ct)
     {
         progress?.Report("Reading pinned build and CDN configuration");
@@ -86,7 +98,8 @@ public sealed class HistoricalClientPlanner
         string[] tags=install.Tags.Where(t=>t.Contains(wow.Index)).Select(t=>$"{t.Type}:{t.Name}").ToArray();
         var match=new TactManifestReader.EncodingMatch(wow.Bytes,new[]{WowEncodingKey});
         progress?.Report("Parsing historical download manifest");
-        var download=TactManifestReader.SummarizeDownload(await Decode("download"));
+        var inventory=TactManifestReader.ReadDownloadInventory(await Decode("download"));
+        var download=inventory.Summary;
         var archives=config["archives"];var sizes=config["archives-index-size"];
         if(archives.Length==0||archives.Length!=sizes.Length||archives.Length>5000)
             throw new InvalidDataException("Invalid archive list.");
@@ -171,7 +184,8 @@ public sealed class HistoricalClientPlanner
             }
             finally{if(File.Exists(tmp))File.Delete(tmp);}
         }
+        var budget=new HistoricalBulkAcquisition(_selected,_protected).Review(inventory,config,ct);
         return new(download,install.Entries.Count,tags,chosen.EncodingKey,chosen.EncodedBytes,
-            chosen.ArchiveKey is null?"loose-file-index":"archive-index",final,WowSha256,reused,archives.Length);
+            chosen.ArchiveKey is null?"loose-file-index":"archive-index",final,WowSha256,reused,archives.Length,budget);
     }
 }

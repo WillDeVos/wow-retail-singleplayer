@@ -10,5 +10,6 @@
     <Compile Include="../../native-launcher/Services/HistoricalCdnCache.cs" Link="HistoricalCdnCache.cs" />
     <Compile Include="../../native-launcher/Services/TactManifestReader.cs" Link="TactManifestReader.cs" />
     <Compile Include="../../native-launcher/Services/HistoricalClientPlanner.cs" Link="HistoricalClientPlanner.cs" />
+    <Compile Include="../../native-launcher/Services/HistoricalBulkAcquisition.cs" Link="HistoricalBulkAcquisition.cs" />
   </ItemGroup>
 </Project>

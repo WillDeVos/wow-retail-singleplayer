@@ -38,9 +38,10 @@ public partial class MainWindow
                 .PrepareAsync(progress,cancel.Token));
             CopyProgressBar.IsIndeterminate=false;
             CopyProgressBar.Value=100;
-            CopyProgressLabel.Text="Exact executable verified · "+result.Download.SelectedEntries.ToString("N0")
-                +" candidate objects · "+GiB(result.Download.SelectedBytes);
-            ClientStatus.Text="Historical Wow.exe cached and SHA-256 verified. Candidate download budget only; full CASC assembly and gameplay are not ready.";
+            CopyProgressLabel.Text="Exact executable verified · "+result.Budget.UniqueObjects.ToString("N0")
+                +" unique objects · "+GiB(result.Budget.MissingEncodedBytes)+" uncached payload";
+            ClientStatus.Text="Historical Wow.exe verified. Exact unique encoded candidate: "+GiB(result.Budget.UniqueEncodedBytes)
+                +"; verified cached: "+GiB(result.Budget.VerifiedCachedBytes)+". Full CASC assembly and gameplay are not ready.";
             Status("Exact historical executable verified; existing client files unchanged.");
         }
         catch(OperationCanceledException)

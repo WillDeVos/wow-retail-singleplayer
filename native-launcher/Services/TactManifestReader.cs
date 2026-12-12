@@ -77,7 +77,13 @@ public static class TactManifestReader
         Need(pos==data.Length,"Unexpected install trailing data.");
         return new(list,masks);
     }
-    public static DownloadSummary SummarizeDownload(byte[] data)
+    public static DownloadSummary SummarizeDownload(byte[] data)=>ReadDownloadInventory(data).Summary;
+
+    public sealed record DownloadInventory(DownloadSummary Summary,Dictionary<Guid,long> Objects,long UniqueBytes);
+
+    // Preserve the conservative, source-tested Windows/x64/enUS selection.
+    // Exact unique encoded payload, not a complete installed-size assertion.
+    public static DownloadInventory ReadDownloadInventory(byte[] data)
     {
         Need(data.Length>=11&&data[0]=='D'&&data[1]=='L'&&data[2] is >=1 and <=3
             &&data[3]==16&&data[4]<=1,"Unsupported download manifest.");
@@ -100,7 +106,8 @@ public static class TactManifestReader
             IsWindows(t.Name)||IsX64(t.Name)||IsEnglish(t.Name))).ToArray();
         var selected=groups.Select(g=>(All:g.ToArray(),Keep:g.Where(t=>
             IsWindows(t.Name)||IsX64(t.Name)||IsEnglish(t.Name)).ToArray())).ToArray();
-        long all=0,bytes=0;int selectedCount=0;
+        long all=0,bytes=0,uniqueBytes=0;int selectedCount=0;
+        var objects=new Dictionary<Guid,long>();
         for(int i=0;i<count;i++)
         {
             long length=U40(data.AsSpan(header+i*width+16,5));
@@ -113,11 +120,19 @@ public static class TactManifestReader
                 foreach(var t in group.Keep)if(t.Contains(i)){match=true;break;}
                 if(tagged&&!match){include=false;break;}
             }
-            if(include){selectedCount++;bytes=checked(bytes+length);}
+            if(include)
+            {
+                selectedCount++;bytes=checked(bytes+length);
+                var key=new Guid(data.AsSpan(header+i*width,16));
+                Need(key!=Guid.Empty&&length>=9,"Invalid selected download object.");
+                if(objects.TryAdd(key,length))uniqueBytes=checked(uniqueBytes+length);
+                else Need(objects[key]==length,"Conflicting sizes for same download EKey.");
+            }
         }
-        return new(version,count,selectedCount,all,bytes,
+        var summary=new DownloadSummary(version,count,selectedCount,all,bytes,
             tags.Select(t=>$"{t.Type}:{t.Name}").ToArray(),
             selected.SelectMany(g=>g.Keep).Select(t=>$"{t.Type}:{t.Name}").ToArray());
+        return new(summary,objects,uniqueBytes);
     }
     private static bool IsWindows(string n)=>n.Equals("Windows",StringComparison.OrdinalIgnoreCase)||
         n.Equals("Win",StringComparison.OrdinalIgnoreCase);
@@ -221,6 +236,30 @@ public static class TactManifestReader
         }
         return new(blocks,count,offset,block,width);
     }
+    public sealed record ArchiveObject(Guid Key,long Size,long Offset,int ArchiveNumber);
+    public static IEnumerable<ArchiveObject> EnumerateIndex(byte[] data,IndexInfo info)
+    {
+        int per=info.BlockBytes/info.EntryBytes;
+        for(int i=0;i<info.Count;i++)
+        {
+            int p=(i/per)*info.BlockBytes+(i%per)*info.EntryBytes;
+            // Keep span operations in the non-iterator helper.
+            yield return ReadArchiveObject(data,p,info.OffsetBytes);
+        }
+    }
+    private static ArchiveObject ReadArchiveObject(byte[] data,int p,int offsetBytes)
+    {
+        var key=new Guid(data.AsSpan(p,16));
+        long size=BinaryPrimitives.ReadUInt32BigEndian(data.AsSpan(p+16,4));
+        Need(key!=Guid.Empty&&size>0,"Invalid archive-index record.");
+        return offsetBytes switch {
+            0=>new(key,size,0,-1),
+            4=>new(key,size,BinaryPrimitives.ReadUInt32BigEndian(data.AsSpan(p+20,4)),-1),
+            6=>new(key,size,BinaryPrimitives.ReadUInt32BigEndian(data.AsSpan(p+22,4)),BinaryPrimitives.ReadUInt16BigEndian(data.AsSpan(p+20,2))),
+            _=>throw new InvalidDataException("Unsupported index offset width.")
+        };
+    }
+
     public static IndexMatch? FindIndexEntry(byte[] data,IndexInfo info,string encodingKey)
     {
         byte[] key=Convert.FromHexString(encodingKey);

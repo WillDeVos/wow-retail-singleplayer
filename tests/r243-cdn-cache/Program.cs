@@ -37,7 +37,7 @@ try
             receipt.Download.SelectedBytes>0,"real download manifest parsed");
         Console.WriteLine("R244_LIVE_CLIENT_PLAN "+System.Text.Json.JsonSerializer.Serialize(new {
             receipt.Download,receipt.InstallEntries,receipt.WowTags,receipt.EncodingKey,
-            receipt.EncodedBytes,receipt.Source,receipt.ExecutableSha256,receipt.ArchiveCount,
+            receipt.EncodedBytes,receipt.Source,receipt.ExecutableSha256,receipt.ArchiveCount,receipt.Budget,
             FullClient=false,PlayabilityVerified=false }));
         // Genuine independent Authenticode status, never execute the binary.
         var p=new System.Diagnostics.ProcessStartInfo("pwsh") {UseShellExecute=false,RedirectStandardOutput=true};
@@ -48,6 +48,20 @@ try
         await proc.WaitForExitAsync(cts.Token);
         Check(proc.ExitCode==0&&signature=="Valid","actual Windows Authenticode signature valid");
         Console.WriteLine("R244_EXECUTABLE_SIGNATURE_VALID");
+        // R245 real archive data range + independent exact manifest payload.
+        var inputs=await planner.ReadBulkInputsAsync(cts.Token);
+        var bulk=new HistoricalBulkAcquisition(root);
+        var budget=bulk.Review(inputs.Inventory,inputs.Config,cts.Token);
+        Check(budget.UniqueObjects>0&&budget.UniqueObjects<=budget.ManifestObjects&&
+            budget.UniqueEncodedBytes<=budget.ManifestBytes&&
+            budget.MissingEncodedBytes+budget.VerifiedCachedBytes==budget.UniqueEncodedBytes,
+            "exact deduplicated historical manifest payload and cache accounting");
+        var sample=await bulk.AcquireArchiveSampleAsync(inputs.Inventory,inputs.Config,cts.Token);
+        var after=bulk.Review(inputs.Inventory,inputs.Config,cts.Token);
+        Check(sample.Reused&&after.VerifiedCachedBytes>=budget.VerifiedCachedBytes&&
+            after.MissingEncodedBytes<=budget.MissingEncodedBytes,"actual archive range acquired and cache reuse verified");
+        Console.WriteLine("R245_REAL_ARCHIVE_AND_BUDGET "+System.Text.Json.JsonSerializer.Serialize(new{budget,after,sample,
+            FullCatalogResolved=false,FullClient=false,PlayabilityVerified=false}));
         return;
     }
     if(args.Contains("--live-metadata"))
@@ -177,6 +191,28 @@ try
     {corrupt.Position=corrupt.Length-1;corrupt.WriteByte(1);}
     await Refused(()=>Task.Run(()=>HistoricalCdnCache.ValidateEncoded(largePath,largeSpec)),
         "large chunk tail corruption refused");
+    // Download v1 fixture: two identical EKeys and one unrelated OSX key.
+    byte[] dlHeader=new byte[11];"DL"u8.CopyTo(dlHeader);dlHeader[2]=1;dlHeader[3]=16;
+    BinaryPrimitives.WriteInt32BigEndian(dlHeader.AsSpan(5),3);
+    BinaryPrimitives.WriteUInt16BigEndian(dlHeader.AsSpan(9),2);
+    using var dl=new MemoryStream();dl.Write(dlHeader);
+    byte[] otherKey=MD5.HashData("other object"u8);
+    foreach(var k in new[]{Convert.FromHexString(key),Convert.FromHexString(key),otherKey})
+    {
+        dl.Write(k);dl.WriteByte(0);
+        byte[] n=new byte[4];BinaryPrimitives.WriteInt32BigEndian(n,block.Length);dl.Write(n);dl.WriteByte(0);
+    }
+    void Tag(string name,byte mask)
+    {
+        dl.Write(Encoding.UTF8.GetBytes(name));dl.WriteByte(0);dl.WriteByte(0);dl.WriteByte(1);dl.WriteByte(mask);
+    }
+    Tag("Windows",0xc0);Tag("OSX",0x20);
+    var inventory=TactManifestReader.ReadDownloadInventory(dl.ToArray());
+    Check(inventory.Summary.SelectedEntries==2&&inventory.Objects.Count==1&&
+        inventory.UniqueBytes==block.Length,"deduplicate selected encoded objects without losing exact bytes");
+    var cached=await cache.AcquireEncodedAsync(spec,null);
+    var seen=cache.ReviewVerifiedDataCache(inventory.Objects);
+    Check(seen.Objects==1&&seen.Bytes==block.Length,"verified cache bytes only; canonical EKey reuse");
     Console.WriteLine($"R243_CACHE_SYNTHETIC_PASS checks={checks}");
 }
 finally{Directory.Delete(root,true);}

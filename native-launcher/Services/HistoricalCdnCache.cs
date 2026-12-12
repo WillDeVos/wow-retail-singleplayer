@@ -321,6 +321,34 @@ public sealed class HistoricalCdnCache
         if(spec.EncodedBytes<9)throw new InvalidDataException("Invalid encoded object size.");
         return Acquire("data",spec.EncodingKey,spec.EncodedBytes,spec,progress,ct);
     }
+    // Inspect only existing canonical data-cache files; do not create millions
+    // of directories, open original installations, or count unverified partials.
+    public (int Objects,long Bytes) ReviewVerifiedDataCache(
+        IReadOnlyDictionary<Guid,long> selected,CancellationToken ct=default)
+    {
+        var reviewed=ClientCachePolicy.Inspect(_selected,0,_protected);
+        var dir=Path.Combine(reviewed.Directory,ClientCachePolicy.PrivateDirectoryName,"tact","wow","data");
+        ClientCachePolicy.CheckStageAncestors(dir);
+        if(!Directory.Exists(dir))return (0,0);
+        int count=0;long bytes=0;
+        var options=new EnumerationOptions { RecurseSubdirectories=true,
+            AttributesToSkip=FileAttributes.ReparsePoint,IgnoreInaccessible=false };
+        foreach(var path in Directory.EnumerateFiles(dir,"*",options))
+        {
+            ct.ThrowIfCancellationRequested();
+            string name=Path.GetFileName(path);
+            if(!KeyPattern.IsMatch(name))continue;
+            var key=new Guid(Convert.FromHexString(name));
+            if(!selected.TryGetValue(key,out long length))continue;
+            string canonical=Path.Combine(dir,name[..2],name[2..4],name);
+            if(!Path.GetFullPath(path).Equals(canonical,StringComparison.OrdinalIgnoreCase))continue;
+            RegularOrAbsent(path);
+            ValidateEncoded(path,new ObjectSpec("cache review",name,length));
+            count++;bytes=checked(bytes+length);
+        }
+        return (count,bytes);
+    }
+
     public Task<Result> AcquireIndexAsync(string key,long bytes,CancellationToken ct=default) =>
         Acquire("index",key,bytes,null,null,ct);
     public Task<Result> AcquireConfigAsync(string key,CancellationToken ct=default) =>

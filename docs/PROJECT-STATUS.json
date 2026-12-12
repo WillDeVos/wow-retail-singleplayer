@@ -2521,5 +2521,32 @@
     "previous_10_fullhd_verified": true,
     "persistent_local_ownership_source": true,
     "local_storage_failure_refuses_provisioning_source": true
+  },
+  "r245_historical_bulk_acquisition": {
+    "source_only": true,
+    "draft_pr": 128,
+    "required_build": "12.1.5.70961",
+    "r244_verified_source": "dda92f2582c762a15fd91ba6cb292ec171f8913e",
+    "r244_live_ci_run": 48956001978,
+    "r244_compiled_regressions_passed": 19,
+    "r244_live_native_executable_verified": true,
+    "r244_executable_authenticode_valid": true,
+    "r244_executable_sha256": "75eaa7d66a4b02019d120cd9de4f6ed441a137a3289d49db95610c0349b4a11c",
+    "r244_manifest_entries": 2881628,
+    "r244_candidate_entries": 1578026,
+    "r244_candidate_encoded_bytes": 132732124756,
+    "r244_workflows_passed": 20,
+    "r244_workflows_failed": 1,
+    "unique_inventory_source": true,
+    "verified_cache_byte_accounting_source": true,
+    "bulk_catalog_resolution_source": true,
+    "explicit_bulk_cache_acquisition_source": true,
+    "actual_archive_sample_ci_pending": true,
+    "complete_catalog_verified": false,
+    "full_client_acquired": false,
+    "local_casc_assembly_verified": false,
+    "playability_verified": false,
+    "owner_contacted": false,
+    "released": false
   }
 }
