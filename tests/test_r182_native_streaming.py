@@ -25,7 +25,9 @@ class R182(unittest.TestCase):
         # R214 adds exactly one read-only pending-recovery warning before
         # any GitHub download, helper launch or native process shutdown.
         # R236 adds one informational notice when the exact historical build is absent.
-        self.assertEqual(MAIN.count("ShowLauncherNotice("),11)
+        # R242 adds a cache-selection rejection notice, still using the first-party dialog.
+        self.assertEqual(MAIN.count("ShowLauncherNotice("),12)
+        self.assertIn('"Cache storage unchanged",MessageBoxButton.OK',MAIN)
         self.assertIn('"Required client not found",MessageBoxButton.OK',MAIN)
         self.assertIn("Review native launcher recovery first",MAIN)
         self.assertIn("if(!starting.CanBegin)",MAIN)
