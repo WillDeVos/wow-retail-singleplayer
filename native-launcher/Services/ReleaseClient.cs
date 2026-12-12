@@ -207,7 +207,8 @@ public sealed class ReleaseClient
         string final;
         if (useShared)
         {
-            var root=ClientCachePolicy.PreparePrivateRoot(cacheDirectory!,asset.Size>0?asset.Size:0,
+            // A hash-verified cache hit must not reserve space for a second copy.
+            var root=ClientCachePolicy.PreparePrivateRoot(cacheDirectory!,0,
                 originalClientRoot,selectedClientRoot);
             final=ClientCachePolicy.PackagePath(root,asset.Sha256!,asset.Name);
         }
@@ -233,6 +234,10 @@ public sealed class ReleaseClient
                 return final;
             throw new InvalidOperationException("A cached asset has different size or SHA-256 metadata; will not overwrite.");
         }
+        // Enforce the full incoming byte estimate only on an actual cache MISS.
+        // Reusing a SHA-verified existing file consumes no duplicate space.
+        if (useShared) ClientCachePolicy.Inspect(cacheDirectory!,asset.Size>0?asset.Size:0,
+            originalClientRoot,selectedClientRoot);
         if (File.Exists(temp)) File.Delete(temp); // Only previous private incomplete download.
         try
         {
