@@ -60,6 +60,29 @@ class R207LinuxSetupDeadEnd(unittest.TestCase):
             self.assertIn(marker,policy)
         self.assertIn("ReadinessEvidenceRejectsChangedConnectionAndFolder",read("native-launcher/Services/LauncherR207LinuxWizardWpfProbe.cs"))
 
+    def test_linux_setup_choices_do_not_require_staging(self):
+        import xml.etree.ElementTree as ET
+        tree=ET.fromstring(read("native-launcher/MainWindow.xaml"))
+        named=lambda name: next(e for e in tree.iter() if e.get("Name")==name)
+        entry=named("WizardReadyPrepareFolderButton")
+        self.assertIn(entry,list(named("WizardReadyPanel").iter()))
+        self.assertEqual(entry.get("Click"),"OpenOptionalStagingFromReady")
+        self.assertEqual(entry.get("MinHeight"),"44")
+        code=read("native-launcher/MainWindow.xaml.cs")
+        choices=code.split("private void ReviewLinuxSetupChoices(",1)[1].split("private void OpenOptionalStagingFromReady",1)[0]
+        optional=code.split("private void OpenOptionalStagingFromReady(",1)[1].split("private string? _observedEndpoint",1)[0]
+        for body in (choices,optional):
+            self.assertNotIn("CheckWizardStagingAsync(",body)
+            self.assertNotIn("PrepareServerWorkspace(",body)
+            self.assertNotIn("SaveSettings(",body)
+        self.assertIn("SetWizardStep(5)",choices)
+        self.assertIn("SetWizardStep(4)",optional)
+        self.assertIn("CurrentServerMatchesVerifiedSession()",optional)
+        self.assertIn("ReviewLinuxSetupChoices",code.split("private void SkipServerInspection(",1)[1].split("private void StagingFolderChanged",1)[0])
+        probe=read("native-launcher/Services/LauncherR207LinuxWizardWpfProbe.cs")
+        for marker in ("InspectionReviewsChoicesWithoutStaging","OptionalFolderNavigationDoesNotContactServer","SkippedInspectionStillOffersExistingDiscovery"):
+            self.assertIn(marker,probe)
+
     def test_readonly_path_discovery_and_stale_identity_gate(self):
         src=read("native-launcher/Services/ServerCustomInstallProbe.cs")
         ui=read("native-launcher/MainWindow.xaml.cs")

@@ -32,6 +32,7 @@ on:
       - engineering/r236-instance-readiness-workspace-20261211
       - engineering/r237-customer-server-journey-20261211
       - engineering/r238-customer-readiness-evidence-20261211
+      - engineering/r239-installation-choice-20261212
   workflow_dispatch:
 permissions:
   contents: read

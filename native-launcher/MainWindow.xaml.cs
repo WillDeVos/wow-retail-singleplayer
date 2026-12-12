@@ -26,7 +26,7 @@ public partial class MainWindow : Window
     private int _serverReleaseReturnStep=5;
     private int _serverReleasePreviousPlatform;
     private bool NeedsExistingServerDiscovery()=>CurrentServerMatchesVerifiedSession()
-        &&_serverInspected&&Platform(ServerPlatform)=="Linux"
+        &&(_serverInspected||_optionalFolderJourney||_serverSetupReviewed)&&Platform(ServerPlatform)=="Linux"
         &&_serverInventory?.ManagedServiceDetected!=true;
     private ServerCustomInstallProbe.Finding? _customInstallFinding;
     private bool _customInstallBusy;
@@ -79,6 +79,7 @@ public partial class MainWindow : Window
         _serverInspected=false;
         _serverInventory=null;
         _customInstallFinding=null;
+        _optionalFolderJourney=false;
         _stagingCheckCompleted=false;
         _stagingReady=false;
         _serverSetupReviewed=false;
@@ -88,6 +89,29 @@ public partial class MainWindow : Window
     private bool _serverSetupReviewed;
     private string? _serverScanError;
     private int _wizardStep;
+    // The normal Linux journey reviews install choices before optional
+    // folder preparation. Back follows the actual task, not a skipped page.
+    private bool _optionalFolderJourney;
+
+    private void ReviewLinuxSetupChoices(string feedback)
+    {
+        _optionalFolderJourney=true;
+        SetWizardStep(5);
+        WizardFeedback.Text=feedback;
+    }
+
+    private void OpenOptionalStagingFromReady(object sender,RoutedEventArgs e)
+    {
+        if(_wizardStep!=5||_advancedServerOpen||_stagingCheckBusy
+            ||!CurrentServerMatchesVerifiedSession()||Platform(ServerPlatform)!="Linux")return;
+        _optionalFolderJourney=true;
+        SetWizardStep(4);
+        WizardPreparedStatus.Text=_stagingCheckCompleted
+            ?(_stagingReady?"Folder checked; reusable.":"Folder checked; not found.")
+            :"Folder not checked. Choose Check folder to inspect it read-only.";
+        WizardFeedback.Text="Optional folder preparation. Nothing has been checked or created by opening this page.";
+        FocusAndReveal(ServerStaging);
+    }
     private string? _observedEndpoint;
     private bool _advancedServerOpen;
     private bool _fingerprintPanelOpen;
@@ -2261,6 +2285,7 @@ public partial class MainWindow : Window
         _serverInspected=false;
         _serverInventory=null;
         _serverSetupReviewed=false;
+        _optionalFolderJourney=false;
         _stagingReady=false;
         _stagingCheckCompleted=false;
         _serverScanError=null;
@@ -2717,6 +2742,8 @@ public partial class MainWindow : Window
         WizardCustomInstallStatus.Text=_customInstallFinding.Summary();
         UpdateWizardOutcome();
     }
+    internal bool FolderStillUncheckedForQa=>!_stagingCheckBusy&&!_stagingReady&&!_stagingCheckCompleted;
+
     internal bool VerifySyntheticSetupReadContextForQa()
     {
         if(Environment.GetEnvironmentVariable("GITHUB_ACTIONS")!="true")
@@ -2810,11 +2837,14 @@ public partial class MainWindow : Window
         WizardReconnectButton.Visibility=Visibility.Collapsed;
         if(WizardCustomInstallPanel is not null)
         {
+            // A failed or skipped standard scan does not prevent the existing
+            // bounded folder check. The actual request still requires pinned SSH.
             WizardCustomInstallPanel.Visibility=_wizardStep==3 && _serverSessionVerified
-                && _serverInspected && Platform(ServerPlatform)=="Linux"
+                && !_serverInventoryBusy && Platform(ServerPlatform)=="Linux"
                 ?Visibility.Visible:Visibility.Collapsed;
             WizardCustomInstallButton.IsEnabled=!_customInstallBusy && _serverSessionVerified
-                && Platform(ServerPlatform)=="Linux";
+                && Platform(ServerPlatform)=="Linux"
+                &&ServerCustomInstallProbe.TryCommand(WizardCustomInstallPath.Text,out _,out _);
         }
         WizardNextButton.Visibility=Visibility.Visible;
         if(_wizardStep==3)
@@ -2842,7 +2872,8 @@ public partial class MainWindow : Window
                     :"SSH works. The server check failed, but your connection is safe. Retry or continue with manual preparation.";
             }
             else
-                WizardNextButton.Content="Continue to server preparation";
+                WizardNextButton.Content=Platform(ServerPlatform)=="Linux"
+                    ?"Review setup choices":"Continue to server preparation";
         }
         else if(_wizardStep==4)
         {
@@ -2863,6 +2894,12 @@ public partial class MainWindow : Window
         {
             WizardNextButton.Content="Save SSH connection and finish";
             WizardReadyToolsButton.IsEnabled=CurrentServerMatchesVerifiedSession();
+            WizardReadyPrepareFolderButton.Visibility=Platform(ServerPlatform)=="Linux"
+                ?Visibility.Visible:Visibility.Collapsed;
+            WizardReadyPrepareFolderButton.IsEnabled=CurrentServerMatchesVerifiedSession()
+                &&!_stagingCheckBusy;
+            WizardReadyPrepareFolderButton.Content=_stagingReady
+                ?"Review private folder (optional)":"Prepare private folder (optional)";
             WizardReadyHost.Text=_serverSessionVerified
                 ?"SSH: authenticated in this session"
                 :"SSH: connection not verified in this session";
@@ -2877,7 +2914,7 @@ public partial class MainWindow : Window
                     ? "Existing server: untouched; no staging folder required for inspection"
                     : _stagingCheckCompleted
                     ? "Private staging folder: not yet prepared"
-                    : "Private staging folder: not checked";
+                    : "Private staging folder: not checked (optional until a package is ready)";
             ServerCompatibilityNotice.Text=ServerLinuxReleasePolicy.ClientCompatibility(
                 _selectedCopy?.Version,LauncherConstants.PinnedServerClientBuild);
             WizardReadyCustomStatus.Text=_customInstallFinding?.Summary()??
@@ -2889,7 +2926,7 @@ public partial class MainWindow : Window
                 ?"SSH connection saved. Existing managed services were detected, but their build and login compatibility require independent verification. You may finish setup without downloading anything."
                 :"TrinityCore server software is NOT confirmed installed. Start by finding an existing installation. If you need a new server, check installer availability. Saving SSH does not install software or create a player account.";
             if(Platform(ServerPlatform)=="Linux")
-                WizardReadyNext.Text+="\n"+ServerLinuxReleasePolicy.GuidedPackageStatus(
+                WizardReadyNext.Text+="\nNo private folder needs to be created just to review installer availability or inspect an existing installation.\n"+ServerLinuxReleasePolicy.GuidedPackageStatus(
                     _releases.SelectMany(r=>r.Assets).Count(ServerLinuxReleasePolicy.IsLinux71240Candidate),
                     _releaseMetadataFresh);
             if(CurrentServerMatchesVerifiedSession()&&_serverInspected&&_serverInventory is {Platform:"Linux"} inventory)
@@ -2911,6 +2948,7 @@ public partial class MainWindow : Window
         var wasAdvanced=_advancedServerOpen;
         var wasFingerprint=_fingerprintPanelOpen;
         _wizardStep=Math.Clamp(step,0,5);
+        if(_wizardStep<3)_optionalFolderJourney=false;
         ServerWizardTitle.Text=_wizardStep>=3?"Set up your private server":"Connect your private server";
         WizardStepLabel.Text=WizardTitles[_wizardStep];
         WizardStepDescription.Text=WizardDescriptions[_wizardStep];
@@ -3042,6 +3080,18 @@ public partial class MainWindow : Window
     private void WizardBack(object sender,RoutedEventArgs e)
     {
         if(_fingerprintPanelOpen){SetWizardStep(1);return;}
+        if(_optionalFolderJourney&&_wizardStep==4)
+        {
+            SetWizardStep(5);
+            WizardFeedback.Text="Returned to setup choices. No folder action requested.";
+            return;
+        }
+        if(_optionalFolderJourney&&_wizardStep==5)
+        {
+            SetWizardStep(3);
+            WizardFeedback.Text="Returned to existing installation inspection.";
+            return;
+        }
         if(_wizardStep>0) SetWizardStep(_wizardStep-1);
         WizardFeedback.Text="You can review and correct the previous step.";
     }
@@ -3130,6 +3180,11 @@ public partial class MainWindow : Window
                     WizardFeedback.Text="Verify SSH first. Nothing has been changed on the server.";
                 else if(_serverInspected)
                 {
+                    if(Platform(ServerPlatform)=="Linux")
+                    {
+                        ReviewLinuxSetupChoices("Inspection reviewed. Choose existing installation, installer availability, or optional folder preparation.");
+                        return;
+                    }
                     SetWizardStep(4);
                     WizardFeedback.Text="Next: confirm or safely prepare your private staging folder.";
                     _=CheckWizardStagingAsync();
@@ -3364,6 +3419,11 @@ public partial class MainWindow : Window
     private void SkipServerInspection(object sender,RoutedEventArgs e)
     {
         if(!_serverSessionVerified || _serverInspected) return;
+        if(Platform(ServerPlatform)=="Linux")
+        {
+            ReviewLinuxSetupChoices("Inspection skipped. Server installation is unverified. You can still check an existing folder or review installer availability.");
+            return;
+        }
         SetWizardStep(4);
         WizardFeedback.Foreground=(Brush)Application.Current.Resources["Gold"];
         WizardFeedback.Text="Skipped the optional scan. The server installation is unverified.";

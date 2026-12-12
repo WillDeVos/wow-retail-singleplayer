@@ -20,6 +20,10 @@ public partial class MainWindow
         if(!_advancedServerOpen&&_wizardStep==5&&NeedsExistingServerDiscovery())
             return new(nameof(WizardReadyCustomButton),"Focus existing installation discovery",
                 "Find server software before trying to manage services.");
+        if(!_advancedServerOpen&&_wizardStep==3&&_optionalFolderJourney
+            &&WizardCustomInstallPanel is {Visibility:Visibility.Visible})
+            return new(nameof(WizardCustomInstallPath),"Focus existing installation folder",
+                "Enter a folder to inspect separately. Focusing does not connect or create anything.");
         // In the existing advanced panel the next explicit action is
         // read-only status, not a mutation. Keep the selector available
         // when identity is unverified or a request is busy.
@@ -55,6 +59,7 @@ public partial class MainWindow
             nameof(ServerService)=>ServerService,
             nameof(ServiceStatusButton)=>ServiceStatusButton,
             nameof(WizardReadyCustomButton)=>WizardReadyCustomButton,
+            nameof(WizardCustomInstallPath)=>WizardCustomInstallPath,
             nameof(InstanceReadinessButton)=>InstanceReadinessButton,
             nameof(InstanceReadinessRefreshButton)=>InstanceReadinessRefreshButton,
             _=>throw new InvalidOperationException("Unknown guided focus target.")

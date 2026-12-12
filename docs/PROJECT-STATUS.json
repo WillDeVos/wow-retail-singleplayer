@@ -2581,7 +2581,7 @@
     "existing_directory_discovery_navigation": true,
     "home_resume_discovery": true,
     "instance_focus_source": true,
-    "ci_pending": true,
+    "ci_pending": false,
     "new_release_published": false,
     "owner_install_modified": false,
     "live_owner_host_contact": false,
@@ -2601,7 +2601,10 @@
       48820098700,
       48820098648
     ],
-    "legacy_r67_dedicated_route_regression_source": true
+    "legacy_r67_dedicated_route_regression_source": true,
+    "verified_exact_source": "87dd8c7f2c778174a87da7dff0165fec17d314ed",
+    "verified_20_of_20": true,
+    "verified_run": 48820781863
   },
   "r238_customer_readiness_evidence": {
     "source_only": true,
@@ -2613,11 +2616,50 @@
     "clear_evidence_on_reverification_source": true,
     "customer_readiness_dashboard_source": true,
     "three_dpi_context_regression_source": true,
+    "ci_pending": false,
+    "new_server_package_available": false,
+    "physical_rp6_verified": false,
+    "new_release_published": false,
+    "owner_install_modified": false,
+    "live_owner_host_contact": false,
+    "verified_exact_source": "d27cd57f2fc9ab5d25ccf9e9e87250b075c71d8c",
+    "verified_20_of_20": true,
+    "verified_run": 48821897314,
+    "python_tests": 287,
+    "three_dpi_context_regression_passed": true,
+    "ten_fullhd_gates_passed": true
+  },
+  "r239_installation_choice": {
+    "source_only": true,
+    "base_verified_r238": "d27cd57f2fc9ab5d25ccf9e9e87250b075c71d8c",
+    "linux_inspection_to_choices_source": true,
+    "optional_folder_navigation_source": true,
+    "skipped_inspection_existing_folder_route_source": true,
+    "three_dpi_controller_acceptance_source": true,
     "ci_pending": true,
     "new_server_package_available": false,
     "physical_rp6_verified": false,
     "new_release_published": false,
     "owner_install_modified": false,
-    "live_owner_host_contact": false
+    "live_owner_host_contact": false,
+    "prior_candidate": "9eee852a8d6d542029ce22edfc0fc071325203ef",
+    "prior_candidate_native_run": 48895977967,
+    "prior_candidate_native_passed": true,
+    "prior_candidate_python_tests": 288,
+    "prior_candidate_three_dpi_choices_passed": true,
+    "prior_candidate_10_of_20_passed": true,
+    "prior_candidate_legacy_r69_failed_workflows": [
+      48896006168,
+      48896006163,
+      48896006179,
+      48896006373,
+      48896006221,
+      48896006284,
+      48896006283,
+      48896006253,
+      48896006309,
+      48896006300
+    ],
+    "prior_candidate_failure": "R69 stale unconditional saved-progress wording"
   }
 }

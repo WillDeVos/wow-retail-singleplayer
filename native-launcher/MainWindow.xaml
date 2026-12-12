@@ -458,11 +458,11 @@
                     <StackPanel Name="WizardScanFailureActions" Visibility="Collapsed">
                       <TextBlock Foreground="{StaticResource Foreground}" TextWrapping="Wrap"
                                  Margin="0,4,0,7"
-                                 Text="The inspection is optional. Retry it, or continue preparing the server without an inventory." />
+                                 Text="The inspection is optional. Retry it, or review setup choices without an inventory. No folder creation is required." />
                       <WrapPanel>
                         <Button Name="WizardRetryInspectionButton" Content="Retry server inspection"
                                 Click="InspectExistingServer" />
-                        <Button Name="WizardSkipInspectionButton" Content="Continue without inspection"
+                        <Button Name="WizardSkipInspectionButton" Content="Continue without inspection" MinHeight="44"
                                 Click="SkipServerInspection" Style="{StaticResource QuietAction}" />
                       </WrapPanel>
                     </StackPanel>
@@ -522,8 +522,8 @@
                              AutomationProperties.Name="Private remote staging folder name" />
                     <TextBlock Name="WizardPreparedStatus" TextWrapping="Wrap"
                                Foreground="{StaticResource Foreground}" FontSize="13" Margin="0,9,0,6"
-                               Text="Checking for an existing safe staging folder." />
-                    <Button Name="WizardCheckStagingButton" Content="Check folder again"
+                               Text="Folder not checked. Choose Check folder to inspect it read-only." />
+                    <Button Name="WizardCheckStagingButton" Content="Check folder" MinHeight="44"
                             Style="{StaticResource QuietAction}" Click="CheckWizardStaging"
                             HorizontalAlignment="Left" />
                   </StackPanel>
@@ -536,7 +536,7 @@
                 <TextBlock Foreground="{StaticResource Gold}" FontWeight="SemiBold"
                            FontSize="17" Text="Your server setup status" />
                 <TextBlock Foreground="{StaticResource Foreground}" Margin="0,7,0,11"
-                           Text="Your progress is saved. Here is what is ready and what still needs work." />
+                           TextWrapping="Wrap" Text="Review the evidence from this session and choose your next task. A saved connection is not an installed server." />
                 <Border Background="#24354B" BorderBrush="#566A85"
                         BorderThickness="1" CornerRadius="8" Padding="14">
                   <StackPanel>
@@ -565,10 +565,14 @@
                 <Button Name="WizardReadyCustomButton" Content="Find existing server installation"
                         Click="OpenCustomDiscoveryFromReady" MinHeight="44"
                         Style="{StaticResource QuietAction}" HorizontalAlignment="Left" Margin="0,8,0,0" />
-                <Button Name="WizardReadyToolsButton" Content="Advanced server tools"
-                        Click="OpenReadyServerTools" MinHeight="44" Style="{StaticResource QuietAction}" HorizontalAlignment="Left" Margin="0,8,0,0" />
                 <Button Name="WizardViewReleasesButton" Content="Check server installer availability" Click="OpenLinuxServerReleases"
                         MinHeight="44" Style="{StaticResource QuietAction}" HorizontalAlignment="Left" Margin="0,9,0,0" />
+                <Button Name="WizardReadyPrepareFolderButton" Content="Prepare private folder (optional)"
+                        Click="OpenOptionalStagingFromReady" MinHeight="44"
+                        Style="{StaticResource QuietAction}" HorizontalAlignment="Left" Margin="0,8,0,0"
+                        AutomationProperties.Name="Review optional private staging folder without connecting" />
+                <Button Name="WizardReadyToolsButton" Content="Advanced server tools"
+                        Click="OpenReadyServerTools" MinHeight="44" Style="{StaticResource QuietAction}" HorizontalAlignment="Left" Margin="0,8,0,0" />
               </StackPanel>
               <StackPanel Name="WizardAdvancedPanel" Visibility="Collapsed">
                 <TextBlock Foreground="{StaticResource Gold}" FontSize="16" FontWeight="SemiBold" Text="Advanced server tools" />
