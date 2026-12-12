@@ -69,6 +69,25 @@ try
         Console.WriteLine($"R243_LIVE_METADATA_VERIFIED version={HistoricalCdnCache.RequiredVersion} build={HistoricalCdnCache.BuildConfig} install={install.EncodingKey} bytes={first.Bytes} sha256={first.Sha256} cdnConfigBytes={cdn.Bytes} fullClient=false");
         return;
     }
+    // Regression: the R241 log was an EKey, not a CKey.
+    string ckeyFixture=new string('a',32),otherFixture=new string('b',32);
+    var fixtureInstall=new TactManifestReader.InstallManifest(
+        new TactManifestReader.InstallEntry[]{
+            new("Wow.exe",otherFixture,HistoricalClientPlanner.WowBytes,0),
+            new("Wow.exe",ckeyFixture,HistoricalClientPlanner.WowBytes,1),
+            new("Wow.exe",ckeyFixture,HistoricalClientPlanner.WowBytes,2)},
+        new TactManifestReader.Tag[]{new("US",4,new byte[]{0x20})});
+    TactManifestReader.EncodingMatch FixtureLookup(string ckey)=>new(HistoricalClientPlanner.WowBytes,
+        new[]{ckey==ckeyFixture?HistoricalClientPlanner.WowEncodingKey:new string('c',32)});
+    var selectedWow=HistoricalClientPlanner.SelectPinnedExecutable(fixtureInstall,FixtureLookup);
+    Check(selectedWow.ContentKey==ckeyFixture&&selectedWow.Index==2,
+        "distinct CKey resolves independently pinned EKey; prefer duplicate US record");
+    await Refused(()=>Task.Run(()=>HistoricalClientPlanner.SelectPinnedExecutable(fixtureInstall,
+        _=>new TactManifestReader.EncodingMatch(HistoricalClientPlanner.WowBytes,new[]{new string('d',32)}))),
+        "wrong EKey refused");
+    await Refused(()=>Task.Run(()=>HistoricalClientPlanner.SelectPinnedExecutable(fixtureInstall,
+        _=>new TactManifestReader.EncodingMatch(HistoricalClientPlanner.WowBytes,new[]{HistoricalClientPlanner.WowEncodingKey}))),
+        "ambiguous distinct content identities refused");
     byte[] plain=Encoding.UTF8.GetBytes("immutable TACT fixture data, no proprietary content");
     byte[] block=new byte[plain.Length+9];
     "BLTE"u8.CopyTo(block);block[8]=(byte)'N';plain.CopyTo(block,9);

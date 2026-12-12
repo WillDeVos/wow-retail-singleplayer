@@ -9,7 +9,7 @@ public sealed class HistoricalClientPlanner
 {
     // Independent earlier executable acquisition receipt (R241), not derived
     // from the file being admitted by this code.
-    public const string WowContentKey="60ac6419c54cc2e5843c5733c007c2a6";
+    public const string WowEncodingKey="60ac6419c54cc2e5843c5733c007c2a6";
     public const string WowSha256="75eaa7d66a4b02019d120cd9de4f6ed441a137a3289d49db95610c0349b4a11c";
     public const long WowBytes=80_210_640;
     public sealed record Receipt(TactManifestReader.DownloadSummary Download,int InstallEntries,
@@ -39,6 +39,31 @@ public sealed class HistoricalClientPlanner
         using var f=File.OpenRead(path);
         return Convert.ToHexString(SHA256.HashData(f)).ToLowerInvariant();
     }
+    // R241 TACTTool logs the EKey passed to OpenFileByEKey, not the
+    // install-manifest CKey. Resolve CKey -> EKey through the verified EN table.
+    // Preserve the actual independent SHA-256 and exact decoded-size pin.
+    internal static TactManifestReader.InstallEntry SelectPinnedExecutable(
+        TactManifestReader.InstallManifest install,
+        Func<string,TactManifestReader.EncodingMatch> lookup)
+    {
+        var named=install.Entries.Where(x=>x.Name.Split('/').Last()
+            .Equals("Wow.exe",StringComparison.OrdinalIgnoreCase)).ToArray();
+        var matches=new List<TactManifestReader.InstallEntry>();
+        foreach(var entry in named.Where(x=>x.Bytes==WowBytes))
+        {
+            var resolved=lookup(entry.ContentKey);
+            if(resolved.DecodedBytes==WowBytes&&resolved.Keys.Contains(WowEncodingKey,StringComparer.OrdinalIgnoreCase))
+                matches.Add(entry);
+        }
+        // Identical content may have multiple region/path records, but a
+        // different content identity must never be accepted as equivalent.
+        if(matches.Select(x=>x.ContentKey).Distinct(StringComparer.OrdinalIgnoreCase).Count()!=1)
+            throw new InvalidDataException("Pinned Wow.exe encoding identity not uniquely resolved from install and encoding manifests.");
+        return matches.OrderByDescending(x=>install.Tags.Any(t=>t.Type==4&&
+            t.Name.Equals("US",StringComparison.OrdinalIgnoreCase)&&t.Contains(x.Index)))
+            .ThenBy(x=>x.Index).First();
+    }
+
     public async Task<Receipt> PrepareAsync(IProgress<string>? progress,CancellationToken ct)
     {
         progress?.Report("Reading pinned build and CDN configuration");
@@ -55,17 +80,13 @@ public sealed class HistoricalClientPlanner
             return HistoricalCdnCache.DecodeVerified(got.Path,spec);
         }
         var install=TactManifestReader.ParseInstall(await Decode("install"));
-        var candidates=install.Entries.Where(x=>x.Name.Split('/').Last().Equals("Wow.exe",StringComparison.OrdinalIgnoreCase)
-            &&x.ContentKey.Equals(WowContentKey,StringComparison.OrdinalIgnoreCase)&&x.Bytes==WowBytes).ToArray();
-        if(candidates.Length!=1)throw new InvalidDataException("Independently pinned Wow.exe content identity not unique.");
-        var wow=candidates[0];
-        string[] tags=install.Tags.Where(t=>t.Contains(wow.Index)).Select(t=>$"{t.Type}:{t.Name}").ToArray();
-        progress?.Report("Parsing historical download manifest");
-        var download=TactManifestReader.SummarizeDownload(await Decode("download"));
         progress?.Report("Resolving executable content key in encoding table");
         var encoding=await Decode("encoding");
-        var match=TactManifestReader.LookupContent(encoding,wow.ContentKey);
-        if(match.DecodedBytes!=wow.Bytes)throw new InvalidDataException("Encoding table decoded length differs from install manifest.");
+        var wow=SelectPinnedExecutable(install,key=>TactManifestReader.LookupContent(encoding,key));
+        string[] tags=install.Tags.Where(t=>t.Contains(wow.Index)).Select(t=>$"{t.Type}:{t.Name}").ToArray();
+        var match=new TactManifestReader.EncodingMatch(wow.Bytes,new[]{WowEncodingKey});
+        progress?.Report("Parsing historical download manifest");
+        var download=TactManifestReader.SummarizeDownload(await Decode("download"));
         var archives=config["archives"];var sizes=config["archives-index-size"];
         if(archives.Length==0||archives.Length!=sizes.Length||archives.Length>5000)
             throw new InvalidDataException("Invalid archive list.");
