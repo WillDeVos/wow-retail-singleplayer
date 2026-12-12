@@ -253,6 +253,20 @@
             </WrapPanel>
             <ProgressBar Name="CopyProgressBar" Height="16" Minimum="0" Maximum="100" Foreground="{StaticResource Green}" Margin="0,4,0,3" />
             <TextBlock TextWrapping="Wrap" Name="CopyProgressLabel" Text="Ready" Foreground="{StaticResource Secondary}" />
+            <Border BorderBrush="#43556C" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,13,0,0"><StackPanel>
+              <TextBlock FontWeight="SemiBold" Foreground="{StaticResource Gold}" Text="Shared download cache" />
+              <TextBlock TextWrapping="Wrap" Foreground="{StaticResource Secondary}" FontSize="12"
+                         Text="Choose any suitable local drive and folder. Verified release packages are reused by SHA-256. Cache storage is separate from playable WoW copies; launcher self-updates retain protected local staging." />
+              <TextBox Name="CacheFolder" Margin="0,7,0,0" AutomationProperties.Name="Selected shared download cache folder" />
+              <WrapPanel Margin="0,5,0,0">
+                <Button Content="Choose cache folder" Click="BrowseCacheFolder" Style="{StaticResource QuietAction}" />
+                <Button Content="Use this cache" Click="ApplyCacheFolder" />
+                <Button Content="Use default" Click="RestoreDefaultCache" Style="{StaticResource QuietAction}" />
+              </WrapPanel>
+              <TextBlock Name="CacheFolderStatus" TextWrapping="Wrap" Margin="0,6,0,0"
+                         Foreground="{StaticResource Secondary}" FontSize="12"
+                         AutomationProperties.LiveSetting="Polite" />
+            </StackPanel></Border>
             <TextBlock Name="ClientStatus" Foreground="{StaticResource Secondary}" Margin="0,10"
                        TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"
                        Text="A complete SHA-256 verified copy is required before launching." />

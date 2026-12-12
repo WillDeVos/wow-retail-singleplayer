@@ -112,6 +112,8 @@ public partial class MainWindow : Window
             Title="WoW Retail Single-Player — R208 RP6 PORTABLE QA (no installation)";
         OriginalPath.Text = _settings.OriginalRetailRoot;
         CopyDestination.Text = _settings.CopiesDirectory;
+        CacheFolder.Text = _settings.CacheDirectory;
+        RefreshCacheFolderStatus();
         ServerHost.Text = _settings.ServerHost;
         ServerUser.Text = _settings.ServerSshUser;
         ServerPort.Text = _settings.ServerSshPort.ToString();
@@ -1372,6 +1374,82 @@ public partial class MainWindow : Window
     }
     private void CheckCopySpace(object sender,RoutedEventArgs e) => CheckSpaceInternal();
 
+    private void RefreshCacheFolderStatus()
+    {
+        if (CacheFolderStatus==null) return;
+        var proposed=CacheFolder.Text.Trim();
+        if (string.IsNullOrWhiteSpace(proposed))
+        {
+            CacheFolderStatus.Text="Default protected local package staging is active. "
+                +"Choose a folder to reuse verified component packages on another drive.";
+            return;
+        }
+        try
+        {
+            var review=ClientCachePolicy.Inspect(proposed,0,
+                OriginalPath.Text,_settings.SelectedClientCopy);
+            var active=string.Equals(review.Directory,_settings.CacheDirectory,
+                StringComparison.OrdinalIgnoreCase);
+            CacheFolderStatus.Text=(active?"Active cache: ":"Not yet applied: ")
+                +review.Directory+" · Free "+GiB(review.AvailableBytes)
+                +" · 1 GiB safety reserve. No existing game files moved.";
+        }
+        catch(Exception ex) when (ex is IOException or UnauthorizedAccessException
+            or ArgumentException or InvalidOperationException or NotSupportedException)
+        {
+            CacheFolderStatus.Text="Cache selection unavailable: "+ex.Message;
+        }
+    }
+
+    private void BrowseCacheFolder(object sender,RoutedEventArgs e)
+    {
+        var dialog=new OpenFolderDialog { Title="Select a local folder for verified download cache" };
+        if (dialog.ShowDialog(this)!=true) return;
+        var selected=dialog.FolderName;
+        var root=Path.GetPathRoot(Path.GetFullPath(selected));
+        // Browsing a drive root creates an APP-SCOPED cache folder on THAT drive.
+        // Never assume a particular drive letter or silently use the root.
+        CacheFolder.Text=selected.TrimEnd(Path.DirectorySeparatorChar,
+            Path.AltDirectorySeparatorChar).Equals(
+                root?.TrimEnd(Path.DirectorySeparatorChar,Path.AltDirectorySeparatorChar),
+                StringComparison.OrdinalIgnoreCase)
+            ?Path.Combine(selected,"WoW-Retail-Singleplayer","Cache"):selected;
+        RefreshCacheFolderStatus();
+    }
+
+    private void ApplyCacheFolder(object sender,RoutedEventArgs e)
+    {
+        try
+        {
+            var selected=CacheFolder.Text.Trim();
+            // The explicit Apply action, not browsing or typing, permits
+            // creating the namespaced cache directory and write probe.
+            var privateRoot=ClientCachePolicy.PreparePrivateRoot(selected,0,
+                OriginalPath.Text,_settings.SelectedClientCopy);
+            _settings.CacheDirectory=Path.GetDirectoryName(privateRoot)!;
+            LocalSettings.Save(_settings);
+            CacheFolder.Text=_settings.CacheDirectory;
+            RefreshCacheFolderStatus();
+            Status("Shared download cache selected. Existing client files and packages were not moved.");
+        }
+        catch(Exception ex) when (ex is IOException or UnauthorizedAccessException
+            or ArgumentException or InvalidOperationException or NotSupportedException)
+        {
+            RefreshCacheFolderStatus();
+            ShowLauncherNotice("Cache selection refused: "+ex.Message,
+                "Cache storage unchanged",MessageBoxButton.OK,MessageBoxImage.Warning);
+        }
+    }
+
+    private void RestoreDefaultCache(object sender,RoutedEventArgs e)
+    {
+        _settings.CacheDirectory="";
+        LocalSettings.Save(_settings);
+        CacheFolder.Text="";
+        RefreshCacheFolderStatus();
+        Status("Default protected package staging restored; old cache files were not deleted.");
+    }
+
     private void RefreshCopiesInternal()
     {
         var entries=_client.DiscoverPreservedCopies(CopyDestination.Text,_settings.SelectedClientCopy);
@@ -2382,7 +2460,8 @@ public partial class MainWindow : Window
             DownloadsLog.Text="Downloading and checking SHA-256: "+asset.Name;
             var progress=new Progress<double>(p=>DownloadProgressBar.Value=p);
             _stagedFile=await _releasesClient.DownloadVerifiedAsync(asset,release.Tag,
-                progress,CancellationToken.None);
+                progress,CancellationToken.None,cacheDirectory:_settings.CacheDirectory,
+                originalClientRoot:OriginalPath.Text,selectedClientRoot:_settings.SelectedClientCopy);
             _stagedAsset=asset;
             _stagedReleaseTag=release.Tag;
             _stagedVerifiedThisSession=true;

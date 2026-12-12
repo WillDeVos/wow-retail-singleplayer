@@ -53,6 +53,8 @@ public sealed class LauncherSettings
     public int Schema { get; set; } = 1;
     public string OriginalRetailRoot { get; set; } = "";
     public string CopiesDirectory { get; set; } = "";
+    // Empty retains legacy local package staging. Never hardcode a drive letter.
+    public string CacheDirectory { get; set; } = "";
     public string SelectedClientCopy { get; set; } = "";
     public string ServerPlatform { get; set; } = "Linux";
     public string ServerHost { get; set; } = "";
