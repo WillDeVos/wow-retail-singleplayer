@@ -22,7 +22,7 @@ public sealed class HistoricalClientPlanner
     {
         _selected=selected;_protected=protectedRoots;_cache=new(selected,protectedRoots);
     }
-    private static Dictionary<string,string[]> Config(string text)
+    internal static Dictionary<string,string[]> Config(string text)
     {
         var map=new Dictionary<string,string[]>(StringComparer.Ordinal);
         foreach(var raw in text.Split('\n'))

@@ -51,6 +51,27 @@ try
         Console.WriteLine("R247_EXACT_EXPERIMENTAL_LAYOUT "+System.Text.Json.JsonSerializer.Serialize(layout));
         Check(layout.PayloadBytes==catalog.Budget.UniqueEncodedBytes,
             "exact experimental segment/index layout accounts for every selected encoded byte");
+        var installer=new HistoricalInstallation(root);
+        var installPlan=await installer.PrepareAsync(catalog,inputs.Config,new Progress<string>(Console.WriteLine),cts.Token);
+        Console.WriteLine("R248_INSTALLATION_PLAN "+System.Text.Json.JsonSerializer.Serialize(new{
+            LooseFiles=installPlan.Loose.Count,installPlan.LooseBytes,MetadataReferences=installPlan.Metadata.Count,
+            SupplementObjects=installPlan.Supplements.Count,Sidecars=installPlan.Sidecars.Count+1,
+            installPlan.SidecarBytes,installPlan.FullLayout,installPlan.ExactCandidateBytes,installPlan.MissingCacheBytes,
+            installPlan.CacheAllocationAllowance,installPlan.MinimumAdditionalBytes,FullClient=false}));
+        var staged=await installer.StageAsync(installPlan,false,true,new Progress<string>(Console.WriteLine),cts.Token);
+        await IndependentReadback(staged.Store,root);
+        Check(staged.Receipt.LooseFiles==installPlan.Loose.Count&&staged.Receipt.LooseBytes==installPlan.LooseBytes&&
+            !File.Exists(Path.Combine(staged.Receipt.OutputDirectory,".build.info"))&&!staged.Receipt.Playable,
+            "all selected loose files and authenticated metadata staged without active admission");
+        var executable=Path.Combine(staged.Receipt.OutputDirectory,"_retail_","Wow.exe");
+        var p=new System.Diagnostics.ProcessStartInfo("pwsh") {UseShellExecute=false,RedirectStandardOutput=true};
+        p.ArgumentList.Add("-NoProfile");p.ArgumentList.Add("-Command");
+        p.ArgumentList.Add("(Get-AuthenticodeSignature -LiteralPath '"+executable.Replace("'","''")+"').Status.ToString()");
+        using var proc=System.Diagnostics.Process.Start(p)!;
+        string signature=(await proc.StandardOutput.ReadToEndAsync()).Trim();
+        await proc.WaitForExitAsync(cts.Token);
+        Check(proc.ExitCode==0&&signature=="Valid","staged retail executable retains valid signature");
+        Console.WriteLine("R248_SUPPLEMENTARY_INSTALLATION "+System.Text.Json.JsonSerializer.Serialize(staged.Receipt));
         return;
     }
     if(args.Contains("--live-client-plan"))
@@ -329,6 +350,10 @@ try
     await IndependentReadback(store,root);
     await Refused(()=>Task.Run(()=>CascSegmentAssembly.Plan(new[]{sources[0],sources[0]})),
         "truncated key collision refused before writes");
+    Check(HistoricalInstallation.SafeLooseName("Wow.exe")=="_retail_/Wow.exe"&&
+        HistoricalInstallation.SafeLooseName("_retail_/Data/example")=="_retail_/Data/example","safe relative retail paths");
+    foreach(var bad in new[]{"../Wow.exe","C:/Wow.exe","/Wow.exe","Wow.exe:stream","CON.txt","foo/../Wow.exe","x. "})
+        await Refused(()=>Task.Run(()=>HistoricalInstallation.SafeLooseName(bad)),"unsafe loose path refused");
     Console.WriteLine($"R243_CACHE_SYNTHETIC_PASS checks={checks}");
 }
 finally{Directory.Delete(root,true);}

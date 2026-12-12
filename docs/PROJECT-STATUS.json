@@ -2575,5 +2575,20 @@
     "full_client_acquired": false,
     "playability_verified": false,
     "owner_system_changed": false
+  },
+  "r248_installation_candidate": {
+    "base": "3213542266ba6324a76e49e719680fa90edb9fa9",
+    "r247_all_exact_source_workflows_green": 21,
+    "r247_live_run": 48957808894,
+    "r247_full_catalog_resolved": true,
+    "r247_candidate_objects": 1578026,
+    "r247_experimental_layout_bytes": 132808061888,
+    "loose_metadata_staging_source": true,
+    "complete_catalog_staging_source": true,
+    "active_build_info_written": false,
+    "full_client_acquired": false,
+    "playability_verified": false,
+    "ci_pending": true,
+    "owner_system_changed": false
   }
 }
