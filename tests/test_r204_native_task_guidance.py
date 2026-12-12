@@ -6,8 +6,8 @@ ROOT=Path(__file__).resolve().parents[1]
 def read(path):return (ROOT/path).read_text(encoding="utf-8-sig")
 class OriginalR204(unittest.TestCase):
  def test_source_pinned_candidate_and_historical_verifier(self):
-  self.assertIn("<Version>0.3.15</Version>",read("native-launcher/WoWRetailLauncher.csproj"))
-  self.assertIn('0.3.15-native-preview',read("native-launcher/Models/LauncherModels.cs"))
+  self.assertIn("<Version>0.3.16</Version>",read("native-launcher/WoWRetailLauncher.csproj"))
+  self.assertIn('0.3.16-native-preview',read("native-launcher/Models/LauncherModels.cs"))
   self.assertIn('v0.3.13-native-preview',read("tools/r204_verify_candidate.py"))
   self.assertIn('v0.3.12-native-preview',read("tools/r203_verify_candidate.py"))
  def test_diagnostics_accept_only_boolean_completeness_without_identity(self):

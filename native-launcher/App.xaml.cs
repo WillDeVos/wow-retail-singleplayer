@@ -242,7 +242,7 @@ public partial class App : Application
                     ||string.IsNullOrWhiteSpace(temp)
                     ||string.IsNullOrWhiteSpace(process)
                     ||LauncherRuntimeChannel.IsRp6PortableQa
-                    ||LauncherConstants.AppVersion!="0.3.15-native-preview")
+                    ||LauncherConstants.AppVersion!="0.3.16-native-preview")
                     throw new InvalidOperationException("Not a hosted R209 source-built original native relaunch.");
                 var sandbox=System.IO.Path.GetFullPath(System.IO.Path.Combine(
                     temp,"r209-disposable-updater"));
@@ -255,7 +255,7 @@ public partial class App : Application
                     ||System.IO.File.Exists(ack))
                     throw new InvalidOperationException("No relaunch outside R209 sandbox.");
                 System.IO.File.WriteAllText(ack,
-                    "R209_ORIGINAL_STANDARD_0.3.15_RELAUNCH_OK");
+                    "R209_ORIGINAL_STANDARD_0.3.16_RELAUNCH_OK");
                 Shutdown(0);
             }
             catch(Exception){Shutdown(2);}

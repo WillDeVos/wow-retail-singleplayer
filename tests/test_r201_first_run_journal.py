@@ -6,8 +6,8 @@ ROOT=Path(__file__).resolve().parents[1]
 def read(path):return (ROOT/path).read_text(encoding="utf-8-sig")
 class R201OriginalNative(unittest.TestCase):
  def test_candidate_exact_version_and_historical_verifiers(self):
-  self.assertIn("<Version>0.3.15</Version>",read("native-launcher/WoWRetailLauncher.csproj"))
-  self.assertIn('0.3.15-native-preview',read("native-launcher/Models/LauncherModels.cs"))
+  self.assertIn("<Version>0.3.16</Version>",read("native-launcher/WoWRetailLauncher.csproj"))
+  self.assertIn('0.3.16-native-preview',read("native-launcher/Models/LauncherModels.cs"))
   self.assertIn('v0.3.10-native-preview',read("tools/r201_verify_candidate.py"))
   self.assertIn('v0.3.9-native-preview',read("tools/r200_verify_candidate.py"))
  def test_source_compiled_policy_separate_from_wpf_view(self):

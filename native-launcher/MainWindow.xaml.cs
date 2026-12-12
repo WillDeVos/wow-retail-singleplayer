@@ -2159,7 +2159,7 @@ public partial class MainWindow : Window
     {
         if(Environment.GetEnvironmentVariable("GITHUB_ACTIONS")!="true")
             throw new InvalidOperationException("Synthetic feed order is hosted-only.");
-        const string tag="v0.3.16-native-preview";
+        const string tag="v0.3.17-native-preview";
         const string name="WoW-Retail-Singleplayer-Native-win-x64.exe";
         var asset=new ReleaseAsset(name,2_000_000,
             "https://github.com/WillDeVos/wow-retail-singleplayer/releases/download/"
@@ -2610,7 +2610,7 @@ public partial class MainWindow : Window
     // policy using synthetic in-memory metadata. No HTTP, download or install.
     internal void SetSyntheticNativeUpdateForQa(bool eligible,bool fresh=true)
     {
-        const string tag="v0.3.16-native-preview";
+        const string tag="v0.3.17-native-preview";
         const string name="WoW-Retail-Singleplayer-Native-win-x64.exe";
         var asset=new ReleaseAsset(name,2_000_000,
             "https://github.com/WillDeVos/wow-retail-singleplayer/releases/download/"
