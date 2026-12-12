@@ -14,5 +14,6 @@
     <Compile Include="../../native-launcher/Services/CascRecordAssembly.cs" Link="CascRecordAssembly.cs" />
     <Compile Include="../../native-launcher/Services/CascSegmentAssembly.cs" Link="CascSegmentAssembly.cs" />
     <Compile Include="../../native-launcher/Services/HistoricalInstallation.cs" Link="HistoricalInstallation.cs" />
+    <Compile Include="../../native-launcher/Services/RetailVersionCatalog.cs" Link="RetailVersionCatalog.cs" />
   </ItemGroup>
 </Project>

@@ -212,6 +212,7 @@
                <Button.ContextMenu><ContextMenu Background="#26384F" Foreground="#EAF0F8"
                                                  BorderBrush="#68809B" BorderThickness="1">
                 <MenuItem Header="Find required client build" Click="FindRequiredBuild" />
+                <MenuItem Header="Download a specific client version…" Click="DownloadSpecificVersion" />
                 <MenuItem Header="Prepare historical CDN metadata and executable" Click="PrepareHistoricalCdnMetadata" />
                 <MenuItem Header="Open official client source" Click="OpenOfficialClientSource" />
                 <MenuItem Header="Find my installed game" Click="DiscoverClient" />

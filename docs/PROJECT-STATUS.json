@@ -2590,5 +2590,21 @@
     "playability_verified": false,
     "ci_pending": true,
     "owner_system_changed": false
+  },
+  "r249_version_picker": {
+    "base": "9218681a87225e179aa417d4e15452baa8a67f1b",
+    "r248_live_run": 48958792359,
+    "r248_supplementary_pass": true,
+    "r248_loose_files": 39,
+    "r248_supplement_objects": 912,
+    "r248_exact_candidate_bytes": 133758666539,
+    "r248_minimum_additional_bytes": 280731266108,
+    "version_picker_source": true,
+    "other_build_metadata_only": true,
+    "required_version_explicit_full_stage_source": true,
+    "full_client_acquired": false,
+    "playability_verified": false,
+    "ci_pending": true,
+    "owner_system_changed": false
   }
 }

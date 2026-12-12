@@ -354,6 +354,22 @@ try
         HistoricalInstallation.SafeLooseName("_retail_/Data/example")=="_retail_/Data/example","safe relative retail paths");
     foreach(var bad in new[]{"../Wow.exe","C:/Wow.exe","/Wow.exe","Wow.exe:stream","CON.txt","foo/../Wow.exe","x. "})
         await Refused(()=>Task.Run(()=>HistoricalInstallation.SafeLooseName(bad)),"unsafe loose path refused");
+    var versions=RetailVersionCatalog.Parse(Encoding.UTF8.GetBytes("""
+      {"wow":[{"version":"12.1.7.71319","build_config":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","cdn_config":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"},
+      {"version":"12.1.5.70961","build_config":"cccccccccccccccccccccccccccccccc","cdn_config":"dddddddddddddddddddddddddddddddd"},
+      {"version":"12.1.7.71319","build_config":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","cdn_config":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"},
+      {"version":"12.1.6.71240","build_config":"not-a-key","cdn_config":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"}],
+      "wowt":[{"version":"13.0.0.80000","build_config":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","cdn_config":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"}]}
+      """));
+    Check(versions.Count==2&&versions[0].ValidatedPipeline&&versions[1].Version=="12.1.7.71319"&&!versions[1].ValidatedPipeline,
+        "specific Retail versions selectable; required immutable profile cannot be replaced; invalid and PTR records excluded");
+    string metadata="build-name = WOW-71319patch12.1.7_Retail\nbuild-uid = wow\n";
+    foreach(string field in new[]{"install","download","size","encoding"})
+        metadata+=field+" = "+new string('a',32)+" "+new string('b',32)+"\n"+field+"-size = 20 20\n";
+    Check(HistoricalCdnCache.ParseMetadataForVersion(metadata,"12.1.7.71319").Count==4,
+        "exact non-required Retail build metadata accepted");
+    await Refused(()=>Task.Run(()=>HistoricalCdnCache.ParseMetadataForVersion(metadata,"12.1.7.71240")),
+        "different requested version cannot silently substitute current build");
     Console.WriteLine($"R243_CACHE_SYNTHETIC_PASS checks={checks}");
 }
 finally{Directory.Delete(root,true);}

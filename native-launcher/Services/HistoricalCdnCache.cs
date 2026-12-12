@@ -390,7 +390,9 @@ public sealed class HistoricalCdnCache
         return buffer.ToArray();
     }
 
-    public static IReadOnlyList<ObjectSpec> ParsePinnedMetadata(string text)
+    public static IReadOnlyList<ObjectSpec> ParsePinnedMetadata(string text)=>ParseMetadataForVersion(text,RequiredVersion);
+
+    public static IReadOnlyList<ObjectSpec> ParseMetadataForVersion(string text,string version)
     {
         var fields=new Dictionary<string,string[]>(StringComparer.Ordinal);
         foreach(var line in text.Split('\n'))
@@ -403,10 +405,13 @@ public sealed class HistoricalCdnCache
             var parts=value[(eq+1)..].Split((char[]?)null,StringSplitOptions.RemoveEmptyEntries);
             if(!fields.TryAdd(field,parts))throw new InvalidDataException("Duplicate build field.");
         }
+        if(!System.Version.TryParse(version,out var v)||v.Revision<0)
+            throw new InvalidDataException("Invalid requested Retail version.");
+        string prefix=$"WOW-{v.Revision}patch{v.Major}.{v.Minor}.{v.Build}";
         if(!fields.TryGetValue("build-name",out var name) || name.Length!=1 ||
-            !name[0].StartsWith("WOW-70961patch12.1.5",StringComparison.Ordinal) ||
+            !(name[0].Equals(prefix,StringComparison.Ordinal)||name[0].StartsWith(prefix+"_",StringComparison.Ordinal)) ||
             !fields.TryGetValue("build-uid",out var uid) || uid.Length!=1 || uid[0]!="wow")
-            throw new InvalidDataException("Build metadata does not identify pinned Retail 70961.");
+            throw new InvalidDataException("Build metadata does not identify requested Retail "+version+".");
         var result=new List<ObjectSpec>();
         foreach(var field in new[]{"install","download","size","encoding"})
         {
