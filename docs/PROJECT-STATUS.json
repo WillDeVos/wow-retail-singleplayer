@@ -1,5 +1,19 @@
 {
   "schema": 1,
+  "r236_required_client_lifecycle": {
+    "source_only": true,
+    "required_build": "12.1.5.70961",
+    "exact_required_vault_selection_source": true,
+    "local_exact_build_search_source": true,
+    "drive_root_vault_discovery_source": true,
+    "preserve_explicit_selection_source": true,
+    "official_acquisition_page_handoff_source": true,
+    "historical_full_client_acquisition_verified": false,
+    "live_gameplay_verified": false,
+    "owner_installation_or_release": false,
+    "ci_acceptance_pending": true,
+    "draft_pr": 126
+  },
   "r210_native_download_safety": {
     "source_only": true,
     "engineering_source_sha": "346ab6644c9cd9f3ade6f3f3cc8ea76bc1bfb88e",

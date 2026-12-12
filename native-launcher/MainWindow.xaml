@@ -211,6 +211,8 @@
                       Style="{StaticResource QuietAction}" Click="OpenContextActionMenu">
                <Button.ContextMenu><ContextMenu Background="#26384F" Foreground="#EAF0F8"
                                                  BorderBrush="#68809B" BorderThickness="1">
+                <MenuItem Header="Find required client build" Click="FindRequiredBuild" />
+                <MenuItem Header="Open official client source" Click="OpenOfficialClientSource" />
                 <MenuItem Header="Find my installed game" Click="DiscoverClient" />
                 <MenuItem Header="Find an existing verified copy" Click="FindExistingCopy" />
                 <MenuItem Header="Refresh preserved copies" Click="RefreshCopies" />

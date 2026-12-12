@@ -24,14 +24,16 @@ class R182(unittest.TestCase):
         self.assertNotIn("MessageBox.Show(this,",MAIN)
         # R214 adds exactly one read-only pending-recovery warning before
         # any GitHub download, helper launch or native process shutdown.
-        self.assertEqual(MAIN.count("ShowLauncherNotice("),10)
+        # R236 adds one informational notice when the exact historical build is absent.
+        self.assertEqual(MAIN.count("ShowLauncherNotice("),11)
+        self.assertIn('"Required client not found",MessageBoxButton.OK',MAIN)
         self.assertIn("Review native launcher recovery first",MAIN)
         self.assertIn("if(!starting.CanBegin)",MAIN)
         self.assertIn("if(!LauncherRuntimeChannel.AllowInPlaceUpdate)",MAIN)
         self.assertIn("RP6 portable QA: updates disabled",MAIN)
         self.assertIn("LauncherNoticeDialog.Show(this,message,heading)",MAIN)
         self.assertIn("if(buttons!=MessageBoxButton.OK)",MAIN)
-        self.assertEqual(MAIN.count("ConfirmApproval(")-1,15)
+        self.assertEqual(MAIN.count("ConfirmApproval(")-1,16)
         self.assertIn("LauncherApprovalDialog.Ask(this,question,heading)",MAIN)
     def test_modal_notice_controller_back_and_no_controller_hotplug_test(self):
         self.assertIn("LauncherPadAction.Back or LauncherPadAction.Activate",NOTICE)
