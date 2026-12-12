@@ -36,6 +36,11 @@ jobs:
         run: |
           dotnet run --project tests/r243-cdn-cache/CdnCache.Tests.csproj --configuration Release -- --live-metadata
           if ($LASTEXITCODE -ne 0) { throw 'CDN_METADATA_SMOKE_FAILED' }
+      - name: R244 live historical manifest resolution and exact executable acquisition
+        shell: pwsh
+        run: |
+          dotnet run --project tests/r243-cdn-cache/CdnCache.Tests.csproj --configuration Release -- --live-client-plan
+          if ($LASTEXITCODE -ne 0) { throw 'R244_CLIENT_PLAN_FAILED' }
       - name: Build original native RP6-friendly WPF launcher
         shell: pwsh
         run: |

@@ -1,0 +1,5 @@
+# R244 historical manifest planner and executable acquisition
+
+Based on immutable R243 source 18df4d09efe8f33f3cb50e0cd703c41f16e199e9; broad run 48952730925 all 3 jobs successful, including ten exact-source screenshots. Native public-format readers for DL/IN/EN and CDN indexes, no authorization or authentication modifications. Real historical build receipt independently pins Wow.exe CKey, bytes, SHA-256 and embedded version. Verified decoded executable is staged in the selected shared cache only; no launch, install, or proprietary artifact upload.
+
+Download summary is a conservative candidate encoded byte budget, not an exact disk requirement or complete tag-selection contract. Full CASC writer, exhaustive selected-object inventory and playable verification remain pending. The live CI uses real pinned metadata and actual executable retrieval, and checks Authenticode. No owner host contact. Parsers reference public TACT structures described in pinned wowdev/TACTSharp and wowemulation-dev/cascette-rs source; original implementation, no copied upstream code.

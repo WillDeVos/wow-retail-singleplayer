@@ -23,6 +23,33 @@ var root=Path.Combine(Path.GetTempPath(),"wowrs-r243-cdn-cache-"+Guid.NewGuid().
 Directory.CreateDirectory(root);
 try
 {
+    if(args.Contains("--live-client-plan"))
+    {
+        if(Environment.GetEnvironmentVariable("GITHUB_ACTIONS")!="true")
+            throw new Exception("Live proof only in isolated CI.");
+        using var cts=new CancellationTokenSource(TimeSpan.FromMinutes(18));
+        var planner=new HistoricalClientPlanner(root);
+        var receipt=await planner.PrepareAsync(null,cts.Token);
+        Check(receipt.ExecutableSha256==HistoricalClientPlanner.WowSha256 &&
+            new FileInfo(receipt.ExecutablePath).Length==HistoricalClientPlanner.WowBytes,
+            "real pinned executable independently SHA256 verified");
+        Check(receipt.Download.Entries>0&&receipt.Download.SelectedEntries>0&&
+            receipt.Download.SelectedBytes>0,"real download manifest parsed");
+        Console.WriteLine("R244_LIVE_CLIENT_PLAN "+System.Text.Json.JsonSerializer.Serialize(new {
+            receipt.Download,receipt.InstallEntries,receipt.WowTags,receipt.EncodingKey,
+            receipt.EncodedBytes,receipt.Source,receipt.ExecutableSha256,receipt.ArchiveCount,
+            FullClient=false,PlayabilityVerified=false }));
+        // Genuine independent Authenticode status, never execute the binary.
+        var p=new System.Diagnostics.ProcessStartInfo("pwsh") {UseShellExecute=false,RedirectStandardOutput=true};
+        p.ArgumentList.Add("-NoProfile");p.ArgumentList.Add("-Command");
+        p.ArgumentList.Add("(Get-AuthenticodeSignature -LiteralPath '"+receipt.ExecutablePath.Replace("'","''")+"').Status.ToString()");
+        using var proc=System.Diagnostics.Process.Start(p)!;
+        string signature=(await proc.StandardOutput.ReadToEndAsync()).Trim();
+        await proc.WaitForExitAsync(cts.Token);
+        Check(proc.ExitCode==0&&signature=="Valid","actual Windows Authenticode signature valid");
+        Console.WriteLine("R244_EXECUTABLE_SIGNATURE_VALID");
+        return;
+    }
     if(args.Contains("--live-metadata"))
     {
         if(Environment.GetEnvironmentVariable("GITHUB_ACTIONS")!="true")

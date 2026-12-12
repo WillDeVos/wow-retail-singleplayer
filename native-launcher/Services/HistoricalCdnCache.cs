@@ -49,8 +49,8 @@ public sealed class HistoricalCdnCache
     private static Uri UriFor(string kind,string key)
     {
         key=Key(key);
-        if (kind is not ("config" or "data")) throw new InvalidDataException("Unsupported CDN object namespace.");
-        return new Uri($"https://eu.cdn.blizzard.com/tpr/wow/{kind}/{key[..2]}/{key[2..4]}/{key}");
+        if (kind is not ("config" or "data" or "index")) throw new InvalidDataException("Unsupported CDN object namespace.");
+        return new Uri($"https://eu.cdn.blizzard.com/tpr/wow/{(kind=="index"?"data":kind)}/{key[..2]}/{key[2..4]}/{key}"+(kind=="index"?".index":""));
     }
     private static bool EqualsHash(byte[] bytes,string key) =>
         Convert.ToHexString(bytes).Equals(key,StringComparison.OrdinalIgnoreCase);
@@ -85,7 +85,7 @@ public sealed class HistoricalCdnCache
         using var s=File.OpenRead(path);
         return s.Length>0 && s.Length<=MaxConfig && EqualsHash(MD5.HashData(s),key);
     }
-    private static void ReadDecoded(Stream input,long expected,IncrementalHash content)
+    private static void ReadDecoded(Stream input,long expected,IncrementalHash content,Stream? output)
     {
         int mode=input.ReadByte();
         // Metadata objects must be plain or zlib. No encrypted-frame guessing,
@@ -101,14 +101,17 @@ public sealed class HistoricalCdnCache
             total=checked(total+n);
             if(total>expected)throw new InvalidDataException("BLTE decompressed length exceeded.");
             content.AppendData(buffer,0,n);
+            output?.Write(buffer,0,n);
         }
         if(total!=expected)throw new InvalidDataException("BLTE decompressed length mismatch.");
     }
     // TACT single-block EKey is the whole encoded object's MD5. Multi-block
     // EKey hashes the table; verify every compressed chunk against its table
     // digest, with exact encoded boundaries and optional decoded CKey.
-    public static void ValidateEncoded(string path,ObjectSpec spec)
+    public static void ValidateEncoded(string path,ObjectSpec spec,Stream? decodedOutput=null)
     {
+        if(decodedOutput is not null && spec.ContentKey is null)
+            throw new InvalidDataException("Decoded output requires CKey verification.");
         var key=Key(spec.EncodingKey);
         if (spec.EncodedBytes<9 || spec.EncodedBytes>MaxObject)
             throw new InvalidDataException("Invalid encoded length.");
@@ -129,7 +132,7 @@ public sealed class HistoricalCdnCache
             if(content is not null)
             {
                 stream.Position=8;
-                ReadDecoded(stream,spec.DecodedBytes!.Value,content);
+                ReadDecoded(stream,spec.DecodedBytes!.Value,content,decodedOutput);
             }
         }
         else
@@ -159,7 +162,7 @@ public sealed class HistoricalCdnCache
                     if(decoded>spec.DecodedBytes!.Value)
                         throw new InvalidDataException("BLTE decoded size exceeded.");
                     using var block=new MemoryStream(chunk,false);
-                    ReadDecoded(block,unpacked,content);
+                    ReadDecoded(block,unpacked,content,decodedOutput);
                 }
             }
             if(stream.Position!=stream.Length ||
@@ -187,7 +190,8 @@ public sealed class HistoricalCdnCache
         {
             if(objectSpec is null)
             {
-                if(!ValidateConfig(path,key))throw new InvalidDataException("CDN config MD5 mismatch.");
+                if(kind=="index") TactManifestReader.ValidateIndex(File.ReadAllBytes(path),key);
+                else if(!ValidateConfig(path,key))throw new InvalidDataException("CDN config MD5 mismatch.");
             }
             else ValidateEncoded(path,objectSpec);
         }
@@ -289,8 +293,19 @@ public sealed class HistoricalCdnCache
         if(spec.EncodedBytes<9)throw new InvalidDataException("Invalid encoded object size.");
         return Acquire("data",spec.EncodingKey,spec.EncodedBytes,spec,progress,ct);
     }
+    public Task<Result> AcquireIndexAsync(string key,long bytes,CancellationToken ct=default) =>
+        Acquire("index",key,bytes,null,null,ct);
     public Task<Result> AcquireConfigAsync(string key,CancellationToken ct=default) =>
         Acquire("config",key,null,null,null,ct);
+
+    public static byte[] DecodeVerified(string path,ObjectSpec spec)
+    {
+        if(spec.DecodedBytes is not long size || size<0 || size>MaxObject)
+            throw new InvalidDataException("Decoded size missing or excessive.");
+        using var buffer=new MemoryStream((int)size);
+        ValidateEncoded(path,spec,buffer);
+        return buffer.ToArray();
+    }
 
     public static IReadOnlyList<ObjectSpec> ParsePinnedMetadata(string text)
     {

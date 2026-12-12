@@ -212,7 +212,7 @@
                <Button.ContextMenu><ContextMenu Background="#26384F" Foreground="#EAF0F8"
                                                  BorderBrush="#68809B" BorderThickness="1">
                 <MenuItem Header="Find required client build" Click="FindRequiredBuild" />
-                <MenuItem Header="Prepare historical CDN metadata" Click="PrepareHistoricalCdnMetadata" />
+                <MenuItem Header="Prepare historical CDN metadata and executable" Click="PrepareHistoricalCdnMetadata" />
                 <MenuItem Header="Open official client source" Click="OpenOfficialClientSource" />
                 <MenuItem Header="Find my installed game" Click="DiscoverClient" />
                 <MenuItem Header="Find an existing verified copy" Click="FindExistingCopy" />
@@ -774,7 +774,7 @@
             </WrapPanel>
             </StackPanel></Border><Border Background="{StaticResource Surface}" CornerRadius="10" BorderBrush="#43556C" BorderThickness="1" Padding="15,10" Margin="4,3,7,3" Grid.Column="1"><StackPanel VerticalAlignment="Top"><TextBlock Margin="0,20,0,8" FontWeight="SemiBold">What this launcher does not do</TextBlock>
             <TextBlock Foreground="{StaticResource Secondary}">
-              It can prepare pinned historical CDN metadata, but cannot yet assemble a full retail client. It will not generate or fabricate authentication keys,
+              It can prepare pinned historical CDN metadata and the verified game executable, but cannot yet assemble a full retail client. It will not generate or fabricate authentication keys,
               silently change a compatible server version, skip release checksums,
               automatically delete a preserved client, store SOAP passwords, or overwrite
               a production server/database without a separately verified recovery route.

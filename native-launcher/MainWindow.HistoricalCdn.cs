@@ -27,24 +27,21 @@ public partial class MainWindow
         CreateCopyButton.IsEnabled=false;
         ResumeCopyButton.IsEnabled=false;
         CopyProgressBar.Value=0;
-        ClientStatus.Text="Caching exact 12.1.5.70961 metadata from Blizzard CDN. No game installation or login.";
+        ClientStatus.Text="Resolving exact 12.1.5.70961 metadata and executable. No game installation or login.";
         try
         {
             // Snapshot protected paths on the UI thread, not during worker execution.
             var protectedRoots=new[]{OriginalPath.Text,_settings.SelectedClientCopy};
-            var progress=new Progress<HistoricalCdnCache.Progress>(p=>
-            {
-                double portion=p.Total>0?Math.Clamp((double)p.Received/p.Total,0,1):0;
-                CopyProgressBar.Value=Math.Min(100,(p.Complete+portion)*100/p.Count);
-                CopyProgressLabel.Text=$"{p.Complete}/{p.Count} objects · {p.Name} · "
-                    +$"{GiB(p.Received)} / {GiB(p.Total)}"+(p.Reused?" · cache hit":"");
-            });
-            var result=await Task.Run(()=>new HistoricalCdnCache(selected,protectedRoots)
-                .PreparePinnedMetadataAsync(progress,cancel.Token));
+            CopyProgressBar.IsIndeterminate=true;
+            var progress=new Progress<string>(message=>CopyProgressLabel.Text=message);
+            var result=await Task.Run(()=>new HistoricalClientPlanner(selected,protectedRoots)
+                .PrepareAsync(progress,cancel.Token));
+            CopyProgressBar.IsIndeterminate=false;
             CopyProgressBar.Value=100;
-            CopyProgressLabel.Text=$"{result.Objects} verified metadata objects · {result.Reused} reused · {GiB(result.EncodedBytes)}";
-            ClientStatus.Text="Historical metadata cached. Full game assembly, archive indexes and playable client verification are not implemented.";
-            Status("Pinned CDN metadata verified; existing client files unchanged.");
+            CopyProgressLabel.Text="Exact executable verified · "+result.Download.SelectedEntries.ToString("N0")
+                +" candidate objects · "+GiB(result.Download.SelectedBytes);
+            ClientStatus.Text="Historical Wow.exe cached and SHA-256 verified. Candidate download budget only; full CASC assembly and gameplay are not ready.";
+            Status("Exact historical executable verified; existing client files unchanged.");
         }
         catch(OperationCanceledException)
         {
@@ -56,6 +53,7 @@ public partial class MainWindow
         }
         finally
         {
+            CopyProgressBar.IsIndeterminate=false;
             _copyCancellation=null;_historicalMetadataBusy=false;
             PauseCopyButton.Content=oldPause;
             PauseCopyButton.IsEnabled=false;
