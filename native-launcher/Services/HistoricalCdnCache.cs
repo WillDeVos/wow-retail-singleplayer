@@ -20,7 +20,6 @@ public sealed class HistoricalCdnCache
     public const string CdnConfig = "4831465d4b6a7db3302338ab0f1ac231";
     private const long MaxConfig = 8L * 1024 * 1024;
     private const long MaxObject = 512L * 1024 * 1024;
-    private const int MaxChunk = 64 * 1024 * 1024;
     private static readonly Regex KeyPattern=new("^[0-9a-fA-F]{32}$",RegexOptions.Compiled);
     private static readonly HttpClient SharedHttp = new(new HttpClientHandler {
         AllowAutoRedirect=false, AutomaticDecompression=DecompressionMethods.None
@@ -105,6 +104,31 @@ public sealed class HistoricalCdnCache
         }
         if(total!=expected)throw new InvalidDataException("BLTE decompressed length mismatch.");
     }
+    // Expose an exact compressed chunk window without allocating the whole
+    // chunk. The parent stays open; attempts to read past the declared
+    // window return EOF, while a premature underlying EOF is an error.
+    private sealed class ChunkWindow(Stream parent,long bytes):Stream
+    {
+        private long remaining=bytes;
+        public override bool CanRead=>true;
+        public override bool CanSeek=>false;
+        public override bool CanWrite=>false;
+        public override long Length=>bytes;
+        public override long Position {get=>bytes-remaining;set=>throw new NotSupportedException();}
+        public override int Read(byte[] buffer,int offset,int count)=>Read(buffer.AsSpan(offset,count));
+        public override int Read(Span<byte> buffer)
+        {
+            if(remaining==0||buffer.Length==0)return 0;
+            int n=parent.Read(buffer[..(int)Math.Min(remaining,buffer.Length)]);
+            if(n==0)throw new EndOfStreamException("Truncated compressed chunk.");
+            remaining-=n;return n;
+        }
+        public override void Flush()=>throw new NotSupportedException();
+        public override long Seek(long offset,SeekOrigin origin)=>throw new NotSupportedException();
+        public override void SetLength(long value)=>throw new NotSupportedException();
+        public override void Write(byte[] buffer,int offset,int count)=>throw new NotSupportedException();
+    }
+
     // TACT single-block EKey is the whole encoded object's MD5. Multi-block
     // EKey hashes the table; verify every compressed chunk against its table
     // digest, with exact encoded boundaries and optional decoded CKey.
@@ -150,20 +174,24 @@ public sealed class HistoricalCdnCache
                 int offset=12+i*24;
                 int compressed=BinaryPrimitives.ReadInt32BigEndian(table.AsSpan(offset,4));
                 int unpacked=BinaryPrimitives.ReadInt32BigEndian(table.AsSpan(offset+4,4));
-                if(compressed<=0 || compressed>MaxChunk || unpacked<0 ||
+                if(compressed<=0 || unpacked<0 ||
                     compressed>stream.Length-stream.Position)
-                    throw new InvalidDataException("Invalid BLTE chunk bounds.");
-                byte[] chunk=new byte[compressed];stream.ReadExactly(chunk);
-                if(!MD5.HashData(chunk).AsSpan().SequenceEqual(table.AsSpan(offset+8,16)))
-                    throw new InvalidDataException("BLTE chunk hash mismatch.");
+                    throw new InvalidDataException($"Invalid BLTE chunk bounds: {spec.Name}, chunk {i}, compressed={compressed}, decoded={unpacked}, remaining={stream.Length-stream.Position}.");
+                long chunkStart=stream.Position;
+                using(var window=new ChunkWindow(stream,compressed))
+                    if(!MD5.HashData(window).AsSpan().SequenceEqual(table.AsSpan(offset+8,16)))
+                        throw new InvalidDataException("BLTE chunk hash mismatch.");
                 decoded=checked(decoded+unpacked);
                 if(content is not null)
                 {
                     if(decoded>spec.DecodedBytes!.Value)
                         throw new InvalidDataException("BLTE decoded size exceeded.");
-                    using var block=new MemoryStream(chunk,false);
+                    stream.Position=chunkStart;
+                    using var block=new ChunkWindow(stream,compressed);
                     ReadDecoded(block,unpacked,content,decodedOutput);
                 }
+                // Restore exact next chunk boundary after bounded decompression.
+                stream.Position=chunkStart+compressed;
             }
             if(stream.Position!=stream.Length ||
                 (spec.DecodedBytes is long size && decoded!=size))

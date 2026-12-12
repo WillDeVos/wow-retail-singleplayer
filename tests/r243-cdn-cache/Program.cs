@@ -148,6 +148,35 @@ try
     multi[^1]^=1;File.WriteAllBytes(multiPath,multi);
     await Refused(()=>Task.Run(()=>HistoricalCdnCache.ValidateEncoded(multiPath,ms)),
         "modified chunk refused despite unchanged header hash");
+    // Real encoding manifests can contain a compressed chunk >64 MiB.
+    // Generate a 65 MiB zero-filled N block without a chunk-sized allocation.
+    const int largeSize=65*1024*1024;
+    byte[] zeros=new byte[1024*1024];
+    using var decodedHash=IncrementalHash.CreateHash(HashAlgorithmName.MD5);
+    using var compressedHash=IncrementalHash.CreateHash(HashAlgorithmName.MD5);
+    compressedHash.AppendData(new byte[]{(byte)'N'});
+    for(int j=0;j<65;j++){decodedHash.AppendData(zeros);compressedHash.AppendData(zeros);}
+    byte[] largeTable=new byte[36];
+    "BLTE"u8.CopyTo(largeTable);
+    BinaryPrimitives.WriteInt32BigEndian(largeTable.AsSpan(4),36);
+    largeTable[8]=15;largeTable[11]=1;
+    BinaryPrimitives.WriteInt32BigEndian(largeTable.AsSpan(12),largeSize+1);
+    BinaryPrimitives.WriteInt32BigEndian(largeTable.AsSpan(16),largeSize);
+    compressedHash.GetHashAndReset().CopyTo(largeTable,20);
+    string largePath=Path.Combine(root,"synthetic-large-chunk");
+    using(var large=new FileStream(largePath,FileMode.CreateNew,FileAccess.Write))
+    {
+        large.Write(largeTable);large.WriteByte((byte)'N');
+        for(int j=0;j<65;j++)large.Write(zeros);
+    }
+    var largeSpec=new HistoricalCdnCache.ObjectSpec("large encoding fixture",Md5(largeTable),
+        37L+largeSize,Convert.ToHexString(decodedHash.GetHashAndReset()).ToLowerInvariant(),largeSize);
+    HistoricalCdnCache.ValidateEncoded(largePath,largeSpec);
+    Check(true,"65 MiB BLTE chunk streaming encoded and decoded checksum verification");
+    using(var corrupt=new FileStream(largePath,FileMode.Open,FileAccess.Write))
+    {corrupt.Position=corrupt.Length-1;corrupt.WriteByte(1);}
+    await Refused(()=>Task.Run(()=>HistoricalCdnCache.ValidateEncoded(largePath,largeSpec)),
+        "large chunk tail corruption refused");
     Console.WriteLine($"R243_CACHE_SYNTHETIC_PASS checks={checks}");
 }
 finally{Directory.Delete(root,true);}
